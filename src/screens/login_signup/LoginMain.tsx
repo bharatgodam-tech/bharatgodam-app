@@ -7,7 +7,7 @@ const LoginMain: React.FC = () => {
         <>
             <View style={styles.container}>
                 <Text style={[styles.text, { top: 84 }]}>Log in as</Text>
-                <LoginBtn top={248} imageUrl={require('../assets/Vector.png')} text={"Warehouse owner"} />
+                <LoginBtn top={248} imageUrl={require('../../assets/Vector.png')} text={"Warehouse owner"} />
                 <LoginBtn top={356} imageUrl={require("../assets/Vector.png")} text={"Bank employee"} />
                 <LoginBtn top={140} imageUrl={require("../assets/Vector.png")} text={"Farmer/Trader"} />
             </View>
