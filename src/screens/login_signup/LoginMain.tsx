@@ -7,9 +7,9 @@ const LoginMain: React.FC = () => {
         <>
             <View style={styles.container}>
                 <Text style={[styles.text, { top: 84 }]}>Log in as</Text>
-                <LoginBtn top={248} imageUrl={require('../assets/Vector.png')} text={"Warehouse owner"} />
-                <LoginBtn top={356} imageUrl={require("../assets/Vector.png")} text={"Bank employee"} />
-                <LoginBtn top={140} imageUrl={require("../assets/Vector.png")} text={"Farmer/Trader"} />
+                <LoginBtn top={248} imageUrl={require('../../assets/Vector.png')} text={"Warehouse owner"} />
+                <LoginBtn top={356} imageUrl={require("../../assets/Vector.png")} text={"Bank employee"} />
+                <LoginBtn top={140} imageUrl={require("../../assets/Vector.png")} text={"Farmer/Trader"} />
             </View>
             <View style={[{ flexDirection: 'row' }]}>
                 <Text style={[styles.signup, { top: 470, left: 16 }]}>Don’t have an account?</Text >
