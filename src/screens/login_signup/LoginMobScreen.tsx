@@ -4,7 +4,7 @@ import React from 'react'
 const LoginMobScreen = () => {
     return (
         <View>
-            <Text>LoginMobScreen</Text>
+            <Text>LoginMobScreen lets go</Text>
         </View>
     )
 }

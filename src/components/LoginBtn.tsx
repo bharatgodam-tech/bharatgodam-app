@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, StyleSheet, Dimensions, Image, Text, TextStyle, Touchable, TouchableOpacity } from 'react-native';
 import Arrow from '../assets/Arrow';
-import { NavigationProp } from '@react-navigation/native';
+import { NavigationProp, useNavigation } from '@react-navigation/native';
 
 const { width, height } = Dimensions.get('window');
 
@@ -9,13 +9,14 @@ interface CustomComponentProps {
     top: number;
     imageUrl: any;
     text: string;
-    navigation: NavigationProp<any>;
+    navigate: string;
 }
 
-const LoginBtn: React.FC<CustomComponentProps> = ({ top, imageUrl, text, navigation }) => {
+const LoginBtn: React.FC<CustomComponentProps> = ({ top, imageUrl, text, navigate }) => {
+    const navigation = useNavigation<NavigationProp<Record<string, object>>>();
 
     return (
-        <TouchableOpacity style={[styles.container, { top, }]} onPress={() => { }}>
+        <TouchableOpacity style={[styles.container, { top, }]} onPress={() => { navigation.navigate({ name: navigate, params: {} }) }}>
             <View style={[styles.box]}>
                 <Image source={imageUrl} style={styles.image} />
                 <Text style={styles.text}>{text}</Text>
