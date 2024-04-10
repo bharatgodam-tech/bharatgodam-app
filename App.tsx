@@ -21,7 +21,7 @@ const Stack = createStackNavigator<RootStackParamList>();
 const App: React.FC = () => {
   return (
     <NavigationContainer>
-      <Stack.Navigator initialRouteName="LoginAs">
+      <Stack.Navigator initialRouteName="LoginAs" screenOptions={{ headerShown: false }}>
         <Stack.Screen name="LoginAs" component={LoginMain} />
         <Stack.Screen name="LoginMob" component={LoginMobScreen} />
         <Stack.Screen name="LoginOTP" component={LoginOTPScreen} />
