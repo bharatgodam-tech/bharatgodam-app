@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, Text, TextStyle, TouchableOpacity } from 'react-native';
-import LoginBtn from '../../components/LoginBtn';
+import LoginBtn from '../../components/Modal';
 
 const LoginMain: React.FC = () => {
 

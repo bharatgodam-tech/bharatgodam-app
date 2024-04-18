@@ -2,20 +2,17 @@ import React, { useState } from 'react';
 import { View, StyleSheet, Dimensions, Image, Text, TextStyle, Touchable, TouchableOpacity, Modal, TouchableHighlight } from 'react-native';
 import Arrow from '../assets/Arrow';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
-import CustomButton from './Button';
+import CustomButton from './CustomButton';
 import Or from '../assets/Or';
 
 const { width, height } = Dimensions.get('window');
 
 interface CustomComponentProps {
-    top: number;
-    imageUrl: any;
-    text: string;
-    onPress?: () => void;
+    visibility: boolean;
 }
 
-const LoginBtn: React.FC<CustomComponentProps> = ({ top, imageUrl, text, onPress }) => {
-    const [isVisible, setIsVisible] = useState(false);
+const LoginBtn: React.FC<CustomComponentProps> = ({ visibility }) => {
+    const [isVisible, setIsVisible] = useState(visibility);
 
     const handleLogin = (method: string) => {
         console.log(`Logging in with ${method}`);
@@ -32,13 +29,13 @@ const LoginBtn: React.FC<CustomComponentProps> = ({ top, imageUrl, text, onPress
 
     return (
         <>
-            <TouchableOpacity style={[styles.container, { top, }]} onPress={openModal}>
+            {/* <TouchableOpacity style={[styles.container, { top, }]} onPress={openModal}>
                 <View style={[styles.box]}>
                     <Image source={imageUrl} style={styles.image} />
                     <Text style={styles.text}>{text}</Text>
                 </View>
                 <Arrow />
-            </TouchableOpacity>
+            </TouchableOpacity> */}
 
             {/* login as pop up model */}
 
@@ -52,9 +49,11 @@ const LoginBtn: React.FC<CustomComponentProps> = ({ top, imageUrl, text, onPress
                 </TouchableOpacity>
                 <View style={[styles.modalContainer]}>
                     <Text style={styles.textmodal}>Choose a log in method</Text>
-                    <CustomButton text='Log in with phone number' bgcolor='#999999' txtcolor='#FFFFFF' onPress={() => { navigation.navigate({ name: "LoginMob", params: {} }), setIsVisible(false) }}></CustomButton>
-                    <Or />
-                    <CustomButton text='Log in with email' bgcolor='white' txtcolor='#2B2B2B' onPress={() => { navigation.navigate({ name: "Login", params: {} }), setIsVisible(false) }}></CustomButton>
+                    <View>
+                        <CustomButton text='Log in with phone number' bgcolor='#999999' txtcolor='#FFFFFF' onPress={() => { navigation.navigate({ name: "LoginMob", params: {} }), setIsVisible(false) }}></CustomButton>
+                        <Or />
+                        <CustomButton text='Log in with email' bgcolor='white' txtcolor='#2B2B2B' onPress={() => { navigation.navigate({ name: "Login", params: {} }), setIsVisible(false) }}></CustomButton>
+                    </View>
                 </View>
 
             </Modal>

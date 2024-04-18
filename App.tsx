@@ -7,6 +7,7 @@ import LoginMain from './src/screens/login_signup/LoginMain';
 import LoginMobScreen from './src/screens/login_signup/LoginMobScreen';
 import LoginOTPScreen from './src/screens/login_signup/LoginOTPScreen';
 import LoginScreen from './src/screens/login_signup/LoginScreen';
+import WelcomeBGScreen from './src/screens/login_signup/WelcomeBGScreen';
 
 // Define the type for navigation props
 type RootStackParamList = {
@@ -22,7 +23,7 @@ const App: React.FC = () => {
   return (
     <NavigationContainer>
       <Stack.Navigator initialRouteName="LoginAs" screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="LoginAs" component={LoginMain} />
+        <Stack.Screen name="LoginAs" component={WelcomeBGScreen} />
         <Stack.Screen name="LoginMob" component={LoginMobScreen} />
         <Stack.Screen name="LoginOTP" component={LoginOTPScreen} />
         <Stack.Screen name="Login" component={LoginScreen} />

@@ -4,15 +4,18 @@ import React from 'react'
 const { width, height } = Dimensions.get('window');
 
 interface CustomButtonProps {
-    text: string;
+    text?: string;
     onPress?: () => void;
-    bgcolor: string
-    txtcolor: string
+    bgcolor?: string
+    borderColor?: string
+    txtcolor?: string
+    marginT?: number
+    marginB?: number
 }
 
-const CustomButton: React.FC<CustomButtonProps> = ({ text, onPress, bgcolor, txtcolor }) => {
+const CustomButton: React.FC<CustomButtonProps> = ({ text, onPress, bgcolor, txtcolor, marginT, marginB, borderColor }) => {
     return (
-        <TouchableOpacity style={[styles.container, { backgroundColor: bgcolor }]} onPress={onPress}>
+        <TouchableOpacity style={[styles.container, { backgroundColor: bgcolor, marginTop: marginT, marginBottom: marginB, borderColor: borderColor }]} onPress={onPress}>
             <Text style={[styles.text, { color: txtcolor }]}>{text}</Text>
         </TouchableOpacity>
     )
@@ -22,19 +25,17 @@ export default CustomButton;
 
 const styles = StyleSheet.create({
     container: {
-        width: width * 0.9,
-        height: height * 0.08,
+        height: height * 0.06,
         flexDirection: 'row',
         justifyContent: 'center',
         alignItems: 'center',
         borderRadius: 8,
         borderWidth: 1,
-        borderColor: '#909090',
-        opacity: 1,
+        // opacity: 1,
     },
     text: {
         fontFamily: 'Poppins',
-        fontSize: 16,
+        fontSize: height * 0.02,
         fontWeight: 'bold',
         lineHeight: 19.2,
         textAlign: 'center',
