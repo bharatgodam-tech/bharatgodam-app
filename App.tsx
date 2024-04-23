@@ -8,6 +8,7 @@ import LoginMobScreen from './src/screens/login_signup/LoginMobScreen';
 import LoginOTPScreen from './src/screens/login_signup/LoginOTPScreen';
 import LoginScreen from './src/screens/login_signup/LoginScreen';
 import WelcomeBGScreen from './src/screens/login_signup/WelcomeBGScreen';
+import SignUpMob from './src/screens/login_signup/SignUpMob';
 
 // Define the type for navigation props
 type RootStackParamList = {
@@ -15,6 +16,7 @@ type RootStackParamList = {
   LoginMob: undefined;
   LoginOTP: undefined;
   Login: undefined;
+  SignupMob: undefined;
 };
 
 const Stack = createStackNavigator<RootStackParamList>();
@@ -27,6 +29,7 @@ const App: React.FC = () => {
         <Stack.Screen name="LoginMob" component={LoginMobScreen} />
         <Stack.Screen name="LoginOTP" component={LoginOTPScreen} />
         <Stack.Screen name="Login" component={LoginScreen} />
+        <Stack.Screen name="SignupMob" component={SignUpMob} />
       </Stack.Navigator>
     </NavigationContainer>
   );

@@ -25,6 +25,7 @@ export default CustomButton;
 
 const styles = StyleSheet.create({
     container: {
+        width: width * 0.9111111111111111,
         height: height * 0.06,
         flexDirection: 'row',
         justifyContent: 'center',
