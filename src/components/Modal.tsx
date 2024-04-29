@@ -50,9 +50,9 @@ const LoginBtn: React.FC<CustomComponentProps> = ({ visibility }) => {
                 <View style={[styles.modalContainer]}>
                     <Text style={styles.textmodal}>Choose a log in method</Text>
                     <View>
-                        <CustomButton text='Log in with phone number' bgcolor='#999999' txtcolor='#FFFFFF' onPress={() => { navigation.navigate({ name: "LoginMob", params: {} }), setIsVisible(false) }}></CustomButton>
+                        <CustomButton text='Sign up with phone number' bgcolor='#999999' txtcolor='#FFFFFF' onPress={() => { navigation.navigate({ name: "Login", params: {} }),  setIsVisible(false) }}></CustomButton>
                         <Or />
-                        <CustomButton text='Log in with email' bgcolor='white' txtcolor='#2B2B2B' onPress={() => { navigation.navigate({ name: "Login", params: {} }), setIsVisible(false) }}></CustomButton>
+                        <CustomButton text='Sign up with email' bgcolor='white' txtcolor='#2B2B2B' onPress={() => { navigation.navigate({ name: "Login", params: {} }), setIsVisible(false) }}></CustomButton>
                     </View>
                 </View>
 

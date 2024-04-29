@@ -1,12 +1,75 @@
-import { View, Text } from 'react-native'
-import React from 'react'
+import { View, Text,StyleSheet, TouchableOpacity } from 'react-native'
+import React, { useState } from 'react'
+import {
+    CodeField,
+    Cursor,
+    useBlurOnFulfill,
+    useClearByFocusCell,
+} from 'react-native-confirmation-code-field'
+import { NavigationProp, useNavigation } from '@react-navigation/native'
+import HeaderComponent from '../../components/Header'
 
-const LoginOTPScreen = () => {
-    return (
-        <View>
-            <Text>LoginOTPScreen</Text>
-        </View>
-    )
+const CELL_COUNT = 4
+const Otp = () => {
+    const navigation = useNavigation<NavigationProp<Record<string, object>>>();
+    const [code,setCode] = useState('')
+    const ref = useBlurOnFulfill({value:code,cellCount:CELL_COUNT})
+    const [props,getCellOnLayoutHandler] = useClearByFocusCell({
+        value:code,
+        setValue:setCode
+    })
+  return (
+    <View style={{flex:1,backgroundColor:"#fff"}}>
+        <HeaderComponent title = 'Verify OTP'/>
+        <View style={{padding:10,backgroundColor:"white",flex:1}}>
+      <Text style={{fontSize:18,fontWeight:"300"}}>Enter the 4 digit code sent in sms</Text>
+      
+      <CodeField
+        ref={ref}
+        {...props}
+        value={code}
+        onChangeText={setCode}
+        cellCount={CELL_COUNT}
+        rootStyle={styles.codeFieldRoot}
+        keyboardType="number-pad"
+        textContentType="oneTimeCode"        
+        renderCell={({index, symbol, isFocused}) => (
+          <Text
+            key={index}
+            style={[styles.cell, isFocused && styles.focusCell]}
+            onLayout={getCellOnLayoutHandler(index)}>
+            {symbol || (isFocused ? <Cursor/> : null)}
+          </Text>
+        )}
+      />
+      <Text style={{fontSize:18,fontWeight:"300",marginTop:"5%"}}>You didn't recieve the code? Resend</Text>
+      <View style={{padding:10}}>
+        <TouchableOpacity onPress={() => {
+                            navigation.navigate('FinishCreatingAccount', {})
+                        }} style={{backgroundColor:"grey",paddingVertical:10,borderRadius:10,marginTop:"5%"}}>
+          <Text style={{color:"black",textAlign:"center",fontSize:18,fontWeight:"500"}}>Verify OTP</Text>
+        </TouchableOpacity>
+      </View>
+      </View> 
+    </View>
+  )
 }
+const styles = StyleSheet.create({
+    root: {flex: 1, padding: 20},
+    title: {textAlign: 'center', fontSize: 30},
+    codeFieldRoot: {marginTop: 20},
+    cell: {
+      width: 64,
+      height: 72,
+      lineHeight: 50,
+      fontSize: 24,
+      textAlign: 'center',
+      backgroundColor:"#CEDAE5",
+      borderRadius:10
+    },
+    focusCell: {
+      borderColor: '#000',
+    },
+  });
 
-export default LoginOTPScreen
+export default Otp
