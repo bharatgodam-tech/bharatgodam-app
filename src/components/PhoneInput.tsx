@@ -15,7 +15,7 @@ const PhoneInput: React.FC<PhoneInputProps> = ({ onPhoneNumberChange }) => {
     // Limit input to 10 digits
     if (formattedPhoneNumber.length <= 10) {
       setPhoneNumber(formattedPhoneNumber);
-    //   onPhoneNumberChange(formattedPhoneNumber); // Notify parent component of the phone number change
+      //   onPhoneNumberChange(formattedPhoneNumber); // Notify parent component of the phone number change
     }
   };
 
@@ -40,16 +40,15 @@ const PhoneInput: React.FC<PhoneInputProps> = ({ onPhoneNumberChange }) => {
 
 const styles = StyleSheet.create({
   container: {
-    paddingHorizontal: 16,
-    marginVertical:15
+    paddingHorizontal: 10,
+    marginVertical: 15
   },
   phoneContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius:12,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: 'gray',
-    paddingBottom: 8,
   },
   countryCode: {
     fontSize: 16,
@@ -59,7 +58,7 @@ const styles = StyleSheet.create({
     width: 1,
     height: '100%',
     backgroundColor: 'gray',
-    marginHorizontal:8 ,
+    marginHorizontal: 8,
   },
   input: {
     flex: 1,

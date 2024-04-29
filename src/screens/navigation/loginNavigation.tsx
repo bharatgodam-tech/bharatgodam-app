@@ -1,12 +1,12 @@
 import React from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
 import { TouchableOpacity } from 'react-native-gesture-handler';
- // Assuming you're using Ionicons for the back button
+// Assuming you're using Ionicons for the back button
 
 import LoginMain from '../login_signup/LoginMain';
 import LoginMobScreen from '../login_signup/LoginMobScreen';
 import LoginOTPScreen from '../login_signup/LoginOTPScreen';
-import LoginScreen from '../login_signup/LoginScreen';
+import LoginScreen from '../login_signup/LoginEmailScreen';
 import SignUpMob from '../login_signup/SignUpMob';
 import Register from '../login_signup/Finish_creating_account';
 
@@ -32,9 +32,9 @@ const LoginNavigation: React.FC = () => {
           headerTitle: "Create Account",
           headerTitleAlign: "center",
           headerLeft: () => (
-            <TouchableOpacity onPress={()=>{
+            <TouchableOpacity onPress={() => {
               console.log("go back");
-              
+
             }}>
               {/* <Ionicons name="arrow-back" size={24} color="black" /> */}
             </TouchableOpacity>

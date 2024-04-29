@@ -5,6 +5,10 @@ import { NavigationProp, useNavigation } from '@react-navigation/native'
 import HeaderComponent from '../../components/Header'
 import PhoneInput from '../../components/PhoneInput'
 import Ionicons from 'react-native-vector-icons/Ionicons'
+import CustomButton from '../../components/CustomButton'
+import Email from '../../assets/Email'
+import Google from '../../assets/Google'
+import IEmail from '../../assets/Email'
 
 
 
@@ -22,20 +26,16 @@ const Home = () => {
                 <View style={styles.container}>
                     <HeaderComponent title='Create An Account' />
                     <PhoneInput />
-                    <View style={{ padding: 8 }}>
-                        <Text style={{ fontSize: 18, color: "black", fontWeight: '400' }}>OTP will be sent to confirm your Mobile Number.</Text>
+                    <View style={{ padding: 8, paddingHorizontal: 15 }}>
+                        <Text style={{ fontSize: 14, lineHeight: 21, color: "black", fontWeight: '400' }}>OTP will be send to confirm your mobile number</Text>
                     </View>
                     <View style={{ padding: 10 }}>
-                        <TouchableOpacity onPress={() => {
-                            navigation.navigate('LoginOTP', {})
-                        }} style={{ backgroundColor: "#0C447D", paddingVertical: 10, borderRadius: 10 }}>
-                            <Text style={{ color: "white", textAlign: "center", fontSize: 22, fontWeight: "bold" }}>Continue</Text>
-                        </TouchableOpacity>
+                        <CustomButton role='iButton' text='Continue' bgcolor='#0C447D' txtcolor='#FFFFFF' borderColor='#0C447D' onPress={() => navigation.navigate('LoginOTP', {})} />
                     </View>
                     <View style={{ flexDirection: 'row', justifyContent: 'flex-start', marginTop: 5, marginLeft: 7 }}>
-                        <Text style={{ fontSize: 16, color: 'gray' }}>Already have an account? </Text>
+                        <Text style={{ fontSize: 14, color: '#1C1C1C' }}>Already have an account? </Text>
                         <TouchableOpacity onPress={() => { }}>
-                            <Text style={{ fontSize: 16, color: '#0C447D', textDecorationLine: 'underline' }}>Login</Text>
+                            <Text style={{ fontSize: 14, color: '#0C447D', textDecorationLine: 'underline' }}>Login</Text>
                         </TouchableOpacity>
                     </View>
 
@@ -71,44 +71,15 @@ const Home = () => {
                             flexDirection: 'column',
                             alignItems: 'center',
                             gap: 20,
-                            // marginTop: '1%',
+                            marginTop: '9%',
                             justifyContent: "center"
                         }}
                     >
-                        <TouchableOpacity
-                            onPress={() => { }}
-                            style={{
-                                flexDirection: 'row',
-                                alignItems: 'center',
-                                gap: 10,
-                                width: "90%",
-                                height: "18%",
-                                borderRadius: 10,
-                                justifyContent: "center",
-                                borderWidth: 2,
-                                borderColor: "blue"
-                            }}
-                        >
-                            <Ionicons name='mail' size={25} color={"black"} />
-                            <Text style={{ fontSize: 18 }}> Email</Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity
-                            onPress={() => { }}
-                            style={{
-                                flexDirection: 'row',
-                                alignItems: 'center',
-                                gap: 10,
-                                width: "90%",
-                                height: "18%",
-                                borderRadius: 10,
-                                justifyContent: "center",
-                                borderWidth: 2,
-                                borderColor: "blue"
-                            }}
-                        >
-                            <Ionicons name='logo-google' size={25} color={"black"} />
-                            <Text style={{ fontSize: 18 }}> Google</Text>
-                        </TouchableOpacity>
+
+                        <CustomButton role='iButton' text='   Email' borderColor='#0A3664' txtcolor='#1C1C1C' onPress={() => navigation.navigate('SignupEmail', {})} component={() => <IEmail />} />
+                        <CustomButton role='iButton' text='   Google' borderColor='#0A3664' txtcolor='#1C1C1C' component={() =>
+                            <Google />
+                        } />
                     </View>
                 </View>
 

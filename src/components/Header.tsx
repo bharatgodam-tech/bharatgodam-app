@@ -9,13 +9,13 @@ interface HeaderComponentProps {
 }
 
 const HeaderComponent: React.FC<HeaderComponentProps> = ({ title, onPressBack }) => {
-    const navigation = useNavigation<NavigationProp<Record<string, object>>>(); 
+  const navigation = useNavigation<NavigationProp<Record<string, object>>>();
   return (
     <View style={styles.container}>
-      <TouchableOpacity style={styles.backButton} onPress={()=>{
+      <TouchableOpacity style={styles.backButton} onPress={() => {
         navigation.goBack();
       }}>
-       <Back/>
+        <Back />
       </TouchableOpacity>
       <Text style={styles.title}>{title}</Text>
       {/* Add any additional header content here */}
@@ -26,7 +26,7 @@ const HeaderComponent: React.FC<HeaderComponentProps> = ({ title, onPressBack })
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
-    marginVertical:15,
+    marginVertical: 15,
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 12,
@@ -41,7 +41,10 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 20,
+    color: '#1C1C1C',
     fontWeight: 'bold',
+    lineHeight: 24,
+    letterSpacing: -1
   },
 });
 
