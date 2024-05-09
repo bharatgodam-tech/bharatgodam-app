@@ -20,6 +20,7 @@ import VerifyMob from './src/screens/login_signup/VerifyMob';
 import ResetOtp from './src/screens/login_signup/ResetOtp';
 import ResetPassword from './src/screens/login_signup/ResetPassword';
 import ResetAndLogin from './src/screens/login_signup/ResetAndLogin';
+import SearchResult from './src/screens/warehouse/SearchResult';
 
 // Define the type for navigation props
 type RootStackParamList = {
@@ -33,6 +34,7 @@ type RootStackParamList = {
   FinishCreatingAccountEmail: undefined;
   SelectRole: undefined;
   Home: undefined;
+  SearchResult: undefined;
   VerifyEmail: undefined;
   VerifyMob: undefined;
   ResetPassword: undefined;
@@ -56,6 +58,7 @@ const App: React.FC = () => {
         <Stack.Screen name="SignupMob" component={SignUpMob} />
         <Stack.Screen name="SignupEmail" component={SignUpEmail} />
         <Stack.Screen name="Home" component={Home} />
+        <Stack.Screen name="SearchResult" component={SearchResult} />
         <Stack.Screen name="VerifyEmail" component={VerifyEmail} />
         <Stack.Screen name="VerifyMob" component={VerifyMob} />
         <Stack.Screen name="ResetPassword" component={ResetPassword} />
