@@ -126,7 +126,7 @@ const WelcomeBGScreen: React.FC = () => {
                         <TouchableOpacity onPress={() => setIsVisible(false)} style={styles.DissmissBotton}>
                             <Dissmiss />
                         </TouchableOpacity>
-                        <Text style={styles.textmodal}>Choose a sign up method</Text>
+                        <Text style={styles.textmodal}>Choose a {role} method</Text>
                         <View style={styles.modelBox}>
                             <CustomButton role='phone' text={role} bgcolor='#0C447D' borderColor='#0C447D' txtcolor='#FFFFFF' onPress={() => {
                                 if (role == 'Sign up') {

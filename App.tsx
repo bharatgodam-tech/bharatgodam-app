@@ -21,6 +21,8 @@ import ResetOtp from './src/screens/login_signup/ResetOtp';
 import ResetPassword from './src/screens/login_signup/ResetPassword';
 import ResetAndLogin from './src/screens/login_signup/ResetAndLogin';
 import SearchResult from './src/screens/warehouse/SearchResult';
+import WarehouseDetails from './src/screens/warehouse/WarehouseDetails';
+import Filter from './src/screens/warehouse/Filter';
 
 // Define the type for navigation props
 type RootStackParamList = {
@@ -35,6 +37,8 @@ type RootStackParamList = {
   SelectRole: undefined;
   Home: undefined;
   SearchResult: undefined;
+  WarehouseDetails: undefined;
+  Filter: undefined;
   VerifyEmail: undefined;
   VerifyMob: undefined;
   ResetPassword: undefined;
@@ -59,6 +63,8 @@ const App: React.FC = () => {
         <Stack.Screen name="SignupEmail" component={SignUpEmail} />
         <Stack.Screen name="Home" component={Home} />
         <Stack.Screen name="SearchResult" component={SearchResult} />
+        <Stack.Screen name="WarehouseDetails" component={WarehouseDetails} />
+        <Stack.Screen name="Filter" component={Filter} />
         <Stack.Screen name="VerifyEmail" component={VerifyEmail} />
         <Stack.Screen name="VerifyMob" component={VerifyMob} />
         <Stack.Screen name="ResetPassword" component={ResetPassword} />
