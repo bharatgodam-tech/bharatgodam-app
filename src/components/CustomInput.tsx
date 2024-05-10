@@ -52,16 +52,18 @@ const CustomInput: React.FC<PhoneInputProps> = ({ onPhoneNumberChange, component
 
 const styles = StyleSheet.create({
     container: {
-        height: '100%',
+        height: 55,
         flexDirection: 'row',
-        alignItems: 'center',
-        borderRadius: 7,
-        borderWidth: 1,
-        borderColor: 'gray',
+        // alignItems: 'center',
+        // borderRadius: 7,
+        // borderWidth: 1,
+        // borderColor: 'gray',
+        paddingHorizontal: 10,
+        // marginVertical: 15
     },
     phoneContainer: {
-        width: '85%',
-        height: '100%',
+        // width: '85%',
+        // height: '100%',
         flexDirection: 'column',
         // alignItems: 'center',
         marginLeft: 11.5,

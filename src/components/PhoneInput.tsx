@@ -40,8 +40,8 @@ const PhoneInput: React.FC<PhoneInputProps> = ({ onPhoneNumberChange }) => {
 
 const styles = StyleSheet.create({
   container: {
-    paddingHorizontal: 10,
-    marginVertical: 15
+    // paddingHorizontal: 10,
+    // marginVertical: 15
   },
   phoneContainer: {
     flexDirection: 'row',

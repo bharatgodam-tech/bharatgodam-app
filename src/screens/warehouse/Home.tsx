@@ -100,7 +100,7 @@ const Home = () => {
                 <View style={styles.content}>
                     <View style={styles.SearchContainer}>
                         <Text style={{ fontWeight: '400', fontSize: 14, lineHeight: 21, fontFamily: 'Noto Serif' }}>Look for the available warehouses in 30 km radius</Text>
-                        <View style={{ width: '100%', borderRadius: 8, height: '7%', justifyContent: 'center', padding: -10 }}><CustomInput PlaceHolder='Location' /></View>
+                        <View style={{ width: '100%', borderWidth: 0.5, borderRadius: 8, height: '7%', justifyContent: 'center', padding: -10 }}><CustomInput PlaceHolder='Location' /></View>
                         <View style={{ width: '100%', height: '7%', justifyContent: 'space-between', flexDirection: 'row' }}>
                             <TouchableOpacity onPress={handlePressedStartDate} style={{ width: '48%', borderWidth: 0.5, height: '100%', borderRadius: 8, justifyContent: 'center' }}><Text>{startDate == null ? 'Start Date' : startDate.dateString}</Text></TouchableOpacity>
                             <TouchableOpacity onPress={handlePressedEndDate} style={{ width: '48%', borderWidth: 0.5, height: '100%', borderRadius: 8, justifyContent: 'center' }}><Text>{endDate == null ? 'End date' : endDate.dateString}</Text></TouchableOpacity>
@@ -135,7 +135,7 @@ const Home = () => {
                             ))}
                         </ScrollView> : <></>}
                         <View style={{ width: '100%', height: '7%', justifyContent: 'space-between', flexDirection: 'row' }}>
-                            <View style={{ width: '60%', height: '100%', borderRadius: 8, justifyContent: 'center' }}><CustomInput PlaceHolder='Weight' /></View>
+                            <View style={{ width: '60%', height: '100%', borderWidth: 0.5, borderRadius: 8, justifyContent: 'center' }}><CustomInput PlaceHolder='Weight' /></View>
                             <TouchableOpacity style={{ width: '35%', borderWidth: 0.5, height: '100%', borderRadius: 8, justifyContent: 'center' }} onPress={() => setIsClickedUnit(!isClickedUnit)}><Text>{SelectedUnit == '' ? 'Unit' : SelectedUnit}</Text></TouchableOpacity>
                         </View>
                         {isClickedUnit ? <ScrollView showsVerticalScrollIndicator={false} style={styles.UnitScrollView}>
@@ -152,7 +152,7 @@ const Home = () => {
                             ))}
                         </ScrollView> : <></>}
                         <View style={{ width: '100%', height: '7%', justifyContent: 'space-between', flexDirection: 'row' }}>
-                            <View style={{ width: '60%', height: '100%', borderRadius: 8, justifyContent: 'center' }}><CustomInput PlaceHolder='No. of bags' /></View>
+                            <View style={{ width: '60%', height: '100%', borderWidth: 0.5, borderRadius: 8, justifyContent: 'center' }}><CustomInput PlaceHolder='No. of bags' /></View>
                             <TouchableOpacity style={{ width: '35%', borderWidth: 0.5, height: '100%', borderRadius: 8, justifyContent: 'center' }} onPress={() => setIsClickedBagsize(!isClickedBagsize)}><Text>{SelectedBagsize == '' ? 'Bag size' : SelectedBagsize}</Text></TouchableOpacity>
                         </View>
                         {isClickedBagsize ? <ScrollView showsVerticalScrollIndicator={false} style={styles.BagSizeScrollView}>
