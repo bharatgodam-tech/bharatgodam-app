@@ -1,5 +1,7 @@
 import * as React from "react"
+import { Dimensions } from "react-native";
 import Svg, { Path } from "react-native-svg"
+const { width, height } = Dimensions.get('window');
 
 function Arrow(props) {
     return (
