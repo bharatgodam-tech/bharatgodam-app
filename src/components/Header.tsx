@@ -4,11 +4,12 @@ import Back from '../assets/Back';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
 
 interface HeaderComponentProps {
+  component?: React.FC;
   title: string;
   onPressBack?: () => void;
 }
 
-const HeaderComponent: React.FC<HeaderComponentProps> = ({ title, onPressBack }) => {
+const HeaderComponent: React.FC<HeaderComponentProps> = ({ title, onPressBack, component: Component }) => {
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
   return (
     <View style={styles.container}>
@@ -18,6 +19,7 @@ const HeaderComponent: React.FC<HeaderComponentProps> = ({ title, onPressBack })
         <Back />
       </TouchableOpacity>
       <Text style={styles.title}>{title}</Text>
+      {Component && <Component />}
       {/* Add any additional header content here */}
     </View>
   );

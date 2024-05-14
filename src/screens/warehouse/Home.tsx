@@ -7,6 +7,8 @@ import EmailInput from '../../components/EmailInput'
 import CustomInput from '../../components/CustomInput'
 import CustomImageCarousal from '../../components/CustomImageCarousalLandscape'
 import { NavigationProp, useNavigation } from '@react-navigation/native'
+import textStyles from '../../components/textStyles'
+import Search from '../../assets/Search'
 
 interface DateObject {
     dateString: string;
@@ -99,8 +101,12 @@ const Home = () => {
             <ScrollView scrollEnabled={!isClickedCommodity}>
                 <View style={styles.content}>
                     <View style={styles.SearchContainer}>
-                        <Text style={{ fontWeight: '400', fontSize: 14, lineHeight: 21, fontFamily: 'Noto Serif' }}>Look for the available warehouses in 30 km radius</Text>
-                        <View style={{ width: '100%', borderWidth: 0.5, borderRadius: 8, height: '7%', justifyContent: 'center', padding: -10 }}><CustomInput PlaceHolder='Location' /></View>
+                        <Text style={textStyles.bodyB3}>Look for the available warehouses in 30 km radius</Text>
+                        <View style={{ width: '100%', borderWidth: 0.5, borderRadius: 8, height: '7%', justifyContent: 'center', padding: -10 }}><CustomInput PlaceHolder='Location' component={() =>
+                            <View style={{ justifyContent: 'center', marginLeft: 15 }}>
+                                <Search color={'#545554'} props={undefined} />
+                            </View>
+                        } /></View>
                         <View style={{ width: '100%', height: '7%', justifyContent: 'space-between', flexDirection: 'row' }}>
                             <TouchableOpacity onPress={handlePressedStartDate} style={{ width: '48%', borderWidth: 0.5, height: '100%', borderRadius: 8, justifyContent: 'center' }}><Text>{startDate == null ? 'Start Date' : startDate.dateString}</Text></TouchableOpacity>
                             <TouchableOpacity onPress={handlePressedEndDate} style={{ width: '48%', borderWidth: 0.5, height: '100%', borderRadius: 8, justifyContent: 'center' }}><Text>{endDate == null ? 'End date' : endDate.dateString}</Text></TouchableOpacity>

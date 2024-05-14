@@ -2,19 +2,21 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native'
 import React from 'react'
 import { TouchableOpacity } from 'react-native-gesture-handler'
 import { NavigationProp, useNavigation } from '@react-navigation/native'
+import textStyles from '../../components/textStyles'
+import Location from '../../assets/Location'
 
 
 const SearchResult = () => {
     const data = [
-        { warehouseName: 'Janko warehouse', warehouseLocation: 'Araria, Bihar', availableCapacity: '788.00 MT', price: '₹0.3', bagSize: '/25 kg bag/day', transportCharge: '+₹5/km transport charge' },
-        { warehouseName: 'Janko warehouse', warehouseLocation: 'Araria, Bihar', availableCapacity: '788.00 MT', price: '₹0.3', bagSize: '/25 kg bag/day', transportCharge: '+₹5/km transport charge' },
-        { warehouseName: 'Janko warehouse', warehouseLocation: 'Araria, Bihar', availableCapacity: '788.00 MT', price: '₹0.3', bagSize: '/25 kg bag/day', transportCharge: '+₹5/km transport charge' },
+        { warehouseName: 'Janko warehouse', warehouseLocation: 'Araria, Bihar', availableCapacity: '788.00 MT', totalCapacity: '988.00 MT', price: '₹0.3', bagSize: '/25 kg bag/day', transportCharge: '+₹5/km transport charge' },
+        { warehouseName: 'Janko warehouse', warehouseLocation: 'Araria, Bihar', availableCapacity: '788.00 MT', totalCapacity: '988.00 MT', price: '₹0.3', bagSize: '/25 kg bag/day', transportCharge: '+₹5/km transport charge' },
+        { warehouseName: 'Janko warehouse', warehouseLocation: 'Araria, Bihar', availableCapacity: '788.00 MT', totalCapacity: '988.00 MT', price: '₹0.3', bagSize: '/25 kg bag/day', transportCharge: '+₹5/km transport charge' },
     ]
 
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
 
     return (
-        <View>
+        <View style={styles.container}>
             <View>
                 <View style={{ borderWidth: 1, width: '90%', marginHorizontal: '5%' }}>
                     <Text>Maharashtra, Mumbai</Text>
@@ -33,19 +35,21 @@ const SearchResult = () => {
                 </TouchableOpacity>
             </View>
             <View style={{ justifyContent: 'center', alignItems: 'center' }}>
-                <Text style={{ textAlign: 'center', width: 222, justifyContent: 'center', alignItems: 'center' }}>Showing warehouses in Maharashtra</Text>
+                <Text style={[textStyles.headingH6, { color: 'black' }]}>Showing warehouses in Maharashtra</Text>
             </View>
-            <View style={{ margin: 16 }}>
+            <View style={{ padding: 16, height: '90%' }}>
                 <ScrollView>
                     {data.map((item, index) => (
                         <View key={index} style={{ width: 328, height: 332, borderRadius: 8, backgroundColor: '#FFFFFF', marginBottom: 16 }}>
                             <View style={{ width: 328, height: 172, backgroundColor: 'brown', borderTopLeftRadius: 8, borderTopRightRadius: 8 }}></View>
-                            <TouchableOpacity onPress={() => navigation.navigate('WarehouseDetails', {})} style={{ width: 328, height: 160, borderBottomLeftRadius: 8, borderBottomRightRadius: 8 }}>
-                                <View style={{ position: 'absolute', top: 10 }}><Text>{item.warehouseName}</Text></View>
-                                <View style={{ position: 'absolute', top: 30 }}><Text>{item.warehouseLocation}</Text></View>
-                                <View style={{ position: 'absolute', top: 50 }}><Text>{item.availableCapacity}</Text></View>
-                                <View style={{ position: 'absolute', top: 70, right: 0, flexDirection: 'row' }}><Text>{item.price}</Text><Text>{item.bagSize}</Text></View>
-                                <View style={{ position: 'absolute', top: 90, right: 0 }}><Text>{item.transportCharge}</Text></View>
+                            <TouchableOpacity onPress={() => navigation.navigate('WarehouseDetails', { WarehouseName: item.warehouseName, warehouseLocation: item.warehouseLocation, availableCapacity: item.availableCapacity, totalCapacity: item.totalCapacity })} style={{ width: 328, height: 160, borderBottomLeftRadius: 8, borderBottomRightRadius: 8, paddingHorizontal: 8, paddingVertical: 12, flexDirection: 'column', justifyContent: 'space-evenly' }}>
+                                <View ><Text style={[textStyles.headingH6_5, { color: 'black' }]}>{item.warehouseName}</Text></View>
+                                <View style={{ flexDirection: 'row', alignItems: 'center' }} ><View style={{ padding: 5 }}><Location /></View><Text style={[textStyles.bodyB3, { width: 58, color: 'black' }]}>{item.warehouseLocation}</Text></View>
+                                <View ><Text style={textStyles.bodyB4}>{item.availableCapacity} Available capacity</Text></View>
+                                <View style={{ alignItems: 'flex-end' }}>
+                                    <View style={{ flexDirection: 'row', marginBottom: 4 }} ><Text style={[textStyles.headingH7, { color: 'black' }]}>{item.price}</Text><Text style={[textStyles.bodyB4, { color: 'black' }]}>{item.bagSize}</Text></View>
+                                    <View ><Text style={textStyles.bodyB4}>{item.transportCharge}</Text></View>
+                                </View>
                             </TouchableOpacity>
                         </View>
                     ))
@@ -59,4 +63,9 @@ const SearchResult = () => {
 
 export default SearchResult
 
-const styles = StyleSheet.create({})
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        backgroundColor: '#F7F7F7'
+    },
+})
