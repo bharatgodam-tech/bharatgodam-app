@@ -6,14 +6,47 @@ import { SafeAreaProvider } from 'react-native-safe-area-context'; // Import Saf
 import LoginMain from './src/screens/login_signup/LoginMain';
 import LoginMobScreen from './src/screens/login_signup/LoginMobScreen';
 import LoginOTPScreen from './src/screens/login_signup/LoginOTPScreen';
-import LoginScreen from './src/screens/login_signup/LoginScreen';
+import LoginScreen from './src/screens/login_signup/LoginEmailScreen';
+import WelcomeBGScreen from './src/screens/login_signup/WelcomeBGScreen';
+import SignUpMob from './src/screens/login_signup/SignUpMob';
+import { TouchableOpacity } from 'react-native-gesture-handler';
+import Register from './src/screens/login_signup/Finish_creating_account';
+import ChooseRoleScreen from './src/screens/login_signup/Select_role';
+import SignUpEmail from './src/screens/login_signup/SignUpEmail';
+import Home from './src/screens/warehouse/Home';
+import VerifyEmail from './src/screens/login_signup/VerifyEmail';
+import FinishWithEmail from './src/screens/login_signup/FinishCreatingAccountEmail';
+import VerifyMob from './src/screens/login_signup/VerifyMob';
+import ResetOtp from './src/screens/login_signup/ResetOtp';
+import ResetPassword from './src/screens/login_signup/ResetPassword';
+import ResetAndLogin from './src/screens/login_signup/ResetAndLogin';
+import SearchResult from './src/screens/warehouse/SearchResult';
+import WarehouseDetails from './src/screens/warehouse/WarehouseDetails';
+import Filter from './src/screens/warehouse/Filter';
+import KycPersonalDetail from './src/components/KycPersonalDetail';
+import KycFarmer from './src/screens/warehouse/KycFarmer';
 
 // Define the type for navigation props
 type RootStackParamList = {
   LoginAs: undefined;
   LoginMob: undefined;
   LoginOTP: undefined;
-  Login: undefined;
+  LoginEmail: undefined;
+  SignupMob: undefined;
+  SignupEmail: undefined;
+  FinishCreatingAccountPhone: undefined;
+  FinishCreatingAccountEmail: undefined;
+  SelectRole: undefined;
+  Home: undefined;
+  SearchResult: undefined;
+  WarehouseDetails: undefined;
+  Filter: undefined;
+  VerifyEmail: undefined;
+  VerifyMob: undefined;
+  ResetPassword: undefined;
+  ResetOtp: undefined;
+  ResetAndLogin: undefined;
+  KycFarmer: undefined;
 };
 
 const Stack = createStackNavigator<RootStackParamList>();
@@ -21,11 +54,26 @@ const Stack = createStackNavigator<RootStackParamList>();
 const App: React.FC = () => {
   return (
     <NavigationContainer>
-      <Stack.Navigator initialRouteName="LoginAs">
-        <Stack.Screen name="LoginAs" component={LoginMain} />
+      <Stack.Navigator initialRouteName="LoginAs" screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="LoginAs" component={WelcomeBGScreen} />
         <Stack.Screen name="LoginMob" component={LoginMobScreen} />
         <Stack.Screen name="LoginOTP" component={LoginOTPScreen} />
-        <Stack.Screen name="Login" component={LoginScreen} />
+        <Stack.Screen name="LoginEmail" component={LoginScreen} />
+        <Stack.Screen name="FinishCreatingAccountPhone" component={Register} />
+        <Stack.Screen name="FinishCreatingAccountEmail" component={FinishWithEmail} />
+        <Stack.Screen name="SelectRole" component={ChooseRoleScreen} />
+        <Stack.Screen name="SignupMob" component={SignUpMob} />
+        <Stack.Screen name="SignupEmail" component={SignUpEmail} />
+        <Stack.Screen name="Home" component={Home} />
+        <Stack.Screen name="SearchResult" component={SearchResult} />
+        <Stack.Screen name="WarehouseDetails" component={WarehouseDetails} />
+        <Stack.Screen name="Filter" component={Filter} />
+        <Stack.Screen name="VerifyEmail" component={VerifyEmail} />
+        <Stack.Screen name="VerifyMob" component={VerifyMob} />
+        <Stack.Screen name="ResetPassword" component={ResetPassword} />
+        <Stack.Screen name="ResetOtp" component={ResetOtp} />
+        <Stack.Screen name="ResetAndLogin" component={ResetAndLogin} />
+        <Stack.Screen name="KycFarmer" component={KycFarmer} />
       </Stack.Navigator>
     </NavigationContainer>
   );
