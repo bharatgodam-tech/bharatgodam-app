@@ -17,6 +17,7 @@ import EmailInput from '../../components/EmailInput';
 import CustomInput from '../../components/CustomInput';
 import CustomImageCarousal from '../../components/CustomImageCarousalLandscape';
 import {NavigationProp, useNavigation} from '@react-navigation/native';
+import NavBar from '../../components/NavBar';
 
 interface DateObject {
   dateString: string;
@@ -379,11 +380,12 @@ const Home = () => {
           </View>
         </View>
       </ScrollView>
+      <NavBar variant="user" current="Home" navigation={navigation} />
       <Modal visible={menu} transparent={true}>
-        <HomeMenu exitCallBack={handleMenu} />
+        <HomeMenu variant="user" exitCallBack={handleMenu} navigation={navigation} />
       </Modal>
       <Modal visible={notification} transparent={true}>
-        <HomeNotification exitCallBack={handleNotification} />
+        <HomeNotification exitCallBack={handleNotification} Notification={[]} />
       </Modal>
     </View>
   );
@@ -392,92 +394,92 @@ const Home = () => {
 export default Home;
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        backgroundColor: '#ffffff',
-    },
-    content: {
-        margin: '4.5%',
-        flex: 1,
-        width: '91.5%',
-        height: height,
-        marginBottom: '30%',
-        // backgroundColor: 'blue',
-        justifyContent: 'space-between'
-    },
-    SearchContainer: {
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        width: '100%',
-        height: '110%',
-        // backgroundColor: 'purple'
-    },
-    ExploreContainer: {
-        width: '110%',
-        height: '42%',
-        // backgroundColor: 'purple'
-    },
-    calender: {
-        backgroundColor: 'white',
-        width: '100%',
-        zIndex: 1,
-        position: 'absolute',
-        top: '23%',
-        // left: '5%',
-        borderWidth: 0.5,
-        borderRadius: 8,
-        shadowColor: '#000',
-        shadowOffset: { width: 5, height: 2 },
-        shadowOpacity: 0.25,
-        shadowRadius: 3.84,
-        elevation: 5,
-    },
-    commodityScrollView: {
-        backgroundColor: 'white',
-        width: '100%',
-        zIndex: 1,
-        position: 'absolute',
-        top: '32%',
-        // left: '5%',
-        height: 443,
-        borderWidth: 0.5,
-        borderRadius: 8,
-        shadowColor: '#000',
-        shadowOffset: { width: 5, height: 2 },
-        shadowOpacity: 0.25,
-        shadowRadius: 3.84,
-        elevation: 5,
-    },
-    UnitScrollView: {
-        backgroundColor: 'white',
-        width: '35%',
-        zIndex: 1,
-        position: 'absolute',
-        top: '40%',
-        left: '65%',
-        height: 'auto',
-        borderWidth: 0.5,
-        borderRadius: 8,
-        shadowColor: '#000',
-        shadowOffset: { width: 5, height: 2 },
-        shadowOpacity: 0.25,
-        shadowRadius: 3.84,
-        elevation: 5,
-    },
-    BagSizeScrollView: {
-        backgroundColor: 'white',
-        width: '35%',
-        zIndex: 1,
-        position: 'absolute',
-        top: '49%',
-        left: '65%',
-        height: 'auto',
-        borderWidth: 0.5,
-        borderRadius: 8,
-        shadowColor: '#000',
-        shadowOffset: { width: 5, height: 2 },
-        shadowOpacity: 0.25,
-        shadowRadius: 3.84,
-        elevation: 5,
-    }
-})
+  container: {
+    flex: 1,
+    backgroundColor: '#ffffff',
+  },
+  content: {
+    margin: '4.5%',
+    flex: 1,
+    width: '91.5%',
+    height: height,
+    marginBottom: '30%',
+    // backgroundColor: 'blue',
+    justifyContent: 'space-between',
+  },
+  SearchContainer: {
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    width: '100%',
+    height: '110%',
+    // backgroundColor: 'purple'
+  },
+  ExploreContainer: {
+    width: '110%',
+    height: '42%',
+    // backgroundColor: 'purple'
+  },
+  calender: {
+    backgroundColor: 'white',
+    width: '100%',
+    zIndex: 1,
+    position: 'absolute',
+    top: '23%',
+    // left: '5%',
+    borderWidth: 0.5,
+    borderRadius: 8,
+    shadowColor: '#000',
+    shadowOffset: {width: 5, height: 2},
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
+  },
+  commodityScrollView: {
+    backgroundColor: 'white',
+    width: '100%',
+    zIndex: 1,
+    position: 'absolute',
+    top: '32%',
+    // left: '5%',
+    height: 443,
+    borderWidth: 0.5,
+    borderRadius: 8,
+    shadowColor: '#000',
+    shadowOffset: {width: 5, height: 2},
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
+  },
+  UnitScrollView: {
+    backgroundColor: 'white',
+    width: '35%',
+    zIndex: 1,
+    position: 'absolute',
+    top: '40%',
+    left: '65%',
+    height: 'auto',
+    borderWidth: 0.5,
+    borderRadius: 8,
+    shadowColor: '#000',
+    shadowOffset: {width: 5, height: 2},
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
+  },
+  BagSizeScrollView: {
+    backgroundColor: 'white',
+    width: '35%',
+    zIndex: 1,
+    position: 'absolute',
+    top: '49%',
+    left: '65%',
+    height: 'auto',
+    borderWidth: 0.5,
+    borderRadius: 8,
+    shadowColor: '#000',
+    shadowOffset: {width: 5, height: 2},
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
+  },
+});

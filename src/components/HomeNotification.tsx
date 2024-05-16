@@ -7,6 +7,7 @@ EStyleSheet.build({$rem: Dimensions.get('window').width / 380});
 
 interface HomeMenuProps {
   exitCallBack: () => void;
+  Notification: Notification[];
 }
 // should be changed based on api response
 interface Notification {
@@ -15,14 +16,68 @@ interface Notification {
   time: string;
 }
 export default function HomeNotification(props: HomeMenuProps) {
+  const notificationAll =
+    props.Notification.length > 1
+      ? props.Notification
+      : [
+          {
+            content:
+              'Your booking request to store wheat has been accepted by the Janko warehouse, Bihar. Your booking ID is #55678',
+            read: false,
+            time: '2 hrs ago',
+          },
+          {
+            content:
+              'Your booking request has been sent to the Janko warehouse, Bihar',
+            read: false,
+            time: '1 day ago',
+          },
+          {
+            content: 'Your account has been created',
+            read: true,
+            time: '2 days ago',
+          },
+          {
+            content:
+              'Your booking request to store wheat has been accepted by the Janko warehouse, Bihar. Your booking ID is #55678',
+            read: false,
+            time: '2 hrs ago',
+          },
+          {
+            content:
+              'Your booking request has been sent to the Janko warehouse, Bihar',
+            read: false,
+            time: '1 day ago',
+          },
+          {
+            content: 'Your account has been created',
+            read: true,
+            time: '2 days ago',
+          },
+          {
+            content:
+              'Your booking request to store wheat has been accepted by the Janko warehouse, Bihar. Your booking ID is #55678',
+            read: false,
+            time: '2 hrs ago',
+          },
+          {
+            content:
+              'Your booking request has been sent to the Janko warehouse, Bihar',
+            read: false,
+            time: '1 day ago',
+          },
+          {
+            content: 'Your account has been created',
+            read: true,
+            time: '2 days ago',
+          },
+        ];
+  // Based on api logic needs to be implemented to deal with read unread notification and unread count for now data is static
   const [currentPage, setCurrentPage] = useState<string>('All');
-  const [notificationAll, setNotificationAll] = useState<Notification[]>([]);
-  const [notificationRead, setNotificationRead] = useState<Notification[]>([]);
-  const [notificationUnRead, setNotificationUnRead] = useState<Notification[]>(
-    [],
-  );
+  const notificationRead = notificationAll.filter(item => item.read);
+  const notificationUnRead = notificationAll.filter(item => !item.read);
   const [notificationUnReadCount, setNotificationUnReadCount] =
-    useState<ReactNode>(0);
+    useState<ReactNode>(notificationUnRead.length);
 
   const handleAll = () => {
     setCurrentPage('All');
@@ -33,73 +88,6 @@ export default function HomeNotification(props: HomeMenuProps) {
   const handleRead = () => {
     setCurrentPage('Read');
   };
-
-  // make api request to get notification data here
-  useEffect(() => {
-    const staticData = [
-      {
-        content:
-          'Your booking request to store wheat has been accepted by the Janko warehouse, Bihar. Your booking ID is #55678',
-        read: false,
-        time: '2 hrs ago',
-      },
-      {
-        content:
-          'Your booking request has been sent to the Janko warehouse, Bihar',
-        read: false,
-        time: '1 day ago',
-      },
-      {
-        content: 'Your account has been created',
-        read: true,
-        time: '2 days ago',
-      },
-      {
-        content:
-          'Your booking request to store wheat has been accepted by the Janko warehouse, Bihar. Your booking ID is #55678',
-        read: false,
-        time: '2 hrs ago',
-      },
-      {
-        content:
-          'Your booking request has been sent to the Janko warehouse, Bihar',
-        read: false,
-        time: '1 day ago',
-      },
-      {
-        content: 'Your account has been created',
-        read: true,
-        time: '2 days ago',
-      },
-      {
-        content:
-          'Your booking request to store wheat has been accepted by the Janko warehouse, Bihar. Your booking ID is #55678',
-        read: false,
-        time: '2 hrs ago',
-      },
-      {
-        content:
-          'Your booking request has been sent to the Janko warehouse, Bihar',
-        read: false,
-        time: '1 day ago',
-      },
-      {
-        content: 'Your account has been created',
-        read: true,
-        time: '2 days ago',
-      },
-    ];
-    setNotificationAll(staticData);
-  }, []);
-
-  useEffect(() => {
-    const tempData = notificationAll;
-    const tempRead = tempData.filter(item => item.read);
-    const tempUnRead = tempData.filter(item => !item.read);
-    setNotificationUnReadCount(tempUnRead.length);
-    setNotificationRead(tempRead);
-    setNotificationUnRead(tempUnRead);
-  }, [notificationAll]);
 
   return (
     <View style={styles.notificationContainer}>
