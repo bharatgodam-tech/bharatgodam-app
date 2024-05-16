@@ -17,7 +17,8 @@ import { Calendar } from 'react-native-calendars';
 import EmailInput from '../../components/EmailInput';
 import CustomInput from '../../components/CustomInput';
 import CustomImageCarousal from '../../components/CustomImageCarousalLandscape';
-import { NavigationProp, useNavigation } from '@react-navigation/native';
+import {NavigationProp, useNavigation} from '@react-navigation/native';
+import NavBar from '../../components/NavBar';
 
 
 interface DateObject {
@@ -389,7 +390,18 @@ const Home = () => {
                 <HomeNotification exitCallBack={handleNotification} />
             </Modal>
         </View>
-    );
+
+      </ScrollView>
+      <NavBar variant="user" current="Home" navigation={navigation} />
+      <Modal visible={menu} transparent={true}>
+        <HomeMenu variant="user" exitCallBack={handleMenu} navigation={navigation} />
+      </Modal>
+      <Modal visible={notification} transparent={true}>
+        <HomeNotification exitCallBack={handleNotification} Notification={[]} />
+      </Modal>
+    </View>
+  );
+
 };
 
 export default Home;

@@ -5,7 +5,7 @@ import {
   TouchableOpacity,
   ViewStyle,
 } from 'react-native';
-import React, {ReactNode} from 'react';
+import React, {ReactNode, useState} from 'react';
 import User from '../assets/User';
 import Cross from '../assets/Cross';
 import MyBookings from '../assets/MyBookings';
@@ -14,63 +14,168 @@ import WishList from '../assets/WishList';
 import Invoices from '../assets/Invoices';
 import Language from '../assets/Language';
 import Logout from '../assets/Logout';
+import Documents from '../assets/Documents';
+import WeightBridge from '../assets/WeightBrigde';
+import BookWarehouse from '../assets/BookWarehouse';
+import Add from '../assets/Add';
+import Deposite from '../assets/Deposite';
+import Comodities from '../assets/Commodities';
+import Dropdown from '../assets/Dropdown';
+import { NavigationProp } from '@react-navigation/native';
 
 interface HomeMenuProps {
   exitCallBack: () => void;
+  variant: string;
+  navigation: NavigationProp<Record<string, object>>;
 }
 interface TextStyle {
   fontFamily: string;
   color: string;
 }
-type MenuOption = [string, ReactNode, ViewStyle, () => void, TextStyle?];
+
+type voidFunction = () => void;
+type MenuOption = [
+  string,
+  ReactNode,
+  ViewStyle,
+  TextStyle?,
+  boolean?,
+  string[]?,
+  voidFunction[]?,
+];
 export default function HomeMenu(props: HomeMenuProps) {
-  // Functionalities yet to be added
-  const handleLoginSignup = () => {};
-  const handleBooking = () => {};
-  const handleLoan = () => {};
-  const handleWishList = () => {};
-  const handleInvoices = () => {};
-  const handleLanguage = () => {};
-  const handleLogout = () => {};
+
+  const handleNavigation = (route: string) => {
+    props.exitCallBack()
+    props.navigation.navigate(route, {});
+  };
+
 
   const MenuOptions: MenuOption[] = [
-    ['My Bookings', <MyBookings />, styles.shift1, handleBooking],
-    ['Loan', <Loan />, styles.shift1, handleLoan],
-    ['Wishlist', <WishList />, styles.shift1, handleWishList],
-    ['Invoices', <Invoices />, styles.shift2, handleInvoices],
-    ['Language', <Language />, styles.shift2, handleLanguage],
-    ['Log out', <Logout />, {}, handleLogout, styles.menuLogout],
+    ['My Bookings', <MyBookings />, styles.shift1],
+    ['Loan', <Loan />, styles.shift1],
+    ['Wishlist', <WishList />, styles.shift1],
+    ['Invoices', <Invoices />, styles.shift2],
+    ['Language', <Language />, styles.shift2],
+    ['Log out', <Logout />, {},styles.menuLogout],
+  ];
+  const MenuOwnerOptions: MenuOption[] = [
+    ['Add warehouse', <Add />, {}],
+    ['Book warehouse', <BookWarehouse />, {}],
+    ['Commodities', <Comodities />, {}],
+    [
+      'Weighbridge data',
+      <WeightBridge />,
+      {},
+      {fontFamily: '', color: ''},
+      true,
+      [
+        'New weighbridge data',
+        'Weighbridge details',
+      ],
+    ],
+    [
+      'Deposit',
+      <Deposite />,
+      styles.shift2,
+      {fontFamily: '', color: ''},
+      true,
+      [
+        'New deposite',
+        'Grading and expiry details',
+      ],
+    ],
+    ['Invoices', <Invoices />, styles.shift2],
+    ['Documents', <Documents />, styles.shift2],
+    ['Log out', <Logout />, {},  styles.menuLogout],
   ];
   return (
     <View style={styles.menuContainer}>
       <View style={styles.menu}>
-        <View style={styles.menuHeaderContainer}>
-          <View style={styles.menuHeader}>
-            <TouchableOpacity
-              onPress={handleLoginSignup}
-              style={styles.menuHeaderButton}>
-              <User />
-              <Text style={styles.menuHeaderText}>Log in/Sign up now</Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={props.exitCallBack}>
-              <Cross />
-            </TouchableOpacity>
-          </View>
-        </View>
-        <View style={styles.menus}>
-          {MenuOptions.map(item => {
-            const logout =
-              item[4] == styles.menuLogout ? styles.menuLogout : {};
-            return (
-              <TouchableOpacity
-                style={[styles.menuOptions, item[2]]}
-                onPress={item[3]}>
-                {item[1]}
-                <Text style={[styles.menuOptionText, logout]}>{item[0]}</Text>
+        {props.variant == 'user' && (
+          <>
+            <View style={styles.menuHeaderContainer}>
+              <View style={styles.menuHeader}>
+                <TouchableOpacity
+                  onPress={() => handleNavigation("LoginAs")}
+                  style={styles.menuHeaderButton}>
+                  <User />
+                  <Text style={styles.menuHeaderText}>Log in/Sign up now</Text>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={props.exitCallBack}>
+                  <Cross />
+                </TouchableOpacity>
+              </View>
+            </View>
+            <View style={styles.menus}>
+              {MenuOptions.map(item => {
+                const logout =
+                  item[3] == styles.menuLogout ? styles.menuLogout : {};
+                return (
+                  <>
+                    <TouchableOpacity
+                      style={[styles.menuOptions, item[2]]}
+                      onPress={() => handleNavigation(item[0])}>
+                      {item[1]}
+                      <Text style={[styles.menuOptionText, logout]}>
+                        {item[0]}
+                      </Text>
+                    </TouchableOpacity>
+                  </>
+                );
+              })}
+            </View>
+          </>
+        )}
+        {props.variant == 'owner' && (
+          <>
+            <View style={styles.menuHeaderOwner}>
+              <TouchableOpacity onPress={props.exitCallBack}>
+                <Cross width={32} height={32} />
               </TouchableOpacity>
-            );
-          })}
-        </View>
+            </View>
+
+            <View style={styles.ownerNamePhotoContainer}>
+              <View style={styles.ownerPhotoContainer}></View>
+              <Text style={styles.ownerName}>Owner name</Text>
+            </View>
+            <View style={styles.menus}>
+              {MenuOwnerOptions.map(item => {
+                const logout =
+                  item[3] == styles.menuLogout ? styles.menuLogout : {};
+                const [visible, setVisible] = useState<boolean>(false);
+
+                return (
+                  <>
+                    <TouchableOpacity
+                      style={[styles.menuOptions, item[2]]}
+                      onPress={() => {
+                        setVisible(!visible);
+                        !item[4] && handleNavigation(item[0])
+                      }}>
+                      {item[1]}
+                      <Text style={[styles.menuOptionText, logout]}>
+                        {item[0]}
+                      </Text>
+                      {item[4] && <Dropdown />}
+                    </TouchableOpacity>
+                    {visible &&
+                      item[4] &&
+                      item[5]?.map(item => (
+                        <TouchableOpacity
+                          style={styles.dropDownOption}
+                          onPress={() => handleNavigation(item)}>
+                          <Text style={[styles.menuOptionText, {flexGrow: 0}]}>
+                            {item}
+                          </Text>
+                        </TouchableOpacity>
+                      ))}
+                  </>
+                );
+              })}
+            </View>
+          </>
+        )}
       </View>
     </View>
   );
@@ -132,11 +237,45 @@ const styles = StyleSheet.create({
     fontFamily: 'NotoSerif-Regular',
     color: 'black',
     paddingLeft: '5%',
+    paddingRight: '10%',
+    flexGrow: 1,
   },
   shift1: {
     paddingLeft: '1%',
   },
   shift2: {
     paddingLeft: '1.5%',
+  },
+  menuHeaderOwner: {
+    width: '100%',
+    height: '5%',
+    justifyContent: 'center',
+    alignItems: 'flex-end',
+    paddingTop: '5%',
+  },
+  ownerNamePhotoContainer: {
+    width: '80%',
+    height: '13%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'center',
+  },
+  ownerPhotoContainer: {
+    width: '30%',
+    aspectRatio: 1,
+    borderRadius: 100,
+    backgroundColor: 'black',
+    marginRight: '5%',
+  },
+  ownerName: {
+    color: 'black',
+    fontFamily: 'Poppins-SemiBold',
+  },
+  dropDownOption: {
+    width: '78%',
+    height: '5%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: '3%',
   },
 });
