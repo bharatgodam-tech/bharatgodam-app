@@ -40,7 +40,7 @@ const WelcomeBGScreen: React.FC = () => {
             // backgroundColor: 'blue',
         },
         signup: {
-            fontFamily: 'NotoSerif-Regular',
+            fontFamily: "NotoSerif-Regular",
             fontSize: height * 0.0175,
             lineHeight: height * 0.0175,
             textAlign: 'center',

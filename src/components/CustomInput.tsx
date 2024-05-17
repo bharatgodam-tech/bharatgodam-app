@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { View, TextInput, StyleSheet, Text, TouchableOpacity } from 'react-native';
+import textStyles from './textStyles';
 
 interface PhoneInputProps {
     onPhoneNumberChange?: (phoneNumber: string) => void;
@@ -33,10 +34,10 @@ const CustomInput: React.FC<PhoneInputProps> = ({ onPhoneNumberChange, component
             {/* <View style={styles.phoneContainer}> */}
             {Component && <Component />}
             <View style={styles.phoneContainer}>
-                {phoneNumber != '' && <Text style={styles.text} >{PlaceHolder}</Text>}
+                {phoneNumber != '' && <Text style={[textStyles.bodyB4, styles.text]} >{PlaceHolder}</Text>}
                 <TextInput
                     ref={inputRef}
-                    style={styles.input}
+                    style={phoneNumber == '' ? textStyles.bodyB4 : textStyles.headingH8}
                     placeholder={PlaceHolder}
                     onFocus={() => setIsFocused(true)}
                     placeholderTextColor="gray"
@@ -58,16 +59,16 @@ const styles = StyleSheet.create({
         // borderRadius: 7,
         // borderWidth: 1,
         // borderColor: 'gray',
-        paddingHorizontal: 10,
+        // paddingHorizontal: 10,
         // marginVertical: 15
     },
     phoneContainer: {
-        // width: '85%',
-        // height: '100%',
+        width: '85%',
+        height: '100%',
         flexDirection: 'column',
         // alignItems: 'center',
         marginLeft: 11.5,
-        justifyContent: 'space-evenly',
+        justifyContent: 'space-around',
         // borderRadius: 7,
         // borderWidth: 1,
         // borderColor: 'gray',
@@ -85,8 +86,10 @@ const styles = StyleSheet.create({
     },
     input: {
         // flex: 1,
+        width: 'auto',
         fontSize: 14,
         lineHeight: 16.8,
+        fontFamily: 'noto',
         height: 17,
         // paddingHorizontal: 10,
         // paddingVertical: 8,
@@ -95,8 +98,8 @@ const styles = StyleSheet.create({
     },
     text: {
         fontSize: 12,
-        lineHeight: 18,
-        height: 18
+        lineHeight: 33,
+        height: 25
     }
 });
 
