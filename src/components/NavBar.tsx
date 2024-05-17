@@ -36,7 +36,7 @@ export default function NavBar(props: NavBarProps) {
         style={styles.navbarElement}
         disabled={condition}
         onPress={() => returnNavigationFunction(navElement[1])}>
-        <Icon selected={condition} />
+        <Icon selected={condition} filled={condition} />
         <Text style={condition ? styles.navTextCurrent : styles.navText}>
           {navElement[1]}
         </Text>

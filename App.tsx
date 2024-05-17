@@ -27,6 +27,7 @@ import KycPersonalDetail from './src/components/KycPersonalDetail';
 import KycFarmer from './src/screens/warehouse/KycFarmer';
 import Profile from './src/screens/warehouse/Profile';
 
+
 // Define the type for navigation props
 type RootStackParamList = {
   LoginAs: undefined;
@@ -49,6 +50,9 @@ type RootStackParamList = {
   ResetAndLogin: undefined;
   KycFarmer: undefined;
   Profile:undefined;
+  Warehouse:undefined;
+  Bookings:undefined;
+
 };
 
 const Stack = createStackNavigator<RootStackParamList>();

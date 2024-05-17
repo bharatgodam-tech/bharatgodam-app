@@ -3,6 +3,20 @@ import Svg, {Path} from 'react-native-svg';
 
 function Profile(props) {
   return (
+    <>
+    {props.filled ? <Svg
+      width={props.fill ? "50%" : 17}
+      height={props.fill ? "50%" : 24}
+      viewBox="0 0 17 21"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      {...props}
+    >
+      <Path
+        d="M14.255 12.5a2.249 2.249 0 012.248 2.25v.918a2.75 2.75 0 01-.512 1.598c-1.546 2.164-4.07 3.235-7.49 3.235-3.422 0-5.945-1.072-7.487-3.236a2.75 2.75 0 01-.51-1.596v-.92A2.249 2.249 0 012.753 12.5h11.502zM8.5.505a5 5 0 110 10 5 5 0 010-10z"
+        fill={props.color ? props.color : "#0C447D"}
+      />
+    </Svg> :
     <Svg
       width={25}
       height={25}
@@ -20,7 +34,9 @@ function Profile(props) {
             : '#545554'
         }
       />
-    </Svg>
+    </Svg>}
+    
+    </>
   );
 }
 
