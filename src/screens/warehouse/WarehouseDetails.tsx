@@ -1,4 +1,4 @@
-import { Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import React, { useState } from 'react';
 import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth';
 import Dissmiss from '../../assets/Dissmiss';
@@ -14,6 +14,10 @@ import { Calendar } from 'react-native-calendars';
 import Calender from '../../assets/Calender';
 import Weight from '../../assets/Weight';
 import Bag from '../../assets/Bag';
+import Security from '../../assets/Security';
+import BankLoan from '../../assets/BankLoan';
+import Logistic from '../../assets/Logistic';
+import WDRA from '../../assets/WDRA';
 
 type RootStackParamList = {
     SearchResult: undefined;
@@ -78,7 +82,103 @@ const WarehouseDetails: React.FC<Props> = ({ route }) => {
                     </View>
                 </View>
                 <View style={styles.emptyView}><Text style={textStyles.headingH7}>Other price details</Text></View>
-                <View style={styles.largeEmptyView}></View>
+                <View style={styles.largeEmptyView}>
+                    <View><Text style={[textStyles.headingH7, { color: 'black' }]}>Services Offered</Text></View>
+                    <View style={{ height: 168, width: 312 }}>
+                        <View style={{ flexDirection: 'row' }}>
+                            <View style={{ justifyContent: 'space-evenly', alignItems: 'center', width: 96, height: 80 }}>
+                                <View>
+                                    <Security />
+                                </View>
+                                <View style={{ width: 79, height: 34 }}><Text style={[textStyles.bodyTable, { color: 'black' }]}>24x7 security</Text></View>
+                            </View>
+                            <View style={{ justifyContent: 'space-evenly', alignItems: 'center', width: 96, height: 80 }}>
+                                <View>
+                                    <BankLoan />
+                                </View>
+                                <View style={{ width: 59, height: 34 }}><Text style={[textStyles.bodyTable, { color: 'black' }]}>Bank loan</Text></View>
+                            </View>
+                            <View style={{ justifyContent: 'space-evenly', alignItems: 'center', width: 96, height: 80 }}>
+                                <View>
+                                    <Logistic />
+                                </View>
+                                <View style={{ width: 79, height: 34 }}><Text style={[textStyles.bodyTable, { color: 'black' }]}>Logistics</Text></View>
+                            </View>
+                        </View>
+                        <View style={{ flexDirection: 'row' }}>
+                            <View style={{ justifyContent: 'space-evenly', alignItems: 'center', width: 96, height: 80 }}>
+                                <View>
+                                    <WDRA />
+                                </View>
+                                <View style={{ width: 79, height: 34 }}><Text style={[textStyles.bodyTable, { color: 'black' }]}>WDRA registered</Text></View>
+                            </View>
+                        </View>
+                    </View>
+                    <View style={{ height: 246, width: 312, paddingHorizontal: 8, paddingVertical: 12, justifyContent: 'space-evenly' }}>
+                        <Text style={[textStyles.headingH7, { color: 'black' }]}>Can Store</Text>
+                        <View style={{ width: 312, height: 187, justifyContent: 'space-between' }}>
+                            <View style={{ flexDirection: 'row' }}>
+                                <View style={{ flexDirection: 'row', alignItems: 'center', width: 92, height: 40 }}>
+                                    <View style={{ width: 24, height: 24 }}>
+                                        <Image style={{ width: 24, height: 24 }} source={{ uri: 'https://s3-alpha-sig.figma.com/img/c2bf/bb0c/3f1392f8c025981818800f30422215ed?Expires=1716768000&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=F03vHALr51PbGY3gjYLq-MG-bXbQy-TxB7A4Hj9zWRPvjZHbnZ1Clp4JvKSzO2b05Fk8KoL83dtq8V1NmjIM7yVl1k2ja0Li9BOECHPUs0leVeuIUJXOEPjA-8fgl83N-YJIkzgII-qUB6SZ-AEDlGyvF9WORguDC8geN1pzYJgLFrNhlNJZv~GVxRiiVekLoEf-MCmWJwp8rsmdpXReDAGpNzkZrRzt1x5bcTGedjr9-gNWonYi2xmpmlQFudP1FJIunv3glBBnS7zdMIU8SNYa4otw7kpbqbbO7Uu-MjkgUU2FNqf4HfqD6s6lmmKcsGis0cZmGbVXt3HUiWSXng__' }}></Image>
+                                    </View>
+                                    <Text style={[textStyles.bodyB3, { color: 'black' }]}>Wheat</Text>
+                                </View>
+                                <View style={{ flexDirection: 'row', alignItems: 'center', width: 112, height: 40 }}>
+                                    <View style={{ width: 24, height: 24 }}>
+                                        <Image style={{ width: 24, height: 24 }} source={{ uri: 'https://s3-alpha-sig.figma.com/img/c2bf/bb0c/3f1392f8c025981818800f30422215ed?Expires=1716768000&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=F03vHALr51PbGY3gjYLq-MG-bXbQy-TxB7A4Hj9zWRPvjZHbnZ1Clp4JvKSzO2b05Fk8KoL83dtq8V1NmjIM7yVl1k2ja0Li9BOECHPUs0leVeuIUJXOEPjA-8fgl83N-YJIkzgII-qUB6SZ-AEDlGyvF9WORguDC8geN1pzYJgLFrNhlNJZv~GVxRiiVekLoEf-MCmWJwp8rsmdpXReDAGpNzkZrRzt1x5bcTGedjr9-gNWonYi2xmpmlQFudP1FJIunv3glBBnS7zdMIU8SNYa4otw7kpbqbbO7Uu-MjkgUU2FNqf4HfqD6s6lmmKcsGis0cZmGbVXt3HUiWSXng__' }}></Image>
+                                    </View>
+                                    <Text style={[textStyles.bodyB3, { color: 'black' }]}>Wheat</Text>
+                                </View>
+                            </View>
+                            <View style={{ flexDirection: 'row' }}>
+                                <View style={{ flexDirection: 'row', alignItems: 'center', width: 92, height: 40 }}>
+                                    <View style={{ width: 24, height: 24 }}>
+                                        <Image style={{ width: 24, height: 24 }} source={{ uri: 'https://s3-alpha-sig.figma.com/img/c2bf/bb0c/3f1392f8c025981818800f30422215ed?Expires=1716768000&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=F03vHALr51PbGY3gjYLq-MG-bXbQy-TxB7A4Hj9zWRPvjZHbnZ1Clp4JvKSzO2b05Fk8KoL83dtq8V1NmjIM7yVl1k2ja0Li9BOECHPUs0leVeuIUJXOEPjA-8fgl83N-YJIkzgII-qUB6SZ-AEDlGyvF9WORguDC8geN1pzYJgLFrNhlNJZv~GVxRiiVekLoEf-MCmWJwp8rsmdpXReDAGpNzkZrRzt1x5bcTGedjr9-gNWonYi2xmpmlQFudP1FJIunv3glBBnS7zdMIU8SNYa4otw7kpbqbbO7Uu-MjkgUU2FNqf4HfqD6s6lmmKcsGis0cZmGbVXt3HUiWSXng__' }}></Image>
+                                    </View>
+                                    <Text style={[textStyles.bodyB3, { color: 'black' }]}>Wheat</Text>
+                                </View>
+                                <View style={{ flexDirection: 'row', alignItems: 'center', width: 112, height: 40 }}>
+                                    <View style={{ width: 24, height: 24 }}>
+                                        <Image style={{ width: 24, height: 24 }} source={{ uri: 'https://s3-alpha-sig.figma.com/img/c2bf/bb0c/3f1392f8c025981818800f30422215ed?Expires=1716768000&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=F03vHALr51PbGY3gjYLq-MG-bXbQy-TxB7A4Hj9zWRPvjZHbnZ1Clp4JvKSzO2b05Fk8KoL83dtq8V1NmjIM7yVl1k2ja0Li9BOECHPUs0leVeuIUJXOEPjA-8fgl83N-YJIkzgII-qUB6SZ-AEDlGyvF9WORguDC8geN1pzYJgLFrNhlNJZv~GVxRiiVekLoEf-MCmWJwp8rsmdpXReDAGpNzkZrRzt1x5bcTGedjr9-gNWonYi2xmpmlQFudP1FJIunv3glBBnS7zdMIU8SNYa4otw7kpbqbbO7Uu-MjkgUU2FNqf4HfqD6s6lmmKcsGis0cZmGbVXt3HUiWSXng__' }}></Image>
+                                    </View>
+                                    <Text style={[textStyles.bodyB3, { color: 'black' }]}>Wheat</Text>
+                                </View>
+                            </View>
+                            <View style={{ flexDirection: 'row' }}>
+                                <View style={{ flexDirection: 'row', alignItems: 'center', width: 92, height: 40 }}>
+                                    <View style={{ width: 24, height: 24 }}>
+                                        <Image style={{ width: 24, height: 24 }} source={{ uri: 'https://s3-alpha-sig.figma.com/img/c2bf/bb0c/3f1392f8c025981818800f30422215ed?Expires=1716768000&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=F03vHALr51PbGY3gjYLq-MG-bXbQy-TxB7A4Hj9zWRPvjZHbnZ1Clp4JvKSzO2b05Fk8KoL83dtq8V1NmjIM7yVl1k2ja0Li9BOECHPUs0leVeuIUJXOEPjA-8fgl83N-YJIkzgII-qUB6SZ-AEDlGyvF9WORguDC8geN1pzYJgLFrNhlNJZv~GVxRiiVekLoEf-MCmWJwp8rsmdpXReDAGpNzkZrRzt1x5bcTGedjr9-gNWonYi2xmpmlQFudP1FJIunv3glBBnS7zdMIU8SNYa4otw7kpbqbbO7Uu-MjkgUU2FNqf4HfqD6s6lmmKcsGis0cZmGbVXt3HUiWSXng__' }}></Image>
+                                    </View>
+                                    <Text style={[textStyles.bodyB3, { color: 'black' }]}>Wheat</Text>
+                                </View>
+                                <View style={{ flexDirection: 'row', alignItems: 'center', width: 112, height: 40 }}>
+                                    <View style={{ width: 24, height: 24 }}>
+                                        <Image style={{ width: 24, height: 24 }} source={{ uri: 'https://s3-alpha-sig.figma.com/img/c2bf/bb0c/3f1392f8c025981818800f30422215ed?Expires=1716768000&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=F03vHALr51PbGY3gjYLq-MG-bXbQy-TxB7A4Hj9zWRPvjZHbnZ1Clp4JvKSzO2b05Fk8KoL83dtq8V1NmjIM7yVl1k2ja0Li9BOECHPUs0leVeuIUJXOEPjA-8fgl83N-YJIkzgII-qUB6SZ-AEDlGyvF9WORguDC8geN1pzYJgLFrNhlNJZv~GVxRiiVekLoEf-MCmWJwp8rsmdpXReDAGpNzkZrRzt1x5bcTGedjr9-gNWonYi2xmpmlQFudP1FJIunv3glBBnS7zdMIU8SNYa4otw7kpbqbbO7Uu-MjkgUU2FNqf4HfqD6s6lmmKcsGis0cZmGbVXt3HUiWSXng__' }}></Image>
+                                    </View>
+                                    <Text style={[textStyles.bodyB3, { color: 'black' }]}>Wheat</Text>
+                                </View>
+                            </View>
+                            <View style={{ flexDirection: 'row' }}>
+                                <View style={{ flexDirection: 'row', alignItems: 'center', width: 92, height: 40 }}>
+                                    <View style={{ width: 24, height: 24 }}>
+                                        <Image style={{ width: 24, height: 24 }} source={{ uri: 'https://s3-alpha-sig.figma.com/img/c2bf/bb0c/3f1392f8c025981818800f30422215ed?Expires=1716768000&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=F03vHALr51PbGY3gjYLq-MG-bXbQy-TxB7A4Hj9zWRPvjZHbnZ1Clp4JvKSzO2b05Fk8KoL83dtq8V1NmjIM7yVl1k2ja0Li9BOECHPUs0leVeuIUJXOEPjA-8fgl83N-YJIkzgII-qUB6SZ-AEDlGyvF9WORguDC8geN1pzYJgLFrNhlNJZv~GVxRiiVekLoEf-MCmWJwp8rsmdpXReDAGpNzkZrRzt1x5bcTGedjr9-gNWonYi2xmpmlQFudP1FJIunv3glBBnS7zdMIU8SNYa4otw7kpbqbbO7Uu-MjkgUU2FNqf4HfqD6s6lmmKcsGis0cZmGbVXt3HUiWSXng__' }}></Image>
+                                    </View>
+                                    <Text style={[textStyles.bodyB3, { color: 'black' }]}>Wheat</Text>
+                                </View>
+                                <View style={{ flexDirection: 'row', alignItems: 'center', width: 112, height: 40 }}>
+                                    <View style={{ width: 24, height: 24 }}>
+                                        <Image style={{ width: 24, height: 24 }} source={{ uri: 'https://s3-alpha-sig.figma.com/img/c2bf/bb0c/3f1392f8c025981818800f30422215ed?Expires=1716768000&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=F03vHALr51PbGY3gjYLq-MG-bXbQy-TxB7A4Hj9zWRPvjZHbnZ1Clp4JvKSzO2b05Fk8KoL83dtq8V1NmjIM7yVl1k2ja0Li9BOECHPUs0leVeuIUJXOEPjA-8fgl83N-YJIkzgII-qUB6SZ-AEDlGyvF9WORguDC8geN1pzYJgLFrNhlNJZv~GVxRiiVekLoEf-MCmWJwp8rsmdpXReDAGpNzkZrRzt1x5bcTGedjr9-gNWonYi2xmpmlQFudP1FJIunv3glBBnS7zdMIU8SNYa4otw7kpbqbbO7Uu-MjkgUU2FNqf4HfqD6s6lmmKcsGis0cZmGbVXt3HUiWSXng__' }}></Image>
+                                    </View>
+                                    <Text style={[textStyles.bodyB3, { color: 'black' }]}>Wheat</Text>
+                                </View>
+                            </View>
+                        </View>
+                    </View>
+                    <View style={{ height: 168, width: 312, justifyContent: 'space-evenly' }}>
+
+                    </View>
+                </View>
                 <View style={styles.bottomEmptyView}></View>
             </ScrollView>
             <View style={styles.paymentDetails}>
@@ -149,7 +249,7 @@ export default WarehouseDetails;
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: 'green',
+        // backgroundColor: 'green',
     },
     headerIcons: {
         flexDirection: 'row',
@@ -164,7 +264,7 @@ const styles = StyleSheet.create({
         height: 'auto',
         marginHorizontal: 16,
         marginTop: -8,
-        backgroundColor: 'red',
+        // backgroundColor: 'red',
     },
     banner: {
         width: 328,
@@ -241,7 +341,7 @@ const styles = StyleSheet.create({
     },
     largeEmptyView: {
         width: 328,
-        height: 'auto',  // Since "Hug" implies height based on content
+        height: 749,  // Since "Hug" implies height based on content
         paddingTop: 12,
         paddingRight: 8,
         paddingBottom: 12,

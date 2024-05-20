@@ -37,7 +37,7 @@ const CustomInput: React.FC<PhoneInputProps> = ({ onPhoneNumberChange, component
                 {phoneNumber != '' && <Text style={[textStyles.bodyB4, styles.text]} >{PlaceHolder}</Text>}
                 <TextInput
                     ref={inputRef}
-                    style={phoneNumber == '' ? textStyles.bodyB4 : textStyles.headingH8}
+                    style={phoneNumber == '' ? textStyles.bodyB3 : textStyles.headingH8}
                     placeholder={PlaceHolder}
                     onFocus={() => setIsFocused(true)}
                     placeholderTextColor="gray"
@@ -68,7 +68,8 @@ const styles = StyleSheet.create({
         flexDirection: 'column',
         // alignItems: 'center',
         marginLeft: 11.5,
-        justifyContent: 'space-around',
+        justifyContent: 'center'
+        // justifyContent: 'space-around',
         // borderRadius: 7,
         // borderWidth: 1,
         // borderColor: 'gray',
@@ -99,6 +100,8 @@ const styles = StyleSheet.create({
     text: {
         fontSize: 12,
         lineHeight: 33,
+        padding: 0,
+        margin: 0,
         height: 25
     }
 });

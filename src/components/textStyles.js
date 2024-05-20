@@ -79,6 +79,14 @@ const textStyles = StyleSheet.create({
         letterSpacing: -0.02,
         textAlign: 'left',
     },
+    bodyTable: {
+        fontFamily: 'NotoSerif-Regular',
+        fontSize: 14,
+        fontWeight: '400',
+        lineHeight: 16.8,
+        letterSpacing: -0.01,
+        textAlign: 'center',
+    },
 });
 
 export default textStyles;

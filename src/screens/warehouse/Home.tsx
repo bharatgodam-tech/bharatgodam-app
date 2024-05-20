@@ -18,6 +18,12 @@ import EmailInput from '../../components/EmailInput';
 import CustomInput from '../../components/CustomInput';
 import CustomImageCarousal from '../../components/CustomImageCarousalLandscape';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
+import textStyles from '../../components/textStyles';
+import Search from '../../assets/Search';
+import Calender from '../../assets/Calender';
+import Weight from '../../assets/Weight';
+import Commodity from '../../assets/Commodity';
+import Bag from '../../assets/Bag';
 
 
 interface DateObject {
@@ -116,26 +122,12 @@ const Home = () => {
             <ScrollView scrollEnabled={!isClickedCommodity}>
                 <View style={styles.content}>
                     <View style={styles.SearchContainer}>
-                        <Text
-                            style={{
-                                fontWeight: '400',
-                                fontSize: 14,
-                                lineHeight: 21,
-                                fontFamily: 'Noto Serif',
-                            }}>
-                            Look for the available warehouses in 30 km radius
-                        </Text>
-                        <View
-                            style={{
-                                width: '100%',
-                                borderWidth: 0.5,
-                                borderRadius: 8,
-                                height: '7%',
-                                justifyContent: 'center',
-                                padding: -10,
-                            }}>
-                            <CustomInput PlaceHolder="Location" />
-                        </View>
+                        <Text style={[textStyles.bodyB3, { color: 'black', left: -10 }]}>Look for the available warehouses in 30 km radius</Text>
+                        <View style={{ width: '100%', borderWidth: 0.5, borderRadius: 8, height: '7%', justifyContent: 'center', padding: -10 }}><CustomInput PlaceHolder='Location' component={() =>
+                            <View style={{ justifyContent: 'center', marginLeft: 15 }}>
+                                <Search color={'#545554'} props={undefined} />
+                            </View>
+                        } /></View>
                         <View
                             style={{
                                 width: '100%',
@@ -150,11 +142,18 @@ const Home = () => {
                                     borderWidth: 0.5,
                                     height: '100%',
                                     borderRadius: 8,
-                                    justifyContent: 'center',
+                                    flexDirection: 'row',
+                                    alignItems: 'center'
                                 }}>
-                                <Text>
-                                    {startDate == null ? 'Start Date' : startDate.dateString}
-                                </Text>
+                                <View style={{ justifyContent: 'center', marginLeft: 14, marginRight: 7.5 }}>
+                                    <Calender />
+                                </View>
+                                <View>
+                                    {startDate == null ? null : <Text style={textStyles.bodyB4}>Start Date</Text>}
+                                    <Text style={startDate == null ? textStyles.bodyB3 : [textStyles.headingH8, { color: 'black' }]}>
+                                        {startDate == null ? 'Start Date' : startDate.dateString}
+                                    </Text>
+                                </View>
                             </TouchableOpacity>
                             <TouchableOpacity
                                 onPress={handlePressedEndDate}
@@ -163,9 +162,17 @@ const Home = () => {
                                     borderWidth: 0.5,
                                     height: '100%',
                                     borderRadius: 8,
-                                    justifyContent: 'center',
+                                    flexDirection: 'row',
+                                    alignItems: 'center'
                                 }}>
-                                <Text>{endDate == null ? 'End date' : endDate.dateString}</Text>
+                                <View style={{ justifyContent: 'center', marginLeft: 14, marginRight: 7.5 }}>
+                                    <Calender />
+                                </View>
+                                <View>
+                                    {endDate == null ? null : <Text style={textStyles.bodyB4}>End date</Text>}
+                                    {/* <Text style={textStyles.bodyB4}>End date</Text> */}
+                                    <Text style={endDate == null ? textStyles.bodyB3 : [textStyles.headingH8, { color: 'black' }]}>{endDate == null ? 'End date' : endDate.dateString}</Text>
+                                </View>
                             </TouchableOpacity>
                         </View>
                         {showCalender ? (
@@ -194,16 +201,23 @@ const Home = () => {
                                 width: '100%',
                                 borderRadius: 8,
                                 height: '7%',
-                                justifyContent: 'center',
+                                flexDirection: 'row',
+                                alignItems: 'center'
                             }}
                             onPress={() => {
                                 setIsClickedCommodity(!isClickedCommodity),
                                     setIsClickedUnit(false),
                                     setIsClickedBagsize(false);
                             }}>
-                            <Text style={{ fontWeight: '600' }}>
-                                {SelectedCommodity == '' ? 'Commodity' : SelectedCommodity}
-                            </Text>
+                            <View style={{ justifyContent: 'center', marginLeft: 14, marginRight: 7.5 }}>
+                                <Commodity />
+                            </View>
+                            <View>
+                                {SelectedCommodity == '' ? null : <Text style={textStyles.bodyB4}>Commodity</Text>}
+                                <Text style={SelectedCommodity == '' ? textStyles.bodyB3 : [textStyles.headingH8, { color: 'black' }]}>
+                                    {SelectedCommodity == '' ? 'Commodity' : SelectedCommodity}
+                                </Text>
+                            </View>
                         </TouchableOpacity>
                         {isClickedCommodity ? (
                             <ScrollView
@@ -244,8 +258,12 @@ const Home = () => {
                                     height: '100%',
                                     borderWidth: 0.5,
                                     borderRadius: 8,
-                                    justifyContent: 'center',
+                                    flexDirection: 'row',
+                                    alignItems: 'center',
                                 }}>
+                                <View style={{ justifyContent: 'center', marginLeft: 14, }}>
+                                    <Weight />
+                                </View>
                                 <CustomInput PlaceHolder="Weight" />
                             </View>
                             <TouchableOpacity
@@ -254,10 +272,13 @@ const Home = () => {
                                     borderWidth: 0.5,
                                     height: '100%',
                                     borderRadius: 8,
+                                    paddingLeft: 12,
                                     justifyContent: 'center',
                                 }}
                                 onPress={() => setIsClickedUnit(!isClickedUnit)}>
-                                <Text>{SelectedUnit == '' ? 'Unit' : SelectedUnit}</Text>
+
+                                {SelectedUnit == '' ? null : <Text style={textStyles.bodyB4}>Unit</Text>}
+                                <Text style={SelectedUnit == '' ? textStyles.bodyB3 : [textStyles.headingH8, { color: 'black' }]}>{SelectedUnit == '' ? 'Unit' : SelectedUnit}</Text>
                             </TouchableOpacity>
                         </View>
                         {isClickedUnit ? (
@@ -300,8 +321,12 @@ const Home = () => {
                                     height: '100%',
                                     borderWidth: 0.5,
                                     borderRadius: 8,
-                                    justifyContent: 'center',
+                                    flexDirection: 'row',
+                                    alignItems: 'center'
                                 }}>
+                                <View style={{ justifyContent: 'center', marginLeft: 14, }}>
+                                    <Bag />
+                                </View>
                                 <CustomInput PlaceHolder="No. of bags" />
                             </View>
                             <TouchableOpacity
@@ -310,10 +335,12 @@ const Home = () => {
                                     borderWidth: 0.5,
                                     height: '100%',
                                     borderRadius: 8,
+                                    paddingLeft: 12,
                                     justifyContent: 'center',
                                 }}
                                 onPress={() => setIsClickedBagsize(!isClickedBagsize)}>
-                                <Text>
+                                {SelectedBagsize == '' ? null : <Text style={textStyles.bodyB4}>Bag size</Text>}
+                                <Text style={SelectedBagsize == '' ? textStyles.bodyB3 : [textStyles.headingH8, { color: 'black' }]}>
                                     {SelectedBagsize == '' ? 'Bag size' : SelectedBagsize}
                                 </Text>
                             </TouchableOpacity>
