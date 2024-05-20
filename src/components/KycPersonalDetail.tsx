@@ -2,7 +2,7 @@ import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import React from 'react'
 import EmailInput from './EmailInput'
 import PhoneInput from './PhoneInput'
-import CustomInput from './CustomInput'
+import CustomInput from './CustomInputText'
 import Dropdown from './Dropdown'
 
 const KycPersonalDetail = () => {

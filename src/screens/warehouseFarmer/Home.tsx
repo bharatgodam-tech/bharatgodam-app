@@ -15,7 +15,7 @@ import HomeNotification from '../../components/HomeNotification';
 import CustomButton from '../../components/CustomButton';
 import { Calendar } from 'react-native-calendars';
 import EmailInput from '../../components/EmailInput';
-import CustomInput from '../../components/CustomInput';
+import CustomInput from '../../components/CustomInputText';
 import CustomImageCarousal from '../../components/CustomImageCarousalLandscape';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
 import textStyles from '../../components/textStyles';

@@ -8,7 +8,7 @@ interface PhoneInputProps {
     component?: React.FC;
 }
 
-const CustomInput: React.FC<PhoneInputProps> = ({ onPhoneNumberChange, component: Component, PlaceHolder }) => {
+const CustomInputText: React.FC<PhoneInputProps> = ({ onPhoneNumberChange, component: Component, PlaceHolder }) => {
     const [phoneNumber, setPhoneNumber] = useState('');
     const [isFocus, setIsFocused] = useState(false);
     const inputRef = useRef<TextInput>(null);
@@ -106,4 +106,4 @@ const styles = StyleSheet.create({
     }
 });
 
-export default CustomInput;
+export default CustomInputText;
