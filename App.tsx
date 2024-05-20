@@ -25,6 +25,8 @@ import WarehouseDetails from './src/screens/warehouseFarmer/WarehouseDetails';
 import Filter from './src/screens/warehouseFarmer/Filter';
 import KycPersonalDetail from './src/components/KycPersonalDetail';
 import KycFarmer from './src/screens/warehouseFarmer/KycFarmer';
+import Profile from './src/screens/warehouseFarmer/Profile';
+
 
 // Define the type for navigation props
 type RootStackParamList = {
@@ -47,6 +49,10 @@ type RootStackParamList = {
   ResetOtp: undefined;
   ResetAndLogin: undefined;
   KycFarmer: undefined;
+  Profile: undefined;
+  Warehouse: undefined;
+  Bookings: undefined;
+
 };
 
 const Stack = createStackNavigator<RootStackParamList>();
@@ -74,6 +80,7 @@ const App: React.FC = () => {
         <Stack.Screen name="ResetOtp" component={ResetOtp} />
         <Stack.Screen name="ResetAndLogin" component={ResetAndLogin} />
         <Stack.Screen name="KycFarmer" component={KycFarmer} />
+        <Stack.Screen name="Profile" component={Profile} />
       </Stack.Navigator>
     </NavigationContainer>
   );

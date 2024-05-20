@@ -13,7 +13,7 @@ function CheckMark(props) {
     >
       <Path
         d="M1.98 6.885A.745.745 0 00.924 7.939l4.471 4.47a.745.745 0 001.054 0L17.38 1.48A.745.745 0 0016.326.426L5.923 10.83 1.98 6.885z"
-        fill="#0C447D"
+        fill={props.color ? props.color :"#0C447D"}
       />
     </Svg>
   )
