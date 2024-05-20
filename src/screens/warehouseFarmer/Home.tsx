@@ -411,7 +411,7 @@ const Home = () => {
                 </View>
             </ScrollView>
             <Modal visible={menu} transparent={true}>
-                <HomeMenu exitCallBack={handleMenu} variant={''} />
+                <HomeMenu exitCallBack={handleMenu} variant={''} navigation={navigation} />
             </Modal>
             <Modal visible={notification} transparent={true}>
                 <HomeNotification exitCallBack={handleNotification} Notification={[]} />

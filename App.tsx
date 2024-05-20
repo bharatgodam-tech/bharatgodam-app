@@ -13,18 +13,18 @@ import { TouchableOpacity } from 'react-native-gesture-handler';
 import Register from './src/screens/login_signup/Finish_creating_account';
 import ChooseRoleScreen from './src/screens/login_signup/Select_role';
 import SignUpEmail from './src/screens/login_signup/SignUpEmail';
-import Home from './src/screens/warehouse/Home';
+import Home from './src/screens/warehouseFarmer/Home';
 import VerifyEmail from './src/screens/login_signup/VerifyEmail';
 import FinishWithEmail from './src/screens/login_signup/FinishCreatingAccountEmail';
 import VerifyMob from './src/screens/login_signup/VerifyMob';
 import ResetOtp from './src/screens/login_signup/ResetOtp';
 import ResetPassword from './src/screens/login_signup/ResetPassword';
 import ResetAndLogin from './src/screens/login_signup/ResetAndLogin';
-import SearchResult from './src/screens/warehouse/SearchResult';
-import WarehouseDetails from './src/screens/warehouse/WarehouseDetails';
-import Filter from './src/screens/warehouse/Filter';
+import SearchResult from './src/screens/warehouseFarmer/SearchResult';
+import WarehouseDetails from './src/screens/warehouseFarmer/WarehouseDetails';
+import Filter from './src/screens/warehouseFarmer/Filter';
 import KycPersonalDetail from './src/components/KycPersonalDetail';
-import KycFarmer from './src/screens/warehouse/KycFarmer';
+import KycFarmer from './src/screens/warehouseFarmer/KycFarmer';
 
 // Define the type for navigation props
 type RootStackParamList = {
