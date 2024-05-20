@@ -26,13 +26,13 @@ const HomeHeader = (props: HeaderProps) => {
 export default HomeHeader;
 
 const styles = StyleSheet.create({
-  container: {
-    width: '90%',
-    height: '5%',
-    margin: '5%',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    padding: '3%',
-    alignItems: 'center',
-  },
-});
+    container: {
+        width: '90%',
+        height: '5%',
+        margin: '5%',
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        padding: '3%',
+        alignItems: 'center'
+    }
+})

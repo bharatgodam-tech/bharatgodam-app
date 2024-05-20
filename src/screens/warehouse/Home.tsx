@@ -24,6 +24,7 @@ import Calender from '../../assets/Calender';
 import Weight from '../../assets/Weight';
 import Commodity from '../../assets/Commodity';
 import Bag from '../../assets/Bag';
+import NavBar from '../../components/NavBar';
 
 
 interface DateObject {
@@ -410,13 +411,14 @@ const Home = () => {
                 </View>
             </ScrollView>
             <Modal visible={menu} transparent={true}>
-                <HomeMenu exitCallBack={handleMenu} />
+                <HomeMenu exitCallBack={handleMenu} variant={''} />
             </Modal>
             <Modal visible={notification} transparent={true}>
-                <HomeNotification exitCallBack={handleNotification} />
+                <HomeNotification exitCallBack={handleNotification} Notification={[]} />
             </Modal>
         </View>
     );
+
 };
 
 export default Home;
