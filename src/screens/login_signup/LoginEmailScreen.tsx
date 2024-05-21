@@ -11,106 +11,98 @@ import PasswordInput from '../../components/PasswordInput'
 import Google from '../../assets/Google'
 import IPhone from '../../assets/Phone'
 
-
-
-
 const Home = () => {
     const [countryCode, setcountryCode] = useState('+91')
     const [mobile, setMobile] = useState<string>("")
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
 
-
     return (
-        <View style={{ backgroundColor: "#fff", flex: 1, alignItems: "center" }}>
-
+        <View style={styles.container}>
             <SafeAreaProvider>
-                <View style={styles.container}>
-                    <HeaderComponent title='Log in' />
-                    <EmailInput />
-                    <PasswordInput />
-                    <TouchableOpacity style={{ padding: 8 }} onPress={() => navigation.navigate('ResetPassword', {})}>
-                        <Text style={{ fontSize: 14, lineHeight: 14, color: "#0C447D", fontWeight: '600', textDecorationLine: 'underline' }}>Forgot password?</Text>
-                    </TouchableOpacity>
-                    <View style={{ padding: 10 }}>
-                        <CustomButton role='iButton' text='Log in' txtcolor='#FFFFFF' bgcolor='#0C447D' borderColor='#0C447D' onPress={() => navigation.navigate('Home', {})} />
-                    </View>
-                    <View style={{ flexDirection: 'row', justifyContent: 'flex-start', marginTop: 5, marginLeft: 7 }}>
-                        <Text style={{ fontSize: 14, color: '#1C1C1C' }}>Don’t have an account? </Text>
-                        <TouchableOpacity onPress={() => navigation.navigate('SignupEmail', {})}>
-                            <Text style={{ fontSize: 14, color: '#0C447D', textDecorationLine: 'underline' }}>Sign up</Text>
-                        </TouchableOpacity>
-                    </View>
-
-
-                    <View
-                        style={{
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            gap: 15,
-                            marginTop: '10%'
-                        }}
-                    >
-                        <View
-                            style={{
-                                borderTopWidth: 1,
-                                flex: 1,
-                                height: 1,
-                                borderColor: '#E0E1E1'
-                            }}
-                        />
-                        <Text style={{ fontSize: 14 }}>or continue with</Text>
-                        <View
-                            style={{
-                                borderTopWidth: 1,
-                                flex: 1,
-                                height: 1,
-                                borderColor: '#E0E1E1'
-                            }}
-                        />
-                    </View>
-                    <View
-                        style={{
-                            flexDirection: 'column',
-                            alignItems: 'center',
-                            gap: 20,
-                            marginTop: '9%',
-                            justifyContent: "center"
-                        }}
-                    >
-
-                        <CustomButton role='iButton' text='   Mobile number' borderColor='#0A3664' txtcolor='#1C1C1C' onPress={() => navigation.navigate('LoginMob', {})} component={() => <IPhone />} />
-                        <CustomButton role='iButton' text='   Google' borderColor='#0A3664' txtcolor='#1C1C1C' component={() =>
-                            <Google />
-                        } />
-                    </View>
+                <HeaderComponent title='Log in' />
+                <EmailInput />
+                <PasswordInput />
+                <TouchableOpacity style={styles.forgotPassword} onPress={() => navigation.navigate('ResetPassword', {})}>
+                    <Text style={styles.forgotPasswordText}>Forgot password?</Text>
+                </TouchableOpacity>
+                <View style={styles.loginButton}>
+                    <CustomButton role='iButton' text='Log in' txtcolor='#FFFFFF' bgcolor='#0C447D' borderColor='#0C447D' onPress={() => navigation.navigate('Home', {})} />
                 </View>
-
+                <View style={styles.signUpContainer}>
+                    <Text style={styles.signUpText}>Don’t have an account? </Text>
+                    <TouchableOpacity onPress={() => navigation.navigate('SignupEmail', {})}>
+                        <Text style={styles.signUpLink}>Sign up</Text>
+                    </TouchableOpacity>
+                </View>
+                <View style={styles.dividerContainer}>
+                    <View style={styles.divider} />
+                    <Text style={styles.dividerText}>or continue with</Text>
+                    <View style={styles.divider} />
+                </View>
+                <View style={styles.socialButtonsContainer}>
+                    <CustomButton role='iButton' text='   Mobile number' borderColor='#0A3664' txtcolor='#1C1C1C' onPress={() => navigation.navigate('LoginMob', {})} component={() => <IPhone />} />
+                    <CustomButton role='iButton' text='   Google' borderColor='#0A3664' txtcolor='#1C1C1C' component={() => <Google />} />
+                </View>
             </SafeAreaProvider>
-
         </View>
     )
 }
+
 const styles = StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: "white",
+        alignItems: "center"
     },
-    header: {
-        fontSize: 38,
-        fontWeight: "bold",
-        letterSpacing: 1,
+    forgotPassword: {
+        padding: 8
     },
-    input_field: {
-        fontSize: 18,
-        letterSpacing: 1,
-        marginLeft: 9,
-        paddingVertical: 20,
+    forgotPasswordText: {
+        fontSize: 14,
+        lineHeight: 14,
+        color: "#0C447D",
+        fontWeight: '600',
+        textDecorationLine: 'underline'
     },
-    country_field: {
-        fontSize: 20,
-        textAlign: "center",
-        fontWeight: "bold",
-        paddingHorizontal: 10,
+    loginButton: {
+        padding: 10
+    },
+    signUpContainer: {
+        flexDirection: 'row',
+        justifyContent: 'flex-start',
+        marginTop: 5,
+        marginLeft: 7
+    },
+    signUpText: {
+        fontSize: 14,
+        color: '#1C1C1C'
+    },
+    signUpLink: {
+        fontSize: 14,
+        color: '#0C447D',
+        textDecorationLine: 'underline'
+    },
+    dividerContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 15,
+        marginTop: '10%'
+    },
+    divider: {
+        borderTopWidth: 1,
+        flex: 1,
+        height: 1,
+        borderColor: '#E0E1E1'
+    },
+    dividerText: {
+        fontSize: 14
+    },
+    socialButtonsContainer: {
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: 20,
+        marginTop: '9%',
+        justifyContent: "center"
     }
 })
 

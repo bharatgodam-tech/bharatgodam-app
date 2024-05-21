@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native'
+import { View, Text, StyleSheet } from 'react-native'
 import React, { useState } from 'react'
 import {
   CodeField,
@@ -9,8 +9,10 @@ import {
 import { NavigationProp, useNavigation } from '@react-navigation/native'
 import HeaderComponent from '../../components/Header'
 import CustomButton from '../../components/CustomButton'
+import textStyles from '../../components/textStyles'
 
 const CELL_COUNT = 4
+
 const Otp = () => {
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
   const [code, setCode] = useState('')
@@ -20,11 +22,10 @@ const Otp = () => {
     setValue: setCode
   })
   return (
-    <View style={{ flex: 1, backgroundColor: "#fff" }}>
+    <View style={styles.container}>
       <HeaderComponent title='Verify OTP' />
-      <View style={{ padding: 20, backgroundColor: "white", flex: 1 }}>
-        <Text style={{ fontSize: 14, fontWeight: "400" }}>Enter the 4 digit code sent in sms</Text>
-
+      <View style={styles.content}>
+        <Text style={[textStyles.bodyB3, styles.infoText]}>Enter the 4 digit code sent in sms</Text>
         <CodeField
           ref={ref}
           {...props}
@@ -43,23 +44,29 @@ const Otp = () => {
             </Text>
           )}
         />
-        <Text style={{ fontSize: 14, fontWeight: "400", marginTop: "8%", marginBottom: '8%' }}>You didn't recieve the code? Resend</Text>
-        {/* <View style={{ padding: 10 }}> */}
+        <Text style={[textStyles.bodyB3, styles.resendText]}>You didn't receive the code? Resend</Text>
         <CustomButton role='iButton' text='Verify OTP' txtcolor='#1C1C1C' borderColor='#989E9A' bgcolor='#989E9A' onPress={() => navigation.navigate('FinishCreatingAccountPhone', {})} />
-        {/* <TouchableOpacity onPress={() => {
-          navigation.navigate('FinishCreatingAccount', {})
-        }} style={{ backgroundColor: "grey", paddingVertical: 10, borderRadius: 10, marginTop: "5%" }}>
-          <Text style={{ color: "black", textAlign: "center", fontSize: 18, fontWeight: "500" }}>Verify OTP</Text>
-        </TouchableOpacity> */}
-        {/* </View> */}
       </View>
     </View>
   )
 }
+
 const styles = StyleSheet.create({
-  root: { flex: 1, padding: 20 },
-  title: { textAlign: 'center', fontSize: 30 },
-  codeFieldRoot: { marginTop: 20 },
+  container: {
+    flex: 1,
+    backgroundColor: "#fff",
+  },
+  content: {
+    padding: 20,
+    backgroundColor: "white",
+    flex: 1,
+  },
+  infoText: {
+    color: 'black'
+  },
+  codeFieldRoot: {
+    marginTop: 20
+  },
   cell: {
     width: 64,
     height: 72,
@@ -73,6 +80,11 @@ const styles = StyleSheet.create({
   focusCell: {
     borderColor: '#000',
   },
+  resendText: {
+    color: 'black',
+    marginTop: "8%",
+    marginBottom: '8%'
+  }
 });
 
 export default Otp

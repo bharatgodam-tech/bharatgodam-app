@@ -2,13 +2,14 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Image } from 'react-native';
 import { FlatList } from 'react-native-gesture-handler';
 import HeaderComponent from '../../components/Header';
+import textStyles from '../../components/textStyles';
 
 
 interface Role {
-    name: string;
-    backgroundColor: string;
-    image: any;
-  }
+  name: string;
+  backgroundColor: string;
+  image: any;
+}
 
 const ChooseRoleScreen: React.FC = () => {
   const roles = [
@@ -30,7 +31,7 @@ const ChooseRoleScreen: React.FC = () => {
       >
         <Image source={item.image} style={styles.roleImage} />
         <View style={styles.roleInfo}>
-          <Text style={styles.roleName}>{item.name}</Text>
+          <Text style={[textStyles.headingH7, styles.roleName]}>{item.name}</Text>
           {/* Additional information if needed */}
         </View>
       </TouchableOpacity>
@@ -38,9 +39,9 @@ const ChooseRoleScreen: React.FC = () => {
   };
 
   return (
-    
+
     <View style={styles.container}>
-        <HeaderComponent title='Choose a role'/>
+      <HeaderComponent title='Choose a role' />
       <FlatList
         data={roles}
         renderItem={renderRoleItem}
@@ -65,14 +66,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: 10,
-    marginVertical:13,
+    marginVertical: 13,
     borderBottomWidth: 1,
-    borderRadius:15,
+    borderRadius: 15,
     borderBottomColor: '#ddd',
   },
   roleName: {
-    fontSize: 16,
-    fontWeight: 'bold',
     color: '#000',
     marginLeft: 10,
   },

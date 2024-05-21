@@ -26,10 +26,15 @@ import Filter from './src/screens/warehouseFarmer/Filter';
 import KycPersonalDetail from './src/components/KycPersonalDetail';
 import KycFarmer from './src/screens/warehouseFarmer/KycFarmer';
 import Profile from './src/screens/warehouseFarmer/Profile';
+import BookWarehouse from './src/screens/warehouseFarmer/BookWarehouse';
+import MyBooking from './src/screens/warehouseFarmer/MyBooking';
+import CancelBooking from './src/screens/warehouseFarmer/CancelBooking';
+import AcceptedBookingDetails from './src/screens/warehouseFarmer/AcceptedBookingDetails';
+import RejectedBookingDetails from './src/screens/warehouseFarmer/RejectedBookingDetails';
 
 
 // Define the type for navigation props
-type RootStackParamList = {
+export type RootStackParamList = {
   LoginAs: undefined;
   LoginMob: undefined;
   LoginOTP: undefined;
@@ -41,7 +46,15 @@ type RootStackParamList = {
   SelectRole: undefined;
   Home: undefined;
   SearchResult: undefined;
-  WarehouseDetails: undefined;
+  WarehouseDetails: {
+    WarehouseName: string;
+    warehouseLocation: string;
+    availableCapacity: number;
+    totalCapacity: number;
+    price: number;
+    bagSize: number;
+    transportCharge: number;
+  };
   Filter: undefined;
   VerifyEmail: undefined;
   VerifyMob: undefined;
@@ -51,6 +64,11 @@ type RootStackParamList = {
   KycFarmer: undefined;
   Profile: undefined;
   Warehouse: undefined;
+  BookWarehouse: undefined;
+  MyBooking: undefined;
+  CancelBooking: undefined;
+  AcceptedBookingDetails: undefined;
+  RejectedBookingDetails: undefined;
   Bookings: undefined;
 
 };
@@ -81,6 +99,11 @@ const App: React.FC = () => {
         <Stack.Screen name="ResetAndLogin" component={ResetAndLogin} />
         <Stack.Screen name="KycFarmer" component={KycFarmer} />
         <Stack.Screen name="Profile" component={Profile} />
+        <Stack.Screen name="BookWarehouse" component={BookWarehouse} />
+        <Stack.Screen name="MyBooking" component={MyBooking} />
+        <Stack.Screen name="CancelBooking" component={CancelBooking} />
+        <Stack.Screen name="AcceptedBookingDetails" component={AcceptedBookingDetails} />
+        <Stack.Screen name="RejectedBookingDetails" component={RejectedBookingDetails} />
       </Stack.Navigator>
     </NavigationContainer>
   );
