@@ -7,6 +7,7 @@ import { NavigationProp, useNavigation } from '@react-navigation/native';
 import Dissmiss from '../../assets/Dissmiss';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import Google from '../../assets/Google';
+import textStyles from '../../components/textStyles';
 
 const { width, height } = Dimensions.get('window');
 
@@ -40,11 +41,7 @@ const WelcomeBGScreen: React.FC = () => {
             // backgroundColor: 'blue',
         },
         signup: {
-            fontFamily: "NotoSerif-Regular",
-            fontSize: height * 0.0175,
-            lineHeight: height * 0.0175,
             textAlign: 'center',
-            color: '#0C447D',
         } as TextStyle,
         textmodal: {
             position: 'absolute',
@@ -112,7 +109,7 @@ const WelcomeBGScreen: React.FC = () => {
                     openModal()
                 }}></CustomButton>
                 <TouchableOpacity >
-                    <Text style={[styles.signup, { textDecorationLine: 'underline', fontWeight: 'bold', }]} onPress={() => navigation.navigate({ name: "Home", params: {} })}>{'Skip for now'}</Text >
+                    <Text style={[textStyles.buttonTextUnderline, styles.signup]} onPress={() => navigation.navigate({ name: "Home", params: {} })}>{'Skip for now'}</Text >
                 </TouchableOpacity>
                 <Modal
                     animationType="fade"

@@ -1,11 +1,11 @@
-import {StyleSheet, Text, View, TouchableOpacity} from 'react-native';
+import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
 import React from 'react';
 import Profile from '../assets/Profile';
 import Warehouse from '../assets/Warehouse';
 import Home from '../assets/Home';
 import MyBookings from '../assets/MyBookings';
 import DashBoard from '../assets/DashBoard';
-import {NavigationProp} from '@react-navigation/native';
+import { NavigationProp } from '@react-navigation/native';
 
 interface NavBarProps {
   variant: string;
@@ -25,7 +25,7 @@ export default function NavBar(props: NavBarProps) {
   const navElements = [
     props.variant === 'user' ? [Home, 'Home'] : [DashBoard, 'DashBoard'],
     [Warehouse, 'Warehouse'],
-    [MyBookings, 'Bookings'],
+    [MyBookings, 'MyBooking'],
     [Profile, 'Profile'],
   ];
   const renderNavBar = (navElement: any) => {

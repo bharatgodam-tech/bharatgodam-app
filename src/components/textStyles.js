@@ -2,6 +2,15 @@
 import { StyleSheet } from 'react-native';
 
 const textStyles = StyleSheet.create({
+    buttonTextUnderline: {
+        fontFamily: 'NotoSerif-Regular',
+        fontSize: 14,
+        fontWeight: '600',
+        lineHeight: 19,
+        textAlign: 'left',
+        textDecorationLine: 'underline',
+        color: '#0C447D'
+    },
     headingH6: {
         fontFamily: 'Poppins-Regular',
         fontSize: 20,
@@ -38,6 +47,14 @@ const textStyles = StyleSheet.create({
         fontWeight: '500',
         lineHeight: 16.8,
         letterSpacing: -0.02,
+        textAlign: 'left',
+    },
+    bodyB2: {
+        fontFamily: 'NotoSerif-Regular',
+        fontSize: 16,
+        fontWeight: '400',
+        lineHeight: 24,
+        letterSpacing: -0.01,
         textAlign: 'left',
     },
     bodyB3: {
@@ -78,6 +95,14 @@ const textStyles = StyleSheet.create({
         lineHeight: 14,
         letterSpacing: -0.02,
         textAlign: 'left',
+    },
+    bodyTable: {
+        fontFamily: 'NotoSerif-Regular',
+        fontSize: 14,
+        fontWeight: '400',
+        lineHeight: 16.8,
+        letterSpacing: -0.01,
+        textAlign: 'center',
     },
 });
 
