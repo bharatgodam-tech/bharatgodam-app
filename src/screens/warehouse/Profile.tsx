@@ -1,10 +1,48 @@
-import { StyleSheet, Text, View,TouchableOpacity} from 'react-native'
-import React from 'react'
+import { StyleSheet, Text, View,TouchableOpacity,Modal} from 'react-native'
+import React,{ReactNode, useState} from 'react'
 import NavBar from '../../components/NavBar'
 import { useNavigation,NavigationProp } from '@react-navigation/native';
+import { Verified,NotVerified,CameraModal } from '../../components/ProfileComponents';
+import Camera from '../../assets/Camera';
+import Edit from '../../assets/Edit';
+import Aadhar from '../../assets/Aadhar';
+import PAN from '../../assets/PAN';
+import GST from '../../assets/GST';
+import Profiles from '../../assets/Profile';
 
+
+type Documents = [
+    string,
+    string,
+    ReactNode
+]
 export default function Profile() {
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
+  const status = true
+  const [camera,setCamera] = useState(false)
+  const handleCamera = () => {
+    setCamera(!camera)
+  }
+  const documents:Documents[] = [
+    ["Aadhar Card","2 MB",<Aadhar/>],
+    ["PAN Card","2 MB",<PAN/>],
+    ["Goods and Service task (GST)","4 MB",<GST/>]
+  ]
+  const renderDocuments = (item:Documents) => {
+    return (
+        <View style={styles.documentOptionContainer}>
+            <View style={styles.documentOptionPhotoContainer}>
+                {item[2]}
+            </View>
+            <View style={styles.documentOptionDetailsContainer}>
+                <Text style={styles.addressHeaderText}>{item[0]}</Text>
+                <Text style={styles.documentSize}>{item[1]}</Text>
+            </View>
+        </View>
+    )
+  }
+  
+  
   return (
     <View style={styles.container}>
       <View style={styles.header}>
@@ -14,19 +52,55 @@ export default function Profile() {
       </View>
       <View style={styles.basicInfoContainer}>
         <View style={styles.photoContainer}>
-            <View style={styles.cameraIconContainer}>
-            </View>
+            <Profiles filled={true} fill={true} color={"#545554"}/>
+            
+            
+            <TouchableOpacity style={styles.cameraIconContainer} onPress={handleCamera}>
+                <Camera />
+            </TouchableOpacity> 
         </View>
-        <View style={styles.basicDetailsContainer}>
+        <View>
         <Text style={styles.headerText}>Users Name</Text>
         <Text style={styles.detailsMail}>username@gmail.com</Text>
         <Text style={styles.detailsNumber}>+91 8123456789</Text>
         </View>
         <TouchableOpacity style={styles.editButton}>
-            <Text style={styles.detailsMail}>Edit profile</Text>
+            <Edit/>
+            <Text style={styles.editText}>Edit profile</Text>
         </TouchableOpacity>
       </View>
+      <View style={styles.addressContainer}>
+        <View style={styles.addressHeaderContiner}>
+        <Text style={styles.addressHeaderText}>
+            Address
+        </Text>
+        <View style={styles.statusContainer}>
+        {status ? <Verified /> : <NotVerified /> }
+        </View>
+        </View>
+        <Text style={styles.addressText}>121/11A</Text>
+        <Text style={styles.addressText}>Rashtri street</Text>
+        <Text style={styles.addressText}>Near post office</Text>
+        <Text style={styles.addressText}>Mumbai - 563244</Text>
+        <Text style={styles.addressText}>Maharashtra</Text>
+
+
+      </View>
+      <View style={styles.documentsContainer}>
+      <View style={styles.addressHeaderContiner}>
+        <Text style={styles.addressHeaderText}>
+            Documents
+        </Text>
+        <View style={styles.statusContainer}>
+        {status ? <Verified /> : <NotVerified /> }
+        </View>
+        </View>
+        {documents.map(item => renderDocuments(item))}
+      </View>
       <NavBar variant="user" current="Profile" navigation={navigation} />
+      <Modal visible={camera} transparent={true}>
+        <CameraModal exitCallBack={handleCamera}/>
+      </Modal>
     </View>
   )
 }
@@ -44,7 +118,7 @@ const styles = StyleSheet.create({
     headerText:{
         color:"black",
         fontFamily:"Poppins-SemiBold",
-        fontSize:20
+        fontSize:20,
     },
     basicInfoContainer:{
         width:"100%",
@@ -52,18 +126,16 @@ const styles = StyleSheet.create({
         justifyContent:"space-between",
         alignItems:"center",
         padding:"3%",
-        borderWidth:1,
-        borderColor:"black",
         flexDirection:"row",
         
     },
     photoContainer:{
         width:"25%",
         aspectRatio:1,
-        backgroundColor:"black",
+        backgroundColor:"rgba(0,0,0,.2)",
         borderRadius:100,
         alignItems:"center",
-        justifyContent:"flex-end"
+        justifyContent:"center"
     },
     cameraIconContainer:{
         width:"25%",
@@ -72,11 +144,10 @@ const styles = StyleSheet.create({
         borderRadius:100,
         zIndex:1,
         position:"absolute",
-        bottom:-8,
+        bottom:-10,
+        alignItems:"center",
+        justifyContent:"center"
 
-    },
-    basicDetailsContainer:{
-        
     },
     detailsNumber:{
         color:"black",
@@ -84,10 +155,73 @@ const styles = StyleSheet.create({
     },
     detailsMail:{
         color:"#545554",
-        fontFamily:"NotoSeriff-Regular"
+        fontFamily:"NotoSeriff-Regular",
     },
     editButton:{
+        flexDirection:"row",
+        alignItems:'center',
+        justifyContent:"center"
+    },
+    editText:{
+        color:"#545554",
+        fontFamily:"NotoSeriff-Regular",
+        marginLeft:"2%"
+    },
+    addressContainer:{
+        backgroundColor:"white",
+        width:"90%",
+        height:"27%",
+        alignSelf:"center",
+        marginTop:"3%",
+        borderRadius:8,
+        padding:"5%"
+    },
+    addressHeaderContiner:{
+        flexDirection:"row",
+        justifyContent:"space-between"
+    },
+    statusContainer:{   
+        flexDirection:"row",
+    },
+    addressHeaderText:{
+        fontFamily:"Poppins-SemiBold",
+        color:"#1C1C1C",
+        marginBottom:"2.5%"
+    },
+    addressText:{
+        fontFamily:"NotoSerif-Regular",
+        color:"black",
+        marginBottom:"2.2%"
+    },
+    documentsContainer:{
+        backgroundColor:"white",
+        width:"90%",
+        height:"35%",
+        alignSelf:"center",
+        marginVertical:"4%",
+        borderRadius:8,
+        padding:"5%"
+    },
+    documentOptionContainer:{
+        width:"100%",
+        height:"28%",
+        marginBottom:"2%",
         flexDirection:"row"
     },
+    documentOptionPhotoContainer:{
+        width:"25%",
+        height:"100%",
+        borderRadius:10
+    },
+    documentOptionDetailsContainer:{
+        marginLeft:"5%",
+        justifyContent:"center",
+        
+    },
+    documentSize:{
+        fontFamily:"Noto-Serif-Regular",
+        color:"#707371"
+    },
+    
     
 })

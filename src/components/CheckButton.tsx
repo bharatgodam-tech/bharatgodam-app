@@ -2,7 +2,7 @@ import {StyleSheet, View, TouchableOpacity} from 'react-native';
 import React, {useState} from 'react';
 
 interface CheckButtonProps {
-  onPress: () => void;
+  onPress?: () => void;
 }
 export default function CheckButton(props: CheckButtonProps) {
   const [selected, setSelected] = useState<boolean>(false);
@@ -13,7 +13,7 @@ export default function CheckButton(props: CheckButtonProps) {
       }
       onPress={() => {
         setSelected(!selected); 
-        props.onPress();
+        props.onPress && props.onPress();
       }}>
       {selected && <View style={styles.checkButtonFill}></View>}
     </TouchableOpacity>
