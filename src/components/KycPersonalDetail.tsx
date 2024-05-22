@@ -4,15 +4,16 @@ import EmailInput from './EmailInput'
 import PhoneInput from './PhoneInput'
 import CustomInput from './CustomInputText'
 import Dropdown from './Dropdown'
+import statesOfIndia from './State'
 
 const KycPersonalDetail = () => {
-    const commodities = [
-        { name: 'Commodity 1', id: 1 },
-        { name: 'Commodity 2', id: 2 },
-        // Add more commodity objects as needed
-    ];
+    // const commodities = [
+    //     { name: 'Commodity 1', id: 1 },
+    //     { name: 'Commodity 2', id: 2 },
+    //     // Add more commodity objects as needed
+    // ];
 
-    const customMappingFunction = (item) => `${item.name} - ${item.id}`;
+    const customMappingFunction = (item: { name: any; id: any }) => `${item.name} - ${item.id}`;
 
 
     return (
@@ -40,15 +41,16 @@ const KycPersonalDetail = () => {
             <View style={{ marginHorizontal: "5%", marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
                 <CustomInput PlaceHolder='Landmark (optional)' />
             </View>
+            <View style={{ marginHorizontal: "5%", marginVertical: '2%', borderWidth: 1, borderRadius: 7, zIndex: -1 }}>
+                <CustomInput PlaceHolder='Pin code' />
+            </View>
             <View style={{ marginHorizontal: "5%", marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
                 <CustomInput PlaceHolder='City' />
             </View>
             <View style={{ marginHorizontal: "5%", marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
-                <Dropdown items={commodities} mappingFunction={customMappingFunction} />
+                <Dropdown items={statesOfIndia} mappingFunction={customMappingFunction} />
             </View>
-            <View style={{ marginHorizontal: "5%", marginVertical: '2%', borderWidth: 1, borderRadius: 7, zIndex: -1 }}>
-                <CustomInput PlaceHolder='Pin' />
-            </View>
+
         </View>
     )
 }
