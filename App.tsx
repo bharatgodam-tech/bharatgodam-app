@@ -35,10 +35,14 @@ import WarehouseDetailsOwner from './src/screens/WarehouseOwner/WarehouseDetails
 import Warehouse from './src/screens/WarehouseOwner/Warehouse';
 import KycOwner from './src/screens/WarehouseOwner/KycOwner';
 import AddWarehouse from './src/screens/WarehouseOwner/AddWarehouse';
+import ParentComponent from './src/screens/Test';
+import ViewDetail from './src/screens/WarehouseOwner/ViewDetail';
+import WOBookWarehouse from './src/screens/WarehouseOwner/WOBookWarehouse';
 
 
 // Define the type for navigation props
 export type RootStackParamList = {
+  Test: undefined;
   LoginAs: undefined;
   LoginMob: undefined;
   LoginOTP: undefined;
@@ -71,12 +75,14 @@ export type RootStackParamList = {
   Profile: undefined;
   Warehouse: undefined;
   BookWarehouse: undefined;
+  WOBookWarehouse: undefined;
   MyBooking: undefined;
   CancelBooking: undefined;
   AcceptedBookingDetails: undefined;
   RejectedBookingDetails: undefined;
   Bookings: undefined;
   AddWarehouse: undefined;
+  ViewDetails: undefined;
 };
 
 const Stack = createStackNavigator<RootStackParamList>();
@@ -109,11 +115,14 @@ const App: React.FC = () => {
         <Stack.Screen name="KycOwner" component={KycOwner} />
         <Stack.Screen name="Profile" component={Profile} />
         <Stack.Screen name="BookWarehouse" component={BookWarehouse} />
+        <Stack.Screen name="WOBookWarehouse" component={WOBookWarehouse} />
         <Stack.Screen name="MyBooking" component={MyBooking} />
         <Stack.Screen name="CancelBooking" component={CancelBooking} />
         <Stack.Screen name="AcceptedBookingDetails" component={AcceptedBookingDetails} />
         <Stack.Screen name="RejectedBookingDetails" component={RejectedBookingDetails} />
         <Stack.Screen name="AddWarehouse" component={AddWarehouse} />
+        <Stack.Screen name="ViewDetails" component={ViewDetail} />
+        <Stack.Screen name="Test" component={ParentComponent} />
       </Stack.Navigator>
     </NavigationContainer>
   );

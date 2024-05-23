@@ -2,14 +2,24 @@ import React, { useState } from 'react';
 import { View, TextInput, StyleSheet, Text } from 'react-native';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import EyeOff from '../assets/EyeOff';
+import textStyles from './textStyles';
 
 interface PhoneInputProps {
-    onPhoneNumberChange?: (phoneNumber: string) => void;
+    onTextChange?: (text: string) => void;
+    PlaceHolder?: string;
 }
 
-const PasswordInput: React.FC<PhoneInputProps> = ({ onPhoneNumberChange }) => {
+const PasswordInput: React.FC<PhoneInputProps> = ({ onTextChange, PlaceHolder }) => {
+    const [text, setText] = useState('');
     const [phoneNumber, setPhoneNumber] = useState('');
     const [secureText, setSecureText] = useState(true);
+
+    const handleTextChange = (input: string) => {
+        setText(input);
+        if (onTextChange) {
+            onTextChange(input); // Notify parent component of the text change
+        }
+    };
 
     // const handlePhoneNumberChange = (text: string) => {
     //     // Remove non-numeric characters from the input
@@ -26,13 +36,13 @@ const PasswordInput: React.FC<PhoneInputProps> = ({ onPhoneNumberChange }) => {
         <View style={styles.container}>
             <View style={styles.phoneContainer}>
                 <TextInput
-                    style={styles.input}
-                    placeholder="Password"
+                    style={[styles.input, textStyles.bodyB3]}
+                    placeholder={PlaceHolder == ('') ? "Password" : PlaceHolder}//"Password"
                     placeholderTextColor="gray"
                     // keyboardType="phone-pad"
                     secureTextEntry={secureText}
-                    onChangeText={text => setPhoneNumber(text)}
-                    value={phoneNumber}
+                    onChangeText={handleTextChange}
+                    value={text}
                 />
                 <TouchableOpacity style={{ marginRight: 10 }} onPressIn={() => setSecureText(false)} onPressOut={() => setSecureText(true)}>
                     <EyeOff />
