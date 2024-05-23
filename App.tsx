@@ -90,7 +90,7 @@ const Stack = createStackNavigator<RootStackParamList>();
 const App: React.FC = () => {
   return (
     <NavigationContainer>
-      <Stack.Navigator initialRouteName="Warehouse" screenOptions={{ headerShown: false }}>
+      <Stack.Navigator initialRouteName="LoginAs" screenOptions={{ headerShown: false }}>
         <Stack.Screen name="LoginAs" component={WelcomeBGScreen} />
         <Stack.Screen name="LoginMob" component={LoginMobScreen} />
         <Stack.Screen name="LoginOTP" component={LoginOTPScreen} />
