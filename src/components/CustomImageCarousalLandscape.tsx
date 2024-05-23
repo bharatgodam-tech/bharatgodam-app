@@ -1,11 +1,13 @@
 import React from 'react';
-import { StyleSheet, View, Image, useWindowDimensions } from 'react-native';
+import { StyleSheet, View, Image, useWindowDimensions, Text } from 'react-native';
 import Animated, {
     useSharedValue,
     useAnimatedScrollHandler,
     interpolate,
 } from 'react-native-reanimated';
 import Pagination from './Pagination';
+import MovingTruck from '../assets/MovingTruck';
+import textStyles from './textStyles';
 
 interface ImageData {
     key: string;
@@ -85,6 +87,11 @@ const CustomImageCarousal: React.FC<CustomImageCarousalProps> = ({
                     return (
                         <View style={{ width: SIZE, height: 133, marginRight: 16, marginBottom: 20 }} key={index}>
                             <Animated.View style={[styles.imageContainer, style, { backgroundColor: item.color }]}>
+                                <View style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}>
+                                    <MovingTruck />
+                                </View>
+                                <Text style={[textStyles.headingH7, { color: '#151515' }]}>Logistics tracking</Text>
+                                <Text style={[textStyles.bodyTable, { color: '#151515' }]}> Follow your shipment from anywhere.</Text>
                             </Animated.View>
                         </View>
                     );
@@ -99,10 +106,14 @@ export default CustomImageCarousal;
 
 const styles = StyleSheet.create({
     imageContainer: {
-        borderRadius: 18,
-        overflow: 'hidden',
+        borderRadius: 16,
         height: '100%',
-        borderWidth: 0.5
+        borderWidth: 1,
+        borderColor: '#C1C4C2',
+        gap: 8,
+        paddingHorizontal: 8,
+        paddingVertical: 12,
+        alignItems: 'center'
         // marginRight: 16,
         // backgroundColor: 'pink',
     },

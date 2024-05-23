@@ -1,14 +1,133 @@
-import { StyleSheet, Text, View } from 'react-native'
-import React from 'react'
+import { ScrollView, StyleSheet, Text, View } from 'react-native'
+import React, { useState } from 'react'
+import HeaderComponent from '../../components/Header'
+import textStyles from '../../components/textStyles'
+import Location from '../../assets/Location'
+import { RadioButton } from 'react-native-paper'
+import { TextInput } from 'react-native'
+import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth'
+import { NavigationProp, useNavigation } from '@react-navigation/native'
 
 const CancelBooking = () => {
+
+    const [checked, setChecked] = useState('');
+    const [text, setText] = useState('');
+    const navigation = useNavigation<NavigationProp<Record<string, object>>>();
+
     return (
-        <View>
-            <Text>CancelBooking</Text>
+        <View style={{ flex: 1, backgroundColor: '#F7F7F7' }}>
+            <HeaderComponent title={'Booking accepted'} />
+            <ScrollView>
+                <View style={{ alignItems: 'center' }}>
+                    <View>
+                        <Text style={[textStyles.headingH6_5, { color: 'black' }]}>{'Janko warehouse'}</Text>
+                    </View>
+                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                        <View style={{ padding: 5 }}><Location /></View>
+                        <Text style={[textStyles.bodyB3, { color: 'black' }]}>{'Alipur, Delhi'}</Text>
+                    </View>
+                    <Text style={[textStyles.headingH8, { color: '#1C1C1C', width: 328, marginVertical: 16 }]}>Are you sure you want to cancel your warehouse booking?</Text>
+                    <View style={{ gap: 8, marginHorizontal: 16 }}>
+                        <View style={{ flexDirection: 'row', }}>
+                            <View style={{ width: 164, height: 24, }}><Text style={[textStyles.bodyTable, { color: '#1C1C1C', textAlign: 'left' }]}>Booking ID</Text></View>
+                            <View style={{ width: 164, height: 24, }}><Text style={[textStyles.headingH8, { color: '#1C1C1C' }]}>#244465</Text></View>
+                        </View>
+                        <View style={{ flexDirection: 'row', }}>
+                            <View style={{ width: 164, height: 24, }}><Text style={[textStyles.bodyTable, { color: '#1C1C1C', textAlign: 'left' }]}>Commodity</Text></View>
+                            <View style={{ width: 164, height: 24, }}><Text style={[textStyles.headingH8, { color: '#1C1C1C' }]}>Wheat</Text></View>
+                        </View>
+                    </View>
+                    <View style={{ width: 328, backgroundColor: '#FFFFFF', marginTop: 16, borderRadius: 8, paddingVertical: 12, paddingHorizontal: 14, gap: 12 }}>
+                        <Text style={[textStyles.bodyB3, { color: '#1C1C1C' }]}>Please select a reason or mention the reasons to cancel the booking.</Text>
+                        <View style={{ gap: -4 }}>
+                            <View style={styles.radioButton}>
+                                <RadioButton
+                                    value='Change in plans'
+                                    status={checked === 'Change in plans' ? 'checked' : 'unchecked'}
+                                    onPress={() => setChecked('Change in plans')}
+                                />
+                                <Text style={[textStyles.bodyB3, { color: '#151515' }]}>Change in plans</Text>
+                            </View>
+                            <View style={styles.radioButton}>
+                                <RadioButton
+                                    value='No longer required'
+                                    status={checked === 'No longer required' ? 'checked' : 'unchecked'}
+                                    onPress={() => setChecked('No longer required')}
+                                />
+                                <Text style={[textStyles.bodyB3, { color: '#151515' }]}>No longer required</Text>
+                            </View>
+                            <View style={styles.radioButton}>
+                                <RadioButton
+                                    value='Found a better alternative'
+                                    status={checked === 'Found a better alternative' ? 'checked' : 'unchecked'}
+                                    onPress={() => setChecked('Found a better alternative')}
+                                />
+                                <Text style={[textStyles.bodyB3, { color: '#151515' }]}>Found a better alternative</Text>
+                            </View>
+                            <View style={styles.radioButton}>
+                                <RadioButton
+                                    value='other'
+                                    status={checked === 'other' ? 'checked' : 'unchecked'}
+                                    onPress={() => setChecked('other')}
+                                />
+                                <Text style={[textStyles.bodyB3, { color: '#151515' }]}>other</Text>
+                            </View>
+                        </View>
+                        <TextInput multiline={true} placeholder='eg. Change in plans' placeholderTextColor={'#CCCCCC'} style={[text === '' ? textStyles.bodyB3 : textStyles.headingH8, {
+                            width: 297,
+                            height: 120,
+                            borderRadius: 8,
+                            borderWidth: 1,
+                            borderColor: '#9F9F9F',
+                            color: 'black',
+                            padding: 16,
+                            flex: 1,
+                            textAlignVertical: 'top',
+                            justifyContent: "flex-start",
+                            backgroundColor: 'white'
+
+                        }]}
+                            onChangeText={text => setText(text)}
+                            value={text}></TextInput>
+                    </View>
+                </View>
+                <View
+                    style={{
+                        marginHorizontal: '5%',
+                        marginVertical: '4%',
+                        flexDirection: 'row',
+                        justifyContent: 'space-between',
+                        marginBottom: '7%',
+                    }}>
+                    <View style={{ width: '48%' }}>
+                        <ButtonWithAutoWidth
+                            role="iButton"
+                            text="Back"
+                            borderColor="#07294B"
+                            txtcolor="#07294B"
+                        />
+                    </View>
+                    <View style={{ width: '48%' }}>
+                        <ButtonWithAutoWidth
+                            role="iButton"
+                            text="Cancel booking"
+                            bgcolor="#0C447D"
+                            borderColor="#0C447D"
+                            txtcolor="#FFFFFF"
+                            onPress={() => navigation.navigate('MyBooking', {})}
+                        />
+                    </View>
+                </View>
+            </ScrollView>
         </View>
     )
 }
 
 export default CancelBooking
 
-const styles = StyleSheet.create({})
+const styles = StyleSheet.create({
+    radioButton: {
+        flexDirection: "row",
+        alignItems: "center",
+    },
+})

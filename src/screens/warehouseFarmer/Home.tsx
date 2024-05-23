@@ -66,7 +66,7 @@ const Home = () => {
     const explore = [
         { id: 1, color: '#C8FFF5' },
         { id: 2, color: '#FFE4F2' },
-        { id: 3, color: '#C8FFF5' },
+        { id: 3, color: '#FFE3AC' },
     ];
     const Commodities = [
         { commodity: 'Bajra', code: 'BJ1', iso: 'BJF1' },
@@ -123,8 +123,8 @@ const Home = () => {
             <ScrollView scrollEnabled={!isClickedCommodity}>
                 <View style={styles.content}>
                     <View style={styles.SearchContainer}>
-                        <Text style={[textStyles.bodyB3, { color: 'black', left: -10 }]}>Look for the available warehouses in 30 km radius</Text>
-                        <View style={{ width: '100%', borderWidth: 0.5, borderRadius: 8, height: '7%', justifyContent: 'center', padding: -10 }}><CustomInput PlaceHolder='Location' component={() =>
+                        <Text style={[textStyles.bodyB3, { color: 'black', left: -9 }]}>Look for the available warehouses in 30 km radius</Text>
+                        <View style={{ width: '100%', borderWidth: 0.5, borderRadius: 8, height: '9%', justifyContent: 'center', padding: -9 }}><CustomInput PlaceHolder='Location' component={() =>
                             <View style={{ justifyContent: 'center', marginLeft: 15 }}>
                                 <Search color={'#545554'} props={undefined} />
                             </View>
@@ -132,7 +132,7 @@ const Home = () => {
                         <View
                             style={{
                                 width: '100%',
-                                height: '7%',
+                                height: '9%',
                                 justifyContent: 'space-between',
                                 flexDirection: 'row',
                             }}>
@@ -146,7 +146,7 @@ const Home = () => {
                                     flexDirection: 'row',
                                     alignItems: 'center'
                                 }}>
-                                <View style={{ justifyContent: 'center', marginLeft: 14, marginRight: 7.5 }}>
+                                <View style={{ justifyContent: 'center', marginLeft: 14, marginRight: 9.5 }}>
                                     <Calender />
                                 </View>
                                 <View>
@@ -166,7 +166,7 @@ const Home = () => {
                                     flexDirection: 'row',
                                     alignItems: 'center'
                                 }}>
-                                <View style={{ justifyContent: 'center', marginLeft: 14, marginRight: 7.5 }}>
+                                <View style={{ justifyContent: 'center', marginLeft: 14, marginRight: 9.5 }}>
                                     <Calender />
                                 </View>
                                 <View>
@@ -201,7 +201,7 @@ const Home = () => {
                                 borderWidth: 0.5,
                                 width: '100%',
                                 borderRadius: 8,
-                                height: '7%',
+                                height: '9%',
                                 flexDirection: 'row',
                                 alignItems: 'center'
                             }}
@@ -210,7 +210,7 @@ const Home = () => {
                                     setIsClickedUnit(false),
                                     setIsClickedBagsize(false);
                             }}>
-                            <View style={{ justifyContent: 'center', marginLeft: 14, marginRight: 7.5 }}>
+                            <View style={{ justifyContent: 'center', marginLeft: 14, marginRight: 9.5 }}>
                                 <Commodity />
                             </View>
                             <View>
@@ -249,7 +249,7 @@ const Home = () => {
                         <View
                             style={{
                                 width: '100%',
-                                height: '7%',
+                                height: '9%',
                                 justifyContent: 'space-between',
                                 flexDirection: 'row',
                             }}>
@@ -312,7 +312,7 @@ const Home = () => {
                         <View
                             style={{
                                 width: '100%',
-                                height: '7%',
+                                height: '9%',
                                 justifyContent: 'space-between',
                                 flexDirection: 'row',
                             }}>
@@ -434,7 +434,6 @@ const styles = StyleSheet.create({
         margin: '4.5%',
         flex: 1,
         width: '91.5%',
-        height: height,
         marginBottom: '30%',
         // backgroundColor: 'blue',
         justifyContent: 'space-between',
@@ -444,6 +443,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         width: '100%',
         height: '110%',
+        gap: 16
         // backgroundColor: 'purple'
     },
     ExploreContainer: {
