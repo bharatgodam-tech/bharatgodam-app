@@ -44,8 +44,6 @@ const PasswordInput: React.FC<PhoneInputProps> = ({ onPhoneNumberChange }) => {
 
 const styles = StyleSheet.create({
     container: {
-        paddingHorizontal: 10,
-        marginVertical: 10
     },
     phoneContainer: {
         flexDirection: 'row',
