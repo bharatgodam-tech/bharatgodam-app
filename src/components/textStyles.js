@@ -53,7 +53,7 @@ const textStyles = StyleSheet.create({
         fontFamily: 'NotoSerif-Regular',
         fontSize: 16,
         fontWeight: '400',
-        lineHeight: 24,
+        lineHeight: 19.2,
         letterSpacing: -0.01,
         textAlign: 'left',
     },

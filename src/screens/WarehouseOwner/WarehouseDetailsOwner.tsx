@@ -95,7 +95,7 @@ const WarehouseDetailsOwner = () => {
                                 style={[textStyles.headingH7, {
                                     color: 'black',
                                 }]}>
-                                Aadhar card
+                                Main photos
                             </Text>
                             <Text
                                 style={[textStyles.bodyB3, {
@@ -132,7 +132,7 @@ const WarehouseDetailsOwner = () => {
                                 style={[textStyles.headingH7, {
                                     color: 'black',
                                 }]}>
-                                Aadhar card
+                                Other photos
                             </Text>
                             <Text
                                 style={[textStyles.bodyB3, {
@@ -264,7 +264,7 @@ const WarehouseDetailsOwner = () => {
                             </View>
                         </View>
                         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-                            <TouchableOpacity style={{ width: 40, height: 40, backgroundColor: '#0C447D', alignItems: 'center', justifyContent: 'center', borderRadius: 24 }}><Plus /></TouchableOpacity>
+                            <TouchableOpacity style={{ width: 40, height: 40, backgroundColor: '#0C447D', alignItems: 'center', justifyContent: 'center', borderRadius: 24 }}><Plus props={undefined} color={'#fff'} /></TouchableOpacity>
                             <Text style={[textStyles.headingH6_5, { color: 'black' }]}>{'Add another commodity'}</Text>
                         </View>
                         <View style={{ flexDirection: 'row', justifyContent: 'space-between', }}>
