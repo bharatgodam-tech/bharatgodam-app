@@ -31,6 +31,7 @@ import MyBooking from './src/screens/warehouseFarmer/MyBooking';
 import CancelBooking from './src/screens/warehouseFarmer/CancelBooking';
 import AcceptedBookingDetails from './src/screens/warehouseFarmer/AcceptedBookingDetails';
 import RejectedBookingDetails from './src/screens/warehouseFarmer/RejectedBookingDetails';
+import Dashboard from './src/screens/warehouseFarmer/Dashboard';
 
 
 // Define the type for navigation props
@@ -70,6 +71,7 @@ export type RootStackParamList = {
   AcceptedBookingDetails: undefined;
   RejectedBookingDetails: undefined;
   Bookings: undefined;
+  Dashboard: undefined
 
 };
 
@@ -78,7 +80,7 @@ const Stack = createStackNavigator<RootStackParamList>();
 const App: React.FC = () => {
   return (
     <NavigationContainer>
-      <Stack.Navigator initialRouteName="LoginAs" screenOptions={{ headerShown: false }}>
+      <Stack.Navigator initialRouteName="Dashboard" screenOptions={{ headerShown: false }}>
         <Stack.Screen name="LoginAs" component={WelcomeBGScreen} />
         <Stack.Screen name="LoginMob" component={LoginMobScreen} />
         <Stack.Screen name="LoginOTP" component={LoginOTPScreen} />
@@ -104,6 +106,7 @@ const App: React.FC = () => {
         <Stack.Screen name="CancelBooking" component={CancelBooking} />
         <Stack.Screen name="AcceptedBookingDetails" component={AcceptedBookingDetails} />
         <Stack.Screen name="RejectedBookingDetails" component={RejectedBookingDetails} />
+        <Stack.Screen name="Dashboard" component={Dashboard} />
       </Stack.Navigator>
     </NavigationContainer>
   );
