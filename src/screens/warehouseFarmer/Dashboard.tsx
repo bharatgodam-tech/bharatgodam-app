@@ -200,14 +200,14 @@ export default function Dashboard({route}) {
       </View>
 
       <NavBar
-        variant="user"
-        current="MyBooking"
+        variant={variant}
+        current={variant === 'user' ? 'MyBooking' : 'Dashboard'}
         navigation={navigation}
         height={height * 0.1}
       />
       <Modal visible={menu} transparent={true}>
         <HomeMenu
-          variant="user"
+          variant={variant}
           exitCallBack={handleMenu}
           navigation={navigation}
         />
@@ -320,8 +320,8 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: '110%',
     height: '760%',
-    right:0,
-    marginRight:10,
+    right: 0,
+    marginRight: 10,
     paddingVertical: '5%',
     borderColor: '#989E9A',
     borderWidth: 1,

@@ -16,7 +16,7 @@ interface NavBarProps {
 
 export default function NavBar(props: NavBarProps) {
   const handleNavigation = (route: string) => {
-    props.navigation.navigate(route, route === "MyBookings" ? {variant:props.variant} : {});
+    props.navigation.navigate(route,route === "Dashboard" ? {variant:"owner"} : {});
   };
   const returnNavigationFunction = (route: string) => {
     if (props.current !== route) {
@@ -24,9 +24,9 @@ export default function NavBar(props: NavBarProps) {
     }
   };
   const navElements = [
-    props.variant === 'user' ? [Home, 'Home'] : [DashBoard, 'DashBoard'],
+    props.variant === 'user' ? [Home, 'Home'] : [DashBoard, 'Dashboard'],
     [Warehouse, 'Warehouse'],
-    [MyBookings, 'MyBooking'],
+    props.variant === 'user' ? [MyBookings, 'MyBooking'] :[MyBookings,"Booking"],
     [Profile, 'Profile'],
   ];
   const renderNavBar = (navElement: any) => {
