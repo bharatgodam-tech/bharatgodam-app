@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
@@ -6,11 +6,34 @@ import HeaderComponent from '../../components/Header';
 import EmailInput from '../../components/EmailInput';
 import CustomButton from '../../components/CustomButton';
 import textStyles from '../../components/textStyles';
+import CustomInputText from '../../components/CustomInputText';
 
-const ResetPassword = () => {
+const ResetPassword = ({ route }) => {
+    const { Email } = route?.params
+    console.log(Email)
     const [countryCode, setCountryCode] = useState('+91');
+    const [email, setEmail] = useState<string>(Email)
+    const [err, setErr] = useState<string | null>(null);
     const [mobile, setMobile] = useState('');
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
+
+    const isValidEmail = (email: string) => {
+        // Regular expression to match the pattern
+        const emailPattern = /^[a-zA-Z0-9._%+-]+@([a-zA-Z0-9.-]+\.)+com$/;
+        return emailPattern.test(email);
+    };
+    useEffect(() => {
+        if (Email != '')
+            handleValidation(Email)
+    }, []);
+    const handleValidation = (text: string) => {
+        if (isValidEmail(text)) {
+            setEmail(text);
+            setErr(''); // Clear error message if email is valid
+        } else {
+            setErr('Please enter a valid email id');
+        }
+    };
 
     return (
         <View style={styles.container}>
@@ -21,9 +44,16 @@ const ResetPassword = () => {
                         Enter your email address, we will send you a confirmation code.
                     </Text>
                 </View>
-                <EmailInput />
+                <View>
+                    <View style={[styles.inputContainer, { borderColor: err == null || err == '' ? '#707371' : '#CC0000' }]}>
+                        <CustomInputText PlaceHolder='Email' txt={Email} onTextChange={handleValidation} color={err == null || err == '' ? '#707371' : '#CC0000'} />
+                    </View>
+                    {err == null || err == '' ? null : <Text style={[textStyles.bodyB3, { color: err == null || err == '' ? 'black' : '#CC0000' }]}>
+                        {err}
+                    </Text>}
+                </View>
                 <View style={styles.buttonContainer}>
-                    <CustomButton role='iButton' text='Send' txtcolor='#FFFFFF' bgcolor='#0C447D' borderColor='#0C447D' onPress={() => navigation.navigate('ResetOtp', {})} />
+                    <CustomButton role='iButton' text='Send' txtcolor='#FFFFFF' bgcolor='#0C447D' borderColor='#0C447D' onPress={() => navigation.navigate('ResetOtp', {})} disabled={err != '' || err == null} />
                 </View>
             </SafeAreaProvider>
         </View>
@@ -35,6 +65,11 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: 'white',
         alignItems: 'center',
+    },
+    inputContainer: {
+        borderWidth: 1,
+        borderRadius: 8,
+        borderColor: '#707371'
     },
     descriptionContainer: {
         flexDirection: 'row',

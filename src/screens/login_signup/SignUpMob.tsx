@@ -1,5 +1,5 @@
 import { View, Text, TouchableOpacity, TextInput, StyleSheet } from 'react-native';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
 import HeaderComponent from '../../components/Header';
@@ -16,13 +16,17 @@ const Home = () => {
     const [mobile, setMobile] = useState<string>("");
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
 
+    useEffect(() => {
+        console.log('Items list updated:', mobile);
+    }, [mobile]);
+
     return (
         <View style={styles.wrapper}>
             <SafeAreaProvider>
                 <View style={styles.container}>
                     <HeaderComponent title='Create An Account' />
                     <View style={styles.phoneInputWrapper}>
-                        <PhoneInput />
+                        <PhoneInput onPhoneNumberChange={(text) => setMobile(text)} />
                     </View>
                     <View style={styles.otpTextWrapper}>
                         <Text style={[textStyles.bodyB3, styles.otpText]}>
@@ -36,7 +40,8 @@ const Home = () => {
                             bgcolor='#0C447D'
                             txtcolor='#FFFFFF'
                             borderColor='#0C447D'
-                            onPress={() => navigation.navigate('LoginOTP', {})}
+                            onPress={() => navigation.navigate('LoginOTP', { mobile })}
+                            disabled={mobile.length < 10}
                         />
                     </View>
                     <View style={styles.loginTextWrapper}>

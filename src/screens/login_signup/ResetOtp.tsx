@@ -48,7 +48,7 @@ const ResetOtp = () => {
                 />
                 <Text style={[textStyles.bodyB3, styles.resendCodeText]}>You didn't receive the code? Resend</Text>
 
-                <CustomButton role='iButton' text='Reset password' txtcolor='#1C1C1C' borderColor='#989E9A' bgcolor='#989E9A' onPress={() => navigation.navigate('ResetAndLogin', {})} />
+                <CustomButton role='iButton' text='Reset password' txtcolor='#ffffff' borderColor='#0C447D' bgcolor='#0C447D' onPress={() => navigation.navigate('ResetAndLogin', {})} disabled={code.length !== 5} />
             </View>
         </View>
     );

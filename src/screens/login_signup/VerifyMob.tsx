@@ -54,9 +54,9 @@ const VerifyMob = () => {
                 <CustomButton
                     role='iButton'
                     text='Verify OTP'
-                    txtcolor='#1C1C1C'
-                    borderColor='#989E9A'
-                    bgcolor='#989E9A'
+                    bgcolor='#0C447D'
+                    txtcolor='#FFFFFF'
+                    borderColor='#0C447D'
                     onPress={() => navigation.navigate('Home', {})}
                 />
             </View>

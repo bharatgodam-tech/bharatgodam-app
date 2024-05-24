@@ -5,11 +5,13 @@ import textStyles from './textStyles';
 interface PhoneInputProps {
     onTextChange?: (text: string) => void;
     PlaceHolder?: string;
+    color?: string;
+    txt?: string;
     component?: React.FC;
 }
 
-const CustomInputText: React.FC<PhoneInputProps> = ({ onTextChange, component: Component, PlaceHolder }) => {
-    const [text, setText] = useState('');
+const CustomInputText: React.FC<PhoneInputProps> = ({ onTextChange, component: Component, PlaceHolder, color, txt }) => {
+    const [text, setText] = useState(txt == undefined ? '' : txt);
     const [isFocus, setIsFocused] = useState(false);
     const inputRef = useRef<TextInput>(null);
 
@@ -31,12 +33,12 @@ const CustomInputText: React.FC<PhoneInputProps> = ({ onTextChange, component: C
                 {text !== '' && <Text style={[textStyles.bodyB4, styles.text]}>{PlaceHolder}</Text>}
                 <TextInput
                     ref={inputRef}
-                    style={text === '' ? textStyles.bodyB3 : textStyles.headingH8}
+                    style={[text === '' ? textStyles.bodyB3 : textStyles.headingH8, { color: color }]}
                     placeholder={PlaceHolder}
                     onFocus={() => setIsFocused(true)}
                     placeholderTextColor="gray"
                     onChangeText={handleTextChange}
-                    value={text}
+                    value={text || txt}
                 />
             </View>
         </TouchableOpacity>

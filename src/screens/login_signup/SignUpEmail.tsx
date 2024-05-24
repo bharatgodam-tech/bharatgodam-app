@@ -8,23 +8,40 @@ import CustomButton from '../../components/CustomButton';
 import Google from '../../assets/Google';
 import IPhone from '../../assets/Phone';
 import textStyles from '../../components/textStyles';
+import CustomInputText from '../../components/CustomInputText';
 
 const Home = () => {
     const [countryCode, setCountryCode] = useState('+91');
-    const [mobile, setMobile] = useState<string>('');
+    const [email, setEmail] = useState<string | null>('');
+    const [err, setErr] = useState<string | null>(null);
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
+
+    const isValidEmail = (email: string) => {
+        // Regular expression to match the pattern
+        const emailPattern = /^[a-zA-Z0-9._%+-]+@([a-zA-Z0-9.-]+\.)+com$/;
+        return emailPattern.test(email);
+    };
+
+    const handleValidation = (text: string) => {
+        setEmail(text);
+        if (isValidEmail(text)) {
+            setErr(''); // Clear error message if email is valid
+        } else {
+            setErr('Please enter a valid email id');
+        }
+    };
 
     return (
         <View style={styles.container}>
             <SafeAreaProvider>
                 <View style={styles.innerContainer}>
                     <HeaderComponent title='Create An Account' />
-                    <View style={styles.inputContainer}>
-                        <EmailInput />
+                    <View style={[styles.inputContainer, { borderColor: err == null || err == '' ? '#707371' : '#CC0000' }]}>
+                        <CustomInputText PlaceHolder='Email' onTextChange={handleValidation} color={err == null || err == '' ? '#707371' : '#CC0000'} />
                     </View>
                     <View style={styles.verificationTextContainer}>
-                        <Text style={[textStyles.bodyB3, styles.verificationText]}>
-                            Verification code will be sent to confirm your mobile number
+                        <Text style={[textStyles.bodyB3, { color: err == null || err == '' ? 'black' : '#CC0000' }]}>
+                            {err == null || err == '' ? 'Verification code will be sent to confirm your mobile number' : err}
                         </Text>
                     </View>
                     <View style={styles.buttonContainer}>
@@ -34,7 +51,8 @@ const Home = () => {
                             txtcolor='#FFFFFF'
                             bgcolor='#0C447D'
                             borderColor='#0C447D'
-                            onPress={() => navigation.navigate('VerifyEmail', {})}
+                            onPress={() => navigation.navigate('VerifyEmail', { email: email })}
+                            disabled={err != '' || err == null}
                         />
                     </View>
                     <View style={styles.loginContainer}>
@@ -84,15 +102,15 @@ const styles = StyleSheet.create({
         backgroundColor: 'white',
     },
     inputContainer: {
-        paddingHorizontal: 14,
-        paddingBottom: 10,
+        borderWidth: 1,
+        borderRadius: 8,
+        marginHorizontal: 10,
+        marginBottom: 16,
+        borderColor: '#707371'
     },
     verificationTextContainer: {
         paddingHorizontal: 14,
         paddingBottom: 10,
-    },
-    verificationText: {
-        color: 'black',
     },
     buttonContainer: {
         padding: 10,

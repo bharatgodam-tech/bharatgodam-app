@@ -7,24 +7,53 @@ import EmailInput from '../../components/EmailInput'
 import PasswordInput from '../../components/PasswordInput'
 import CustomButton from '../../components/CustomButton'
 import textStyles from '../../components/textStyles'
+import CustomInputText from '../../components/CustomInputText'
 
 const ResetAndLogin = () => {
     const [countryCode, setcountryCode] = useState('+91')
+    const [Pass1, setPass1] = useState<string | null>('');
+    const [Pass, setPass] = useState<string | null>('');
+    const [email, setEmail] = useState<string | null>('');
+    const [err, setErr] = useState<string | null>(null);
     const [mobile, setMobile] = useState<string>("")
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
+
+    const isValidEmail = (email: string) => {
+        // Regular expression to match the pattern
+        const emailPattern = /^[a-zA-Z0-9._%+-]+@([a-zA-Z0-9.-]+\.)+com$/;
+        return emailPattern.test(email);
+    };
+
+    const handleValidation = (text: string) => {
+        setEmail(text);
+        if (isValidEmail(text)) {
+            setErr(''); // Clear error message if email is valid
+        } else {
+            setErr('Please enter a valid email id');
+        }
+    };
 
     return (
         <View style={styles.container}>
             <SafeAreaProvider>
                 <HeaderComponent title='Reset password and login' />
-                <EmailInput />
-                <PasswordInput />
+                <View style={[styles.inputContainer, { borderColor: err == null || err == '' ? '#707371' : '#CC0000' }]}>
+                    <CustomInputText PlaceHolder='Email' onTextChange={handleValidation} color={err == null || err == '' ? '#707371' : '#CC0000'} />
+                </View>
+                {err == null || err == '' ? null : <Text style={[textStyles.bodyB3, styles.passs, { color: err == null || err == '' ? 'black' : '#CC0000' }]}>
+                    {err}
+                </Text>}
+                <View style={styles.passs1}>
+                    <PasswordInput onTextChange={txt => setPass(txt)} />
+                </View>
                 <View style={styles.infoTextContainer}>
                     <Text style={styles.infoText}>Use 6 or more characters</Text>
                 </View>
-                <PasswordInput />
+                <View style={styles.passs}>
+                    <PasswordInput onTextChange={txt => setPass1(txt)} />
+                </View>
                 <View style={styles.buttonContainer}>
-                    <CustomButton role='iButton' text='Reset password and login' txtcolor='#FFFFFF' bgcolor='#0C447D' borderColor='#0C447D' onPress={() => navigation.navigate('Home', {})} />
+                    <CustomButton role='iButton' text='Reset password and login' txtcolor='#FFFFFF' bgcolor='#0C447D' borderColor='#0C447D' onPress={() => navigation.navigate('Home', {})} disabled={((err != '' || err == null) || Pass == '' || Pass1 == '')} />
                 </View>
             </SafeAreaProvider>
         </View>
@@ -48,6 +77,19 @@ const styles = StyleSheet.create({
     },
     buttonContainer: {
         padding: 10
+    },
+    inputContainer: {
+        borderWidth: 1,
+        borderRadius: 8,
+        marginHorizontal: 10,
+        borderColor: '#707371'
+    },
+    passs: {
+        marginHorizontal: '2.5%'
+    },
+    passs1: {
+        marginHorizontal: '2.5%',
+        marginTop: 24,
     }
 });
 

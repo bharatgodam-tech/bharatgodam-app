@@ -13,7 +13,8 @@ import textStyles from '../../components/textStyles';
 
 const CELL_COUNT = 5;
 
-const VerifyEmail = () => {
+const VerifyEmail = ({ route }) => {
+    const { email } = route?.params
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
     const [code, setCode] = useState('');
     const ref = useBlurOnFulfill({ value: code, cellCount: CELL_COUNT });
@@ -54,10 +55,11 @@ const VerifyEmail = () => {
                 <CustomButton
                     role='iButton'
                     text='Verify email'
-                    txtcolor='#1C1C1C'
-                    borderColor='#989E9A'
-                    bgcolor='#989E9A'
-                    onPress={() => navigation.navigate('FinishCreatingAccountEmail', {})}
+                    bgcolor='#0C447D'
+                    txtcolor='#FFFFFF'
+                    borderColor='#0C447D'
+                    onPress={() => navigation.navigate('FinishCreatingAccountEmail', { email })}
+                    disabled={code.length < 5}
                 />
             </View>
         </View>

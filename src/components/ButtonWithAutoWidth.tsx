@@ -13,11 +13,14 @@ interface CustomButtonProps {
     marginB?: number;
     role?: string;
     component?: React.FC;
+    disabled?: boolean;
 }
 
-const ButtonWithAutoWidth: React.FC<CustomButtonProps> = ({ text, onPress, bgcolor, txtcolor, marginT, marginB, borderColor, role, component: Component }) => {
+const ButtonWithAutoWidth: React.FC<CustomButtonProps> = ({ text, onPress, bgcolor, txtcolor, marginT, marginB, borderColor, role, component: Component, disabled }) => {
     return (
-        <TouchableOpacity style={[styles.container, { backgroundColor: bgcolor, marginTop: marginT, marginBottom: marginB, borderColor: borderColor }]} onPress={onPress}>
+        <TouchableOpacity style={[styles.container, { backgroundColor: bgcolor, marginTop: marginT, marginBottom: marginB, borderColor: borderColor }, disabled && styles.disabledContainer]}
+            onPress={disabled ? undefined : onPress}
+            disabled={disabled}>
             {Component && <Component />}
             <Text style={[styles.text, { color: txtcolor }]}>{text}{(() => {
                 if (role == 'phone') {
@@ -46,6 +49,10 @@ const styles = StyleSheet.create({
         borderRadius: 8,
         borderWidth: 1,
         // opacity: 1,
+    },
+    disabledContainer: {
+        backgroundColor: '#989E9A',
+        borderColor: '#989E9A',
     },
     text: {
         fontFamily: 'Poppins',

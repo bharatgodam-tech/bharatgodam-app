@@ -5,26 +5,47 @@ import HeaderComponent from '../../components/Header';
 import PhoneInput from '../../components/PhoneInput';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
 import CustomButton from '../../components/CustomButton';
+import CustomInputText from '../../components/CustomInputText';
+import textStyles from '../../components/textStyles';
 
-const Register = () => {
+const Register = ({ route }) => {
+    const { mobile } = route?.params;
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
     const [checked, setChecked] = React.useState('');
+    const [fname, setFname] = React.useState('');
+    const [lname, setLname] = React.useState('');
     const [btnColor, setBtncolor] = useState<string>('gray');
+
+    const allFieldsFilled = (lname !== '') && (fname !== '') && (checked !== '');
+
     return (
         <View style={styles.container}>
             <HeaderComponent title='Finish creating account' />
             <View style={styles.inputContainer}>
-                <TextInput
+                <CustomInputText PlaceHolder='First Name' onTextChange={text => setFname(text)} />
+                {/* <TextInput
                     style={styles.input}
                     placeholder='First Name'
-                />
+                /> */}
                 <View style={styles.inputSeparator}></View>
-                <TextInput
+                <CustomInputText PlaceHolder='Last Name' onTextChange={text => setLname(text)} />
+                {/* <TextInput
                     style={styles.input}
                     placeholder='Last Name'
-                />
+                /> */}
             </View>
-            <PhoneInput />
+            <View style={{ marginHorizontal: 10 }}>
+
+                <View style={styles.phoneContainer}>
+                    <Text style={[styles.countryCode, textStyles.headingH8]}>+91</Text>
+                    <View style={styles.separator1} />
+                    <View style={[styles.inputContainer1,]}>
+                        <Text style={[textStyles.bodyB4]}>{'Phone number'}</Text>
+                        <Text style={[textStyles.headingH8, { color: '#222222' }]}>{mobile}</Text>
+                    </View>
+                </View>
+
+            </View>
             <View style={styles.professionTextContainer}>
                 <Text style={styles.professionText}>Select a profession</Text>
             </View>
@@ -54,7 +75,7 @@ const Register = () => {
                     <Text style={styles.radioButtonText}>Pledge</Text>
                 </View>
                 <View style={styles.buttonContainer}>
-                    <CustomButton role='iButton' text='Register' txtcolor='#FFFFFF' bgcolor='#0C447D' borderColor='#0C447D' onPress={() => navigation.navigate('SelectRole', {})} />
+                    <CustomButton role='iButton' text='Register' txtcolor='#FFFFFF' bgcolor='#0C447D' borderColor='#0C447D' onPress={() => navigation.navigate('SelectRole', {})} disabled={!allFieldsFilled} />
                 </View>
             </View>
         </View>
@@ -66,11 +87,30 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: 'white',
     },
+    countryCode: {
+        fontSize: 16,
+        marginHorizontal: 8,
+        color: '#1C1C1C',
+    },
+    separator1: {
+        borderLeftWidth: 1,
+        height: '100%',
+        borderColor: '#707371',
+        marginHorizontal: 9,
+    },
     inputContainer: {
         margin: "3%",
         borderWidth: 1,
         borderColor: '#707371',
         borderRadius: 7,
+    },
+    inputContainer1: {
+        gap: 5,
+        padding: "2%",
+        // margin: "3%",
+        // borderWidth: 1,
+        // borderColor: '#707371',
+        // borderRadius: 7,
     },
     input: {
         padding: "2%",
@@ -103,6 +143,13 @@ const styles = StyleSheet.create({
     buttonContainer: {
         padding: 10,
         paddingTop: 15,
+    },
+    phoneContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        borderRadius: 7,
+        borderWidth: 1,
+        borderColor: 'gray',
     },
 });
 

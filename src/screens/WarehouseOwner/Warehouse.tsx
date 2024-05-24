@@ -14,7 +14,7 @@ import Location from '../../assets/Location'
 import Edit from '../../assets/Edit'
 
 const Warehouse = () => {
-    const [items, setItems] = useState([{}]);
+    const [items, setItems] = useState([]);
     const [menu, setMenu] = useState<boolean>(false);
     const [notification, setNotification] = useState<boolean>(false);
     const [isVisible, setIsVisible] = useState<boolean | undefined>(false);

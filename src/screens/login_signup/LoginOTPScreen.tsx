@@ -13,7 +13,8 @@ import textStyles from '../../components/textStyles'
 
 const CELL_COUNT = 4
 
-const Otp = () => {
+const Otp = ({ route }) => {
+  const { mobile } = route?.params;
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
   const [code, setCode] = useState('')
   const ref = useBlurOnFulfill({ value: code, cellCount: CELL_COUNT })
@@ -45,7 +46,11 @@ const Otp = () => {
           )}
         />
         <Text style={[textStyles.bodyB3, styles.resendText]}>You didn't receive the code? Resend</Text>
-        <CustomButton role='iButton' text='Verify OTP' txtcolor='#1C1C1C' borderColor='#989E9A' bgcolor='#989E9A' onPress={() => navigation.navigate('FinishCreatingAccountPhone', {})} />
+        <CustomButton role='iButton' text='Verify OTP'
+          bgcolor='#0C447D'
+          txtcolor='#FFFFFF'
+          borderColor='#0C447D' onPress={() => navigation.navigate('FinishCreatingAccountPhone', { mobile })}
+          disabled={code.length != 4} />
       </View>
     </View>
   )

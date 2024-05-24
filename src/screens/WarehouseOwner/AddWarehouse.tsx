@@ -64,7 +64,7 @@ const AddWarehouse = () => {
         console.log('Items list updated:', inputs1);
     }, [inputs1]);
 
-    const allFieldsFilled = Object.values(inputs).every(input => input !== '');
+    const allFieldsFilled = Object.values(inputs).every(input => input !== '') && (selectedItem !== null) && (SelectedUnit !== '');
     const allFieldsFilled1 = Object.values(inputs1).every(input => input !== '');
 
     return (
