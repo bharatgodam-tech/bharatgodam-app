@@ -32,10 +32,18 @@ import CancelBooking from './src/screens/warehouseFarmer/CancelBooking';
 import AcceptedBookingDetails from './src/screens/warehouseFarmer/AcceptedBookingDetails';
 import RejectedBookingDetails from './src/screens/warehouseFarmer/RejectedBookingDetails';
 import Dashboard from './src/screens/warehouseFarmer/Dashboard';
+import WarehouseDetailsOwner from './src/screens/WarehouseOwner/WarehouseDetailsOwner';
+import Warehouse from './src/screens/WarehouseOwner/Warehouse';
+import KycOwner from './src/screens/WarehouseOwner/KycOwner';
+import AddWarehouse from './src/screens/WarehouseOwner/AddWarehouse';
+import ParentComponent from './src/screens/Test';
+import ViewDetail from './src/screens/WarehouseOwner/ViewDetail';
+import WOBookWarehouse from './src/screens/WarehouseOwner/WOBookWarehouse';
 
 
 // Define the type for navigation props
 export type RootStackParamList = {
+  Test: undefined;
   LoginAs: undefined;
   LoginMob: undefined;
   LoginOTP: undefined;
@@ -56,6 +64,7 @@ export type RootStackParamList = {
     bagSize: number;
     transportCharge: number;
   };
+  WarehouseDetailOwner: undefined;
   Filter: undefined;
   VerifyEmail: undefined;
   VerifyMob: undefined;
@@ -63,16 +72,21 @@ export type RootStackParamList = {
   ResetOtp: undefined;
   ResetAndLogin: undefined;
   KycFarmer: undefined;
+  KycOwner: undefined;
   Profile: undefined;
   Warehouse: undefined;
   BookWarehouse: undefined;
+  WOBookWarehouse: undefined;
   MyBooking: undefined;
   CancelBooking: undefined;
   AcceptedBookingDetails: undefined;
   RejectedBookingDetails: undefined;
   Bookings: undefined;
-  Dashboard: undefined
-
+  Dashboard: {
+    variant:string
+  };
+  AddWarehouse: undefined;
+  ViewDetails: undefined;
 };
 
 const Stack = createStackNavigator<RootStackParamList>();
@@ -80,7 +94,7 @@ const Stack = createStackNavigator<RootStackParamList>();
 const App: React.FC = () => {
   return (
     <NavigationContainer>
-      <Stack.Navigator initialRouteName="Dashboard" screenOptions={{ headerShown: false }}>
+      <Stack.Navigator initialRouteName="LoginAs" screenOptions={{ headerShown: false }}>
         <Stack.Screen name="LoginAs" component={WelcomeBGScreen} />
         <Stack.Screen name="LoginMob" component={LoginMobScreen} />
         <Stack.Screen name="LoginOTP" component={LoginOTPScreen} />
@@ -93,6 +107,8 @@ const App: React.FC = () => {
         <Stack.Screen name="Home" component={Home} />
         <Stack.Screen name="SearchResult" component={SearchResult} />
         <Stack.Screen name="WarehouseDetails" component={WarehouseDetails} />
+        <Stack.Screen name="Warehouse" component={Warehouse} />
+        <Stack.Screen name="WarehouseDetailOwner" component={WarehouseDetailsOwner} />
         <Stack.Screen name="Filter" component={Filter} />
         <Stack.Screen name="VerifyEmail" component={VerifyEmail} />
         <Stack.Screen name="VerifyMob" component={VerifyMob} />
@@ -100,13 +116,18 @@ const App: React.FC = () => {
         <Stack.Screen name="ResetOtp" component={ResetOtp} />
         <Stack.Screen name="ResetAndLogin" component={ResetAndLogin} />
         <Stack.Screen name="KycFarmer" component={KycFarmer} />
+        <Stack.Screen name="KycOwner" component={KycOwner} />
         <Stack.Screen name="Profile" component={Profile} />
         <Stack.Screen name="BookWarehouse" component={BookWarehouse} />
+        <Stack.Screen name="WOBookWarehouse" component={WOBookWarehouse} />
         <Stack.Screen name="MyBooking" component={MyBooking} />
         <Stack.Screen name="CancelBooking" component={CancelBooking} />
         <Stack.Screen name="AcceptedBookingDetails" component={AcceptedBookingDetails} />
         <Stack.Screen name="RejectedBookingDetails" component={RejectedBookingDetails} />
         <Stack.Screen name="Dashboard" component={Dashboard} />
+        <Stack.Screen name="AddWarehouse" component={AddWarehouse} />
+        <Stack.Screen name="ViewDetails" component={ViewDetail} />
+        <Stack.Screen name="Test" component={ParentComponent} />
       </Stack.Navigator>
     </NavigationContainer>
   );

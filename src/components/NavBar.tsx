@@ -11,11 +11,12 @@ interface NavBarProps {
   variant: string;
   current: string;
   navigation: NavigationProp<Record<string, object>>;
+  height?:number
 }
 
 export default function NavBar(props: NavBarProps) {
   const handleNavigation = (route: string) => {
-    props.navigation.navigate(route, {});
+    props.navigation.navigate(route, route === "MyBookings" ? {variant:props.variant} : {});
   };
   const returnNavigationFunction = (route: string) => {
     if (props.current !== route) {
@@ -44,7 +45,7 @@ export default function NavBar(props: NavBarProps) {
     );
   };
   return (
-    <View style={styles.navbarContainer}>
+    <View style={[styles.navbarContainer,{height:props.height? props.height : "10%"}]}>
       {navElements.map(item => renderNavBar(item))}
     </View>
   );
@@ -53,7 +54,6 @@ export default function NavBar(props: NavBarProps) {
 const styles = StyleSheet.create({
   navbarContainer: {
     width: '100%',
-    height: '10%',
     backgroundColor: 'white',
     borderTopWidth: 1,
     borderTopColor: '#ECECEC',

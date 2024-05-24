@@ -5,6 +5,7 @@ import {
   Modal,
   TouchableOpacity,
   Dimensions,
+  ScrollView,
 } from 'react-native';
 import React, {useState} from 'react';
 import HomeHeader from '../../components/HomeHeader';
@@ -13,12 +14,20 @@ import HomeMenu from '../../components/HomeMenu';
 import HomeNotification from '../../components/HomeNotification';
 import {useNavigation, NavigationProp} from '@react-navigation/native';
 import Dropdown from '../../assets/Dropdown';
-import { VictoryBar, VictoryChart, VictoryTheme } from "victory-native";
+import {BarChart} from 'react-native-gifted-charts';
+import LinearGradient from 'react-native-linear-gradient';
 
-// add range option in bookings page too
-export default function Dashboard() {
+const height = Dimensions.get('window').height;
+
+// Bar should be config based on api response
+export default function Dashboard({route}) {
+  const {variant} = route.params;
   const width = Dimensions.get('window').width;
-  const height = Dimensions.get('window').height;
+  const data = [
+    {value: 10, showValue: true},
+    {value: 30, showValue: true},
+    {value: 57, showValue: true},
+  ];
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
@@ -40,16 +49,6 @@ export default function Dashboard() {
     ['Approved\nrequests', '3', '#C8FFF5'],
     ['Rejected\nrequests', '0', '#FFE3AC'],
   ];
-  // const data=[ {value:10}, {value:37}, {value:57}]
-  // const xlabels = ["Feb","Mar","Apr"]
-  //   const ylabels = ["10","20","30","40","50","60","1"]
-  const data = [
-    {quarter: 1, earnings: 13000},
-    {quarter: 2, earnings: 16500},
-    {quarter: 3, earnings: 14250},
-    {quarter: 4, earnings: 19000},
-  ];
-
   const handleMenu = () => {
     setMenu(!menu);
   };
@@ -63,6 +62,9 @@ export default function Dashboard() {
   const handleRange = (newRange: string) => {
     setRange(newRange);
     setToggleRange(!toggleRange);
+  };
+  const handleBookings = () => {
+    navigation.navigate('MyBooking', {});
   };
   const renderDropdownOptions = (option: string) => {
     return (
@@ -82,22 +84,61 @@ export default function Dashboard() {
     );
   };
   return (
-    <View style={styles.container}>
-      <HomeHeader
-        menuCallBack={handleMenu}
-        notificationCallBack={handleNotification}
-      />
+    <ScrollView style={styles.container}>
+      {variant === 'owner' && (
+        <LinearGradient
+          colors={['rgba(226, 255, 212, 1)', 'rgba(255, 250, 210, 1)']}
+          style={styles.ownerHeadContainer}>
+          <HomeHeader
+            menuCallBack={handleMenu}
+            notificationCallBack={handleNotification}
+            occupy={true}
+          />
+          <View style={styles.addWarehouseContainer}>
+            <Text
+              style={[
+                {
+                  textAlign: 'center',
+                },
+                styles.dropDownText,
+              ]}>
+              Adding 10 warehouses at once unlocks greater efficiency and saves
+              you 20% on your monthly plan.
+            </Text>
+            <TouchableOpacity
+              style={styles.addWarehouseButton}
+              onPress={() => {
+                navigation.navigate('AddWarehouse', {data: data});
+              }}>
+              <Text style={styles.buttonText}>Add warehouse</Text>
+            </TouchableOpacity>
+          </View>
+        </LinearGradient>
+      )}
+
       <View style={styles.dashboardContainer}>
-        <Text style={styles.heading}>My bookings</Text>
-        <View style={styles.navigationButtonContainer}>
-          <TouchableOpacity style={styles.focusButton}>
-            <Text style={styles.buttonText}>Booking analytics</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.idleButton}>
-            <Text style={styles.buttonTextIdle}>Bookings</Text>
-          </TouchableOpacity>
-        </View>
+        {variant === 'user' && (
+          <>
+            <HomeHeader
+              menuCallBack={handleMenu}
+              notificationCallBack={handleNotification}
+            />
+            <Text style={styles.heading}>My bookings</Text>
+            <View style={styles.navigationButtonContainer}>
+              <TouchableOpacity style={styles.focusButton}>
+                <Text style={styles.buttonText}>Booking analytics</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.idleButton}
+                onPress={handleBookings}>
+                <Text style={styles.buttonTextIdle}>Bookings</Text>
+              </TouchableOpacity>
+            </View>
+          </>
+        )}
+
         <View style={styles.dropDownContainer}>
+          <Text style={styles.bookings}>Bookings</Text>
           <TouchableOpacity
             onPress={handleToggleRange}
             style={styles.dropDownButton}>
@@ -124,30 +165,46 @@ export default function Dashboard() {
         </View>
 
         <View style={styles.graphContainer}>
-        <VictoryChart width={width*.8} height={300}>
-        <VictoryBar data={data} x="quarter" y="earnings" />
-      </VictoryChart>
-          <View
-            style={{
-              flexDirection: 'row',
-              width: '60%',
+          <BarChart
+            data={data}
+            height={height * 0.23}
+            width={width * 0.7}
+            rulesLength={width * 0.65}
+            xAxisLabelTexts={['Feb', 'Mar', 'Apr']}
+            xAxisLabelTextStyle={{color: 'black'}}
+            xAxisColor={'transparent'}
+            yAxisColor={'transparent'}
+            noOfSections={6}
+            yAxisTextStyle={{color: 'black'}}
+            spacing={width * 0.15}
+            barWidth={width * 0.06}
+            frontColor={'#6AC1FF'}
+            barBorderRadius={7}
+            rulesType={'dashed'}
+            disableScroll={true}
+            disablePress={true}
+            showValuesAsTopLabel={true}
+            topLabelTextStyle={{color: 'black', fontSize: 10}}
+            topLabelContainerStyle={{
+              width: 20,
+              aspectRatio: 1,
               alignItems: 'center',
-            }}>
-            
-            <View
-              style={{
-                width: 16,
-                aspectRatio: 1,
-                backgroundColor: '#6AC1FF',
-                marginRight: 5,
-                borderRadius: 4,
-              }}></View>
+              justifyContent: 'center',
+            }}
+          />
+          <View style={styles.colorIndicator}>
+            <View style={styles.colorIndicatorText}></View>
             <Text style={styles.dashboardOptionText}>Bookings in MT</Text>
           </View>
         </View>
       </View>
-      
-      <NavBar variant="user" current="Home" navigation={navigation} />
+
+      <NavBar
+        variant="user"
+        current="MyBooking"
+        navigation={navigation}
+        height={height * 0.1}
+      />
       <Modal visible={menu} transparent={true}>
         <HomeMenu
           variant="user"
@@ -158,12 +215,40 @@ export default function Dashboard() {
       <Modal visible={notification} transparent={true}>
         <HomeNotification exitCallBack={handleNotification} Notification={[]} />
       </Modal>
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {flex: 1, backgroundColor: 'white'},
+  container: {backgroundColor: 'white', height: '100%'},
+  ownerHeadContainer: {
+    width: '100%',
+    height: height * 0.2,
+    alignItems: 'center',
+    marginBottom: height * 0.16,
+  },
+  addWarehouseContainer: {
+    borderWidth: 1,
+    borderColor: 'rgba(206, 218, 229, 1)',
+    width: '90%',
+    height: '120%',
+    zIndex: 2,
+    backgroundColor: 'white',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: '10%',
+    borderRadius: 10,
+  },
+  addWarehouseButton: {
+    width: '60%',
+    height: '40%',
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#0C447D',
+    borderRadius: 10,
+    marginTop: 24,
+  },
   heading: {
     fontFamily: 'Poppins-SemiBold',
     color: 'black',
@@ -172,10 +257,10 @@ const styles = StyleSheet.create({
   navigationButtonContainer: {
     flexDirection: 'row',
     width: '100%',
-    height: '5.5%',
+    height: height * 0.055,
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 24,
+    marginTop: 4,
   },
   focusButton: {
     width: '47%',
@@ -202,12 +287,20 @@ const styles = StyleSheet.create({
     color: '#989E9A',
     fontSize: 16,
   },
-  dashboardContainer: {flexGrow: 1, alignItems: 'center'},
+  bookings: {color: 'black', fontSize: 18, fontFamily: 'Poppins-SemiBold'},
+  dashboardContainer: {
+    flexGrow: 1,
+    backgroundColor: 'white',
+    alignItems: 'center',
+  },
   dropDownContainer: {
-    height: '4%',
-    width: '40%',
-    marginTop: 24,
-    alignSelf: 'flex-end',
+    height: height * 0.04,
+    width: '100%',
+    marginTop: 14,
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    flexDirection: 'row',
+    paddingHorizontal: '4%',
   },
   dropDownButton: {
     flexDirection: 'row',
@@ -222,11 +315,13 @@ const styles = StyleSheet.create({
   },
   dropDownOptionsContainer: {
     backgroundColor: 'white',
-    width: '90%',
+    width: '50%',
     zIndex: 2,
     position: 'absolute',
     top: '110%',
     height: '760%',
+    right:0,
+    marginRight:10,
     paddingVertical: '5%',
     borderColor: '#989E9A',
     borderWidth: 1,
@@ -240,18 +335,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   dropDownOptions: {height: '16.66%', width: '80%', justifyContent: 'center'},
-  optionsContainer: {
-    // flex: 1,
-    // alignItems: 'center',
-    // justifyContent: 'center',
-  },
   dashboardOptionsContainer: {
     width: '100%',
-    height: '30%',
+    height: height * 0.3,
     paddingHorizontal: '4%',
     justifyContent: 'space-between',
-    marginTop: 5,
-    marginBottom: 10,
+    marginTop: 24,
   },
   dashboardOptionRowContainer: {
     width: '100%',
@@ -278,28 +367,26 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   graphContainer: {
-    // width:"auto",
-    // alignItems:"center",
-    marginTop: 10,
+    marginTop: 24,
     borderWidth: 1,
     borderColor: '#E0E1E1',
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingBottom: '1%',
-    // justifyContent:"center",
-    // backgroundColor: 'black',
-    height: '22.5%',
-    width: '100%',
-    // flexGrow:1,
+    width: '90%',
+    padding: '5%',
+    borderRadius: 10,
+    marginBottom: 10,
   },
-  //   graphInnerContainer:{
-  //     borderWidth:1,
-  //     borderColor:"#E0E1E1",
-  //     width:"72%",
-  //     padding:"2%",
-  //     // height:"75%",
-  //     alignItems:"center",
-  //     justifyContent:"center",
-  //   }
+  colorIndicator: {
+    flexDirection: 'row',
+    width: '60%',
+    alignItems: 'center',
+    paddingHorizontal: '4%',
+    marginTop: 3,
+  },
+  colorIndicatorText: {
+    width: 16,
+    aspectRatio: 1,
+    backgroundColor: '#6AC1FF',
+    marginRight: 5,
+    borderRadius: 4,
+  },
 });

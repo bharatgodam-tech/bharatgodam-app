@@ -1,17 +1,13 @@
 import { StyleSheet, Text, TouchableOpacity, View, ScrollView } from 'react-native'
 import React, { useState } from 'react'
+import textStyles from './textStyles';
 
-const Dropdown = ({ items, mappingFunction }) => {
+const Dropdown = ({ items, mappingFunction, }) => {
     const [isClicked, setIsClicked] = useState<boolean | undefined>(false);
     const [selectedItem, setSelectedItem] = useState<any>(null);
 
     return (
         <View style={{ height: 'auto' }}>
-            <TouchableOpacity style={{ width: '100%', borderRadius: 8, height: 55, justifyContent: 'center' }} onPress={() => { setIsClicked(!isClicked) }}>
-                <Text style={{ fontWeight: '600' }}>
-                    {selectedItem === null ? 'Select' : mappingFunction(selectedItem)}
-                </Text>
-            </TouchableOpacity>
             {isClicked ? <ScrollView showsVerticalScrollIndicator={false} style={styles.ScrollView}>
                 {items.map((item, index) => (
                     <TouchableOpacity
@@ -25,6 +21,15 @@ const Dropdown = ({ items, mappingFunction }) => {
                     </TouchableOpacity>
                 ))}
             </ScrollView> : null}
+            <TouchableOpacity style={{ width: '100%', borderRadius: 8, height: 55, justifyContent: 'center' }} onPress={() => { setIsClicked(!isClicked) }}>
+                <View style={{ height: '100%', justifyContent: 'space-evenly', paddingHorizontal: 12 }}>
+                    {selectedItem == null ? null : <Text style={textStyles.bodyB4}>State</Text>}
+                    <Text style={selectedItem == null ? textStyles.bodyB3 : [textStyles.headingH8, { color: 'black' }]}>
+                        {selectedItem == null ? 'State' : mappingFunction(selectedItem)}
+                    </Text>
+                </View>
+            </TouchableOpacity>
+
         </View>
     )
 }
@@ -37,9 +42,9 @@ const styles = StyleSheet.create({
         width: '100%',
         zIndex: 2,
         position: 'absolute',
-        top: '110%',
+        top: -305,
         // left: '5%',
-        height: 'auto',
+        height: 300,
         borderWidth: 0.5,
         borderRadius: 8,
         shadowColor: '#000',

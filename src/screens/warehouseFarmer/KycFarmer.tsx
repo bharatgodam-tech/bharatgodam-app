@@ -6,7 +6,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import HeaderComponent from '../../components/Header';
 import KycPersonalDetail from '../../components/KycPersonalDetail';
 import CustomButton from '../../components/CustomButton';
@@ -14,9 +14,10 @@ import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth';
 import ArrowUpload from '../../assets/ArrowUpload';
 import Dissmiss from '../../assets/Dissmiss';
 import CheckBox from '../../components/CheckBox';
-import {NavigationProp, useNavigation} from '@react-navigation/native';
+import { NavigationProp, useNavigation } from '@react-navigation/native';
 
 const KycFarmer = () => {
+
   const [isClickedContinue, setIsClickedContinue] = useState<
     boolean | undefined
   >(false);
@@ -51,7 +52,7 @@ const KycFarmer = () => {
                 borderRadius: 4,
               }}></View>
           </View>
-          <View style={{margin: '5%'}}>
+          <View style={{ margin: '5%' }}>
             <Text
               style={{
                 fontSize: 18,
@@ -62,7 +63,7 @@ const KycFarmer = () => {
               Personal details and address
             </Text>
           </View>
-          <View style={{marginHorizontal: '5%'}}>
+          <View style={{ marginHorizontal: '5%' }}>
             <Text
               style={{
                 fontSize: 14,
@@ -73,7 +74,7 @@ const KycFarmer = () => {
               Your address must match your Aadhaar card for verification.
             </Text>
           </View>
-          <ScrollView style={{height: '70%', width: '100%', marginTop: '3%'}}>
+          <ScrollView style={{ height: '70%', width: '100%', marginTop: '3%' }}>
             <KycPersonalDetail />
             <View
               style={{
@@ -83,7 +84,7 @@ const KycFarmer = () => {
                 justifyContent: 'space-between',
                 marginBottom: '7%',
               }}>
-              <View style={{width: '48%', zIndex: -1}}>
+              <View style={{ width: '48%', zIndex: -1 }}>
                 <ButtonWithAutoWidth
                   role="iButton"
                   text="Cancel"
@@ -92,7 +93,7 @@ const KycFarmer = () => {
                   onPress={() => navigation.goBack()}
                 />
               </View>
-              <View style={{width: '48%', zIndex: -1}}>
+              <View style={{ width: '48%', zIndex: -1 }}>
                 <ButtonWithAutoWidth
                   role="iButton"
                   text="Continue"
@@ -129,7 +130,7 @@ const KycFarmer = () => {
                 borderRadius: 4,
               }}></View>
           </View>
-          <View style={{margin: '5%'}}>
+          <View style={{ margin: '5%' }}>
             <Text
               style={{
                 fontSize: 18,
@@ -140,7 +141,7 @@ const KycFarmer = () => {
               Upload documents
             </Text>
           </View>
-          <ScrollView style={{height: '70%', width: '100%', marginTop: '3%'}}>
+          <ScrollView style={{ height: '70%', width: '100%', marginTop: '3%' }}>
             {/* Aadhar card  upload container */}
             <View>
               <View
@@ -173,7 +174,7 @@ const KycFarmer = () => {
                   }}>
                   File format : JPG, PNG
                 </Text>
-                <View style={{width: '42%'}}>
+                <View style={{ width: '42%' }}>
                   <ButtonWithAutoWidth
                     text="  Upload"
                     role="iButton"
@@ -185,7 +186,7 @@ const KycFarmer = () => {
                   />
                 </View>
               </View>
-              <View style={{marginHorizontal: '5%', marginBottom: 16}}>
+              <View style={{ marginHorizontal: '5%', marginBottom: 16 }}>
                 <Text
                   style={{
                     fontSize: 14,
@@ -229,7 +230,7 @@ const KycFarmer = () => {
                   }}>
                   File format : JPG, PNG
                 </Text>
-                <View style={{width: '42%'}}>
+                <View style={{ width: '42%' }}>
                   <ButtonWithAutoWidth
                     text="  Upload"
                     role="iButton"
@@ -241,7 +242,7 @@ const KycFarmer = () => {
                   />
                 </View>
               </View>
-              <View style={{marginHorizontal: '5%', marginBottom: 16}}>
+              <View style={{ marginHorizontal: '5%', marginBottom: 16 }}>
                 <Text
                   style={{
                     fontSize: 14,
@@ -285,7 +286,7 @@ const KycFarmer = () => {
                   }}>
                   File format : JPG, PNG
                 </Text>
-                <View style={{width: '42%'}}>
+                <View style={{ width: '42%' }}>
                   <ButtonWithAutoWidth
                     text="  Upload"
                     role="iButton"
@@ -297,7 +298,7 @@ const KycFarmer = () => {
                   />
                 </View>
               </View>
-              <View style={{marginHorizontal: '5%', marginBottom: 16}}>
+              <View style={{ marginHorizontal: '5%', marginBottom: 16 }}>
                 <Text
                   style={{
                     fontSize: 14,
@@ -309,38 +310,38 @@ const KycFarmer = () => {
                 </Text>
               </View>
             </View>
-            <View style={{marginHorizontal: '5%', marginBottom: 16,flexDirection:"row"}}>
+            <View style={{ marginHorizontal: '5%', marginBottom: 16, flexDirection: "row" }}>
               <CheckBox />
-              <View style={{marginLeft:"2%"}}>
-              <Text style={styles.terms}>
-                1. I hereby declare that the details furnished above are true
-                and correct to the best of my knowledge and belief and I
-                undertake to inform you of any changes therein, immediately. In
-                case any of the above information is found to be false or untrue
-                or misleading or misrepresenting, I am aware that I may be held
-                liable for it.
-              </Text>
-              <Text style={styles.terms}>
-                2. I hereby declare that I will not be using this application
-                for the purpose of contravention of any Act, Rules, Regulations
-                or any statute of legislation or any notifications/directions
-                issued by any governmental or statutory authority from time to
-                time
-              </Text>
-              <Text style={styles.terms}>
-                3. I hereby consent to receiving information from Central KYC
-                Registry through SMS/Email on the above-registered number/email
-                address and to download the information from CKYCR
-              </Text>
-              <Text style={styles.terms}>
-                4. I am providing the consent to UIDAI/MORTH/NIC registered
-                intermediary to share this KYC data / applicable Aadhaar XMLdata
-                with BharatGodam Solutions LLP and share the data with other
-                participating intermediaries as mandated by government
-                rules and guidelines.
-              </Text>
+              <View style={{ marginLeft: "2%" }}>
+                <Text style={styles.terms}>
+                  1. I hereby declare that the details furnished above are true
+                  and correct to the best of my knowledge and belief and I
+                  undertake to inform you of any changes therein, immediately. In
+                  case any of the above information is found to be false or untrue
+                  or misleading or misrepresenting, I am aware that I may be held
+                  liable for it.
+                </Text>
+                <Text style={styles.terms}>
+                  2. I hereby declare that I will not be using this application
+                  for the purpose of contravention of any Act, Rules, Regulations
+                  or any statute of legislation or any notifications/directions
+                  issued by any governmental or statutory authority from time to
+                  time
+                </Text>
+                <Text style={styles.terms}>
+                  3. I hereby consent to receiving information from Central KYC
+                  Registry through SMS/Email on the above-registered number/email
+                  address and to download the information from CKYCR
+                </Text>
+                <Text style={styles.terms}>
+                  4. I am providing the consent to UIDAI/MORTH/NIC registered
+                  intermediary to share this KYC data / applicable Aadhaar XMLdata
+                  with BharatGodam Solutions LLP and share the data with other
+                  participating intermediaries as mandated by government
+                  rules and guidelines.
+                </Text>
               </View>
-              
+
             </View>
             {/* submit button */}
             <View
@@ -351,7 +352,7 @@ const KycFarmer = () => {
                 justifyContent: 'space-between',
                 marginBottom: '7%',
               }}>
-              <View style={{width: '48%'}}>
+              <View style={{ width: '48%' }}>
                 <ButtonWithAutoWidth
                   role="iButton"
                   text="Cancel"
@@ -360,7 +361,7 @@ const KycFarmer = () => {
                   onPress={() => setIsClickedContinue(false)}
                 />
               </View>
-              <View style={{width: '48%'}}>
+              <View style={{ width: '48%' }}>
                 <ButtonWithAutoWidth
                   role="iButton"
                   text="Submit"
@@ -403,13 +404,13 @@ const KycFarmer = () => {
             <Dissmiss />
           </TouchableOpacity>
           <View style={styles.optionPosition}>
-            <TouchableOpacity style={styles.option} onPress={() => {}}>
-              <Text style={{fontWeight: '600'}}>Gallery</Text>
-              <Text style={{fontWeight: '600'}}>Choose an existing file</Text>
+            <TouchableOpacity style={styles.option} onPress={() => { }}>
+              <Text style={{ fontWeight: '600' }}>Gallery</Text>
+              <Text style={{ fontWeight: '600' }}>Choose an existing file</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.option} onPress={() => {}}>
-              <Text style={{fontWeight: '600'}}>Camera</Text>
-              <Text style={{fontWeight: '600'}}>Take a picture</Text>
+            <TouchableOpacity style={styles.option} onPress={() => { }}>
+              <Text style={{ fontWeight: '600' }}>Camera</Text>
+              <Text style={{ fontWeight: '600' }}>Take a picture</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -466,8 +467,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     // backgroundColor: 'pink',
   },
-  terms:{
-    fontFamily:"NotoSerif-Regular",
-    color:"black"
+  terms: {
+    fontFamily: "NotoSerif-Regular",
+    color: "black"
   }
 });

@@ -174,7 +174,7 @@ const MyBooking = () => {
             <View style={styles.content}>
                 <Text style={[textStyles.headingH6, { color: 'black' }]}>My bookings</Text>
                 <View style={{ flexDirection: 'row', marginTop: 24, height: 35 }}>
-                    <TouchableOpacity style={{ borderRadius: 2, backgroundColor: selectedButton == false ? '#0038FF' : '#F7F7F7', padding: 8, height: 35, width: '50%', alignItems: 'center' }}><Text style={[textStyles.headingH7, { color: selectedButton == false ? '#ffffff' : '#989E9A' }]} onPress={() => handlePress(false)}>Booking analytics</Text></TouchableOpacity>
+                    <TouchableOpacity style={{ borderRadius: 2, backgroundColor: selectedButton == false ? '#0038FF' : '#F7F7F7', padding: 8, height: 35, width: '50%', alignItems: 'center' }}><Text style={[textStyles.headingH7, { color: selectedButton == false ? '#ffffff' : '#989E9A' }]} onPress={() => navigation.navigate("Dashboard",{variant:"user"})}>Booking analytics</Text></TouchableOpacity>
                     <TouchableOpacity style={{ borderRadius: 2, backgroundColor: selectedButton == true ? '#0038FF' : '#F7F7F7', padding: 8, height: 35, width: '50%', alignItems: 'center' }}><Text style={[textStyles.headingH7, { color: selectedButton == true ? '#ffffff' : '#989E9A' }]} onPress={() => handlePress(true)}>Bookings</Text></TouchableOpacity>
                 </View>
                 {selectedButton == false ?

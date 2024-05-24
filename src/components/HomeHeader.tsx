@@ -8,10 +8,11 @@ import MobileLogo from '../assets/MobileLogo';
 interface HeaderProps {
   menuCallBack: () => void;
   notificationCallBack: () => void;
+  occupy?: true
 }
 const HomeHeader = (props: HeaderProps) => {
   return (
-    <View style={styles.container}>
+    <View style={[styles.container,{height: props.occupy ? "25%":'5%',}]}>
       <TouchableOpacity onPress={props.menuCallBack}>
         <Menu />
       </TouchableOpacity>
@@ -28,11 +29,10 @@ export default HomeHeader;
 const styles = StyleSheet.create({
     container: {
         width: '90%',
-        height: '5%',
         margin: '5%',
         flexDirection: 'row',
         justifyContent: 'space-between',
         padding: '3%',
-        alignItems: 'center'
+        alignItems: 'center',
     }
 })
