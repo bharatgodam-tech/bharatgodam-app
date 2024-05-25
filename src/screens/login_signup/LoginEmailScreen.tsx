@@ -10,6 +10,7 @@ import EmailInput from '../../components/EmailInput'
 import PasswordInput from '../../components/PasswordInput'
 import Google from '../../assets/Google'
 import IPhone from '../../assets/Phone'
+import Layout from '../../layouts/layout'
 
 const Home = () => {
     const [countryCode, setcountryCode] = useState('+91')
@@ -17,6 +18,7 @@ const Home = () => {
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
 
     return (
+        <Layout>
         <View style={styles.container}>
             <SafeAreaProvider>
                 <HeaderComponent title='Log in' />
@@ -45,6 +47,7 @@ const Home = () => {
                 </View>
             </SafeAreaProvider>
         </View>
+        </Layout>
     )
 }
 
