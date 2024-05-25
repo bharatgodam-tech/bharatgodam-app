@@ -1,4 +1,4 @@
-import { Dimensions, FlatList, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { Dimensions, FlatList, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import React, { useEffect, useState } from 'react'
 import HeaderComponent from '../../components/Header'
 import CustomButton from '../../components/CustomButton'
@@ -14,8 +14,18 @@ import ArrowUpload from '../../assets/ArrowUpload'
 import CheckBox from '../../components/CheckBox'
 import PasswordInput from '../../components/PasswordInput'
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import Dissmiss from '../../assets/Dissmiss'
+import DocumentPicker from 'react-native-document-picker';
 
 const { width, height } = Dimensions.get('window')
+
+interface Document {
+    fileCopyUri: string | null;
+    name: string;
+    size: number;
+    type: string;
+    uri: string;
+}
 
 const AddWarehouse = () => {
     const [isClickedUnit, setIsClickedUnit] = useState<boolean | undefined>(false);
@@ -23,6 +33,8 @@ const AddWarehouse = () => {
     const [isClicked, setIsClicked] = useState<boolean | undefined>(false);
     const [selectedItem, setSelectedItem] = useState<any>(null);
     const [menu, setMenu] = useState<number>(0);
+    const [doc3, setDoc3] = useState<Document | null>(null);
+    const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
     const mappingFunction = (item: { name: any; id: any }) => `${item.name}`;
     const [inputs, setInputs] = useState<{ [key: string]: string }>({
@@ -42,6 +54,29 @@ const AddWarehouse = () => {
     });
 
     const Unit = [{ unit: 'MT' }, { unit: 'QT' }];
+
+    const selectDoc = async (setDoc: React.Dispatch<React.SetStateAction<Document | null>>) => {
+        try {
+            const doc = await DocumentPicker.pickSingle({
+                type: [DocumentPicker.types.pdf] // You can add more types if needed
+            });
+            const maxSizeInBytes = 10 * 1024 * 1024; // 10 MB in bytes
+            if (doc.size > maxSizeInBytes) {
+                setErrorMessage('Document size exceeds the limit (10 MB)');
+                return;
+            } else {
+                setDoc(doc as Document);
+                setErrorMessage(null);
+                console.log(doc);
+            }
+        } catch (err) {
+            if (DocumentPicker.isCancel(err)) {
+                console.log("User cancelled the upload", err);
+            } else {
+                console.log(err);
+            }
+        }
+    };
 
     const handleTextChange = (key: string) => (text: string) => {
         setInputs(prevInputs => ({
@@ -66,6 +101,7 @@ const AddWarehouse = () => {
 
     const allFieldsFilled = Object.values(inputs).every(input => input !== '') && (selectedItem !== null) && (SelectedUnit !== '');
     const allFieldsFilled1 = Object.values(inputs1).every(input => input !== '');
+    const allFieldsFilled2 = (doc3 !== null);
 
     return (
         <View style={{ flex: 1, backgroundColor: '#ffffff' }}>
@@ -206,42 +242,68 @@ const AddWarehouse = () => {
                     <View style={{ flexDirection: 'row', marginBottom: 17 }}>
                         <Text style={[textStyles.headingH7, { color: '#1c1c1c', }]}>Are you WDRA registered?</Text>
                     </View>
-                    <View
-                        style={{
-                            alignItems: 'center',
-                            height: 137,
-                            gap: 8,
-                            paddingHorizontal: 12,
-                            paddingVertical: 16,
-                            borderStyle: 'dashed',
-                            borderWidth: 1,
-                            borderColor: '#86A2BE',
-                            borderRadius: 8,
-                            backgroundColor: 'UI',
-                        }}>
-                        <Text
-                            style={[textStyles.headingH7, {
-                                color: 'black',
-                            }]}>
-                            WDRA certificate
-                        </Text>
-                        <Text
-                            style={[textStyles.bodyB3, {
-                                color: '#707371',
-                            }]}>
-                            File format : Pdf
-                        </Text>
-                        <View style={{ width: '42%' }}>
-                            <ButtonWithAutoWidth
-                                text="  Upload"
-                                role="iButton"
-                                component={() => <ArrowUpload />}
-                                txtcolor="#FFFFFF"
-                                bgcolor="#0C447D"
-                                borderColor="#0C447D"
-                            />
+                    {doc3 == null ?
+                        <View
+                            style={{
+                                alignItems: 'center',
+                                height: 137,
+                                gap: 8,
+                                paddingHorizontal: 12,
+                                paddingVertical: 16,
+                                borderStyle: 'dashed',
+                                borderWidth: 1,
+                                borderColor: '#86A2BE',
+                                borderRadius: 8,
+                                backgroundColor: 'UI',
+                            }}>
+                            <Text
+                                style={[textStyles.headingH7, {
+                                    color: 'black',
+                                }]}>
+                                WDRA certificate
+                            </Text>
+                            <Text
+                                style={[textStyles.bodyB3, {
+                                    color: '#707371',
+                                }]}>
+                                File format : Pdf
+                            </Text>
+                            <View style={{ width: '42%' }}>
+                                <ButtonWithAutoWidth
+                                    text="  Upload"
+                                    role="iButton"
+                                    component={() => <ArrowUpload />}
+                                    txtcolor="#FFFFFF"
+                                    bgcolor="#0C447D"
+                                    borderColor="#0C447D"
+                                    onPress={() => selectDoc(setDoc3)}
+                                />
+                            </View>
+                        </View> :
+                        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+
+                            <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+                                <Image source={{ uri: 'https://s3-alpha-sig.figma.com/img/47b1/1b05/1f1ac1d5b0a7ac54a29cbceb6b0e8c66?Expires=1717372800&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=XyerMC~atrGqWX5uKhhXviN9AETyRLN8Cd9qC5n76WYWi9CcwKubTtYtpKlpMZwMuUSFFPan0kd8wY8Fvng5XXyWlQnFrW0-vEDMRE-Csybra4RmeEoil3PAUWhn-w~nMDhnjof0ccS3EjHhKttW4Ib5JigrFT1dfxwf3-tOOdWMIBCGxeELzxgQ-atElJvl1IvNcz9RmesChCCfgrQd4WkdN6vvt8Y4l-73-dbKheVmFz0lShZTGy3NBXaKhKgNAbe-mi9H0HQ56ZuDfaq0p-rLGlyiqiCf9iDjQ1rzqumteKiVqOHMunyiP6VCXueryN9t9z-6VMx2kifcxKnfLA__' }} style={{ width: 72, height: 72, borderRadius: 8 }} />
+                                <View style={{ gap: 8 }}>
+                                    <Text
+                                        style={{
+                                            fontWeight: '500',
+                                            color: 'black',
+                                            fontSize: 16,
+                                            lineHeight: 19.2,
+                                        }}>
+                                        WDRA certificate
+                                    </Text>
+                                    <Text style={[textStyles.bodyB3, { color: '#545554', }]}>
+                                        {(doc3.size / 1000 / 1000).toFixed(2)}MB
+                                    </Text>
+                                </View>
+                            </View>
+                            <TouchableOpacity onPress={() => setDoc3(null)} style={{ width: 26, height: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: '#C1C4C2', borderRadius: 12 }}>
+                                <Dissmiss />
+                            </TouchableOpacity>
                         </View>
-                    </View>
+                    }
                     <View style={{ gap: 8, marginVertical: 16 }}>
                         <Text style={[textStyles.headingH7, { color: '#1c1c1c', }]}>Facilities</Text>
                         <Text style={[textStyles.bodyB3, { color: '#1c1c1c', }]}>Add the facilities that your warehouse has</Text>
@@ -272,7 +334,7 @@ const AddWarehouse = () => {
                             </View>
                         </View>
                     </View>
-                    <CustomButton text='Save and continue' txtcolor='#FFFFFF' bgcolor='#0C447D' borderColor='#0C447D' role='iButton' onPress={() => setMenu(2)} />
+                    <CustomButton text='Save and continue' txtcolor='#FFFFFF' bgcolor='#0C447D' borderColor='#0C447D' role='iButton' onPress={() => setMenu(2)} disabled={!allFieldsFilled2} />
                 </> : <></>
                 }
                 {menu == 2 ? <>
