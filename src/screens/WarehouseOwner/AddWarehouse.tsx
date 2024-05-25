@@ -1,23 +1,31 @@
-import { Dimensions, FlatList, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import React, { useEffect, useState } from 'react'
-import HeaderComponent from '../../components/Header'
-import CustomButton from '../../components/CustomButton'
-import { NavigationProp, useNavigation } from '@react-navigation/native'
-import CustomInputText from '../../components/CustomInputText'
-import EmailInput from '../../components/EmailInput'
-import PhoneInput from '../../components/PhoneInput'
-import Dropdown from '../../components/Dropdown'
-import statesOfIndia from '../../components/State'
-import textStyles from '../../components/textStyles'
-import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth'
-import ArrowUpload from '../../assets/ArrowUpload'
-import CheckBox from '../../components/CheckBox'
-import PasswordInput from '../../components/PasswordInput'
-import AsyncStorage from '@react-native-async-storage/async-storage'
+import {
+    Dimensions,
+    FlatList, Image,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
+} from 'react-native';
+import React, { useEffect, useState } from 'react';
+import HeaderComponent from '../../components/Header';
+import CustomButton from '../../components/CustomButton';
+import { NavigationProp, useNavigation } from '@react-navigation/native';
+import CustomInputText from '../../components/CustomInputText';
+import EmailInput from '../../components/EmailInput';
+import PhoneInput from '../../components/PhoneInput';
+import Dropdown from '../../components/Dropdown';
+import statesOfIndia from '../../components/State';
+import textStyles from '../../components/textStyles';
+import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth';
+import ArrowUpload from '../../assets/ArrowUpload';
+import CheckBox from '../../components/CheckBox';
+import PasswordInput from '../../components/PasswordInput';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import Dissmiss from '../../assets/Dissmiss'
 import DocumentPicker from 'react-native-document-picker';
 
-const { width, height } = Dimensions.get('window')
+const { width, height } = Dimensions.get('window');
 
 interface Document {
     fileCopyUri: string | null;
@@ -27,8 +35,13 @@ interface Document {
     uri: string;
 }
 
-const AddWarehouse = () => {
-    const [isClickedUnit, setIsClickedUnit] = useState<boolean | undefined>(false);
+const AddWarehouse = ({ route }) => {
+    const data = route.params ? route.params.data : [];
+    console.log(data, 44);
+
+    const [isClickedUnit, setIsClickedUnit] = useState<boolean | undefined>(
+        false,
+    );
     const [SelectedUnit, setSelectedUnit] = useState<string>('');
     const [isClicked, setIsClicked] = useState<boolean | undefined>(false);
     const [selectedItem, setSelectedItem] = useState<any>(null);
@@ -83,7 +96,6 @@ const AddWarehouse = () => {
             ...prevInputs,
             [key]: text,
         }));
-
     };
     const handleTextChange1 = (key: string) => (text: string) => {
         setInputs1(prevInputs => ({
@@ -91,7 +103,11 @@ const AddWarehouse = () => {
             [key]: text,
         }));
     };
-
+    const handleNavigation = () => {
+        const temp = data;
+        temp.push(inputs);
+        navigation.navigate('Warehouse', { data: data });
+    };
     useEffect(() => {
         console.log('Items list updated:', inputs);
     }, [inputs]);
@@ -107,142 +123,328 @@ const AddWarehouse = () => {
         <View style={{ flex: 1, backgroundColor: '#ffffff' }}>
             <HeaderComponent title={'Add warehouse'} />
             <View style={{ marginHorizontal: 16, flex: 1 }}>
-                {menu == 0 ? <>
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                        <View style={{ width: 100, height: 6, borderRadius: 4, backgroundColor: '#0038FF' }}></View>
-                        <View style={{ width: 100, height: 6, borderRadius: 4, backgroundColor: '#CEDAE5' }}></View>
-                        <View style={{ width: 100, height: 6, borderRadius: 4, backgroundColor: '#CEDAE5' }}></View>
-                    </View>
-                    <Text style={[textStyles.headingH6_5, { color: '#1c1c1c', marginTop: 24, marginBottom: 6 }]}>Warehouse details</Text>
-                    <ScrollView
-                        scrollEnabled={!isClicked}>
-                        <View>
-                            <View style={{ marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
-                                <CustomInputText PlaceHolder='Warehouse name' onTextChange={handleTextChange('Warehouse_name')} />
-                            </View>
-                            <View style={{ marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
-                                <CustomInputText PlaceHolder='Warehouse ID' onTextChange={handleTextChange('Warehouse_ID')} />
-                            </View>
-                            <View style={{ marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
-                                <CustomInputText PlaceHolder='Locality / Area / Street ' onTextChange={handleTextChange('Locality_area_street')} />
-                            </View>
-                            <View style={{ marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
-                                <CustomInputText PlaceHolder='Landmark (optional)' />
-                            </View>
-                            <View style={{ marginVertical: '2%', borderWidth: 1, borderRadius: 7, zIndex: -1 }}>
-                                <CustomInputText PlaceHolder='Pin code' onTextChange={handleTextChange('Pin_code')} />
-                            </View>
-                            <View style={{ marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
-                                <CustomInputText PlaceHolder='City' onTextChange={handleTextChange('City')} />
-                            </View>
-                            {isClicked ? <View><ScrollView showsVerticalScrollIndicator={false} style={styles.ScrollView}>
-                                {statesOfIndia.map((item, index) => (
-                                    <TouchableOpacity
-                                        key={index}
-                                        style={{ width: '100%', borderRadius: 8, height: 50, justifyContent: 'center' }}
-                                        onPress={() => {
-                                            setSelectedItem(item);
-                                            setIsClicked(false);
-                                        }}>
-                                        <Text style={{ fontWeight: 'bold', paddingLeft: 20 }}>{mappingFunction(item)}</Text>
-                                    </TouchableOpacity>
-                                ))}
-                            </ScrollView></View> : null}
-                            <TouchableOpacity style={{ width: '100%', marginVertical: '2%', height: 55, justifyContent: 'center', borderWidth: 1, borderRadius: 7 }} onPress={() => { setIsClicked(!isClicked) }}>
-                                <View style={{ height: '100%', justifyContent: 'space-evenly', paddingHorizontal: 12, position: 'absolute' }}>
-                                    {selectedItem == null ? null : <Text style={textStyles.bodyB4}>State</Text>}
-                                    <Text style={selectedItem == null ? textStyles.bodyB3 : [textStyles.headingH8, { color: 'black' }]}>
-                                        {selectedItem == null ? 'State' : mappingFunction(selectedItem)}
-                                    </Text>
+                {menu == 0 ? (
+                    <>
+                        <View
+                            style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                            <View
+                                style={{
+                                    width: 100,
+                                    height: 6,
+                                    borderRadius: 4,
+                                    backgroundColor: '#0038FF',
+                                }}></View>
+                            <View
+                                style={{
+                                    width: 100,
+                                    height: 6,
+                                    borderRadius: 4,
+                                    backgroundColor: '#CEDAE5',
+                                }}></View>
+                            <View
+                                style={{
+                                    width: 100,
+                                    height: 6,
+                                    borderRadius: 4,
+                                    backgroundColor: '#CEDAE5',
+                                }}></View>
+                        </View>
+                        <Text
+                            style={[
+                                textStyles.headingH6_5,
+                                { color: '#1c1c1c', marginTop: 24, marginBottom: 6 },
+                            ]}>
+                            Warehouse details
+                        </Text>
+                        <ScrollView scrollEnabled={!isClicked}>
+                            <View>
+                                <View
+                                    style={{
+                                        marginVertical: '2%',
+                                        borderWidth: 1,
+                                        borderRadius: 7,
+                                    }}>
+                                    <CustomInputText
+                                        PlaceHolder="Warehouse name"
+                                        onTextChange={handleTextChange('Warehouse_name')}
+                                    />
                                 </View>
-                            </TouchableOpacity>
-                            <View style={{ marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
-                                <CustomInputText PlaceHolder='Mobile number' onTextChange={handleTextChange('Mobile_number')} />
-                            </View>
-                            {/* <View style={{ marginVertical: '2%', }}>
+                                <View
+                                    style={{
+                                        marginVertical: '2%',
+                                        borderWidth: 1,
+                                        borderRadius: 7,
+                                    }}>
+                                    <CustomInputText
+                                        PlaceHolder="Warehouse ID"
+                                        onTextChange={handleTextChange('Warehouse_ID')}
+                                    />
+                                </View>
+                                <View
+                                    style={{
+                                        marginVertical: '2%',
+                                        borderWidth: 1,
+                                        borderRadius: 7,
+                                    }}>
+                                    <CustomInputText
+                                        PlaceHolder="Locality / Area / Street "
+                                        onTextChange={handleTextChange('Locality_area_street')}
+                                    />
+                                </View>
+                                <View
+                                    style={{
+                                        marginVertical: '2%',
+                                        borderWidth: 1,
+                                        borderRadius: 7,
+                                    }}>
+                                    <CustomInputText PlaceHolder="Landmark (optional)" />
+                                </View>
+                                <View
+                                    style={{
+                                        marginVertical: '2%',
+                                        borderWidth: 1,
+                                        borderRadius: 7,
+                                        zIndex: -1,
+                                    }}>
+                                    <CustomInputText
+                                        PlaceHolder="Pin code"
+                                        onTextChange={handleTextChange('Pin_code')}
+                                    />
+                                </View>
+                                <View
+                                    style={{
+                                        marginVertical: '2%',
+                                        borderWidth: 1,
+                                        borderRadius: 7,
+                                    }}>
+                                    <CustomInputText
+                                        PlaceHolder="City"
+                                        onTextChange={handleTextChange('City')}
+                                    />
+                                </View>
+                                {isClicked ? (
+                                    <View>
+                                        <ScrollView
+                                            showsVerticalScrollIndicator={false}
+                                            style={styles.ScrollView}>
+                                            {statesOfIndia.map((item, index) => (
+                                                <TouchableOpacity
+                                                    key={index}
+                                                    style={{
+                                                        width: '100%',
+                                                        borderRadius: 8,
+                                                        height: 50,
+                                                        justifyContent: 'center',
+                                                    }}
+                                                    onPress={() => {
+                                                        setSelectedItem(item);
+                                                        setIsClicked(false);
+                                                    }}>
+                                                    <Text style={{ fontWeight: 'bold', paddingLeft: 20 }}>
+                                                        {mappingFunction(item)}
+                                                    </Text>
+                                                </TouchableOpacity>
+                                            ))}
+                                        </ScrollView>
+                                    </View>
+                                ) : null}
+                                <TouchableOpacity
+                                    style={{
+                                        width: '100%',
+                                        marginVertical: '2%',
+                                        height: 55,
+                                        justifyContent: 'center',
+                                        borderWidth: 1,
+                                        borderRadius: 7,
+                                    }}
+                                    onPress={() => {
+                                        setIsClicked(!isClicked);
+                                    }}>
+                                    <View
+                                        style={{
+                                            height: '100%',
+                                            justifyContent: 'space-evenly',
+                                            paddingHorizontal: 12,
+                                            position: 'absolute',
+                                        }}>
+                                        {selectedItem == null ? null : (
+                                            <Text style={textStyles.bodyB4}>State</Text>
+                                        )}
+                                        <Text
+                                            style={
+                                                selectedItem == null
+                                                    ? textStyles.bodyB3
+                                                    : [textStyles.headingH8, { color: 'black' }]
+                                            }>
+                                            {selectedItem == null
+                                                ? 'State'
+                                                : mappingFunction(selectedItem)}
+                                        </Text>
+                                    </View>
+                                </TouchableOpacity>
+                                <View
+                                    style={{
+                                        marginVertical: '2%',
+                                        borderWidth: 1,
+                                        borderRadius: 7,
+                                    }}>
+                                    <CustomInputText
+                                        PlaceHolder="Mobile number"
+                                        onTextChange={handleTextChange('Mobile_number')}
+                                    />
+                                </View>
+                                {/* <View style={{ marginVertical: '2%', }}>
                                     <PhoneInput />
                                 </View> */}
-                            <View style={{ marginVertical: '2%', flexDirection: 'row', justifyContent: 'space-between' }}>
-                                <View style={{ width: 200, borderWidth: 1, borderRadius: 7, }}>
-                                    <CustomInputText PlaceHolder='Total capacity' onTextChange={handleTextChange('Total_capacity')} />
-                                </View>
-                                <TouchableOpacity
+                                <View
                                     style={{
-                                        width: '35%',
-                                        borderWidth: 1,
-                                        borderRadius: 8,
-                                        paddingLeft: 12,
-                                        justifyContent: 'center',
-                                    }}
-                                    onPress={() => setIsClickedUnit(!isClickedUnit)}>
-
-                                    {SelectedUnit == '' ? null : <Text style={textStyles.bodyB4}>Unit</Text>}
-                                    <Text style={SelectedUnit == '' ? textStyles.bodyB3 : [textStyles.headingH8, { color: 'black' }]}>{SelectedUnit == '' ? 'Unit' : SelectedUnit}</Text>
-                                </TouchableOpacity>
-                            </View>
-                            <View style={{ marginVertical: '2%', flexDirection: 'row', justifyContent: 'space-between' }}>
-                                <View style={{ width: 200, borderWidth: 1, borderRadius: 7, }}>
-                                    <CustomInputText PlaceHolder='Filled capacity' onTextChange={handleTextChange('Filled_capacity')} />
+                                        marginVertical: '2%',
+                                        flexDirection: 'row',
+                                        justifyContent: 'space-between',
+                                    }}>
+                                    <View style={{ width: 200, borderWidth: 1, borderRadius: 7 }}>
+                                        <CustomInputText
+                                            PlaceHolder="Total capacity"
+                                            onTextChange={handleTextChange('Total_capacity')}
+                                        />
+                                    </View>
+                                    <TouchableOpacity
+                                        style={{
+                                            width: '35%',
+                                            borderWidth: 1,
+                                            borderRadius: 8,
+                                            paddingLeft: 12,
+                                            justifyContent: 'center',
+                                        }}
+                                        onPress={() => setIsClickedUnit(!isClickedUnit)}>
+                                        {SelectedUnit == '' ? null : (
+                                            <Text style={textStyles.bodyB4}>Unit</Text>
+                                        )}
+                                        <Text
+                                            style={
+                                                SelectedUnit == ''
+                                                    ? textStyles.bodyB3
+                                                    : [textStyles.headingH8, { color: 'black' }]
+                                            }>
+                                            {SelectedUnit == '' ? 'Unit' : SelectedUnit}
+                                        </Text>
+                                    </TouchableOpacity>
                                 </View>
-                                <TouchableOpacity
+                                <View
                                     style={{
-                                        width: '35%',
-                                        borderWidth: 1,
-                                        borderRadius: 8,
-                                        paddingLeft: 12,
-                                        justifyContent: 'center',
-                                    }}
-                                    onPress={() => setIsClickedUnit(!isClickedUnit)}>
-
-                                    {SelectedUnit == '' ? null : <Text style={textStyles.bodyB4}>Unit</Text>}
-                                    <Text style={SelectedUnit == '' ? textStyles.bodyB3 : [textStyles.headingH8, { color: 'black' }]}>{SelectedUnit == '' ? 'Unit' : SelectedUnit}</Text>
-                                </TouchableOpacity>
+                                        marginVertical: '2%',
+                                        flexDirection: 'row',
+                                        justifyContent: 'space-between',
+                                    }}>
+                                    <View style={{ width: 200, borderWidth: 1, borderRadius: 7 }}>
+                                        <CustomInputText
+                                            PlaceHolder="Filled capacity"
+                                            onTextChange={handleTextChange('Filled_capacity')}
+                                        />
+                                    </View>
+                                    <TouchableOpacity
+                                        style={{
+                                            width: '35%',
+                                            borderWidth: 1,
+                                            borderRadius: 8,
+                                            paddingLeft: 12,
+                                            justifyContent: 'center',
+                                        }}
+                                        onPress={() => setIsClickedUnit(!isClickedUnit)}>
+                                        {SelectedUnit == '' ? null : (
+                                            <Text style={textStyles.bodyB4}>Unit</Text>
+                                        )}
+                                        <Text
+                                            style={
+                                                SelectedUnit == ''
+                                                    ? textStyles.bodyB3
+                                                    : [textStyles.headingH8, { color: 'black' }]
+                                            }>
+                                            {SelectedUnit == '' ? 'Unit' : SelectedUnit}
+                                        </Text>
+                                    </TouchableOpacity>
+                                </View>
+                                {isClickedUnit ? (
+                                    <ScrollView
+                                        showsVerticalScrollIndicator={false}
+                                        style={styles.UnitScrollView}>
+                                        {Unit.map((item, index) => (
+                                            <TouchableOpacity
+                                                key={index}
+                                                style={{
+                                                    width: '100%',
+                                                    borderRadius: 8,
+                                                    height: 31,
+                                                    marginVertical: 9,
+                                                    justifyContent: 'center',
+                                                }}
+                                                onPress={() => {
+                                                    setSelectedUnit(item.unit);
+                                                    setIsClickedUnit(!isClickedUnit);
+                                                }}>
+                                                <Text style={{ fontWeight: 'bold', paddingLeft: 20 }}>
+                                                    {item.unit}
+                                                </Text>
+                                            </TouchableOpacity>
+                                        ))}
+                                    </ScrollView>
+                                ) : (
+                                    <></>
+                                )}
                             </View>
-                            {isClickedUnit ? (
-                                <ScrollView
-                                    showsVerticalScrollIndicator={false}
-                                    style={styles.UnitScrollView}>
-                                    {Unit.map((item, index) => (
-                                        <TouchableOpacity
-                                            key={index}
-                                            style={{
-                                                width: '100%',
-                                                borderRadius: 8,
-                                                height: 31,
-                                                marginVertical: 9,
-                                                justifyContent: 'center',
-                                            }}
-                                            onPress={() => {
-                                                setSelectedUnit(item.unit);
-                                                setIsClickedUnit(!isClickedUnit);
-                                            }}>
-                                            <Text style={{ fontWeight: 'bold', paddingLeft: 20 }}>
-                                                {item.unit}
-                                            </Text>
-                                        </TouchableOpacity>
-                                    ))}
-                                </ScrollView>
-                            ) : (
-                                <></>
-                            )}
+
+                            <CustomButton
+                                text="Save and continue"
+                                txtcolor="#FFFFFF"
+                                bgcolor="#0C447D"
+                                borderColor="#0C447D"
+                                role="iButton"
+                                onPress={() => setMenu(1)}
+                                disabled={!allFieldsFilled}
+                            />
+                        </ScrollView>
+                    </>
+                ) : (
+                    <></>
+                )}
+                {menu == 1 ? (
+                    <>
+                        <View
+                            style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                            <View
+                                style={{
+                                    width: 100,
+                                    height: 6,
+                                    borderRadius: 4,
+                                    backgroundColor: '#CEDAE5',
+                                }}></View>
+                            <View
+                                style={{
+                                    width: 100,
+                                    height: 6,
+                                    borderRadius: 4,
+                                    backgroundColor: '#0038FF',
+                                }}></View>
+                            <View
+                                style={{
+                                    width: 100,
+                                    height: 6,
+                                    borderRadius: 4,
+                                    backgroundColor: '#CEDAE5',
+                                }}></View>
                         </View>
-
-
-                        <CustomButton text='Save and continue' txtcolor='#FFFFFF' bgcolor='#0C447D' borderColor='#0C447D' role='iButton' onPress={() => setMenu(1)} disabled={!allFieldsFilled} />
-                    </ScrollView>
-                </> : <></>
-                }
-                {menu == 1 ? <>
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                        <View style={{ width: 100, height: 6, borderRadius: 4, backgroundColor: '#CEDAE5' }}></View>
-                        <View style={{ width: 100, height: 6, borderRadius: 4, backgroundColor: '#0038FF' }}></View>
-                        <View style={{ width: 100, height: 6, borderRadius: 4, backgroundColor: '#CEDAE5' }}></View>
-                    </View>
-                    <Text style={[textStyles.headingH6_5, { color: '#1c1c1c', marginTop: 24, marginBottom: 16 }]}>WDRA and warehouse facilities</Text>
-                    <View style={{ flexDirection: 'row', marginBottom: 17 }}>
-                        <Text style={[textStyles.headingH7, { color: '#1c1c1c', }]}>Are you WDRA registered?</Text>
-                    </View>
-                    {doc3 == null ?
+                        <Text
+                            style={[
+                                textStyles.headingH6_5,
+                                { color: '#1c1c1c', marginTop: 24, marginBottom: 16 },
+                            ]}>
+                            WDRA and warehouse facilities
+                        </Text>
+                        <View style={{ flexDirection: 'row', marginBottom: 17 }}>
+                            <Text style={[textStyles.headingH7, { color: '#1c1c1c' }]}>
+                                Are you WDRA registered?
+                            </Text>
+                        </View>
                         <View
                             style={{
                                 alignItems: 'center',
@@ -257,15 +459,21 @@ const AddWarehouse = () => {
                                 backgroundColor: 'UI',
                             }}>
                             <Text
-                                style={[textStyles.headingH7, {
-                                    color: 'black',
-                                }]}>
+                                style={[
+                                    textStyles.headingH7,
+                                    {
+                                        color: 'black',
+                                    },
+                                ]}>
                                 WDRA certificate
                             </Text>
                             <Text
-                                style={[textStyles.bodyB3, {
-                                    color: '#707371',
-                                }]}>
+                                style={[
+                                    textStyles.bodyB3,
+                                    {
+                                        color: '#707371',
+                                    },
+                                ]}>
                                 File format : Pdf
                             </Text>
                             <View style={{ width: '42%' }}>
@@ -276,96 +484,166 @@ const AddWarehouse = () => {
                                     txtcolor="#FFFFFF"
                                     bgcolor="#0C447D"
                                     borderColor="#0C447D"
-                                    onPress={() => selectDoc(setDoc3)}
                                 />
                             </View>
-                        </View> :
-                        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-
-                            <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-                                <Image source={{ uri: 'https://s3-alpha-sig.figma.com/img/47b1/1b05/1f1ac1d5b0a7ac54a29cbceb6b0e8c66?Expires=1717372800&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=XyerMC~atrGqWX5uKhhXviN9AETyRLN8Cd9qC5n76WYWi9CcwKubTtYtpKlpMZwMuUSFFPan0kd8wY8Fvng5XXyWlQnFrW0-vEDMRE-Csybra4RmeEoil3PAUWhn-w~nMDhnjof0ccS3EjHhKttW4Ib5JigrFT1dfxwf3-tOOdWMIBCGxeELzxgQ-atElJvl1IvNcz9RmesChCCfgrQd4WkdN6vvt8Y4l-73-dbKheVmFz0lShZTGy3NBXaKhKgNAbe-mi9H0HQ56ZuDfaq0p-rLGlyiqiCf9iDjQ1rzqumteKiVqOHMunyiP6VCXueryN9t9z-6VMx2kifcxKnfLA__' }} style={{ width: 72, height: 72, borderRadius: 8 }} />
-                                <View style={{ gap: 8 }}>
-                                    <Text
-                                        style={{
-                                            fontWeight: '500',
-                                            color: 'black',
-                                            fontSize: 16,
-                                            lineHeight: 19.2,
-                                        }}>
-                                        WDRA certificate
+                        </View>
+                        <View style={{ gap: 8, marginVertical: 16 }}>
+                            <Text style={[textStyles.headingH7, { color: '#1c1c1c' }]}>
+                                Facilities
+                            </Text>
+                            <Text style={[textStyles.bodyB3, { color: '#1c1c1c' }]}>
+                                Add the facilities that your warehouse has
+                            </Text>
+                            <View style={{ gap: 10 }}>
+                                <View
+                                    style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                                    <CheckBox />
+                                    <Text style={[textStyles.bodyB3, { color: '#1c1c1c' }]}>
+                                        24 x 7 security
                                     </Text>
-                                    <Text style={[textStyles.bodyB3, { color: '#545554', }]}>
-                                        {(doc3.size / 1000 / 1000).toFixed(2)}MB
+                                </View>
+                                <View
+                                    style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                                    <CheckBox />
+                                    <Text style={[textStyles.bodyB3, { color: '#1c1c1c' }]}>
+                                        Cold storage
+                                    </Text>
+                                </View>
+                                <View
+                                    style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                                    <CheckBox />
+                                    <Text style={[textStyles.bodyB3, { color: '#1c1c1c' }]}>
+                                        Dry storage
+                                    </Text>
+                                </View>
+                                <View
+                                    style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                                    <CheckBox />
+                                    <Text style={[textStyles.bodyB3, { color: '#1c1c1c' }]}>
+                                        Bank loan
+                                    </Text>
+                                </View>
+                                <View
+                                    style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                                    <CheckBox />
+                                    <Text style={[textStyles.bodyB3, { color: '#1c1c1c' }]}>
+                                        license
+                                    </Text>
+                                </View>
+                                <View
+                                    style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                                    <CheckBox />
+                                    <Text style={[textStyles.bodyB3, { color: '#1c1c1c' }]}>
+                                        Logistics
+                                    </Text>
+                                </View>
+                                <View
+                                    style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                                    <CheckBox />
+                                    <Text style={[textStyles.bodyB3, { color: '#1c1c1c' }]}>
+                                        Climate control
+                                    </Text>
+                                </View>
+                                <View
+                                    style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                                    <CheckBox />
+                                    <Text style={[textStyles.bodyB3, { color: '#1c1c1c' }]}>
+                                        Fire safety
                                     </Text>
                                 </View>
                             </View>
-                            <TouchableOpacity onPress={() => setDoc3(null)} style={{ width: 26, height: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: '#C1C4C2', borderRadius: 12 }}>
-                                <Dissmiss />
-                            </TouchableOpacity>
                         </View>
-                    }
-                    <View style={{ gap: 8, marginVertical: 16 }}>
-                        <Text style={[textStyles.headingH7, { color: '#1c1c1c', }]}>Facilities</Text>
-                        <Text style={[textStyles.bodyB3, { color: '#1c1c1c', }]}>Add the facilities that your warehouse has</Text>
-                        <View style={{ gap: 10 }}>
-                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                                <CheckBox /><Text style={[textStyles.bodyB3, { color: '#1c1c1c', }]}>24 x 7 security</Text>
-                            </View>
-                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                                <CheckBox /><Text style={[textStyles.bodyB3, { color: '#1c1c1c', }]}>Cold storage</Text>
-                            </View>
-                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                                <CheckBox /><Text style={[textStyles.bodyB3, { color: '#1c1c1c', }]}>Dry storage</Text>
-                            </View>
-                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                                <CheckBox /><Text style={[textStyles.bodyB3, { color: '#1c1c1c', }]}>Bank loan</Text>
-                            </View>
-                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                                <CheckBox /><Text style={[textStyles.bodyB3, { color: '#1c1c1c', }]}>license</Text>
-                            </View>
-                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                                <CheckBox /><Text style={[textStyles.bodyB3, { color: '#1c1c1c', }]}>Logistics</Text>
-                            </View>
-                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                                <CheckBox /><Text style={[textStyles.bodyB3, { color: '#1c1c1c', }]}>Climate control</Text>
-                            </View>
-                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                                <CheckBox /><Text style={[textStyles.bodyB3, { color: '#1c1c1c', }]}>Fire safety</Text>
-                            </View>
+                        <CustomButton
+                            text="Save and continue"
+                            txtcolor="#FFFFFF"
+                            bgcolor="#0C447D"
+                            borderColor="#0C447D"
+                            role="iButton"
+                            onPress={() => setMenu(2)}
+                        />
+                    </>
+                ) : (
+                    <></>
+                )}
+                {menu == 2 ? (
+                    <>
+                        <View
+                            style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                            <View
+                                style={{
+                                    width: 100,
+                                    height: 6,
+                                    borderRadius: 4,
+                                    backgroundColor: '#CEDAE5',
+                                }}></View>
+                            <View
+                                style={{
+                                    width: 100,
+                                    height: 6,
+                                    borderRadius: 4,
+                                    backgroundColor: '#CEDAE5',
+                                }}></View>
+                            <View
+                                style={{
+                                    width: 100,
+                                    height: 6,
+                                    borderRadius: 4,
+                                    backgroundColor: '#0038FF',
+                                }}></View>
                         </View>
-                    </View>
-                    <CustomButton text='Save and continue' txtcolor='#FFFFFF' bgcolor='#0C447D' borderColor='#0C447D' role='iButton' onPress={() => setMenu(2)} disabled={!allFieldsFilled2} />
-                </> : <></>
-                }
-                {menu == 2 ? <>
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                        <View style={{ width: 100, height: 6, borderRadius: 4, backgroundColor: '#CEDAE5' }}></View>
-                        <View style={{ width: 100, height: 6, borderRadius: 4, backgroundColor: '#CEDAE5' }}></View>
-                        <View style={{ width: 100, height: 6, borderRadius: 4, backgroundColor: '#0038FF' }}></View>
-                    </View>
-                    <Text style={[textStyles.headingH6_5, { color: '#1c1c1c', marginTop: 24, marginBottom: 14 }]}>Manager details</Text>
-                    <View style={{ marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
-                        <CustomInputText PlaceHolder='Manager name' onTextChange={handleTextChange1('Manager_name')} />
-                    </View>
-                    <View style={{ marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
-                        <CustomInputText PlaceHolder='Manager email id' onTextChange={handleTextChange1('Manager_email_id')} />
-                    </View>
-                    <View style={{ marginVertical: '2%', borderRadius: 7 }}>
-                        <PasswordInput onTextChange={handleTextChange1('Create_password')} PlaceHolder='Create password' />
-                    </View>
-                    <Text style={[textStyles.bodyB4, { color: '#707371', marginBottom: 16 }]}>Use 6 or more characters</Text>
-                    <CustomButton text='Register' txtcolor='#FFFFFF' bgcolor='#0C447D' borderColor='#0C447D' role='iButton' onPress={() => {
-                        setMenu(0)
-                        navigation.navigate('Warehouse', {})
-                    }} disabled={!allFieldsFilled1} />
-                </> : <></>
-                }
+                        <Text
+                            style={[
+                                textStyles.headingH6_5,
+                                { color: '#1c1c1c', marginTop: 24, marginBottom: 14 },
+                            ]}>
+                            Manager details
+                        </Text>
+                        <View
+                            style={{ marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
+                            <CustomInputText
+                                PlaceHolder="Manager name"
+                                onTextChange={handleTextChange1('Manager_name')}
+                            />
+                        </View>
+                        <View
+                            style={{ marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
+                            <CustomInputText
+                                PlaceHolder="Manager email id"
+                                onTextChange={handleTextChange1('Manager_email_id')}
+                            />
+                        </View>
+                        <View style={{ marginVertical: '2%', borderRadius: 7 }}>
+                            <PasswordInput
+                                onTextChange={handleTextChange1('Create_password')}
+                                PlaceHolder="Create password"
+                            />
+                        </View>
+                        <Text
+                            style={[textStyles.bodyB4, { color: '#707371', marginBottom: 16 }]}>
+                            Use 6 or more characters
+                        </Text>
+                        <CustomButton
+                            text="Register"
+                            txtcolor="#FFFFFF"
+                            bgcolor="#0C447D"
+                            borderColor="#0C447D"
+                            role="iButton"
+                            onPress={() => {
+                                setMenu(0);
+                                handleNavigation();
+                            }}
+                            disabled={!allFieldsFilled1}
+                        />
+                    </>
+                ) : (
+                    <></>
+                )}
             </View>
         </View>
-    )
-}
+    );
+};
 
-export default AddWarehouse
+export default AddWarehouse;
 
 const styles = StyleSheet.create({
     ScrollView: {
@@ -400,4 +678,4 @@ const styles = StyleSheet.create({
         shadowRadius: 3.84,
         elevation: 5,
     },
-})
+});

@@ -31,6 +31,7 @@ import MyBooking from './src/screens/warehouseFarmer/MyBooking';
 import CancelBooking from './src/screens/warehouseFarmer/CancelBooking';
 import AcceptedBookingDetails from './src/screens/warehouseFarmer/AcceptedBookingDetails';
 import RejectedBookingDetails from './src/screens/warehouseFarmer/RejectedBookingDetails';
+import Dashboard from './src/screens/warehouseFarmer/Dashboard';
 import WarehouseDetailsOwner from './src/screens/WarehouseOwner/WarehouseDetailsOwner';
 import Warehouse from './src/screens/WarehouseOwner/Warehouse';
 import KycOwner from './src/screens/WarehouseOwner/KycOwner';
@@ -81,6 +82,9 @@ export type RootStackParamList = {
   AcceptedBookingDetails: undefined;
   RejectedBookingDetails: undefined;
   Bookings: undefined;
+  Dashboard: {
+    variant:string
+  };
   AddWarehouse: undefined;
   ViewDetails: undefined;
 };
@@ -120,6 +124,7 @@ const App: React.FC = () => {
         <Stack.Screen name="CancelBooking" component={CancelBooking} />
         <Stack.Screen name="AcceptedBookingDetails" component={AcceptedBookingDetails} />
         <Stack.Screen name="RejectedBookingDetails" component={RejectedBookingDetails} />
+        <Stack.Screen name="Dashboard" component={Dashboard} />
         <Stack.Screen name="AddWarehouse" component={AddWarehouse} />
         <Stack.Screen name="ViewDetails" component={ViewDetail} />
         <Stack.Screen name="Test" component={ParentComponent} />
