@@ -1,0 +1,188 @@
+import {StyleSheet, Text, View, TouchableOpacity, Modal} from 'react-native';
+import React, {useState} from 'react';
+import Back from '../../assets/Back';
+import Cross from '../../assets/Cross';
+import {useNavigation, NavigationProp} from '@react-navigation/native';
+
+export default function Action({route}) {
+  const navigation = useNavigation<NavigationProp<Record<string, object>>>();
+  const [toggleReject, setToggleReject] = useState<boolean>(false);
+  const heading = [
+    'Warehouse',
+    'Customer name',
+    'Commodity',
+    'Start date',
+    'End date',
+    'Total weight',
+    'Total amount',
+  ];
+  const {data} = route.params;
+  const renderText = (item: string, index: number) => {
+    return (
+      <View style={styles.requestTextContainer}>
+        <Text style={styles.desc}>{item}</Text>
+        <Text style={styles.value}>{data[index]}</Text>
+      </View>
+    );
+  };
+  const handleAccept = () => {
+    navigation.navigate('Bookings', {variant: 'requests'});
+  };
+  const handleReject = () => {
+    setToggleReject(!toggleReject);
+  };
+  const handleConfirmReject = () => {
+    handleReject();
+    navigation.navigate('Reasons', {});
+  };
+  return (
+    <View style={styles.container}>
+      <View style={styles.header}>
+        <Back />
+        <Text style={styles.heading}>Request to book warehouse </Text>
+      </View>
+      <View style={styles.requestContainer}>
+        {heading.map((item, index) => renderText(item, index))}
+        <View style={styles.buttonContainer}>
+          <TouchableOpacity style={styles.reject} onPress={handleReject}>
+            <Text style={styles.rejectText}>Reject</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.accept} onPress={handleAccept}>
+            <Text style={styles.acceptText}>Accept</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+      <Modal visible={toggleReject} transparent={true}>
+        <TouchableOpacity style={styles.modalContainer} onPress={handleReject}>
+          <View style={styles.popup}>
+            <View style={styles.popupHeader}>
+              <TouchableOpacity onPress={handleReject}>
+                <Cross />
+              </TouchableOpacity>
+            </View>
+            <Text style={styles.prompt}>
+              Are you sure you want to reject the booking?
+            </Text>
+            <View style={styles.buttonModalContainer}>
+              <TouchableOpacity style={styles.reject} onPress={handleReject}>
+                <Text style={styles.rejectText}>No</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.accept}
+                onPress={handleConfirmReject}>
+                <Text style={styles.acceptText}>Yes, reject</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </TouchableOpacity>
+      </Modal>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: 'white',
+  },
+  header: {
+    height: '10%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: '3%',
+    marginBottom: 24,
+  },
+  heading: {
+    color: 'black',
+    fontFamily: 'Poppins-SemiBold',
+    fontSize: 20,
+    flexGrow: 1,
+    textAlign: 'center',
+  },
+  requestContainer: {
+    width: '90%',
+    height: '50%',
+    alignSelf: 'center',
+    borderColor: '#C1C4C2',
+    borderWidth: 1,
+    borderRadius: 8,
+    padding: '5%',
+  },
+  requestTextContainer: {
+    height: '12%',
+    flexDirection: 'row',
+  },
+  desc: {
+    fontFamily: 'NotoSerif-Regular',
+    color: 'black',
+    fontSize: 14,
+    flex: 1,
+  },
+  value: {
+    fontFamily: 'Poppins-SemiBold',
+    color: 'black',
+    fontSize: 14,
+    flex: 1,
+  },
+  buttonContainer: {
+    height: '16%',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  reject: {
+    width: '47%',
+    borderColor: '#07294B',
+    borderWidth: 1,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  rejectText: {
+    color: '#07294B',
+    fontFamily: 'Poppins-SemiBold',
+    fontSize: 16,
+  },
+  accept: {
+    width: '47%',
+    backgroundColor: '#07294B',
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  acceptText: {
+    color: 'white',
+    fontFamily: 'Poppins-SemiBold',
+    fontSize: 16,
+  },
+  modalContainer: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.3)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  popup: {
+    width: '90%',
+    height: '25%',
+    backgroundColor: 'white',
+    borderRadius: 8,
+    padding: '5%',
+  },
+  popupHeader: {
+    height: '5%',
+    alignItems: 'flex-end',
+    marginBottom: 20,
+  },
+  prompt: {
+    color: 'black',
+    fontFamily: 'Poppins-SemiBold',
+    fontSize: 16,
+    textAlign: 'center',
+    marginBottom: 18,
+  },
+  buttonModalContainer: {
+    height: '35%',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+});

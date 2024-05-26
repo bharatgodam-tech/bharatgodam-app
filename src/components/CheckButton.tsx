@@ -3,19 +3,28 @@ import React, {useState} from 'react';
 
 interface CheckButtonProps {
   onPress?: () => void;
+  single?: boolean;
+  value?: boolean;
 }
 export default function CheckButton(props: CheckButtonProps) {
-  const [selected, setSelected] = useState<boolean>(false);
+  const [selected, setSelected] = useState<boolean | undefined>(false);
   return (
     <TouchableOpacity
       style={
-        selected ? styles.checkButtonSelected : styles.checkButtonUnSelected
+        props.single
+          ? props.value
+            ? styles.checkButtonSelected
+            : styles.checkButtonUnSelected
+          : selected
+          ? styles.checkButtonSelected
+          : styles.checkButtonUnSelected
       }
       onPress={() => {
-        setSelected(!selected); 
+        !props.single && setSelected(!selected);
         props.onPress && props.onPress();
       }}>
-      {selected && <View style={styles.checkButtonFill}></View>}
+      {selected ||
+        (props.value && <View style={styles.checkButtonFill}></View>)}
     </TouchableOpacity>
   );
 }
