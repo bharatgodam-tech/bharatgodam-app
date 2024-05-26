@@ -12,6 +12,7 @@ import Google from '../../assets/Google'
 import IPhone from '../../assets/Phone'
 import textStyles from '../../components/textStyles'
 import CustomInputText from '../../components/CustomInputText'
+import Layout from '../../layouts/layout'
 
 const Home = () => {
     const [countryCode, setcountryCode] = useState('+91')
@@ -36,43 +37,45 @@ const Home = () => {
     };
 
     return (
-        <View style={styles.container}>
-            <SafeAreaProvider>
-                <HeaderComponent title='Log in' />
-                <View style={{ gap: 24, marginHorizontal: 10 }}>
-                    <View>
-                        <View style={[styles.inputContainer, { borderColor: err == null || err == '' ? '#707371' : '#CC0000' }]}>
-                            <CustomInputText PlaceHolder='Email' onTextChange={handleValidation} color={err == null || err == '' ? '#707371' : '#CC0000'} />
+        <Layout>
+            <View style={styles.container}>
+                <SafeAreaProvider>
+                    <HeaderComponent title='Log in' />
+                    <View style={{ gap: 24, marginHorizontal: 10 }}>
+                        <View>
+                            <View style={[styles.inputContainer, { borderColor: err == null || err == '' ? '#707371' : '#CC0000' }]}>
+                                <CustomInputText PlaceHolder='Email' onTextChange={handleValidation} color={err == null || err == '' ? '#707371' : '#CC0000'} />
+                            </View>
+                            {err == null || err == '' ? null : <Text style={[textStyles.bodyB3, { color: err == null || err == '' ? 'black' : '#CC0000' }]}>
+                                {err}
+                            </Text>}
                         </View>
-                        {err == null || err == '' ? null : <Text style={[textStyles.bodyB3, { color: err == null || err == '' ? 'black' : '#CC0000' }]}>
-                            {err}
-                        </Text>}
+                        <PasswordInput onTextChange={text => setPass(text)} />
                     </View>
-                    <PasswordInput onTextChange={text => setPass(text)} />
-                </View>
-                <TouchableOpacity style={styles.forgotPassword} onPress={() => navigation.navigate('ResetPassword', { Email })}>
-                    <Text style={styles.forgotPasswordText}>Forgot password?</Text>
-                </TouchableOpacity>
-                <View style={styles.loginButton}>
-                    <CustomButton role='iButton' text='Log in' txtcolor='#FFFFFF' bgcolor='#0C447D' borderColor='#0C447D' onPress={() => navigation.navigate('Home', {})} disabled={((err != '' || err == null) || Pass == '')} />
-                </View>
-                <View style={styles.signUpContainer}>
-                    <Text style={[styles.signUpText, textStyles.bodyB3]}>Don’t have an account? </Text>
-                    <TouchableOpacity onPress={() => navigation.navigate('SignupEmail', {})}>
-                        <Text style={[styles.signUpLink, textStyles.buttonTextUnderline]}>Sign up</Text>
+                    <TouchableOpacity style={styles.forgotPassword} onPress={() => navigation.navigate('ResetPassword', { Email })}>
+                        <Text style={styles.forgotPasswordText}>Forgot password?</Text>
                     </TouchableOpacity>
-                </View>
-                <View style={styles.dividerContainer}>
-                    <View style={styles.divider} />
-                    <Text style={[styles.dividerText, textStyles.bodyB3]}>or continue with</Text>
-                    <View style={styles.divider} />
-                </View>
-                <View style={styles.socialButtonsContainer}>
-                    <CustomButton role='iButton' text='   Mobile number' borderColor='#0A3664' txtcolor='#1C1C1C' onPress={() => navigation.navigate('LoginMob', {})} component={() => <IPhone />} />
-                    <CustomButton role='iButton' text='   Google' borderColor='#0A3664' txtcolor='#1C1C1C' component={() => <Google />} />
-                </View>
-            </SafeAreaProvider>
-        </View>
+                    <View style={styles.loginButton}>
+                        <CustomButton role='iButton' text='Log in' txtcolor='#FFFFFF' bgcolor='#0C447D' borderColor='#0C447D' onPress={() => navigation.navigate('Home', {})} disabled={((err != '' || err == null) || Pass == '')} />
+                    </View>
+                    <View style={styles.signUpContainer}>
+                        <Text style={[styles.signUpText, textStyles.bodyB3]}>Don’t have an account? </Text>
+                        <TouchableOpacity onPress={() => navigation.navigate('SignupEmail', {})}>
+                            <Text style={[styles.signUpLink, textStyles.buttonTextUnderline]}>Sign up</Text>
+                        </TouchableOpacity>
+                    </View>
+                    <View style={styles.dividerContainer}>
+                        <View style={styles.divider} />
+                        <Text style={[styles.dividerText, textStyles.bodyB3]}>or continue with</Text>
+                        <View style={styles.divider} />
+                    </View>
+                    <View style={styles.socialButtonsContainer}>
+                        <CustomButton role='iButton' text='   Mobile number' borderColor='#0A3664' txtcolor='#1C1C1C' onPress={() => navigation.navigate('LoginMob', {})} component={() => <IPhone />} />
+                        <CustomButton role='iButton' text='   Google' borderColor='#0A3664' txtcolor='#1C1C1C' component={() => <Google />} />
+                    </View>
+                </SafeAreaProvider>
+            </View>
+        </Layout>
     )
 }
 
