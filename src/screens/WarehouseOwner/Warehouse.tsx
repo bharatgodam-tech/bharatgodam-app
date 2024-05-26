@@ -14,7 +14,7 @@ import Location from '../../assets/Location';
 import Edit from '../../assets/Edit';
 
 const Warehouse = ({ route }) => {
-  const data = route.params ? route.params.data : [];
+  const data = route.params && route.params.data ? route.params.data : [];
   console.log(data, 11);
   const [items, setItems] = useState(data);
   const [menu, setMenu] = useState<boolean>(false);
@@ -37,7 +37,7 @@ const Warehouse = ({ route }) => {
     };
 
     fetchKycStatus();
-  }, [[kycStatus], []]);
+  }, []);
 
   const handleMenu = () => {
     setMenu(!menu);
@@ -53,7 +53,7 @@ const Warehouse = ({ route }) => {
         menuCallBack={handleMenu}
         notificationCallBack={handleNotification}
       />
-      {data.length == 0 ? (
+      {data.length === 0 ? (
         <View style={{ marginHorizontal: 16 }}>
           <View
             style={{
@@ -79,7 +79,7 @@ const Warehouse = ({ route }) => {
                 component={() => <Plus color={'#fff'} props={undefined} />}
                 onPress={() => {
                   // if kyc is false we will add kyc
-                  if (kycStatus == true) {
+                  if (kycStatus === true) {
                     navigation.navigate('AddWarehouse', { data: data });
                   } else {
                     setIsVisible(true);
