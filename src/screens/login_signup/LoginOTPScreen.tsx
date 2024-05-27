@@ -49,7 +49,7 @@ const Otp = ({ route }) => {
         <CustomButton role='iButton' text='Verify OTP'
           bgcolor='#0C447D'
           txtcolor='#FFFFFF'
-          borderColor='#0C447D' onPress={() => navigation.navigate('FinishCreatingAccountPhone', { mobile })}
+          borderColor='#0C447D' onPress={() => navigation.navigate('Home', { mobile })}
           disabled={code.length != 4} />
       </View>
     </View>

@@ -8,8 +8,9 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import CustomButton from '../../components/CustomButton';
 import Email from '../../assets/Email';
 import Google from '../../assets/Google';
-import IEmail from '../../assets/Email';
 import textStyles from '../../components/textStyles';
+import { authApi } from '../../service/api';
+import IEmail from '../../assets/Email';
 
 const Home = () => {
     const [countryCode, setCountryCode] = useState('+91');
@@ -19,6 +20,20 @@ const Home = () => {
     useEffect(() => {
         console.log('Items list updated:', mobile);
     }, [mobile]);
+
+    const handleSignup = async () => {
+        await authApi.signupByPhone(mobile)
+            .then(response => {
+                console.log(response, 99)
+                if (response.data) {
+                    console.log(response.data.token, 11)
+                    navigation.navigate('VerifyMob', { token: response.data.token })
+                }
+            })
+            .catch(error => {
+                console.error(error);
+            });
+    };
 
     return (
         <View style={styles.wrapper}>
@@ -40,7 +55,7 @@ const Home = () => {
                             bgcolor='#0C447D'
                             txtcolor='#FFFFFF'
                             borderColor='#0C447D'
-                            onPress={() => navigation.navigate('LoginOTP', { mobile })}
+                            onPress={() => handleSignup()}
                             disabled={mobile.length < 10}
                         />
                     </View>

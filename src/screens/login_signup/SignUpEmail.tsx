@@ -9,10 +9,11 @@ import Google from '../../assets/Google';
 import IPhone from '../../assets/Phone';
 import textStyles from '../../components/textStyles';
 import CustomInputText from '../../components/CustomInputText';
+import { authApi } from '../../service/api';
 
 const Home = () => {
     const [countryCode, setCountryCode] = useState('+91');
-    const [email, setEmail] = useState<string | null>('');
+    const [email, setEmail] = useState<string>('');
     const [err, setErr] = useState<string | null>(null);
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
 
@@ -29,6 +30,20 @@ const Home = () => {
         } else {
             setErr('Please enter a valid email id');
         }
+    };
+
+    const handleSignup = async () => {
+        await authApi.signupByEmail(email)
+            .then(response => {
+                console.log(response, 99)
+                if (response.data) {
+                    console.log(response.data.token, 11)
+                    navigation.navigate('VerifyEmail', { token: response.data.token })
+                }
+            })
+            .catch(error => {
+                console.error(error);
+            });
     };
 
     return (
@@ -51,7 +66,7 @@ const Home = () => {
                             txtcolor='#FFFFFF'
                             bgcolor='#0C447D'
                             borderColor='#0C447D'
-                            onPress={() => navigation.navigate('VerifyEmail', { email: email })}
+                            onPress={() => handleSignup()}
                             disabled={err != '' || err == null}
                         />
                     </View>

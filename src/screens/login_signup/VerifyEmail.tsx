@@ -10,18 +10,35 @@ import { NavigationProp, useNavigation } from '@react-navigation/native';
 import HeaderComponent from '../../components/Header';
 import CustomButton from '../../components/CustomButton';
 import textStyles from '../../components/textStyles';
+import { authApi } from '../../service/api';
 
 const CELL_COUNT = 5;
 
 const VerifyEmail = ({ route }) => {
-    const { email } = route?.params
+    const { token } = route?.params
+
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
     const [code, setCode] = useState('');
+    console.log(code)
     const ref = useBlurOnFulfill({ value: code, cellCount: CELL_COUNT });
     const [props, getCellOnLayoutHandler] = useClearByFocusCell({
         value: code,
         setValue: setCode,
     });
+
+    const handleVerifyEmail = async () => {
+        try {
+            // Call the verifyOtpByEmail function
+            const response = await authApi.verifyOtpByEmail(code, token);
+            if (response.data) {
+                // If verification is successful, navigate to the next screen
+                navigation.navigate('FinishCreatingAccountEmail', {});
+            }
+        } catch (error) {
+            // Handle error if verification fails
+            console.error('Verification failed:', error);
+        }
+    };
 
     return (
         <View style={styles.wrapper}>
@@ -58,7 +75,7 @@ const VerifyEmail = ({ route }) => {
                     bgcolor='#0C447D'
                     txtcolor='#FFFFFF'
                     borderColor='#0C447D'
-                    onPress={() => navigation.navigate('FinishCreatingAccountEmail', { email })}
+                    onPress={() => handleVerifyEmail()}
                     disabled={code.length < 5}
                 />
             </View>
