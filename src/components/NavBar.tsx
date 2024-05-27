@@ -1,22 +1,25 @@
-import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
+import {StyleSheet, Text, View, TouchableOpacity} from 'react-native';
 import React from 'react';
 import Profile from '../assets/Profile';
 import Warehouse from '../assets/Warehouse';
 import Home from '../assets/Home';
 import MyBookings from '../assets/MyBookings';
 import DashBoard from '../assets/DashBoard';
-import { NavigationProp } from '@react-navigation/native';
+import {NavigationProp} from '@react-navigation/native';
 
 interface NavBarProps {
   variant: string;
   current: string;
   navigation: NavigationProp<Record<string, object>>;
-  height?:number
+  height?: number;
 }
 
 export default function NavBar(props: NavBarProps) {
   const handleNavigation = (route: string) => {
-    props.navigation.navigate(route,route === "Dashboard" ? {variant:"owner"} : {});
+    props.navigation.navigate(
+      route,
+      route === 'Dashboard' ? {variant: 'owner'} : {},
+    );
   };
   const returnNavigationFunction = (route: string) => {
     if (props.current !== route) {
@@ -26,7 +29,9 @@ export default function NavBar(props: NavBarProps) {
   const navElements = [
     props.variant === 'user' ? [Home, 'Home'] : [DashBoard, 'Dashboard'],
     [Warehouse, 'Warehouse'],
-    props.variant === 'user' ? [MyBookings, 'MyBooking'] :[MyBookings,"Booking"],
+    props.variant === 'user'
+      ? [MyBookings, 'MyBooking']
+      : [MyBookings, 'Bookings'],
     [Profile, 'Profile'],
   ];
   const renderNavBar = (navElement: any) => {
@@ -45,7 +50,11 @@ export default function NavBar(props: NavBarProps) {
     );
   };
   return (
-    <View style={[styles.navbarContainer,{height:props.height? props.height : "10%"}]}>
+    <View
+      style={[
+        styles.navbarContainer,
+        {height: props.height ? props.height : '10%'},
+      ]}>
       {navElements.map(item => renderNavBar(item))}
     </View>
   );

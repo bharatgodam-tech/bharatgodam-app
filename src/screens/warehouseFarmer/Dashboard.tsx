@@ -125,7 +125,7 @@ export default function Dashboard({route}) {
             />
             <Text style={styles.heading}>My bookings</Text>
             <View style={styles.navigationButtonContainer}>
-              <TouchableOpacity style={styles.focusButton}>
+              <TouchableOpacity style={styles.focusButton} disabled={true}>
                 <Text style={styles.buttonText}>Booking analytics</Text>
               </TouchableOpacity>
               <TouchableOpacity

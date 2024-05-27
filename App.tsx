@@ -1,7 +1,7 @@
 import React from 'react';
-import { NavigationContainer } from '@react-navigation/native';
-import { createStackNavigator } from '@react-navigation/stack';
-import { SafeAreaProvider } from 'react-native-safe-area-context'; // Import SafeAreaProvider
+import {NavigationContainer} from '@react-navigation/native';
+import {createStackNavigator} from '@react-navigation/stack';
+import {SafeAreaProvider} from 'react-native-safe-area-context'; // Import SafeAreaProvider
 
 import LoginMain from './src/screens/login_signup/LoginMain';
 import LoginMobScreen from './src/screens/login_signup/LoginMobScreen';
@@ -9,7 +9,7 @@ import LoginOTPScreen from './src/screens/login_signup/LoginOTPScreen';
 import LoginScreen from './src/screens/login_signup/LoginEmailScreen';
 import WelcomeBGScreen from './src/screens/login_signup/WelcomeBGScreen';
 import SignUpMob from './src/screens/login_signup/SignUpMob';
-import { TouchableOpacity } from 'react-native-gesture-handler';
+import {TouchableOpacity} from 'react-native-gesture-handler';
 import Register from './src/screens/login_signup/Finish_creating_account';
 import ChooseRoleScreen from './src/screens/login_signup/Select_role';
 import SignUpEmail from './src/screens/login_signup/SignUpEmail';
@@ -39,7 +39,9 @@ import AddWarehouse from './src/screens/WarehouseOwner/AddWarehouse';
 import ParentComponent from './src/screens/Test';
 import ViewDetail from './src/screens/WarehouseOwner/ViewDetail';
 import WOBookWarehouse from './src/screens/WarehouseOwner/WOBookWarehouse';
-
+import Bookings from './src/screens/WarehouseOwner/Bookings';
+import Action from './src/screens/WarehouseOwner/Action';
+import Reasons from './src/screens/WarehouseOwner/Reasons';
 
 // Define the type for navigation props
 export type RootStackParamList = {
@@ -81,12 +83,18 @@ export type RootStackParamList = {
   CancelBooking: undefined;
   AcceptedBookingDetails: undefined;
   RejectedBookingDetails: undefined;
-  Bookings: undefined;
+  Bookings: {
+    variant: string;
+  };
   Dashboard: {
-    variant:string
+    variant: string;
   };
   AddWarehouse: undefined;
   ViewDetails: undefined;
+  Action: {
+    data: string[];
+  };
+  Reasons: {};
 };
 
 const Stack = createStackNavigator<RootStackParamList>();
@@ -94,13 +102,18 @@ const Stack = createStackNavigator<RootStackParamList>();
 const App: React.FC = () => {
   return (
     <NavigationContainer>
-      <Stack.Navigator initialRouteName="LoginAs" screenOptions={{ headerShown: false }}>
+      <Stack.Navigator
+        initialRouteName="LoginAs"
+        screenOptions={{headerShown: false}}>
         <Stack.Screen name="LoginAs" component={WelcomeBGScreen} />
         <Stack.Screen name="LoginMob" component={LoginMobScreen} />
         <Stack.Screen name="LoginOTP" component={LoginOTPScreen} />
         <Stack.Screen name="LoginEmail" component={LoginScreen} />
         <Stack.Screen name="FinishCreatingAccountPhone" component={Register} />
-        <Stack.Screen name="FinishCreatingAccountEmail" component={FinishWithEmail} />
+        <Stack.Screen
+          name="FinishCreatingAccountEmail"
+          component={FinishWithEmail}
+        />
         <Stack.Screen name="SelectRole" component={ChooseRoleScreen} />
         <Stack.Screen name="SignupMob" component={SignUpMob} />
         <Stack.Screen name="SignupEmail" component={SignUpEmail} />
@@ -108,7 +121,10 @@ const App: React.FC = () => {
         <Stack.Screen name="SearchResult" component={SearchResult} />
         <Stack.Screen name="WarehouseDetails" component={WarehouseDetails} />
         <Stack.Screen name="Warehouse" component={Warehouse} />
-        <Stack.Screen name="WarehouseDetailOwner" component={WarehouseDetailsOwner} />
+        <Stack.Screen
+          name="WarehouseDetailOwner"
+          component={WarehouseDetailsOwner}
+        />
         <Stack.Screen name="Filter" component={Filter} />
         <Stack.Screen name="VerifyEmail" component={VerifyEmail} />
         <Stack.Screen name="VerifyMob" component={VerifyMob} />
@@ -122,16 +138,24 @@ const App: React.FC = () => {
         <Stack.Screen name="WOBookWarehouse" component={WOBookWarehouse} />
         <Stack.Screen name="MyBooking" component={MyBooking} />
         <Stack.Screen name="CancelBooking" component={CancelBooking} />
-        <Stack.Screen name="AcceptedBookingDetails" component={AcceptedBookingDetails} />
-        <Stack.Screen name="RejectedBookingDetails" component={RejectedBookingDetails} />
+        <Stack.Screen
+          name="AcceptedBookingDetails"
+          component={AcceptedBookingDetails}
+        />
+        <Stack.Screen
+          name="RejectedBookingDetails"
+          component={RejectedBookingDetails}
+        />
         <Stack.Screen name="Dashboard" component={Dashboard} />
         <Stack.Screen name="AddWarehouse" component={AddWarehouse} />
         <Stack.Screen name="ViewDetails" component={ViewDetail} />
         <Stack.Screen name="Test" component={ParentComponent} />
+        <Stack.Screen name="Bookings" component={Bookings} />
+        <Stack.Screen name="Action" component={Action} />
+        <Stack.Screen name="Reasons" component={Reasons} />
       </Stack.Navigator>
     </NavigationContainer>
   );
 };
 
 export default App;
-
