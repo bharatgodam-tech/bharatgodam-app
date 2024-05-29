@@ -1,5 +1,5 @@
 // UserStack.tsx
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
 import Home from '../warehouseFarmer/Home';
 import SearchResult from '../warehouseFarmer/SearchResult';
@@ -24,12 +24,43 @@ import Bookings from '../WarehouseOwner/Bookings';
 import Action from '../WarehouseOwner/Action';
 import Reasons from '../WarehouseOwner/Reasons';
 import { RootStackParamList } from '../../types/navigationTypes';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { ActivityIndicator } from 'react-native-paper';
 
 const Stack = createStackNavigator<RootStackParamList>();
 
 const UserStack = () => {
+    const [initialRoute, setInitialRoute] = useState<keyof RootStackParamList | undefined>(undefined);
+    const [isLoading, setIsLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchData = async () => {
+            try {
+                const storedData = await AsyncStorage.getItem('responseData');
+                if (storedData !== null) {
+                    const responseData = JSON.parse(storedData);
+                    // Assume loggedIn is determined by presence of data
+                    const role = responseData.user.role;
+                    console.log('Role:', role); // Log the role to console
+                    setInitialRoute(role.trim() === 'Warehouse owner' ? "Dashboard" : undefined);
+                }
+            } catch (error) {
+                console.error('Error fetching data', error);
+            } finally {
+                setIsLoading(false); // Set loading state to false after fetching data
+            }
+        };
+
+        fetchData();
+    }, []);
+
+    if (isLoading) {
+        // Render a loading indicator or any placeholder while waiting for initialRoute
+        return <ActivityIndicator style={{ flex: 1 }} />;
+    }
+
     return (
-        <Stack.Navigator initialRouteName="Home" screenOptions={{ headerShown: false }}>
+        <Stack.Navigator initialRouteName={initialRoute} screenOptions={{ headerShown: false }}>
             <Stack.Screen name="Home" component={Home} />
             <Stack.Screen name="SearchResult" component={SearchResult} />
             <Stack.Screen name="WarehouseDetails" component={WarehouseDetails} />

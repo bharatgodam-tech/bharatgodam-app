@@ -1,40 +1,51 @@
-import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native'
-import React, { useState } from 'react'
+import { View, Text, StyleSheet } from 'react-native';
+import React, { useState } from 'react';
 import { RadioButton } from 'react-native-paper';
+import { useDispatch } from 'react-redux';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import HeaderComponent from '../../components/Header';
-import PhoneInput from '../../components/PhoneInput';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
 import CustomButton from '../../components/CustomButton';
 import CustomInputText from '../../components/CustomInputText';
 import textStyles from '../../components/textStyles';
 import { authApi } from '../../service/api';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { updateLoggedIn, setRole } from '../../redux/slices/user';
 
 const Register = ({ route }) => {
-    const { mobile } = route?.params;
-    const { token } = route?.params;
+    const { mobile, token } = route?.params;
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
-    const [checked, setChecked] = React.useState('');
-    const [fname, setFname] = React.useState('');
-    const [lname, setLname] = React.useState('');
+    const dispatch = useDispatch();
+    const [checked, setChecked] = useState('');
+    const [fname, setFname] = useState('');
+    const [lname, setLname] = useState('');
     const [btnColor, setBtncolor] = useState<string>('gray');
 
     const allFieldsFilled = (lname !== '') && (fname !== '') && (checked !== '');
 
     const handleCreateAccount = async () => {
         try {
-            // Call the verifyOtpByEmail function
+            // Call the createAccountWithPhone function
             const response = await authApi.CREATE_ACCOUNT_WITH_PHONE(fname, lname, checked, token);
             if (response.data) {
-                console.log(response.data, 14)
+                console.log(response.data, 14);
+
+                // Store the response data in AsyncStorage
                 await AsyncStorage.setItem('responseData', JSON.stringify(response.data));
-                // If verification is successful, navigate to the next screen
-                checked == 'Farmer/FPO/Trader' ? navigation.navigate('SelectRole', {}) : checked == 'Warehouse owner' ? navigation.navigate('Dashboard', { variant: 'owner' }) : null
-                // navigation.navigate('FinishCreatingAccountPhone', { token: response.data.token, mobile: mobile });
+
+                // Update the login status and role in Redux
+                dispatch(updateLoggedIn(true));
+                dispatch(setRole(checked));
+
+                // If account creation is successful, navigate to the next screen
+                if (checked === 'Farmer/FPO/Trader') {
+                    navigation.navigate('SelectRole', {});
+                } else if (checked === 'Warehouse owner') {
+                    navigation.navigate('Dashboard', { variant: 'owner' });
+                }
             }
         } catch (error) {
-            // Handle error if verification fails
-            console.error('Verification failed:', error);
+            // Handle error if account creation fails
+            console.error('Account creation failed:', error);
         }
     };
 
@@ -43,28 +54,18 @@ const Register = ({ route }) => {
             <HeaderComponent title='Finish creating account' />
             <View style={styles.inputContainer}>
                 <CustomInputText PlaceHolder='First Name' onTextChange={text => setFname(text)} />
-                {/* <TextInput
-                    style={styles.input}
-                    placeholder='First Name'
-                /> */}
                 <View style={styles.inputSeparator}></View>
                 <CustomInputText PlaceHolder='Last Name' onTextChange={text => setLname(text)} />
-                {/* <TextInput
-                    style={styles.input}
-                    placeholder='Last Name'
-                /> */}
             </View>
             <View style={{ marginHorizontal: 10 }}>
-
                 <View style={styles.phoneContainer}>
                     <Text style={[styles.countryCode, textStyles.headingH8]}>+91</Text>
                     <View style={styles.separator1} />
-                    <View style={[styles.inputContainer1,]}>
-                        <Text style={[textStyles.bodyB4]}>{'Phone number'}</Text>
+                    <View style={styles.inputContainer1}>
+                        <Text style={[textStyles.bodyB4]}>Phone number</Text>
                         <Text style={[textStyles.headingH8, { color: '#222222' }]}>{mobile}</Text>
                     </View>
                 </View>
-
             </View>
             <View style={styles.professionTextContainer}>
                 <Text style={styles.professionText}>Select a profession</Text>
@@ -95,11 +96,19 @@ const Register = ({ route }) => {
                     <Text style={styles.radioButtonText}>Pledge</Text>
                 </View>
                 <View style={styles.buttonContainer}>
-                    <CustomButton role='iButton' text='Register' txtcolor='#FFFFFF' bgcolor='#0C447D' borderColor='#0C447D' onPress={() => handleCreateAccount()} disabled={!allFieldsFilled} />
+                    <CustomButton
+                        role='iButton'
+                        text='Register'
+                        txtcolor='#FFFFFF'
+                        bgcolor='#0C447D'
+                        borderColor='#0C447D'
+                        onPress={handleCreateAccount}
+                        disabled={!allFieldsFilled}
+                    />
                 </View>
             </View>
         </View>
-    )
+    );
 }
 
 const styles = StyleSheet.create({
@@ -126,13 +135,6 @@ const styles = StyleSheet.create({
     },
     inputContainer1: {
         gap: 5,
-        padding: "2%",
-        // margin: "3%",
-        // borderWidth: 1,
-        // borderColor: '#707371',
-        // borderRadius: 7,
-    },
-    input: {
         padding: "2%",
     },
     inputSeparator: {

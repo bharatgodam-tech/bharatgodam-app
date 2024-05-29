@@ -1,41 +1,38 @@
-import { View, Text, TextInput, StyleSheet } from 'react-native'
-import React, { useState } from 'react'
+import React, { useState } from 'react';
+import { View, Text, StyleSheet } from 'react-native';
 import { RadioButton } from 'react-native-paper';
 import HeaderComponent from '../../components/Header';
-import EmailInput from '../../components/EmailInput';
-import PasswordInput from '../../components/PasswordInput';
-import { NavigationProp, useNavigation } from '@react-navigation/native';
 import CustomButton from '../../components/CustomButton';
 import CustomInputText from '../../components/CustomInputText';
+import PasswordInput from '../../components/PasswordInput';
 import textStyles from '../../components/textStyles';
+import { NavigationProp, useNavigation } from '@react-navigation/native';
+import { useDispatch } from 'react-redux';
+import { updateLoggedIn, setRole } from '../../redux/slices/user';
 import { authApi } from '../../service/api';
 
 const FinishWithEmail = ({ route }) => {
-    const { email } = route?.params
-    const { token } = route?.params
-    console.log(email)
+    const { email } = route?.params;
+    const { token } = route?.params;
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
-    const [checked, setChecked] = React.useState('');
-    const [fname, setFname] = React.useState('');
-    const [lname, setLname] = React.useState('');
-    const [pass, setpass] = React.useState('');
-    const [btnColor, setBtncolor] = useState<string>('gray');
-
+    const [checked, setChecked] = useState('');
+    const [fname, setFname] = useState('');
+    const [lname, setLname] = useState('');
+    const [pass, setPass] = useState('');
+    const dispatch = useDispatch();
 
     const allFieldsFilled = (pass !== '') && (lname !== '') && (fname !== '') && (checked !== '');
 
     const handleCreateAccount = async () => {
         try {
-            // Call the verifyOtpByEmail function
             const response = await authApi.CREATE_ACCOUNT_WITH_EMAIL(fname, lname, checked, pass, token);
             if (response.data) {
-                console.log(response.data, 14)
-                // If verification is successful, navigate to the next screen
+                dispatch(updateLoggedIn(true));
+                dispatch(setRole(checked));
+
                 checked == 'Farmer/FPO/Trader' ? navigation.navigate('SelectRole', {}) : checked == 'Warehouse owner' ? navigation.navigate('Dashboard', { variant: 'owner' }) : null
-                // navigation.navigate('FinishCreatingAccountPhone', { token: response.data.token, mobile: mobile });
             }
         } catch (error) {
-            // Handle error if verification fails
             console.error('Verification failed:', error);
         }
     };
@@ -45,28 +42,15 @@ const FinishWithEmail = ({ route }) => {
             <HeaderComponent title='Finish creating account' />
             <View style={styles.inputContainer}>
                 <CustomInputText PlaceHolder='First Name' onTextChange={text => setFname(text)} />
-                {/* <TextInput
-                    style={styles.input}
-                    placeholder='First Name'
-                /> */}
                 <View style={styles.inputSeparator}></View>
                 <CustomInputText PlaceHolder='Last Name' onTextChange={text => setLname(text)} />
-                {/* <TextInput
-                    style={styles.input}
-                    placeholder='Last Name'
-                /> */}
             </View>
-            <View style={{}}>
-                {/* <TouchableOpacity style={styles.container} onPress={handlePress}> */}
-                {/* {Component && <Component />} */}
-                <View style={[styles.inputContainer, styles.eml]}>
-                    <Text style={[textStyles.bodyB4, styles.text]}>{'Email'}</Text>
-                    <Text style={[textStyles.headingH8, { color: '#222222' }]}>{email}</Text>
-                </View>
-                {/* </TouchableOpacity> */}
+            <View style={styles.inputContainer}>
+                <Text style={[textStyles.bodyB4, styles.text]}>Email</Text>
+                <Text style={[textStyles.headingH8, { color: '#222222' }]}>{email}</Text>
             </View>
-            <View style={[styles.EmailContainer, { marginTop: 12 }]}>
-                <PasswordInput onTextChange={text => setpass(text)} />
+            <View style={styles.EmailContainer}>
+                <PasswordInput onTextChange={text => setPass(text)} />
             </View>
             <View style={styles.professionTextContainer}>
                 <Text style={styles.professionText}>Select a profession</Text>
@@ -101,8 +85,8 @@ const FinishWithEmail = ({ route }) => {
                 </View>
             </View>
         </View>
-    )
-}
+    );
+};
 
 const styles = StyleSheet.create({
     container: {
@@ -115,21 +99,16 @@ const styles = StyleSheet.create({
         borderRadius: 7,
     },
     EmailContainer: {
-
         height: 55,
-        // flexDirection: 'row',
         paddingHorizontal: 10,
-    },
-    input: {
-        padding: "2%",
-    },
-    eml: {
-        paddingLeft: 12,
-        padding: "2%",
     },
     inputSeparator: {
         borderTopWidth: 1,
         width: "100%",
+    },
+    text: {
+        paddingLeft: 12,
+        padding: "2%",
     },
     professionTextContainer: {
         padding: "4%",
