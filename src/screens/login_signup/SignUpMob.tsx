@@ -22,12 +22,13 @@ const Home = () => {
     }, [mobile]);
 
     const handleSignup = async () => {
+        // navigation.navigate('VerifyMob', { mobile: mobile })
         await authApi.signupByPhone(mobile)
             .then(response => {
                 console.log(response, 99)
                 if (response.data) {
                     console.log(response.data.token, 11)
-                    navigation.navigate('VerifyMob', { token: response.data.token })
+                    navigation.navigate('VerifyMob', { token: response.data.token, mobile: mobile })
                 }
             })
             .catch(error => {

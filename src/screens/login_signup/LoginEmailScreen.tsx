@@ -13,6 +13,7 @@ import IPhone from '../../assets/Phone'
 import textStyles from '../../components/textStyles'
 import CustomInputText from '../../components/CustomInputText'
 import Layout from '../../layouts/layout'
+import { authApi } from '../../service/api'
 
 const Home = () => {
     const [countryCode, setcountryCode] = useState('+91')
@@ -36,6 +37,23 @@ const Home = () => {
         }
     };
 
+    const handleLogin = async () => {
+        // navigation.navigate('VerifyMob', { mobile: mobile })
+        await authApi.LOGIN_WITH_EMAIL(Email, Pass)
+            .then(response => {
+                console.log(response, 99)
+                if (response.data) {
+                    console.log(response.data, 11)
+                    // navigation.navigate('Home', {})
+                    navigation.navigate('Home', { data: response.data, })
+                    // navigation.navigate('VerifyMob', { token: response.data.token, mobile: mobile })
+                }
+            })
+            .catch(error => {
+                console.error(error);
+            });
+    };
+
     return (
         <Layout>
             <View style={styles.container}>
@@ -56,7 +74,7 @@ const Home = () => {
                         <Text style={styles.forgotPasswordText}>Forgot password?</Text>
                     </TouchableOpacity>
                     <View style={styles.loginButton}>
-                        <CustomButton role='iButton' text='Log in' txtcolor='#FFFFFF' bgcolor='#0C447D' borderColor='#0C447D' onPress={() => navigation.navigate('Home', {})} disabled={((err != '' || err == null) || Pass == '')} />
+                        <CustomButton role='iButton' text='Log in' txtcolor='#FFFFFF' bgcolor='#0C447D' borderColor='#0C447D' onPress={() => handleLogin()} disabled={((err != '' || err == null) || Pass == '')} />
                     </View>
                     <View style={styles.signUpContainer}>
                         <Text style={[styles.signUpText, textStyles.bodyB3]}>Don’t have an account? </Text>

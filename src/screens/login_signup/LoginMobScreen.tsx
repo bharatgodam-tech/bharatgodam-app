@@ -10,41 +10,61 @@ import Email from '../../assets/Email'
 import IEmail from '../../assets/Email'
 import Google from '../../assets/Google'
 import Layout from '../../layouts/layout'
+import textStyles from '../../components/textStyles'
+import { authApi } from '../../service/api'
 
 const Home = () => {
     const [countryCode, setcountryCode] = useState('+91')
     const [mobile, setMobile] = useState<string>("")
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
 
+    const handleLogin = async () => {
+        // navigation.navigate('VerifyMob', { mobile: mobile })
+        await authApi.LOGIN_WITH_PHONE(mobile)
+            .then(async response => {
+                console.log(response, 99)
+                if (response.data) {
+                    console.log(response.data.token, 11)
+                    navigation.navigate('LoginOTP', { token: response.data.token, })
+                    // navigation.navigate('VerifyMob', { token: response.data.token, mobile: mobile })
+                }
+            })
+            .catch(error => {
+                console.error(error);
+            });
+    };
+
     return (
         <Layout>
-        <View style={styles.container}>
-            <SafeAreaProvider>
-                <HeaderComponent title='Log in' />
-                <PhoneInput />
-                <View style={styles.infoTextContainer}>
-                    <Text style={styles.infoText}>OTP will be send to confirm your mobile number</Text>
-                </View>
-                <View style={styles.buttonContainer}>
-                    <CustomButton role='iButton' text='Continue' txtcolor='#FFFFFF' bgcolor='#0C447D' borderColor='#0C447D' onPress={() => navigation.navigate('VerifyMob', {})} />
-                </View>
-                <View style={styles.signUpContainer}>
-                    <Text style={styles.signUpText}>Don’t have an account? </Text>
-                    <TouchableOpacity onPress={() => navigation.navigate('SignupMob', {})}>
-                        <Text style={styles.signUpLink}>Sign up</Text>
-                    </TouchableOpacity>
-                </View>
-                <View style={styles.separatorContainer}>
-                    <View style={styles.separator} />
-                    <Text style={styles.separatorText}>or continue with</Text>
-                    <View style={styles.separator} />
-                </View>
-                <View style={styles.socialButtonContainer}>
-                    <CustomButton role='iButton' text='   Email' borderColor='#0A3664' txtcolor='#1C1C1C' onPress={() => navigation.navigate('LoginEmail', {})} component={() => <IEmail />} />
-                    <CustomButton role='iButton' text='   Google' borderColor='#0A3664' txtcolor='#1C1C1C' component={() => <Google />} />
-                </View>
-            </SafeAreaProvider>
-        </View>
+            <View style={styles.container}>
+                <SafeAreaProvider>
+                    <HeaderComponent title='Log in' />
+                    <View style={styles.phoneInputWrapper}>
+                        <PhoneInput onPhoneNumberChange={(text) => setMobile(text)} />
+                    </View>
+                    <View style={styles.infoTextContainer}>
+                        <Text style={[textStyles.bodyB3, styles.infoText]}>OTP will be send to confirm your mobile number</Text>
+                    </View>
+                    <View style={styles.buttonContainer}>
+                        <CustomButton role='iButton' text='Continue' txtcolor='#FFFFFF' bgcolor='#0C447D' borderColor='#0C447D' onPress={() => handleLogin()} disabled={mobile.length < 10} />
+                    </View>
+                    <View style={styles.signUpContainer}>
+                        <Text style={[textStyles.bodyB3, styles.signUpText]}>Don’t have an account? </Text>
+                        <TouchableOpacity onPress={() => navigation.navigate('SignupMob', {})}>
+                            <Text style={textStyles.buttonTextUnderline}>Sign up</Text>
+                        </TouchableOpacity>
+                    </View>
+                    <View style={styles.separatorContainer}>
+                        <View style={styles.separator} />
+                        <Text style={[textStyles.bodyB3, styles.separatorText]}>or continue with</Text>
+                        <View style={styles.separator} />
+                    </View>
+                    <View style={styles.socialButtonContainer}>
+                        <CustomButton role='iButton' text='   Email' borderColor='#0A3664' txtcolor='#1C1C1C' onPress={() => navigation.navigate('LoginEmail', {})} component={() => <IEmail />} />
+                        <CustomButton role='iButton' text='   Google' borderColor='#0A3664' txtcolor='#1C1C1C' component={() => <Google />} />
+                    </View>
+                </SafeAreaProvider>
+            </View>
         </Layout>
 
     )
@@ -60,9 +80,7 @@ const styles = StyleSheet.create({
         padding: 8
     },
     infoText: {
-        fontSize: 14,
         color: "black",
-        fontWeight: '400'
     },
     buttonContainer: {
         padding: 10
@@ -74,7 +92,6 @@ const styles = StyleSheet.create({
         marginLeft: 7
     },
     signUpText: {
-        fontSize: 14,
         color: '#1C1C1C'
     },
     signUpLink: {
@@ -83,18 +100,19 @@ const styles = StyleSheet.create({
         textDecorationLine: 'underline'
     },
     separatorContainer: {
+        gap: 8,
         flexDirection: 'row',
         alignItems: 'center',
         marginTop: '10%'
     },
     separator: {
-        borderWidth: 0.2,
+        borderBottomWidth: 1,
         flex: 1,
         height: 1,
         borderColor: '#D3D3D3'
     },
     separatorText: {
-        fontSize: 17
+        color: '#1C1C1C'
     },
     socialButtonContainer: {
         flexDirection: 'column',
@@ -102,7 +120,10 @@ const styles = StyleSheet.create({
         marginTop: '9%',
         justifyContent: "center",
         gap: 20
-    }
+    },
+    phoneInputWrapper: {
+        paddingHorizontal: 8,
+    },
 });
 
 export default Home

@@ -10,10 +10,13 @@ import { NavigationProp, useNavigation } from '@react-navigation/native';
 import HeaderComponent from '../../components/Header';
 import CustomButton from '../../components/CustomButton';
 import textStyles from '../../components/textStyles';
+import { authApi } from '../../service/api';
 
 const CELL_COUNT = 5;
 
-const ResetOtp = () => {
+const ResetOtp = ({ route }) => {
+    const { token } = route?.params
+    const { email } = route?.params
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
     const [code, setCode] = useState('');
     const ref = useBlurOnFulfill({ value: code, cellCount: CELL_COUNT });
@@ -21,6 +24,23 @@ const ResetOtp = () => {
         value: code,
         setValue: setCode,
     });
+
+    const handleVerifyOtp = async () => {
+        // navigation.navigate('FinishCreatingAccountEmail', { email: email })
+
+        try {
+            // Call the verifyOtpByEmail function
+            const response = await authApi.VERIFY_OTP_PASSWORD(code, token);
+            if (response.data) {
+                console.log(response.data, 14)
+                // If verification is successful, navigate to the next screen
+                navigation.navigate('ResetAndLogin', { token: response.data.token, email: email });
+            }
+        } catch (error) {
+            // Handle error if verification fails
+            console.error('Verification failed:', error);
+        }
+    };
 
     return (
         <View style={styles.container}>
@@ -48,7 +68,7 @@ const ResetOtp = () => {
                 />
                 <Text style={[textStyles.bodyB3, styles.resendCodeText]}>You didn't receive the code? Resend</Text>
 
-                <CustomButton role='iButton' text='Reset password' txtcolor='#ffffff' borderColor='#0C447D' bgcolor='#0C447D' onPress={() => navigation.navigate('ResetAndLogin', {})} disabled={code.length !== 5} />
+                <CustomButton role='iButton' text='Reset password' txtcolor='#ffffff' borderColor='#0C447D' bgcolor='#0C447D' onPress={() => handleVerifyOtp()} disabled={code.length !== 5} />
             </View>
         </View>
     );

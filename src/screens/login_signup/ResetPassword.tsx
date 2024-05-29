@@ -7,6 +7,7 @@ import EmailInput from '../../components/EmailInput';
 import CustomButton from '../../components/CustomButton';
 import textStyles from '../../components/textStyles';
 import CustomInputText from '../../components/CustomInputText';
+import { authApi } from '../../service/api';
 
 const ResetPassword = ({ route }) => {
     const { Email } = route?.params
@@ -35,6 +36,21 @@ const ResetPassword = ({ route }) => {
         }
     };
 
+    const hendleResetPassword = async () => {
+        // navigation.navigate('VerifyEmail', { email: email })
+        await authApi.RESET_PASSWORD(email)
+            .then(response => {
+                console.log(response, 99)
+                if (response.data) {
+                    console.log(response.data.token, 11)
+                    navigation.navigate('ResetOtp', { token: response.data.token, email: email })
+                }
+            })
+            .catch(error => {
+                console.error(error);
+            });
+    };
+
     return (
         <View style={styles.container}>
             <SafeAreaProvider>
@@ -53,7 +69,7 @@ const ResetPassword = ({ route }) => {
                     </Text>}
                 </View>
                 <View style={styles.buttonContainer}>
-                    <CustomButton role='iButton' text='Send' txtcolor='#FFFFFF' bgcolor='#0C447D' borderColor='#0C447D' onPress={() => navigation.navigate('ResetOtp', {})} disabled={err != '' || err == null} />
+                    <CustomButton role='iButton' text='Send' txtcolor='#FFFFFF' bgcolor='#0C447D' borderColor='#0C447D' onPress={() => hendleResetPassword()} disabled={err != '' || err == null} />
                 </View>
             </SafeAreaProvider>
         </View>

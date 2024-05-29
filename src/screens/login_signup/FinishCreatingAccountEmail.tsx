@@ -8,9 +8,11 @@ import { NavigationProp, useNavigation } from '@react-navigation/native';
 import CustomButton from '../../components/CustomButton';
 import CustomInputText from '../../components/CustomInputText';
 import textStyles from '../../components/textStyles';
+import { authApi } from '../../service/api';
 
 const FinishWithEmail = ({ route }) => {
     const { email } = route?.params
+    const { token } = route?.params
     console.log(email)
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
     const [checked, setChecked] = React.useState('');
@@ -22,6 +24,21 @@ const FinishWithEmail = ({ route }) => {
 
     const allFieldsFilled = (pass !== '') && (lname !== '') && (fname !== '') && (checked !== '');
 
+    const handleCreateAccount = async () => {
+        try {
+            // Call the verifyOtpByEmail function
+            const response = await authApi.CREATE_ACCOUNT_WITH_EMAIL(fname, lname, checked, pass, token);
+            if (response.data) {
+                console.log(response.data, 14)
+                // If verification is successful, navigate to the next screen
+                checked == 'Farmer/FPO/Trader' ? navigation.navigate('SelectRole', {}) : checked == 'Warehouse owner' ? navigation.navigate('Dashboard', { variant: 'owner' }) : null
+                // navigation.navigate('FinishCreatingAccountPhone', { token: response.data.token, mobile: mobile });
+            }
+        } catch (error) {
+            // Handle error if verification fails
+            console.error('Verification failed:', error);
+        }
+    };
 
     return (
         <View style={styles.container}>
@@ -65,11 +82,11 @@ const FinishWithEmail = ({ route }) => {
                 </View>
                 <View style={styles.radioButton}>
                     <RadioButton
-                        value='Warehouse Owner/WSP'
-                        status={checked === 'Warehouse Owner/WSP' ? 'checked' : 'unchecked'}
-                        onPress={() => setChecked('Warehouse Owner/WSP')}
+                        value='Warehouse owner'
+                        status={checked === 'Warehouse owner' ? 'checked' : 'unchecked'}
+                        onPress={() => setChecked('Warehouse owner')}
                     />
-                    <Text style={styles.radioButtonText}>Warehouse Owner/WSP</Text>
+                    <Text style={styles.radioButtonText}>Warehouse owner</Text>
                 </View>
                 <View style={styles.radioButton}>
                     <RadioButton
@@ -80,7 +97,7 @@ const FinishWithEmail = ({ route }) => {
                     <Text style={styles.radioButtonText}>Pledge</Text>
                 </View>
                 <View style={styles.buttonContainer}>
-                    <CustomButton role='iButton' text='Register' txtcolor='#FFFFFF' bgcolor='#0C447D' borderColor='#0C447D' onPress={() => checked == 'Farmer/FPO/Trader' ? navigation.navigate('SelectRole', {}) : checked == 'Warehouse Owner/WSP' ? navigation.navigate('Dashboard', {}) : null} disabled={!allFieldsFilled} />
+                    <CustomButton role='iButton' text='Register' txtcolor='#FFFFFF' bgcolor='#0C447D' borderColor='#0C447D' onPress={() => handleCreateAccount()} disabled={!allFieldsFilled} />
                 </View>
             </View>
         </View>

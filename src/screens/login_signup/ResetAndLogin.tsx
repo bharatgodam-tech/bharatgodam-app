@@ -8,12 +8,15 @@ import PasswordInput from '../../components/PasswordInput'
 import CustomButton from '../../components/CustomButton'
 import textStyles from '../../components/textStyles'
 import CustomInputText from '../../components/CustomInputText'
+import { authApi } from '../../service/api'
 
-const ResetAndLogin = () => {
+const ResetAndLogin = ({ route }) => {
+    // const { email } = route?.params
+    const { token } = route?.params
     const [countryCode, setcountryCode] = useState('+91')
     const [Pass1, setPass1] = useState<string | null>('');
-    const [Pass, setPass] = useState<string | null>('');
-    const [email, setEmail] = useState<string | null>('');
+    const [Pass, setPass] = useState<string>('');
+    const [email, setEmail] = useState<string>('');
     const [err, setErr] = useState<string | null>(null);
     const [mobile, setMobile] = useState<string>("")
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
@@ -31,6 +34,24 @@ const ResetAndLogin = () => {
         } else {
             setErr('Please enter a valid email id');
         }
+    };
+
+    const handleUpdatePassword = async () => {
+        // navigation.navigate('VerifyMob', { mobile: mobile })
+        await authApi.UPDATE_PASSWORD(email, Pass)
+            .then(response => {
+                console.log(response, 99)
+                if (response.data) {
+                    console.log(response.data, 11)
+                    const role = response.data.data.role
+                    // navigation.navigate('Home', {})
+                    role == 'Farmer/FPO/Trader' ? navigation.navigate('SelectRole', {}) : role == 'Warehouse owner' ? navigation.navigate('Dashboard', { variant: 'owner' }) : null
+                    // navigation.navigate('VerifyMob', { token: response.data.token, mobile: mobile })
+                }
+            })
+            .catch(error => {
+                console.error(error);
+            });
     };
 
     return (
@@ -53,7 +74,7 @@ const ResetAndLogin = () => {
                     <PasswordInput onTextChange={txt => setPass1(txt)} />
                 </View>
                 <View style={styles.buttonContainer}>
-                    <CustomButton role='iButton' text='Reset password and login' txtcolor='#FFFFFF' bgcolor='#0C447D' borderColor='#0C447D' onPress={() => navigation.navigate('Home', {})} disabled={((err != '' || err == null) || Pass == '' || Pass1 == '')} />
+                    <CustomButton role='iButton' text='Reset password and login' txtcolor='#FFFFFF' bgcolor='#0C447D' borderColor='#0C447D' onPress={() => handleUpdatePassword()} disabled={((err != '' || err == null) || Pass == '' || Pass1 == '')} />
                 </View>
             </SafeAreaProvider>
         </View>

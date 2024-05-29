@@ -1,4 +1,3 @@
-// api.ts
 import { BASE_URL } from '@env';
 import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios';
 
@@ -22,11 +21,17 @@ const authApi = {
     const url = `/api/auth/signup/phone`;
     return api.post<ApiResponse>(url,
     {
-        "phone":{
-            "countryCode":91,
-            "number":phone
-        }
-    }
+    "phone":("91"+phone)
+}
+    );
+  },
+
+  LOGIN_WITH_PHONE: (phone: string): Promise<AxiosResponse<ApiResponse>> => {
+    const url = `/api/auth/login/phone`;
+    return api.post<ApiResponse>(url,
+    {
+    "phone":("91"+phone)
+}
     );
   },
 
@@ -39,14 +44,38 @@ const authApi = {
     );
   },
 
+   LOGIN_WITH_EMAIL: (email: string,password: string): Promise<AxiosResponse<ApiResponse>> => {
+    const url = `/api/auth/login/email`;
+    return api.post<ApiResponse>(url,
+    {
+ "email":email,
+ "password":password
+}
+    );
+  },
+
   verifyOtpForPhone: (otp: string, token: string): Promise<AxiosResponse<ApiResponse>> => {
-    const url = `/api/auth/verify-otp`;
+    const url = `/api/auth/verify-otp/phone`;
     const config: AxiosRequestConfig = {
       headers: { Authorization: `Bearer ${token}` },
     };
-    return api.post<ApiResponse>(url,{
+    return api.post<ApiResponse>(url,
+      {
     "otp":otp
-}, config);
+}
+, config);
+  },
+
+  VERIFY_OTP_LOGIN_PHONE: (otp: string, token: string): Promise<AxiosResponse<ApiResponse>> => {
+    const url = `/api/auth/login/verify-otp`;
+    const config: AxiosRequestConfig = {
+      headers: { Authorization: `Bearer ${token}` },
+    };
+    return api.post<ApiResponse>(url,
+      {
+    "otp":otp
+}
+, config);
   },
 
   verifyOtpByEmail: (otp: string, token: string): Promise<AxiosResponse<ApiResponse>> => {
@@ -59,6 +88,64 @@ const authApi = {
 }, config);
   },
 
+  CREATE_ACCOUNT_WITH_PHONE: (firstName: string,lastName: string,role: string, token: string): Promise<AxiosResponse<ApiResponse>> => {
+    const url = `/api/auth/create/phone`;
+    const config: AxiosRequestConfig = {
+      headers: { Authorization: `Bearer ${token}` },
+    };
+    return api.post<ApiResponse>(url,
+      {
+        "firstName":firstName,
+        "lastName":lastName,
+        "role":role
+      }
+      , config);
+  },
+
+  CREATE_ACCOUNT_WITH_EMAIL: (firstName: string,lastName: string,role: string,password:string, token: string): Promise<AxiosResponse<ApiResponse>> => {
+    const url = `/api/auth/create/email`;
+    const config: AxiosRequestConfig = {
+      headers: { Authorization: `Bearer ${token}` },
+    };
+    return api.post<ApiResponse>(url,
+      {
+        "firstName":firstName,
+        "lastName":lastName,
+        "role":role,
+        "password":password
+      }
+      , config);
+  },
+
+  RESET_PASSWORD: (email: string): Promise<AxiosResponse<ApiResponse>> => {
+    const url = `/api/auth/resetpassword`;
+    return api.post<ApiResponse>(url,
+        {
+            "email":email
+        }
+    );
+  },
+
+  VERIFY_OTP_PASSWORD: (otp: string, token: string): Promise<AxiosResponse<ApiResponse>> => {
+    const url = `/api/auth/verifyResetPassword`;
+    const config: AxiosRequestConfig = {
+      headers: { Authorization: `Bearer ${token}` },
+    };
+    return api.post<ApiResponse>(url,{
+    "otp":otp
+}, config);
+  },
+
+ UPDATE_PASSWORD: (email: string,password: string): Promise<AxiosResponse<ApiResponse>> => {
+    const url = `/api/auth/updatePassword`;
+    return api.post<ApiResponse>(url,
+    {
+ "email":email,
+ "newPassword":password
+}
+    );
+  },
+  
   updateUser: (id: string, data: any, token: string): Promise<AxiosResponse<ApiResponse>> => {
     const url = `/api/auth/${id}`;
     const config: AxiosRequestConfig = {

@@ -1,7 +1,7 @@
 import React from 'react';
-import {NavigationContainer} from '@react-navigation/native';
-import {createStackNavigator} from '@react-navigation/stack';
-import {SafeAreaProvider} from 'react-native-safe-area-context'; // Import SafeAreaProvider
+import { NavigationContainer } from '@react-navigation/native';
+import { createStackNavigator } from '@react-navigation/stack';
+import { SafeAreaProvider } from 'react-native-safe-area-context'; // Import SafeAreaProvider
 
 import LoginMain from './src/screens/login_signup/LoginMain';
 import LoginMobScreen from './src/screens/login_signup/LoginMobScreen';
@@ -9,7 +9,7 @@ import LoginOTPScreen from './src/screens/login_signup/LoginOTPScreen';
 import LoginScreen from './src/screens/login_signup/LoginEmailScreen';
 import WelcomeBGScreen from './src/screens/login_signup/WelcomeBGScreen';
 import SignUpMob from './src/screens/login_signup/SignUpMob';
-import {TouchableOpacity} from 'react-native-gesture-handler';
+import { TouchableOpacity } from 'react-native-gesture-handler';
 import Register from './src/screens/login_signup/Finish_creating_account';
 import ChooseRoleScreen from './src/screens/login_signup/Select_role';
 import SignUpEmail from './src/screens/login_signup/SignUpEmail';
@@ -104,7 +104,7 @@ const App: React.FC = () => {
     <NavigationContainer>
       <Stack.Navigator
         initialRouteName="LoginAs"
-        screenOptions={{headerShown: false}}>
+        screenOptions={{ headerShown: false }}>
         <Stack.Screen name="LoginAs" component={WelcomeBGScreen} />
         <Stack.Screen name="LoginMob" component={LoginMobScreen} />
         <Stack.Screen name="LoginOTP" component={LoginOTPScreen} />
@@ -159,3 +159,49 @@ const App: React.FC = () => {
 };
 
 export default App;
+
+// // App.js
+// import React, { useEffect, useState } from 'react';
+// import { NavigationContainer } from '@react-navigation/native';
+// import { SafeAreaProvider } from 'react-native-safe-area-context';
+// import AsyncStorage from '@react-native-async-storage/async-storage';
+// import AuthStack from './src/screens/navigation/AuthStack';
+// import UserStack from './src/screens/navigation/UserStack';
+
+// const App: React.FC = () => {
+//   const [loggedIn, setLoggedIn] = useState(false);
+//   const [loading, setLoading] = useState(true);
+
+//   useEffect(() => {
+//     const fetchData = async () => {
+//       try {
+//         const storedData = await AsyncStorage.getItem('responseData');
+//         if (storedData !== null) {
+//           // Assume loggedIn is determined by presence of data
+//           setLoggedIn(true);
+//         }
+//       } catch (error) {
+//         console.error('Error fetching data', error);
+//       } finally {
+//         setLoading(false);
+//       }
+//     };
+
+//     fetchData();
+//   }, []);
+
+//   if (loading) {
+//     return null; // or a loading spinner, etc.
+//   }
+
+//   return (
+//     <SafeAreaProvider>
+//       <NavigationContainer>
+//         {loggedIn ? <UserStack /> : <AuthStack />}
+//       </NavigationContainer>
+//     </SafeAreaProvider>
+//   );
+// };
+
+// export default App;
+

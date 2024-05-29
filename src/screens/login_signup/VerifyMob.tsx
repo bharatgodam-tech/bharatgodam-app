@@ -15,6 +15,7 @@ import { authApi } from '../../service/api';
 const CELL_COUNT = 4;
 
 const VerifyMob = ({ route }) => {
+    const { mobile } = route?.params;
     const { token } = route?.params
     console.log(token, 98)
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
@@ -32,7 +33,7 @@ const VerifyMob = ({ route }) => {
             if (response.data) {
                 console.log(response.data, 14)
                 // If verification is successful, navigate to the next screen
-                navigation.navigate('FinishCreatingAccountPhone', {});
+                navigation.navigate('FinishCreatingAccountPhone', { token: response.data.token, mobile: mobile });
             }
         } catch (error) {
             // Handle error if verification fails

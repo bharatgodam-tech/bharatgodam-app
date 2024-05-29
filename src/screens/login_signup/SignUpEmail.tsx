@@ -33,12 +33,13 @@ const Home = () => {
     };
 
     const handleSignup = async () => {
+        // navigation.navigate('VerifyEmail', { email: email })
         await authApi.signupByEmail(email)
             .then(response => {
                 console.log(response, 99)
                 if (response.data) {
                     console.log(response.data.token, 11)
-                    navigation.navigate('VerifyEmail', { token: response.data.token })
+                    navigation.navigate('VerifyEmail', { token: response.data.token, email: email })
                 }
             })
             .catch(error => {

@@ -16,7 +16,7 @@ const CELL_COUNT = 5;
 
 const VerifyEmail = ({ route }) => {
     const { token } = route?.params
-
+    const { email } = route?.params
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
     const [code, setCode] = useState('');
     console.log(code)
@@ -27,12 +27,15 @@ const VerifyEmail = ({ route }) => {
     });
 
     const handleVerifyEmail = async () => {
+        // navigation.navigate('FinishCreatingAccountEmail', { email: email })
+
         try {
             // Call the verifyOtpByEmail function
             const response = await authApi.verifyOtpByEmail(code, token);
             if (response.data) {
+                console.log(response.data, 14)
                 // If verification is successful, navigate to the next screen
-                navigation.navigate('FinishCreatingAccountEmail', {});
+                navigation.navigate('FinishCreatingAccountEmail', { token: response.data.token, email: email });
             }
         } catch (error) {
             // Handle error if verification fails

@@ -10,11 +10,12 @@ import { NavigationProp, useNavigation } from '@react-navigation/native'
 import HeaderComponent from '../../components/Header'
 import CustomButton from '../../components/CustomButton'
 import textStyles from '../../components/textStyles'
+import { authApi } from '../../service/api'
 
 const CELL_COUNT = 4
 
 const Otp = ({ route }) => {
-  const { mobile } = route?.params;
+  const { token } = route?.params;
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
   const [code, setCode] = useState('')
   const ref = useBlurOnFulfill({ value: code, cellCount: CELL_COUNT })
@@ -22,6 +23,26 @@ const Otp = ({ route }) => {
     value: code,
     setValue: setCode
   })
+
+  const handleVerifyPhone = async () => {
+    try {
+      // Call the verifyOtpByEmail function
+      const response = await authApi.VERIFY_OTP_LOGIN_PHONE(code, token);
+      if (response.data) {
+        console.log(response.data.data.role, 14)
+        const role = response.data.data.role
+
+        // await AsyncStorage.setItem('responseData', JSON.stringify(response.data));
+        // If verification is successful, navigate to the next screen
+        role == 'Farmer/FPO/Trader' ? navigation.navigate('SelectRole', {}) : role == 'Warehouse owner' ? navigation.navigate('Dashboard', { variant: 'owner' }) : null
+        // navigation.navigate('FinishCreatingAccountPhone', { token: response.data.token, mobile: mobile });
+      }
+    } catch (error) {
+      // Handle error if verification fails
+      console.error('Verification failed:', error);
+    }
+  };
+
   return (
     <View style={styles.container}>
       <HeaderComponent title='Verify OTP' />
@@ -49,7 +70,7 @@ const Otp = ({ route }) => {
         <CustomButton role='iButton' text='Verify OTP'
           bgcolor='#0C447D'
           txtcolor='#FFFFFF'
-          borderColor='#0C447D' onPress={() => navigation.navigate('Home', { mobile })}
+          borderColor='#0C447D' onPress={() => handleVerifyPhone()}
           disabled={code.length != 4} />
       </View>
     </View>
