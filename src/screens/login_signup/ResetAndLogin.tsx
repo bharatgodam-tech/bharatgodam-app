@@ -9,6 +9,9 @@ import CustomButton from '../../components/CustomButton'
 import textStyles from '../../components/textStyles'
 import CustomInputText from '../../components/CustomInputText'
 import { authApi } from '../../service/api'
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import { setRole, updateLoggedIn } from '../../redux/slices/user'
+import { useDispatch } from 'react-redux'
 
 const ResetAndLogin = ({ route }) => {
     // const { email } = route?.params
@@ -19,6 +22,7 @@ const ResetAndLogin = ({ route }) => {
     const [email, setEmail] = useState<string>('');
     const [err, setErr] = useState<string | null>(null);
     const [mobile, setMobile] = useState<string>("")
+    const dispatch = useDispatch();
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
 
     const isValidEmail = (email: string) => {
@@ -39,13 +43,18 @@ const ResetAndLogin = ({ route }) => {
     const handleUpdatePassword = async () => {
         // navigation.navigate('VerifyMob', { mobile: mobile })
         await authApi.UPDATE_PASSWORD(email, Pass)
-            .then(response => {
+            .then(async response => {
                 console.log(response, 99)
                 if (response.data) {
+
+                    await AsyncStorage.setItem('responseData', JSON.stringify(response.data));
+
+                    dispatch(updateLoggedIn(true));
+
                     console.log(response.data, 11)
                     const role = response.data.data.role
                     // navigation.navigate('Home', {})
-                    role == 'Farmer/FPO/Trader' ? navigation.navigate('SelectRole', {}) : role == 'Warehouse owner' ? navigation.navigate('Dashboard', { variant: 'owner' }) : null
+                    role == 'Farmer/FPO/Trader' ? navigation.navigate('Home', {}) : role == 'Warehouse owner' ? navigation.navigate('Dashboard', { variant: 'owner' }) : null
                     // navigation.navigate('VerifyMob', { token: response.data.token, mobile: mobile })
                 }
             })

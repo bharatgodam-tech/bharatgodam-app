@@ -5,6 +5,10 @@ import HeaderComponent from '../../components/Header';
 import textStyles from '../../components/textStyles';
 import componentMapping from '../../utils/componentMapping';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
+import { authApi } from '../../service/api';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { setRole, updateLoggedIn } from '../../redux/slices/user';
+import { useDispatch } from 'react-redux';
 
 interface Role {
   name: string;
@@ -13,8 +17,9 @@ interface Role {
   image: any;
 }
 
-const ChooseRoleScreen: React.FC = () => {
-
+const ChooseRoleScreen: React.FC = ({ route }) => {
+  const { token, nav } = route?.params;
+  const dispatch = useDispatch();
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
   const roles = [
     { name: 'Farmer', backgroundColor: '#E1F5FF', image: require('../../assets/images/Group.png'), comp: 'FarmerRole' },
@@ -22,10 +27,25 @@ const ChooseRoleScreen: React.FC = () => {
     { name: 'FPO', backgroundColor: '#FFD3D2', image: require('../../assets/images/Group.png'), comp: 'FpoRole' },
   ];
 
-  const handleRoleSelection = (roleName: string) => {
+  const handleRoleSelection = async (roleName: string) => {
     // Handle role selection here
     navigation.navigate('Home', {})
-    console.log('Selected role:', roleName);
+    console.log('Selected role:', roleName)
+    if (nav == 'email') {
+      const response = await authApi.CREATE_FARMER_WITHROLE_EMAIL(roleName, token);
+      console.log(response.data)
+      await AsyncStorage.setItem('responseData', JSON.stringify(response.data));
+      dispatch(updateLoggedIn(true));
+      dispatch(setRole(roleName));
+    }
+    if (nav == 'phone') {
+      const response = await authApi.SIGNUP_FARMER_PHONE(roleName, token);
+      console.log(response.data)
+      await AsyncStorage.setItem('responseData', JSON.stringify(response.data));
+      dispatch(updateLoggedIn(true));
+      dispatch(setRole(roleName));
+    }
+
   };
 
   const renderRoleItem = ({ item }: { item: Role }) => {

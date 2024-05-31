@@ -102,6 +102,31 @@ const authApi = {
       , config);
   },
 
+  CREATE_FARMER_WITH_PHONE: (firstName: string,lastName: string, token: string): Promise<AxiosResponse<ApiResponse>> => {
+    const url = `/api/auth/createFarmer`;
+    const config: AxiosRequestConfig = {
+      headers: { Authorization: `Bearer ${token}` },
+    };
+    return api.post<ApiResponse>(url,
+      {
+        "firstName":firstName,
+        "lastName":lastName,
+      }
+      , config);
+  },
+
+  SIGNUP_FARMER_PHONE: (role: string, token: string): Promise<AxiosResponse<ApiResponse>> => {
+    const url = `/api/auth/signupFarmer`;
+    const config: AxiosRequestConfig = {
+      headers: { Authorization: `Bearer ${token}` },
+    };
+    return api.post<ApiResponse>(url,
+      {
+        "role":role
+      }
+      , config);
+  },
+
   CREATE_ACCOUNT_WITH_EMAIL: (firstName: string,lastName: string,role: string,password:string, token: string): Promise<AxiosResponse<ApiResponse>> => {
     const url = `/api/auth/create/email`;
     const config: AxiosRequestConfig = {
@@ -113,6 +138,32 @@ const authApi = {
         "lastName":lastName,
         "role":role,
         "password":password
+      }
+      , config);
+  },
+  
+  SIGNUP_WITH_FARMER_WITH_EMAIL: (firstName: string,lastName: string,password:string, token: string): Promise<AxiosResponse<ApiResponse>> => {
+    const url = `/api/auth/createFarmer/email`;
+    const config: AxiosRequestConfig = {
+      headers: { Authorization: `Bearer ${token}` },
+    };
+    return api.post<ApiResponse>(url,
+      {
+        "firstName":firstName,
+        "lastName":lastName,
+        "password":password
+      }
+      , config);
+  },
+
+  CREATE_FARMER_WITHROLE_EMAIL: (role: string, token: string): Promise<AxiosResponse<ApiResponse>> => {
+    const url = `/api/auth/signupFarmer/email`;
+    const config: AxiosRequestConfig = {
+      headers: { Authorization: `Bearer ${token}` },
+    };
+    return api.post<ApiResponse>(url,
+      {
+        "role":role
       }
       , config);
   },

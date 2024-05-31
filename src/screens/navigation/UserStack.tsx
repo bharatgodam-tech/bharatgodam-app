@@ -26,6 +26,9 @@ import Reasons from '../WarehouseOwner/Reasons';
 import { RootStackParamList } from '../../types/navigationTypes';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ActivityIndicator } from 'react-native-paper';
+import NewDeposit from '../WarehouseOwner/NewDeposit';
+import PendingTransitions from '../WarehouseOwner/PendingTransitions';
+import Grading from '../WarehouseOwner/Grading';
 
 const Stack = createStackNavigator<RootStackParamList>();
 
@@ -39,10 +42,11 @@ const UserStack = () => {
                 const storedData = await AsyncStorage.getItem('responseData');
                 if (storedData !== null) {
                     const responseData = JSON.parse(storedData);
+                    console.log(responseData)
                     // Assume loggedIn is determined by presence of data
-                    const role = responseData.user.role;
+                    const role = responseData.data.role;
                     console.log('Role:', role); // Log the role to console
-                    setInitialRoute(role.trim() === 'Warehouse owner' ? "Dashboard" : undefined);
+                    setInitialRoute(role.trim() === 'Warehouse owner' ? "Dashboard" : "Home");
                 }
             } catch (error) {
                 console.error('Error fetching data', error);
@@ -83,6 +87,9 @@ const UserStack = () => {
             <Stack.Screen name="Bookings" component={Bookings} />
             <Stack.Screen name="Action" component={Action} />
             <Stack.Screen name="Reasons" component={Reasons} />
+            <Stack.Screen name="New deposite" component={NewDeposit} />
+            <Stack.Screen name="PendingTransitions" component={PendingTransitions} />
+            <Stack.Screen name="Grading" component={Grading} />
         </Stack.Navigator>
     );
 };

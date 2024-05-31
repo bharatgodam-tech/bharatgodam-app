@@ -10,6 +10,7 @@ import { NavigationProp, useNavigation } from '@react-navigation/native';
 import { useDispatch } from 'react-redux';
 import { updateLoggedIn, setRole } from '../../redux/slices/user';
 import { authApi } from '../../service/api';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const FinishWithEmail = ({ route }) => {
     const { email } = route?.params;
@@ -25,12 +26,24 @@ const FinishWithEmail = ({ route }) => {
 
     const handleCreateAccount = async () => {
         try {
-            const response = await authApi.CREATE_ACCOUNT_WITH_EMAIL(fname, lname, checked, pass, token);
-            if (response.data) {
-                dispatch(updateLoggedIn(true));
-                dispatch(setRole(checked));
 
-                checked == 'Farmer/FPO/Trader' ? navigation.navigate('SelectRole', {}) : checked == 'Warehouse owner' ? navigation.navigate('Dashboard', { variant: 'owner' }) : null
+            if (checked == 'Farmer/FPO/Trader') {
+                const response = await authApi.SIGNUP_WITH_FARMER_WITH_EMAIL(fname, lname, pass, token);
+                console.log(response.data.token)
+                navigation.navigate('SelectRole', { token: response.data.token, nav: 'email' })
+
+            } else {
+
+                const response = await authApi.CREATE_ACCOUNT_WITH_EMAIL(fname, lname, checked, pass, token);
+                if (response.data) {
+
+                    await AsyncStorage.setItem('responseData', JSON.stringify(response.data));
+
+                    dispatch(updateLoggedIn(true));
+                    dispatch(setRole(checked));
+
+                    checked == 'Warehouse owner' ? navigation.navigate('Dashboard', { variant: 'owner' }) : null
+                }
             }
         } catch (error) {
             console.error('Verification failed:', error);

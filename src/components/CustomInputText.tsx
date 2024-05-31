@@ -51,10 +51,10 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
     },
     inputContainer: {
-        width: '85%',
+        width: '100%',
         height: '100%',
         flexDirection: 'column',
-        marginLeft: 11.5,
+        paddingLeft: 11.5,
         justifyContent: 'center',
     },
     text: {
