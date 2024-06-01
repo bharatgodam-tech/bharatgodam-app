@@ -12,13 +12,16 @@ import Google from '../../assets/Google'
 import Layout from '../../layouts/layout'
 import textStyles from '../../components/textStyles'
 import { authApi } from '../../service/api'
+import CustomModal from '../../components/LoadingModal'
 
 const Home = () => {
     const [countryCode, setcountryCode] = useState('+91')
+    const [isVisible, setisVisible] = useState<boolean>(false);
     const [mobile, setMobile] = useState<string>("")
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
 
     const handleLogin = async () => {
+        setisVisible(true)
         // navigation.navigate('VerifyMob', { mobile: mobile })
         await authApi.LOGIN_WITH_PHONE(mobile)
             .then(async response => {
@@ -32,6 +35,7 @@ const Home = () => {
             .catch(error => {
                 console.error(error);
             });
+        setisVisible(false)
     };
 
     return (
@@ -63,6 +67,7 @@ const Home = () => {
                         <CustomButton role='iButton' text='   Email' borderColor='#0A3664' txtcolor='#1C1C1C' onPress={() => navigation.navigate('LoginEmail', {})} component={() => <IEmail />} />
                         <CustomButton role='iButton' text='   Google' borderColor='#0A3664' txtcolor='#1C1C1C' component={() => <Google />} />
                     </View>
+                    <CustomModal isVisible={isVisible} setIsVisible={setisVisible} />
                 </SafeAreaProvider>
             </View>
         </Layout>

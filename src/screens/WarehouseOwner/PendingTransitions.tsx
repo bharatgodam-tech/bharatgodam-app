@@ -1,31 +1,63 @@
 import { StyleSheet, Text, View, ScrollView } from 'react-native';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import HeaderComponent from '../../components/Header';
 import textStyles from '../../components/textStyles';
 import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
+import { GradeAndDeposit } from '../../service/api';
 
 const PendingTransitions = () => {
+    const [pendingTransition, setpendingTransition] = useState([])
+
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
 
-    const pendingTransition = [
-        {
-            "Deposit id": "6789",
-            "Deposit date": "21 July 2024",
-            "Warehouse name": "Janco warehouse",
-            "Commodity": "Wheat",
-            "Total weight": "5.5 MT",
-            "Total amount": "₹ 36550"
-        },
-        {
-            "Deposit id": "6790",
-            "Deposit date": "22 July 2024",
-            "Warehouse name": "Another warehouse",
-            "Commodity": "Corn",
-            "Total weight": "3.2 MT",
-            "Total amount": "₹ 28500"
-        },
+    useEffect(() => {
+        const getbooking = async () => {
+            try {
+                const response = await GradeAndDeposit.get_deposit_by_status('Pending');
+                console.log(response, 99);
+                if (response.data) {
+                    console.log(response.data.data, 11);
+                    setpendingTransition(response.data.data)
+                }
+            } catch (error) {
+                console.error(error.response.data);
+            }
+        }
+        getbooking()
+    }, [])
+
+    // const pendingTransition = [
+    //     {
+    //         "Deposit id": "6789",
+    //         "Deposit date": "21 July 2024",
+    //         "Warehouse name": "Janco warehouse",
+    //         "Commodity": "Wheat",
+    //         "Total weight": "5.5 MT",
+    //         "Total amount": "₹ 36550"
+    //     },
+    //     {
+    //         "Deposit id": "6790",
+    //         "Deposit date": "22 July 2024",
+    //         "Warehouse name": "Another warehouse",
+    //         "Commodity": "Corn",
+    //         "Total weight": "3.2 MT",
+    //         "Total amount": "₹ 28500"
+    //     },
+    // ];
+
+    const monthNames = [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
     ];
+
+    const formatDate = (datetimeString) => {
+        const date = new Date(datetimeString);
+        const day = String(date.getUTCDate()).padStart(2, '0');
+        const month = monthNames[date.getUTCMonth()];
+        const year = date.getUTCFullYear();
+        return `${day} ${month} ${year}`;
+    };
 
     return (
         <View style={styles.container}>
@@ -37,16 +69,56 @@ const PendingTransitions = () => {
                 {pendingTransition.map((item, index) => (
                     <View key={index} style={styles.transitionCard}>
                         <View style={styles.cardContent}>
-                            {Object.entries(item).map(([key, value]) => (
-                                <View key={key} style={styles.row}>
-                                    <View style={styles.labelContainer}>
-                                        <Text style={styles.labelText}>{key}</Text>
-                                    </View>
-                                    <View style={styles.valueContainer}>
-                                        <Text style={styles.valueText}>{value}</Text>
-                                    </View>
+                            {/* {Object.entries(item).map(([key, value]) => ( */}
+                            <View style={styles.row}>
+                                <View style={styles.labelContainer}>
+                                    <Text style={styles.labelText}>{'Deposit id'}</Text>
                                 </View>
-                            ))}
+                                <View style={styles.valueContainer}>
+                                    <Text style={styles.valueText}>{item._id}</Text>
+                                </View>
+                            </View>
+                            <View style={styles.row}>
+                                <View style={styles.labelContainer}>
+                                    <Text style={styles.labelText}>{'Deposit date'}</Text>
+                                </View>
+                                <View style={styles.valueContainer}>
+                                    <Text style={styles.valueText}>{formatDate(item.depositDate)}</Text>
+                                </View>
+                            </View>
+                            <View style={styles.row}>
+                                <View style={styles.labelContainer}>
+                                    <Text style={styles.labelText}>{'Warehouse name'}</Text>
+                                </View>
+                                <View style={styles.valueContainer}>
+                                    <Text style={styles.valueText}>{item.warehouseName}</Text>
+                                </View>
+                            </View>
+                            <View style={styles.row}>
+                                <View style={styles.labelContainer}>
+                                    <Text style={styles.labelText}>{'Commodity'}</Text>
+                                </View>
+                                <View style={styles.valueContainer}>
+                                    <Text style={styles.valueText}>{item._id}</Text>
+                                </View>
+                            </View>
+                            <View style={styles.row}>
+                                <View style={styles.labelContainer}>
+                                    <Text style={styles.labelText}>{'Total weight'}</Text>
+                                </View>
+                                <View style={styles.valueContainer}>
+                                    <Text style={styles.valueText}>{item.totalWeight}</Text>
+                                </View>
+                            </View>
+                            <View style={styles.row}>
+                                <View style={styles.labelContainer}>
+                                    <Text style={styles.labelText}>{'Total amount'}</Text>
+                                </View>
+                                <View style={styles.valueContainer}>
+                                    <Text style={styles.valueText}>{item.totalAmt}</Text>
+                                </View>
+                            </View>
+                            {/* ))} */}
                         </View>
                         <View style={styles.buttonContainer}>
                             <ButtonWithAutoWidth
@@ -56,7 +128,7 @@ const PendingTransitions = () => {
                                 bgcolor="#0C447D"
                                 txtcolor="#FFFFFF"
                                 onPress={() => {
-                                    navigation.navigate('Grading', {});
+                                    navigation.navigate('Grading', { id: item._id });
                                 }}
                             />
                         </View>

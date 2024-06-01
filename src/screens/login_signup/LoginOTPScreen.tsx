@@ -14,11 +14,13 @@ import CustomButton from '../../components/CustomButton';
 import textStyles from '../../components/textStyles';
 import { authApi } from '../../service/api';
 import { updateLoggedIn, setRole } from '../../redux/slices/user';
+import CustomModal from '../../components/LoadingModal';
 
 const CELL_COUNT = 4;
 
 const Otp = ({ route }) => {
   const { token } = route?.params;
+  const [isVisible, setisVisible] = useState<boolean>(false);
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
   const [code, setCode] = useState('');
   const ref = useBlurOnFulfill({ value: code, cellCount: CELL_COUNT });
@@ -30,6 +32,7 @@ const Otp = ({ route }) => {
 
   const handleVerifyPhone = async () => {
     try {
+      setisVisible(true)
       // Call the verifyOtpByEmail function
       const response = await authApi.VERIFY_OTP_LOGIN_PHONE(code, token);
       if (response.data) {
@@ -53,7 +56,7 @@ const Otp = ({ route }) => {
     } catch (error) {
       // Handle error if verification fails
       console.error('Verification failed:', error);
-    }
+    } finally { setisVisible(false) }
   };
 
   return (
@@ -86,6 +89,7 @@ const Otp = ({ route }) => {
           borderColor='#0C447D' onPress={handleVerifyPhone}
           disabled={code.length !== 4} />
       </View>
+      <CustomModal isVisible={isVisible} setIsVisible={setisVisible} />
     </View>
   );
 }

@@ -8,10 +8,12 @@ import CustomButton from '../../components/CustomButton';
 import textStyles from '../../components/textStyles';
 import CustomInputText from '../../components/CustomInputText';
 import { authApi } from '../../service/api';
+import CustomModal from '../../components/LoadingModal';
 
 const ResetPassword = ({ route }) => {
     const { Email } = route?.params
     console.log(Email)
+    const [isVisible, setisVisible] = useState<boolean>(false);
     const [countryCode, setCountryCode] = useState('+91');
     const [email, setEmail] = useState<string>(Email)
     const [err, setErr] = useState<string | null>(null);
@@ -37,46 +39,54 @@ const ResetPassword = ({ route }) => {
     };
 
     const hendleResetPassword = async () => {
+        setisVisible(true)
         // navigation.navigate('VerifyEmail', { email: email })
         await authApi.RESET_PASSWORD(email)
             .then(response => {
                 console.log(response, 99)
                 if (response.data) {
                     console.log(response.data.token, 11)
-                    navigation.navigate('ResetOtp', { token: response.data.token, email: email })
+                    navigation.navigate('ResetOtp', { token: response.data.token, Email: email })
                 }
             })
             .catch(error => {
                 console.error(error);
             });
+        setisVisible(false)
     };
 
     return (
         <View style={styles.container}>
             <SafeAreaProvider>
                 <HeaderComponent title='Reset password' />
-                <View style={styles.descriptionContainer}>
-                    <Text style={[textStyles.bodyB3, styles.descriptionText]}>
-                        Enter your email address, we will send you a confirmation code.
-                    </Text>
-                </View>
-                <View>
-                    <View style={[styles.inputContainer, { borderColor: err == null || err == '' ? '#707371' : '#CC0000' }]}>
-                        <CustomInputText PlaceHolder='Email' txt={Email} onTextChange={handleValidation} color={err == null || err == '' ? '#707371' : '#CC0000'} />
+                <View style={styles.wraping}>
+                    <View style={styles.descriptionContainer}>
+                        <Text style={[textStyles.bodyB3, styles.descriptionText]}>
+                            Enter your email address, we will send you a confirmation code.
+                        </Text>
                     </View>
-                    {err == null || err == '' ? null : <Text style={[textStyles.bodyB3, { color: err == null || err == '' ? 'black' : '#CC0000' }]}>
-                        {err}
-                    </Text>}
+                    <View>
+                        <View style={[styles.inputContainer, { borderColor: err == null || err == '' ? '#707371' : '#CC0000' }]}>
+                            <CustomInputText PlaceHolder='Email' txt={Email} onTextChange={handleValidation} color={err == null || err == '' ? '#707371' : '#CC0000'} />
+                        </View>
+                        {err == null || err == '' ? null : <Text style={[textStyles.bodyB3, { color: err == null || err == '' ? 'black' : '#CC0000' }]}>
+                            {err}
+                        </Text>}
+                    </View>
+                    <View style={styles.buttonContainer}>
+                        <CustomButton role='iButton' text='Send' txtcolor='#FFFFFF' bgcolor='#0C447D' borderColor='#0C447D' onPress={() => hendleResetPassword()} disabled={err != '' || err == null} />
+                    </View>
                 </View>
-                <View style={styles.buttonContainer}>
-                    <CustomButton role='iButton' text='Send' txtcolor='#FFFFFF' bgcolor='#0C447D' borderColor='#0C447D' onPress={() => hendleResetPassword()} disabled={err != '' || err == null} />
-                </View>
+                <CustomModal isVisible={isVisible} setIsVisible={setisVisible} />
             </SafeAreaProvider>
         </View>
     );
 };
 
 const styles = StyleSheet.create({
+    wraping: {
+        paddingHorizontal: 16
+    },
     container: {
         flex: 1,
         backgroundColor: 'white',

@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { View, TextInput, StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { View, TextInput, StyleSheet, Text, TouchableOpacity, KeyboardTypeOptions } from 'react-native';
 import textStyles from './textStyles';
 
 interface PhoneInputProps {
@@ -8,9 +8,10 @@ interface PhoneInputProps {
     color?: string;
     txt?: string;
     component?: React.FC;
+    keyboard?: KeyboardTypeOptions;
 }
 
-const CustomInputText: React.FC<PhoneInputProps> = ({ onTextChange, component: Component, PlaceHolder, color, txt }) => {
+const CustomInputText: React.FC<PhoneInputProps> = ({ onTextChange, component: Component, PlaceHolder, color, txt, keyboard }) => {
     const [text, setText] = useState(txt == undefined ? '' : txt);
     const [isFocus, setIsFocused] = useState(false);
     const inputRef = useRef<TextInput>(null);
@@ -36,6 +37,7 @@ const CustomInputText: React.FC<PhoneInputProps> = ({ onTextChange, component: C
                     style={[text === '' ? textStyles.bodyB3 : textStyles.headingH8, { color: color }]}
                     placeholder={PlaceHolder}
                     onFocus={() => setIsFocused(true)}
+                    keyboardType={keyboard}
                     placeholderTextColor="gray"
                     onChangeText={handleTextChange}
                     value={text || txt}

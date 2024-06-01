@@ -10,8 +10,10 @@ import IPhone from '../../assets/Phone';
 import textStyles from '../../components/textStyles';
 import CustomInputText from '../../components/CustomInputText';
 import { authApi } from '../../service/api';
+import CustomModal from '../../components/LoadingModal';
 
 const Home = () => {
+    const [isVisible, setisVisible] = useState<boolean>(false);
     const [countryCode, setCountryCode] = useState('+91');
     const [email, setEmail] = useState<string>('');
     const [err, setErr] = useState<string | null>(null);
@@ -33,6 +35,7 @@ const Home = () => {
     };
 
     const handleSignup = async () => {
+        setisVisible(true)
         // navigation.navigate('VerifyEmail', { email: email })
         await authApi.signupByEmail(email)
             .then(response => {
@@ -45,6 +48,7 @@ const Home = () => {
             .catch(error => {
                 console.error(error);
             });
+        setisVisible(false)
     };
 
     return (
@@ -101,6 +105,7 @@ const Home = () => {
                             component={() => <Google />}
                         />
                     </View>
+                    <CustomModal isVisible={isVisible} setIsVisible={setisVisible} />
                 </View>
             </SafeAreaProvider>
         </View>

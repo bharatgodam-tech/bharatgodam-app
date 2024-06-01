@@ -11,6 +11,7 @@ import CustomButton from '../../components/CustomButton'
 import { NavigationProp, useNavigation } from '@react-navigation/native'
 import { RadioButton } from 'react-native-paper'
 import Layout from '../../layouts/layout'
+import { Booking, GradeAndDeposit } from '../../service/api'
 
 interface DateObject {
     dateString: string;
@@ -31,6 +32,8 @@ const NewDeposit = () => {
     const [SlotNo, setSlotNo] = useState('');
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
     const [checked, setChecked] = useState('');
+    const [booking, setBooking] = useState([]);
+    const [bookingDetails, setBookingDetails] = useState([]);
 
     const Booking_ID = [
         { booking_ID: '#78877', },
@@ -41,6 +44,62 @@ const NewDeposit = () => {
         { booking_ID: '#18877', },
         { booking_ID: '#68877', },
     ];
+    const formatDate = (dateString) => {
+        // Convert the input number to a string
+        const dateStringStr = dateString.toString();
+
+        // Extract year, month, and day from the input string
+        const year = dateStringStr.slice(0, 4);
+        const month = dateStringStr.slice(4, 6);
+        const day = dateStringStr.slice(6, 8);
+
+        // Array of month names
+        const monthNames = [
+            "January", "February", "March", "April", "May", "June",
+            "July", "August", "September", "October", "November", "December"
+        ];
+
+        // Convert month from string to integer and subtract 1 (months are zero-based in JavaScript)
+        const monthIndex = parseInt(month, 10) - 1;
+
+        // Format the date string
+        const formattedDate = `${parseInt(day, 10)} ${monthNames[monthIndex]} ${year}`;
+
+        return formattedDate;
+    };
+
+    useEffect(() => {
+        const getbooking = async () => {
+            try {
+                const response = await Booking.get_all_bookings();
+                console.log(response, 99);
+                if (response.data) {
+                    console.log(response.data.data, 11);
+                    setBooking(response.data.data)
+                }
+            } catch (error) {
+                console.error(error.response.data);
+            }
+        }
+        getbooking()
+    }, [])
+    useEffect(() => {
+        const getbookingbyId = async () => {
+            try {
+                console.log(SelectedCommodity)
+                const response = await Booking.get_bookings_by_booking_id(SelectedCommodity);
+                // console.log(response, 99);
+                if (response.data) {
+                    console.log(response.data.data, 11);
+                    setBookingDetails(response.data.data)
+                }
+            } catch (error) {
+                console.error(error.response.data);
+            }
+        }
+        getbookingbyId()
+    }, [SelectedCommodity])
+
 
     const handleChangeDate = (date: DateObject) => {
         setshowCalender(false);
@@ -79,7 +138,7 @@ const NewDeposit = () => {
     };
 
     useEffect(() => {
-        checked == 'Non-exchange commodity' ? setRevalidationDate(null) : null
+        checked == 'non-exchangeCommodity' ? setRevalidationDate(null) : null
     }, [checked]);
 
     const allFieldsFilled = (
@@ -87,9 +146,22 @@ const NewDeposit = () => {
         SelectedCommodity !== '' &&
         DepositDate !== null &&
         ExpiryDate !== null &&
-        (checked !== 'Non-exchange commodity' ? RevalidationDate !== null : true)
+        (checked !== 'non-exchangeCommodity' ? RevalidationDate !== null : true)
     );
 
+    console.log(bookingDetails, 868)
+    const hendleSubmit = async () => {
+        // try {
+        //     const response = await GradeAndDeposit.addDeposit(SelectedCommodity, DepositDate?.dateString, parseInt(SlotNo), RevalidationDate?.dateString, ExpiryDate?.dateString, checked);
+        //     console.log(response, 99);
+        //     if (response.data) {
+        //         console.log(response.data.data, 101);
+        navigation.navigate('PendingTransitions', {})
+        //     }
+        // } catch (error) {
+        //     console.error(error.response.data);
+        // }
+    }
 
     return (
         <Layout>
@@ -122,7 +194,7 @@ const NewDeposit = () => {
                                 <ScrollView
                                     showsVerticalScrollIndicator={false}
                                     style={styles.commodityScrollView}>
-                                    {Booking_ID.map((item, index) => (
+                                    {booking.map((item, index) => (
                                         <TouchableOpacity
                                             key={index}
                                             style={{
@@ -132,11 +204,11 @@ const NewDeposit = () => {
                                                 justifyContent: 'center',
                                             }}
                                             onPress={() => {
-                                                setSelectedCommodity(item.booking_ID);
+                                                setSelectedCommodity(item._id);
                                                 setIsClickedCommodity(!isClickedCommodity);
                                             }}>
                                             <Text style={{ fontWeight: 'bold', paddingLeft: 20 }}>
-                                                {item.booking_ID}
+                                                {item._id}
                                             </Text>
                                         </TouchableOpacity>
                                     ))}
@@ -145,15 +217,16 @@ const NewDeposit = () => {
                                 <></>
                             )}
                         </View>
-                        {SelectedCommodity == '' ? null :
+                        {bookingDetails.length == 0 ? null :
+
                             <View style={{ borderRadius: 8, paddingHorizontal: 12, paddingVertical: 16, gap: 12, backgroundColor: '#F7F7F7', borderColor: '#C1C4C2', }}>
                                 <View style={{ flexDirection: 'row', gap: 24 }}>
                                     <View style={{ width: 144, height: 24, paddingVertical: 4 }}><Text style={[textStyles.bodyTable, { color: '#1C1C1C', textAlign: 'left' }]}>Name</Text></View>
-                                    <View style={{ width: 144, height: 24, paddingVertical: 4 }}><Text style={[textStyles.headingH8, { color: '#1C1C1C' }]}>Neel Patel Farmer</Text></View>
+                                    <View style={{ width: 144, height: 24, paddingVertical: 4 }}><Text style={[textStyles.headingH8, { color: '#1C1C1C' }]}>{bookingDetails.name}</Text></View>
                                 </View>
                                 <View style={{ flexDirection: 'row', gap: 24 }}>
                                     <View style={{ width: 144, height: 24, paddingVertical: 4 }}><Text style={[textStyles.bodyTable, { color: '#1C1C1C', textAlign: 'left' }]}>Email id</Text></View>
-                                    <View style={{ width: 144, paddingVertical: 4 }}><Text style={[textStyles.headingH8, { color: '#1C1C1C', width: 144 }]}>neelpatel@farmer.com</Text></View>
+                                    <View style={{ width: 144, paddingVertical: 4 }}><Text style={[textStyles.headingH8, { color: '#1C1C1C', width: 144 }]}>{bookingDetails.email}</Text></View>
                                 </View>
                                 <View style={{ flexDirection: 'row', gap: 24 }}>
                                     <View style={{ width: 144, height: 24, paddingVertical: 4 }}><Text style={[textStyles.bodyTable, { color: '#1C1C1C', textAlign: 'left' }]}>Warehouse name</Text></View>
@@ -161,19 +234,19 @@ const NewDeposit = () => {
                                 </View>
                                 <View style={{ flexDirection: 'row', gap: 24 }}>
                                     <View style={{ width: 144, height: 24, paddingVertical: 4 }}><Text style={[textStyles.bodyTable, { color: '#1C1C1C', textAlign: 'left' }]}>Commodity</Text></View>
-                                    <View style={{ width: 144, height: 24, paddingVertical: 4 }}><Text style={[textStyles.headingH8, { color: '#1C1C1C' }]}>Wheat</Text></View>
+                                    <View style={{ width: 144, height: 24, paddingVertical: 4 }}><Text style={[textStyles.headingH8, { color: '#1C1C1C' }]}>{bookingDetails.productname}</Text></View>
                                 </View>
                                 <View style={{ flexDirection: 'row', gap: 24 }}>
                                     <View style={{ width: 144, height: 24, paddingVertical: 4 }}><Text style={[textStyles.bodyTable, { color: '#1C1C1C', textAlign: 'left' }]}>Start date</Text></View>
-                                    <View style={{ width: 144, height: 24, paddingVertical: 4 }}><Text style={[textStyles.headingH8, { color: '#1C1C1C' }]}>27 Mar 2024</Text></View>
+                                    <View style={{ width: 144, height: 24, paddingVertical: 4 }}><Text style={[textStyles.headingH8, { color: '#1C1C1C' }]}>{formatDate(bookingDetails.fromDate)}</Text></View>
                                 </View>
                                 <View style={{ flexDirection: 'row', gap: 24 }}>
                                     <View style={{ width: 144, height: 24, paddingVertical: 4 }}><Text style={[textStyles.bodyTable, { color: '#1C1C1C', textAlign: 'left' }]}>End date</Text></View>
-                                    <View style={{ width: 144, height: 24, paddingVertical: 4 }}><Text style={[textStyles.headingH8, { color: '#1C1C1C' }]}>6 May 2024</Text></View>
+                                    <View style={{ width: 144, height: 24, paddingVertical: 4 }}><Text style={[textStyles.headingH8, { color: '#1C1C1C' }]}>{formatDate(bookingDetails.toDate)}</Text></View>
                                 </View>
                                 <View style={{ flexDirection: 'row', gap: 24 }}>
                                     <View style={{ width: 144, height: 24, paddingVertical: 4 }}><Text style={[textStyles.bodyTable, { color: '#1C1C1C', textAlign: 'left' }]}>Total weight</Text></View>
-                                    <View style={{ width: 144, height: 24, paddingVertical: 4 }}><Text style={[textStyles.headingH8, { color: '#1C1C1C' }]}>5.5 MT</Text></View>
+                                    <View style={{ width: 144, height: 24, paddingVertical: 4 }}><Text style={[textStyles.headingH8, { color: '#1C1C1C' }]}>{bookingDetails.totalWeight}</Text></View>
                                 </View>
                                 <View style={{ flexDirection: 'row', gap: 24 }}>
                                     <View style={{ width: 144, height: 24, paddingVertical: 4 }}><Text style={[textStyles.bodyTable, { color: '#1C1C1C', textAlign: 'left' }]}>Total actual weight</Text></View>
@@ -188,6 +261,7 @@ const NewDeposit = () => {
                                     <View style={{ width: 144, height: 24, paddingVertical: 4 }}><Text style={[textStyles.headingH8, { color: '#1C1C1C' }]}>25 kg bag</Text></View>
                                 </View>
                             </View>
+
                         }
                         <View
                             style={{
@@ -226,7 +300,7 @@ const NewDeposit = () => {
                                     flexDirection: 'row',
                                     alignItems: 'center'
                                 }}>
-                                <CustomInputText PlaceHolder='Slot number' onTextChange={text => setSlotNo(text)} />
+                                <CustomInputText PlaceHolder='Slot number' onTextChange={text => setSlotNo(text)} keyboard='numeric' />
                                 {/* <View style={{ justifyContent: 'center', marginLeft: 14, marginRight: 9.5 }}>
                             <Calender />
                         </View>
@@ -244,7 +318,7 @@ const NewDeposit = () => {
                                 justifyContent: 'space-between',
                                 flexDirection: 'row',
                             }}>
-                            {checked !== 'Non-exchange commodity' ? (
+                            {checked !== 'non-exchangeCommodity' ? (
                                 <TouchableOpacity
                                     onPress={handlePressedRevalidationDate}
                                     style={{
@@ -343,16 +417,16 @@ const NewDeposit = () => {
                             <View style={styles.radioButton}>
                                 <RadioButton
                                     value='Pledge'
-                                    status={checked === 'Exchange commodity' ? 'checked' : 'unchecked'}
-                                    onPress={() => setChecked('Exchange commodity')}
+                                    status={checked === 'exchangeCommodity' ? 'checked' : 'unchecked'}
+                                    onPress={() => setChecked('exchangeCommodity')}
                                 />
                                 <Text style={styles.radioButtonText}>Exchange commodity</Text>
                             </View>
                             <View style={styles.radioButton}>
                                 <RadioButton
                                     value='Pledge'
-                                    status={checked === 'Non-exchange commodity' ? 'checked' : 'unchecked'}
-                                    onPress={() => setChecked('Non-exchange commodity')}
+                                    status={checked === 'non-exchangeCommodity' ? 'checked' : 'unchecked'}
+                                    onPress={() => setChecked('non-exchangeCommodity')}
                                 />
                                 <Text style={styles.radioButtonText}>Non-exchange commodity</Text>
                             </View>
@@ -363,7 +437,7 @@ const NewDeposit = () => {
                             bgcolor="#0C447D"
                             borderColor="#0C447D"
                             role="iButton"
-                            onPress={() => navigation.navigate('PendingTransitions', {})}
+                            onPress={() => hendleSubmit()}
                             disabled={!allFieldsFilled}
                         />
                     </View>

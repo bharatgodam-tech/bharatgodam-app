@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import HeaderComponent from '../../components/Header'
 import textStyles from '../../components/textStyles'
 import CustomInputText from '../../components/CustomInputText'
@@ -17,6 +17,7 @@ import CustomButton from '../../components/CustomButton'
 import { NavigationProp, useNavigation } from '@react-navigation/native'
 import { ScrollView } from 'react-native'
 import Dropdown from '../../assets/Dropdown'
+import { GradeAndDeposit } from '../../service/api'
 
 interface DateObject {
     dateString: string;
@@ -34,10 +35,12 @@ interface Document {
     uri: string;
 }
 
-const Grading = () => {
-
+const Grading = ({ route }) => {
+    const { id } = route?.params
     const [isClickedCommodity, setIsClickedCommodity] = useState<boolean | undefined>(false);
     const [SelectedCommodity, setSelectedCommodity] = useState<string>('');
+    const [SelectedGrade, setSelectedGrade] = useState<string>('');
+    const [Data, setData] = useState([]);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const [ExpiryDate, setExpiryDate] = useState<DateObject | null>(null);
     const [doc1, setDoc1] = useState<Document | null>(null);
@@ -50,13 +53,13 @@ const Grading = () => {
         'Other wheat (% by  weight)': '',
         'Damaged grains (% by  weight)': '',
         'Immature and shrivelled grains (% by  weight)': '',
-        'Weevilled grains (% by  weight) ': '',
+        'Weevilled grains (% by  weight)': '',
     });
 
     const Overall_grade = [
-        { Grade: 'Grade I', },
-        { Grade: 'Grade II', },
-        { Grade: 'Grade III', },
+        { Grade: 'Grade I', backend: 'grade-I' },
+        { Grade: 'Grade II', backend: 'grade-II' },
+        { Grade: 'Grade III', backend: 'grade-III' },
     ];
 
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
@@ -82,6 +85,34 @@ const Grading = () => {
         //     setModalType('Expiry date');
         // }
     };
+
+    const hendleSubmit = async () => {
+        try {
+            const response = await GradeAndDeposit.add_grade(id, inputs['Assayer name'], ExpiryDate?.dateString, parseInt(inputs['Foreign matter (%  by weight)']), parseInt(inputs['Other food grains (% by  weight)']), parseInt(inputs['Other wheat (% by  weight)']), parseInt(inputs['Damaged grains (% by  weight)']), parseInt(inputs['Immature and shrivelled grains (% by  weight)']), parseInt(inputs['Weevilled grains (% by  weight)']), SelectedGrade);
+            console.log(response, 99);
+            if (response.data) {
+                console.log(response.data.data, 101);
+                navigation.navigate('Dashboard', { variant: 'owner' })
+            }
+        } catch (error) {
+            console.error(error.response.data);
+        }
+    }
+    useEffect(() => {
+        const getbooking = async () => {
+            try {
+                const response = await GradeAndDeposit.get_deposit_by_deposit_Id(id);
+                console.log(response, 99);
+                if (response.data) {
+                    console.log(response.data.data, 10189897987);
+                    setData(response.data.data)
+                }
+            } catch (error) {
+                console.error(error.response.data);
+            }
+        }
+        getbooking()
+    }, [])
 
     const selectDoc = async (setDoc: React.Dispatch<React.SetStateAction<Document | null>>) => {
         try {
@@ -241,22 +272,22 @@ const Grading = () => {
                         </View>
                     }
                     <View style={{ borderWidth: 1, borderRadius: 7, borderColor: '#707371' }}>
-                        <CustomInputText PlaceHolder="Foreign matter (%  by weight)" onTextChange={handleTextChange('Foreign matter (%  by weight)')} />
+                        <CustomInputText keyboard='numeric' PlaceHolder="Foreign matter (%  by weight)" onTextChange={handleTextChange('Foreign matter (%  by weight)')} />
                     </View>
                     <View style={{ borderWidth: 1, borderRadius: 7, borderColor: '#707371' }}>
-                        <CustomInputText PlaceHolder="Other food grains (% by  weight)" onTextChange={handleTextChange('Other food grains (% by  weight)')} />
+                        <CustomInputText keyboard='numeric' PlaceHolder="Other food grains (% by  weight)" onTextChange={handleTextChange('Other food grains (% by  weight)')} />
                     </View>
                     <View style={{ borderWidth: 1, borderRadius: 7, borderColor: '#707371' }}>
-                        <CustomInputText PlaceHolder="Other wheat (% by  weight)" onTextChange={handleTextChange('Other wheat (% by  weight)')} />
+                        <CustomInputText keyboard='numeric' PlaceHolder="Other wheat (% by  weight)" onTextChange={handleTextChange('Other wheat (% by  weight)')} />
                     </View>
                     <View style={{ borderWidth: 1, borderRadius: 7, borderColor: '#707371' }}>
-                        <CustomInputText PlaceHolder="Damaged grains (% by  weight)" onTextChange={handleTextChange('Damaged grains (% by  weight)')} />
+                        <CustomInputText keyboard='numeric' PlaceHolder="Damaged grains (% by  weight)" onTextChange={handleTextChange('Damaged grains (% by  weight)')} />
                     </View>
                     <View style={{ borderWidth: 1, borderRadius: 7, borderColor: '#707371' }}>
-                        <CustomInputText PlaceHolder="Immature and shrivelled grains (% by  weight)" onTextChange={handleTextChange('Immature and shrivelled grains (% by  weight)')} />
+                        <CustomInputText keyboard='numeric' PlaceHolder="Immature and shrivelled grains (% by  weight)" onTextChange={handleTextChange('Immature and shrivelled grains (% by  weight)')} />
                     </View>
                     <View style={{ borderWidth: 1, borderRadius: 7, borderColor: '#707371' }}>
-                        <CustomInputText PlaceHolder="Weevilled grains (% by  weight) " onTextChange={handleTextChange('Weevilled grains (% by  weight) ')} />
+                        <CustomInputText keyboard='numeric' PlaceHolder="Weevilled grains (% by  weight) " onTextChange={handleTextChange('Weevilled grains (% by  weight)')} />
                     </View>
                     <TouchableOpacity
                         style={{
@@ -274,9 +305,9 @@ const Grading = () => {
                         }}>
                         <View style={{ flexDirection: 'row', alignItems: 'center', width: '100%', justifyContent: 'space-between' }}>
                             <View>
-                                {SelectedCommodity == '' ? null : <Text style={textStyles.bodyB4}>Booking ID</Text>}
+                                {SelectedCommodity == '' ? null : <Text style={textStyles.bodyB4}>Overall grade</Text>}
                                 <Text style={SelectedCommodity == '' ? textStyles.bodyB3 : [textStyles.headingH8, { color: 'black' }]}>
-                                    {SelectedCommodity == '' ? 'Booking ID' : SelectedCommodity}
+                                    {SelectedCommodity == '' ? 'Overall grade' : SelectedCommodity}
                                 </Text>
                             </View>
                             <Dropdown />
@@ -297,6 +328,7 @@ const Grading = () => {
                                     }}
                                     onPress={() => {
                                         setSelectedCommodity(item.Grade);
+                                        setSelectedGrade(item.backend);
                                         setIsClickedCommodity(!isClickedCommodity);
                                     }}>
                                     <Text style={{ fontWeight: 'bold', paddingLeft: 20 }}>
@@ -319,7 +351,7 @@ const Grading = () => {
                         bgcolor="#0C447D"
                         borderColor="#0C447D"
                         role="iButton"
-                        onPress={() => navigation.navigate('Dashboard', { variant: 'owner' })}
+                        onPress={() => hendleSubmit()}
                         disabled={!allFieldsFilled}
                     />
                 </View>

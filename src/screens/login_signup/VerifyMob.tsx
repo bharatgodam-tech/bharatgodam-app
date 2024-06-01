@@ -11,12 +11,14 @@ import HeaderComponent from '../../components/Header';
 import CustomButton from '../../components/CustomButton';
 import textStyles from '../../components/textStyles';
 import { authApi } from '../../service/api';
+import CustomModal from '../../components/LoadingModal';
 
 const CELL_COUNT = 4;
 
 const VerifyMob = ({ route }) => {
     const { mobile } = route?.params;
     const { token } = route?.params
+    const [isVisible, setisVisible] = useState<boolean>(false);
     console.log(token, 98)
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
     const [code, setCode] = useState('');
@@ -28,6 +30,7 @@ const VerifyMob = ({ route }) => {
 
     const handleVerifyEmail = async () => {
         try {
+            setisVisible(true)
             // Call the verifyOtpByEmail function
             const response = await authApi.verifyOtpForPhone(code, token);
             if (response.data) {
@@ -38,7 +41,7 @@ const VerifyMob = ({ route }) => {
         } catch (error) {
             // Handle error if verification fails
             console.error('Verification failed:', error);
-        }
+        } finally { setisVisible(false) }
     };
 
     return (
@@ -78,6 +81,7 @@ const VerifyMob = ({ route }) => {
                     borderColor='#0C447D'
                     onPress={() => handleVerifyEmail()}
                 />
+                <CustomModal isVisible={isVisible} setIsVisible={setisVisible} />
             </View>
         </View>
     );

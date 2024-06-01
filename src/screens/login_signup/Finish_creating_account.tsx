@@ -10,9 +10,11 @@ import CustomInputText from '../../components/CustomInputText';
 import textStyles from '../../components/textStyles';
 import { authApi } from '../../service/api';
 import { updateLoggedIn, setRole } from '../../redux/slices/user';
+import CustomModal from '../../components/LoadingModal';
 
 const Register = ({ route }) => {
     const { mobile, token } = route?.params;
+    const [isVisible, setisVisible] = useState<boolean>(false);
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
     const dispatch = useDispatch();
     const [checked, setChecked] = useState('');
@@ -24,6 +26,7 @@ const Register = ({ route }) => {
 
     const handleCreateAccount = async () => {
         try {
+            setisVisible(true)
             // Call the createAccountWithPhone function
             if (checked === 'Farmer/FPO/Trader') {
                 const response = await authApi.CREATE_FARMER_WITH_PHONE(fname, lname, token);
@@ -52,7 +55,7 @@ const Register = ({ route }) => {
         } catch (error) {
             // Handle error if account creation fails
             console.error('Account creation failed:', error);
-        }
+        } finally { setisVisible(false) }
     };
 
     return (
@@ -113,6 +116,7 @@ const Register = ({ route }) => {
                     />
                 </View>
             </View>
+            <CustomModal isVisible={isVisible} setIsVisible={setisVisible} />
         </View>
     );
 }

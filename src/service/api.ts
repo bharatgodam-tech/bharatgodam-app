@@ -312,4 +312,58 @@ const shippingApi = {
   },
 };
 
-export { authApi, warehouseApi, shippingApi };
+const GradeAndDeposit = {
+  addDeposit: (bookingId: string, depositDate: string,slotNumber:number,revalidationDate:string,expiraryDate:string,commodityType:string): Promise<AxiosResponse<ApiResponse>> => {
+    const url = `/api/deposit/add`;
+    return api.post<ApiResponse>(url, 
+      {
+        "bookingId":bookingId,
+        "depositDate": depositDate,
+        "slotNumber": slotNumber,
+        "revalidationDate": revalidationDate,
+        "expiraryDate": expiraryDate,
+        "commodityType": commodityType
+      }
+    );
+  },
+  get_deposit_by_status: (status: string): Promise<AxiosResponse<ApiResponse>> => {
+    const url = `/api/deposit/status/${status}`;
+    return api.get<ApiResponse>(url);
+  },
+  get_deposit_by_deposit_Id: (id: string): Promise<AxiosResponse<ApiResponse>> => {
+    const url = `/api/deposit/${id}`;
+    return api.get<ApiResponse>(url);
+  },
+  add_grade: (id: string, assignerName:string,gradeDate:string,foreignMatter:number,otherFoodGrain:number,other:number,damagedGrain:number,immatureGrain:number,weevilledGrain:number,grade:string): Promise<AxiosResponse<ApiResponse>> => {
+    const url = `/api/grade/add-grade/${id}`;
+    return api.put<ApiResponse>(url, 
+      {
+    "assignerName": assignerName,
+    "gradeDate": gradeDate,
+    // "images": [
+        
+
+    // ],
+    "foreignMatter": foreignMatter,
+    "otherFoodGrain": otherFoodGrain,
+    "other": other,
+    "damagedGrain": damagedGrain,
+    "immatureGrain": immatureGrain,
+    "weevilledGrain": weevilledGrain,
+    "grade": grade
+}
+    );
+  },
+}
+const Booking = {
+get_all_bookings:(): Promise<AxiosResponse<ApiResponse>> => {
+    const url = `/api/booking/`;
+    return api.get<ApiResponse>(url);
+  },
+get_bookings_by_booking_id:(id: string,): Promise<AxiosResponse<ApiResponse>> => {
+    const url = `/api/booking/booking/${id}`;
+    return api.get<ApiResponse>(url);
+  },
+}
+
+export { authApi, warehouseApi, shippingApi,Booking,GradeAndDeposit };

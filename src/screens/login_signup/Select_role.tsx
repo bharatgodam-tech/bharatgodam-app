@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Image } from 'react-native';
 import { FlatList } from 'react-native-gesture-handler';
 import HeaderComponent from '../../components/Header';
@@ -9,6 +9,7 @@ import { authApi } from '../../service/api';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { setRole, updateLoggedIn } from '../../redux/slices/user';
 import { useDispatch } from 'react-redux';
+import CustomModal from '../../components/LoadingModal';
 
 interface Role {
   name: string;
@@ -20,6 +21,7 @@ interface Role {
 const ChooseRoleScreen: React.FC = ({ route }) => {
   const { token, nav } = route?.params;
   const dispatch = useDispatch();
+  const [isVisible, setisVisible] = useState<boolean>(false);
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
   const roles = [
     { name: 'Farmer', backgroundColor: '#E1F5FF', image: require('../../assets/images/Group.png'), comp: 'FarmerRole' },
@@ -29,6 +31,7 @@ const ChooseRoleScreen: React.FC = ({ route }) => {
 
   const handleRoleSelection = async (roleName: string) => {
     // Handle role selection here
+    setisVisible(true)
     navigation.navigate('Home', {})
     console.log('Selected role:', roleName)
     if (nav == 'email') {
@@ -45,7 +48,7 @@ const ChooseRoleScreen: React.FC = ({ route }) => {
       dispatch(updateLoggedIn(true));
       dispatch(setRole(roleName));
     }
-
+    setisVisible(false)
   };
 
   const renderRoleItem = ({ item }: { item: Role }) => {
@@ -74,6 +77,7 @@ const ChooseRoleScreen: React.FC = ({ route }) => {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.listContainer}
       />
+      <CustomModal isVisible={isVisible} setIsVisible={setisVisible} />
     </View>
   );
 };

@@ -11,11 +11,13 @@ import { useDispatch } from 'react-redux';
 import { updateLoggedIn, setRole } from '../../redux/slices/user';
 import { authApi } from '../../service/api';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import CustomModal from '../../components/LoadingModal';
 
 const FinishWithEmail = ({ route }) => {
     const { email } = route?.params;
     const { token } = route?.params;
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
+    const [isVisible, setisVisible] = useState<boolean>(false);
     const [checked, setChecked] = useState('');
     const [fname, setFname] = useState('');
     const [lname, setLname] = useState('');
@@ -26,7 +28,7 @@ const FinishWithEmail = ({ route }) => {
 
     const handleCreateAccount = async () => {
         try {
-
+            setisVisible(true)
             if (checked == 'Farmer/FPO/Trader') {
                 const response = await authApi.SIGNUP_WITH_FARMER_WITH_EMAIL(fname, lname, pass, token);
                 console.log(response.data.token)
@@ -47,7 +49,7 @@ const FinishWithEmail = ({ route }) => {
             }
         } catch (error) {
             console.error('Verification failed:', error);
-        }
+        } finally { setisVisible(false) }
     };
 
     return (
@@ -97,6 +99,7 @@ const FinishWithEmail = ({ route }) => {
                     <CustomButton role='iButton' text='Register' txtcolor='#FFFFFF' bgcolor='#0C447D' borderColor='#0C447D' onPress={() => handleCreateAccount()} disabled={!allFieldsFilled} />
                 </View>
             </View>
+            <CustomModal isVisible={isVisible} setIsVisible={setisVisible} />
         </View>
     );
 };

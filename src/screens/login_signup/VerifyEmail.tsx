@@ -11,12 +11,14 @@ import HeaderComponent from '../../components/Header';
 import CustomButton from '../../components/CustomButton';
 import textStyles from '../../components/textStyles';
 import { authApi } from '../../service/api';
+import CustomModal from '../../components/LoadingModal';
 
 const CELL_COUNT = 5;
 
 const VerifyEmail = ({ route }) => {
     const { token } = route?.params
     const { email } = route?.params
+    const [isVisible, setisVisible] = useState<boolean>(false);
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
     const [code, setCode] = useState('');
     console.log(code)
@@ -30,6 +32,7 @@ const VerifyEmail = ({ route }) => {
         // navigation.navigate('FinishCreatingAccountEmail', { email: email })
 
         try {
+            setisVisible(true)
             // Call the verifyOtpByEmail function
             const response = await authApi.verifyOtpByEmail(code, token);
             if (response.data) {
@@ -40,7 +43,7 @@ const VerifyEmail = ({ route }) => {
         } catch (error) {
             // Handle error if verification fails
             console.error('Verification failed:', error);
-        }
+        } finally { setisVisible(false) }
     };
 
     return (
@@ -81,6 +84,7 @@ const VerifyEmail = ({ route }) => {
                     onPress={() => handleVerifyEmail()}
                     disabled={code.length < 5}
                 />
+                <CustomModal isVisible={isVisible} setIsVisible={setisVisible} />
             </View>
         </View>
     );

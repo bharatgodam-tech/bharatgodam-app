@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Modal, Dimensions } from 'react-native';
 import React, { useState } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
@@ -13,10 +13,14 @@ import { authApi } from '../../service/api';
 import { RootState } from '../../redux/store';
 import { updateLoggedIn } from '../../redux/slices/user';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { ActivityIndicator } from 'react-native-paper';
+import CustomModal from '../../components/LoadingModal';
 
 const Home = () => {
+    const { width, height } = Dimensions.get('window')
     const [Pass, setPass] = useState<string>("");
     const [Email, setEmail] = useState<string>("");
+    const [isVisible, setisVisible] = useState<boolean>(false);
     const [err, setErr] = useState<string | null>(null);
     const dispatch = useDispatch();
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
@@ -27,6 +31,7 @@ const Home = () => {
     };
 
     const handleValidation = (text: string) => {
+
         if (isValidEmail(text)) {
             setEmail(text);
             setErr(''); // Clear error message if email is valid
@@ -36,6 +41,7 @@ const Home = () => {
     };
 
     const handleLogin = async () => {
+        setisVisible(true)
         try {
             const response = await authApi.LOGIN_WITH_EMAIL(Email, Pass);
             console.log(response, 99);
@@ -47,8 +53,9 @@ const Home = () => {
                 // navigation.navigate('Home', { data: response.data });
             }
         } catch (error) {
-            console.error(error);
+            console.error(error.response.data);
         }
+        finally { setisVisible(false) }
     };
 
     return (
@@ -59,7 +66,7 @@ const Home = () => {
                     <View style={{ gap: 24, marginHorizontal: 10 }}>
                         <View>
                             <View style={[styles.inputContainer, { borderColor: err == null || err == '' ? '#707371' : '#CC0000' }]}>
-                                <CustomInputText PlaceHolder='Email' onTextChange={handleValidation} color={err == null || err == '' ? '#707371' : '#CC0000'} />
+                                <CustomInputText PlaceHolder='Email' onTextChange={handleValidation} color={err == null || err == '' ? '#707371' : '#CC0000'} keyboard='email-address' />
                             </View>
                             {err == null || err == '' ? null : <Text style={[textStyles.bodyB3, { color: err == null || err == '' ? 'black' : '#CC0000' }]}>
                                 {err}
@@ -88,6 +95,7 @@ const Home = () => {
                         <CustomButton role='iButton' text='   Mobile number' borderColor='#0A3664' txtcolor='#1C1C1C' onPress={() => navigation.navigate('LoginMob', {})} />
                         <CustomButton role='iButton' text='   Google' borderColor='#0A3664' txtcolor='#1C1C1C' />
                     </View>
+                    <CustomModal isVisible={isVisible} setIsVisible={setisVisible} />
                 </SafeAreaProvider>
             </View>
         </Layout>
