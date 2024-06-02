@@ -1,57 +1,113 @@
-import { View, Text, TouchableOpacity, TextInput, StyleSheet } from 'react-native'
-import React, { useState } from 'react'
-import { SafeAreaProvider } from 'react-native-safe-area-context'
-import { NavigationProp, useNavigation } from '@react-navigation/native'
-import HeaderComponent from '../../components/Header'
-import PhoneInput from '../../components/PhoneInput'
-import Ionicons from 'react-native-vector-icons/Ionicons'
-import CustomButton from '../../components/CustomButton'
-import EmailInput from '../../components/EmailInput'
-import PasswordInput from '../../components/PasswordInput'
-import Google from '../../assets/Google'
-import IPhone from '../../assets/Phone'
-import Layout from '../../layouts/layout'
+import { View, Text, TouchableOpacity, StyleSheet, Modal, Dimensions } from 'react-native';
+import React, { useState } from 'react';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { NavigationProp, useNavigation } from '@react-navigation/native';
+import { useDispatch, useSelector } from 'react-redux';
+import HeaderComponent from '../../components/Header';
+import CustomButton from '../../components/CustomButton';
+import PasswordInput from '../../components/PasswordInput';
+import textStyles from '../../components/textStyles';
+import CustomInputText from '../../components/CustomInputText';
+import Layout from '../../layouts/layout';
+import { authApi } from '../../service/api';
+import { RootState } from '../../redux/store';
+import { updateLoggedIn } from '../../redux/slices/user';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { ActivityIndicator } from 'react-native-paper';
+import CustomModal from '../../components/LoadingModal';
 
 const Home = () => {
-    const [countryCode, setcountryCode] = useState('+91')
-    const [mobile, setMobile] = useState<string>("")
+    const { width, height } = Dimensions.get('window')
+    const [Pass, setPass] = useState<string>("");
+    const [Email, setEmail] = useState<string>("");
+    const [isVisible, setisVisible] = useState<boolean>(false);
+    const [err, setErr] = useState<string | null>(null);
+    const dispatch = useDispatch();
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
+
+    const isValidEmail = (email: string) => {
+        const emailPattern = /^[a-zA-Z0-9._%+-]+@([a-zA-Z0-9.-]+\.)+com$/;
+        return emailPattern.test(email);
+    };
+
+    const handleValidation = (text: string) => {
+
+        if (isValidEmail(text)) {
+            setEmail(text);
+            setErr(''); // Clear error message if email is valid
+        } else {
+            setErr('Please enter a valid email id');
+        }
+    };
+
+    const handleLogin = async () => {
+        setisVisible(true)
+        try {
+            const response = await authApi.LOGIN_WITH_EMAIL(Email, Pass);
+            console.log(response, 99);
+            if (response.data) {
+                console.log(response.data, 11);
+
+                await AsyncStorage.setItem('responseData', JSON.stringify(response.data));
+                dispatch(updateLoggedIn(true));  // Update login status in Redux
+                // navigation.navigate('Home', { data: response.data });
+            }
+        } catch (error) {
+            console.error(error.response.data);
+        }
+        finally { setisVisible(false) }
+    };
 
     return (
         <Layout>
-        <View style={styles.container}>
-            <SafeAreaProvider>
-                <HeaderComponent title='Log in' />
-                <EmailInput />
-                <PasswordInput />
-                <TouchableOpacity style={styles.forgotPassword} onPress={() => navigation.navigate('ResetPassword', {})}>
-                    <Text style={styles.forgotPasswordText}>Forgot password?</Text>
-                </TouchableOpacity>
-                <View style={styles.loginButton}>
-                    <CustomButton role='iButton' text='Log in' txtcolor='#FFFFFF' bgcolor='#0C447D' borderColor='#0C447D' onPress={() => navigation.navigate('Home', {})} />
-                </View>
-                <View style={styles.signUpContainer}>
-                    <Text style={styles.signUpText}>Don’t have an account? </Text>
-                    <TouchableOpacity onPress={() => navigation.navigate('SignupEmail', {})}>
-                        <Text style={styles.signUpLink}>Sign up</Text>
+            <View style={styles.container}>
+                <SafeAreaProvider>
+                    <HeaderComponent title='Log in' />
+                    <View style={{ gap: 24, marginHorizontal: 10 }}>
+                        <View>
+                            <View style={[styles.inputContainer, { borderColor: err == null || err == '' ? '#707371' : '#CC0000' }]}>
+                                <CustomInputText PlaceHolder='Email' onTextChange={handleValidation} color={err == null || err == '' ? '#707371' : '#CC0000'} keyboard='email-address' />
+                            </View>
+                            {err == null || err == '' ? null : <Text style={[textStyles.bodyB3, { color: err == null || err == '' ? 'black' : '#CC0000' }]}>
+                                {err}
+                            </Text>}
+                        </View>
+                        <PasswordInput onTextChange={text => setPass(text)} />
+                    </View>
+                    <TouchableOpacity style={styles.forgotPassword} onPress={() => navigation.navigate('ResetPassword', { Email })}>
+                        <Text style={styles.forgotPasswordText}>Forgot password?</Text>
                     </TouchableOpacity>
-                </View>
-                <View style={styles.dividerContainer}>
-                    <View style={styles.divider} />
-                    <Text style={styles.dividerText}>or continue with</Text>
-                    <View style={styles.divider} />
-                </View>
-                <View style={styles.socialButtonsContainer}>
-                    <CustomButton role='iButton' text='   Mobile number' borderColor='#0A3664' txtcolor='#1C1C1C' onPress={() => navigation.navigate('LoginMob', {})} component={() => <IPhone />} />
-                    <CustomButton role='iButton' text='   Google' borderColor='#0A3664' txtcolor='#1C1C1C' component={() => <Google />} />
-                </View>
-            </SafeAreaProvider>
-        </View>
+                    <View style={styles.loginButton}>
+                        <CustomButton role='iButton' text='Log in' txtcolor='#FFFFFF' bgcolor='#0C447D' borderColor='#0C447D' onPress={handleLogin} disabled={((err != '' || err == null) || Pass == '')} />
+                    </View>
+                    <View style={styles.signUpContainer}>
+                        <Text style={[styles.signUpText, textStyles.bodyB3]}>Don’t have an account? </Text>
+                        <TouchableOpacity onPress={() => navigation.navigate('SignupEmail', {})}>
+                            <Text style={[styles.signUpLink, textStyles.buttonTextUnderline]}>Sign up</Text>
+                        </TouchableOpacity>
+                    </View>
+                    <View style={styles.dividerContainer}>
+                        <View style={styles.divider} />
+                        <Text style={[styles.dividerText, textStyles.bodyB3]}>or continue with</Text>
+                        <View style={styles.divider} />
+                    </View>
+                    <View style={styles.socialButtonsContainer}>
+                        <CustomButton role='iButton' text='   Mobile number' borderColor='#0A3664' txtcolor='#1C1C1C' onPress={() => navigation.navigate('LoginMob', {})} />
+                        <CustomButton role='iButton' text='   Google' borderColor='#0A3664' txtcolor='#1C1C1C' />
+                    </View>
+                    <CustomModal isVisible={isVisible} setIsVisible={setisVisible} />
+                </SafeAreaProvider>
+            </View>
         </Layout>
-    )
+    );
 }
 
 const styles = StyleSheet.create({
+    inputContainer: {
+        borderWidth: 1,
+        borderRadius: 8,
+        borderColor: '#707371'
+    },
     container: {
         flex: 1,
         backgroundColor: "white",
@@ -107,6 +163,6 @@ const styles = StyleSheet.create({
         marginTop: '9%',
         justifyContent: "center"
     }
-})
+});
 
-export default Home
+export default Home;

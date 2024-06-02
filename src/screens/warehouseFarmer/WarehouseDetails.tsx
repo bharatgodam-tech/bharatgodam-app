@@ -1,5 +1,5 @@
 import { Image, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth';
 import Dissmiss from '../../assets/Dissmiss';
 import { NavigationProp, RouteProp, useNavigation } from '@react-navigation/native';
@@ -20,6 +20,7 @@ import Logistic from '../../assets/Logistic';
 import WDRA from '../../assets/WDRA';
 import Tick from '../../assets/Tick';
 import { RootStackParamList } from '../../../App'
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 type WarehouseDetailsRouteProp = RouteProp<RootStackParamList, 'WarehouseDetails'>;
 
@@ -32,6 +33,24 @@ const WarehouseDetails = ({ route }: Props) => {
 
     const [isVisible, setIsVisible] = useState<boolean | undefined>(false);
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
+    const [kycStatus, setKycStatus] = useState(null);
+
+    useEffect(() => {
+        const fetchKycStatus = async () => {
+            try {
+                const value = await AsyncStorage.getItem('@kyc_status_farmer');
+                if (value !== null) {
+                    setKycStatus(JSON.parse(value));
+                }
+                console.log(kycStatus)
+            } catch (e) {
+                // handle error
+                console.error(e);
+            }
+        };
+
+        fetchKycStatus();
+    }, [[kycStatus], []]);
 
     return (
         <View style={styles.container}>
@@ -281,9 +300,13 @@ const WarehouseDetails = ({ route }: Props) => {
                         borderColor="#0C447D"
                         txtcolor="#FFFFFF"
                         onPress={() => {
-                            navigation.navigate('BookWarehouse', {})
                             // if kyc is false we will add kyc
                             // setIsVisible(true)
+                            if (kycStatus == true) {
+                                navigation.navigate('BookWarehouse', {})
+                            } else {
+                                setIsVisible(true)
+                            }
                         }}
                     />
                 </View>

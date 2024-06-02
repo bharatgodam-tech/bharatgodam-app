@@ -76,7 +76,7 @@ const styles = StyleSheet.create({
         flex: 1,
         fontSize: 14,
         paddingHorizontal: 10,
-        paddingVertical: 8,
+        paddingVertical: 12,
         color: '#707371'
     },
 });

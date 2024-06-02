@@ -1,5 +1,5 @@
 import { View, Text, TouchableOpacity, TextInput, StyleSheet } from 'react-native';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
 import HeaderComponent from '../../components/Header';
@@ -8,13 +8,38 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import CustomButton from '../../components/CustomButton';
 import Email from '../../assets/Email';
 import Google from '../../assets/Google';
-import IEmail from '../../assets/Email';
 import textStyles from '../../components/textStyles';
+import { authApi } from '../../service/api';
+import IEmail from '../../assets/Email';
+import CustomModal from '../../components/LoadingModal';
 
 const Home = () => {
+
+    const [isVisible, setisVisible] = useState<boolean>(false);
     const [countryCode, setCountryCode] = useState('+91');
     const [mobile, setMobile] = useState<string>("");
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
+
+    useEffect(() => {
+        console.log('Items list updated:', mobile);
+    }, [mobile]);
+
+    const handleSignup = async () => {
+        setisVisible(true)
+        // navigation.navigate('VerifyMob', { mobile: mobile })
+        await authApi.signupByPhone(mobile)
+            .then(response => {
+                console.log(response, 99)
+                if (response.data) {
+                    console.log(response.data.token, 11)
+                    navigation.navigate('VerifyMob', { token: response.data.token, mobile: mobile })
+                }
+            })
+            .catch(error => {
+                console.error(error);
+            })
+        setisVisible(false)
+    };
 
     return (
         <View style={styles.wrapper}>
@@ -22,7 +47,7 @@ const Home = () => {
                 <View style={styles.container}>
                     <HeaderComponent title='Create An Account' />
                     <View style={styles.phoneInputWrapper}>
-                        <PhoneInput />
+                        <PhoneInput onPhoneNumberChange={(text) => setMobile(text)} />
                     </View>
                     <View style={styles.otpTextWrapper}>
                         <Text style={[textStyles.bodyB3, styles.otpText]}>
@@ -36,7 +61,8 @@ const Home = () => {
                             bgcolor='#0C447D'
                             txtcolor='#FFFFFF'
                             borderColor='#0C447D'
-                            onPress={() => navigation.navigate('LoginOTP', {})}
+                            onPress={() => handleSignup()}
+                            disabled={mobile.length < 10}
                         />
                     </View>
                     <View style={styles.loginTextWrapper}>
@@ -71,6 +97,7 @@ const Home = () => {
                             component={() => <Google />}
                         />
                     </View>
+                    <CustomModal isVisible={isVisible} setIsVisible={setisVisible} />
                 </View>
             </SafeAreaProvider>
         </View>

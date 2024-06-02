@@ -1,15 +1,18 @@
 import React, { useRef, useState } from 'react';
-import { View, TextInput, StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { View, TextInput, StyleSheet, Text, TouchableOpacity, KeyboardTypeOptions } from 'react-native';
 import textStyles from './textStyles';
 
 interface PhoneInputProps {
     onTextChange?: (text: string) => void;
     PlaceHolder?: string;
+    color?: string;
+    txt?: string;
     component?: React.FC;
+    keyboard?: KeyboardTypeOptions;
 }
 
-const CustomInputText: React.FC<PhoneInputProps> = ({ onTextChange, component: Component, PlaceHolder }) => {
-    const [text, setText] = useState('');
+const CustomInputText: React.FC<PhoneInputProps> = ({ onTextChange, component: Component, PlaceHolder, color, txt, keyboard }) => {
+    const [text, setText] = useState(txt == undefined ? '' : txt);
     const [isFocus, setIsFocused] = useState(false);
     const inputRef = useRef<TextInput>(null);
 
@@ -31,12 +34,13 @@ const CustomInputText: React.FC<PhoneInputProps> = ({ onTextChange, component: C
                 {text !== '' && <Text style={[textStyles.bodyB4, styles.text]}>{PlaceHolder}</Text>}
                 <TextInput
                     ref={inputRef}
-                    style={text === '' ? textStyles.bodyB3 : textStyles.headingH8}
+                    style={[text === '' ? textStyles.bodyB3 : textStyles.headingH8, { color: color }]}
                     placeholder={PlaceHolder}
                     onFocus={() => setIsFocused(true)}
+                    keyboardType={keyboard}
                     placeholderTextColor="gray"
                     onChangeText={handleTextChange}
-                    value={text}
+                    value={text || txt}
                 />
             </View>
         </TouchableOpacity>
@@ -49,10 +53,10 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
     },
     inputContainer: {
-        width: '85%',
+        width: '100%',
         height: '100%',
         flexDirection: 'column',
-        marginLeft: 11.5,
+        paddingLeft: 11.5,
         justifyContent: 'center',
     },
     text: {

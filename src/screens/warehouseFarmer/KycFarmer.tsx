@@ -1,4 +1,5 @@
 import {
+  Image,
   Modal,
   ScrollView,
   StyleSheet,
@@ -15,14 +16,91 @@ import ArrowUpload from '../../assets/ArrowUpload';
 import Dissmiss from '../../assets/Dissmiss';
 import CheckBox from '../../components/CheckBox';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
+import CustomInputText from '../../components/CustomInputText';
+import EmailInput from '../../components/EmailInput';
+import PhoneInput from '../../components/PhoneInput';
+import statesOfIndia from '../../components/State';
+import textStyles from '../../components/textStyles';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import DocumentPicker from 'react-native-document-picker';
+
+interface Document {
+  fileCopyUri: string | null;
+  name: string;
+  size: number;
+  type: string;
+  uri: string;
+}
 
 const KycFarmer = () => {
 
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isClickedContinue, setIsClickedContinue] = useState<
     boolean | undefined
   >(false);
+  const [selectedItem, setSelectedItem] = useState<any>(null);
+  const [isClicked, setIsClicked] = useState(false);
+  const [kycStatus, setKycStatus] = useState(null);
   const [isVisible, setIsVisible] = useState<boolean | undefined>(false);
+  const [doc1, setDoc1] = useState<Document | null>(null);
+  const [doc2, setDoc2] = useState<Document | null>(null);
+  const [doc3, setDoc3] = useState<Document | null>(null);
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
+  const [inputs, setInputs] = useState<{ [key: string]: string }>({
+    Fname: '',
+    Lname: '',
+    Email: '',
+    Mobile: '',
+    Flat_no_Building_name: '',
+    Locality_area_street: '',
+    Pin_code: '',
+    City: '',
+  });
+
+  const saveKycStatus = async (status) => {
+    try {
+      await AsyncStorage.setItem('@kyc_status_farmer', JSON.stringify(status));
+      setKycStatus(status);
+    } catch (e) {
+      // handle error
+      console.error(e);
+    }
+  };
+
+  const selectDoc = async (setDoc: React.Dispatch<React.SetStateAction<Document | null>>) => {
+    try {
+      const doc = await DocumentPicker.pickSingle({
+        type: [DocumentPicker.types.pdf] // You can add more types if needed
+      });
+      const maxSizeInBytes = 10 * 1024 * 1024; // 10 MB in bytes
+      if (doc.size > maxSizeInBytes) {
+        setErrorMessage('Document size exceeds the limit (10 MB)');
+        return;
+      } else {
+        setDoc(doc as Document);
+        setErrorMessage(null);
+        console.log(doc);
+      }
+    } catch (err) {
+      if (DocumentPicker.isCancel(err)) {
+        console.log("User cancelled the upload", err);
+      } else {
+        console.log(err);
+      }
+    }
+  };
+
+  const handleTextChange = (key: string) => (text: string) => {
+    setInputs(prevInputs => ({
+      ...prevInputs,
+      [key]: text,
+    }));
+
+  };
+
+  const mappingFunction = (item: { name: any; id: any }) => `${item.name}`;
+  const allFieldsFilled1 = Object.values(inputs).every(input => input !== '') && (selectedItem !== null)
+  const allFieldsFilled = (doc1 !== null) && (doc2 !== null) && (doc3 !== null);
 
   return (
     <View style={styles.container}>
@@ -74,8 +152,60 @@ const KycFarmer = () => {
               Your address must match your Aadhaar card for verification.
             </Text>
           </View>
-          <ScrollView style={{ height: '70%', width: '100%', marginTop: '3%' }}>
-            <KycPersonalDetail />
+          <ScrollView scrollEnabled={!isClicked} style={{ width: '100%', marginTop: '3%' }}>
+            <View>
+              {/* <Text>KycPersonalDetail</Text> */}
+              <View style={{ marginHorizontal: "5%", marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
+                <CustomInputText PlaceHolder='First Name' onTextChange={handleTextChange('Fname')} />
+
+                <View style={{ borderTopWidth: 1, width: "100%" }}></View>
+
+                <CustomInputText PlaceHolder='Last Name' onTextChange={handleTextChange('Lname')} />
+              </View>
+              <View style={{ marginHorizontal: "5%", marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
+                <CustomInputText PlaceHolder='Email' onTextChange={handleTextChange('Email')} />
+              </View>
+              <View style={{ marginHorizontal: "5%", marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
+                <CustomInputText PlaceHolder='Mobile' onTextChange={handleTextChange('Mobile')} />
+              </View>
+              <View style={{ marginHorizontal: "5%", marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
+                <CustomInputText PlaceHolder='Flat no / Building name' onTextChange={handleTextChange('Flat_no_Building_name')} />
+              </View>
+              <View style={{ marginHorizontal: "5%", marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
+                <CustomInputText PlaceHolder='Locality / Area / Street ' onTextChange={handleTextChange('Locality_area_street')} />
+              </View>
+              <View style={{ marginHorizontal: "5%", marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
+                <CustomInputText PlaceHolder='Landmark (optional)' />
+              </View>
+              <View style={{ marginHorizontal: "5%", marginVertical: '2%', borderWidth: 1, borderRadius: 7, zIndex: -1 }}>
+                <CustomInputText PlaceHolder='Pin code' onTextChange={handleTextChange('Pin_code')} />
+              </View>
+              <View style={{ marginHorizontal: "5%", marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
+                <CustomInputText PlaceHolder='City' onTextChange={handleTextChange('City')} />
+              </View>
+              {isClicked ? <View><ScrollView showsVerticalScrollIndicator={false} style={styles.ScrollView}>
+                {statesOfIndia.map((item, index) => (
+                  <TouchableOpacity
+                    key={index}
+                    style={{ width: '100%', borderRadius: 8, height: 50, justifyContent: 'center' }}
+                    onPress={() => {
+                      setSelectedItem(item);
+                      setIsClicked(false);
+                    }}>
+                    <Text style={{ fontWeight: 'bold', paddingLeft: 20 }}>{mappingFunction(item)}</Text>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView></View> : null}
+              <TouchableOpacity style={{ marginHorizontal: "5%", marginVertical: '2%', height: 55, justifyContent: 'center', borderWidth: 1, borderRadius: 7 }} onPress={() => { setIsClicked(!isClicked) }}>
+                <View style={{ height: '100%', justifyContent: 'space-evenly', paddingHorizontal: 12, position: 'absolute' }}>
+                  {selectedItem == null ? null : <Text style={textStyles.bodyB4}>State</Text>}
+                  <Text style={selectedItem == null ? textStyles.bodyB3 : [textStyles.headingH8, { color: 'black' }]}>
+                    {selectedItem == null ? 'State' : mappingFunction(selectedItem)}
+                  </Text>
+                </View>
+              </TouchableOpacity>
+
+            </View>
             <View
               style={{
                 marginHorizontal: '5%',
@@ -101,6 +231,7 @@ const KycFarmer = () => {
                   borderColor="#0C447D"
                   txtcolor="#FFFFFF"
                   onPress={() => setIsClickedContinue(true)}
+                  disabled={!allFieldsFilled1}
                 />
               </View>
             </View>
@@ -141,175 +272,250 @@ const KycFarmer = () => {
               Upload documents
             </Text>
           </View>
-          <ScrollView style={{ height: '70%', width: '100%', marginTop: '3%' }}>
+          <ScrollView style={{ height: '70%', width: '100%', marginTop: 16 }}>
             {/* Aadhar card  upload container */}
-            <View>
-              <View
-                style={{
-                  justifyContent: 'space-evenly',
-                  alignItems: 'center',
-                  height: 137,
-                  borderStyle: 'dashed',
-                  borderWidth: 1,
-                  marginHorizontal: '5%',
-                  borderColor: '#86A2BE',
-                  borderRadius: 8,
-                  backgroundColor: 'UI',
-                }}>
-                <Text
+            {doc1 == null ?
+              <View>
+                <View
                   style={{
-                    fontWeight: '500',
-                    color: 'black',
-                    fontSize: 16,
-                    lineHeight: 19.2,
+                    justifyContent: 'space-evenly',
+                    alignItems: 'center',
+                    height: 137,
+                    borderStyle: 'dashed',
+                    borderWidth: 1,
+                    marginHorizontal: '5%',
+                    borderColor: '#86A2BE',
+                    borderRadius: 8,
+                    backgroundColor: 'UI',
                   }}>
-                  Aadhar card
-                </Text>
-                <Text
-                  style={{
-                    fontWeight: '400',
-                    color: '#707371',
-                    fontSize: 14,
-                    lineHeight: 21,
-                  }}>
-                  File format : JPG, PNG
-                </Text>
-                <View style={{ width: '42%' }}>
-                  <ButtonWithAutoWidth
-                    text="  Upload"
-                    role="iButton"
-                    component={() => <ArrowUpload />}
-                    txtcolor="#FFFFFF"
-                    bgcolor="#0C447D"
-                    borderColor="#0C447D"
-                    onPress={() => setIsVisible(true)}
-                  />
+                  <Text
+                    style={{
+                      fontWeight: '500',
+                      color: 'black',
+                      fontSize: 16,
+                      lineHeight: 19.2,
+                    }}>
+                    Aadhar card
+                  </Text>
+                  <Text
+                    style={{
+                      fontWeight: '400',
+                      color: '#707371',
+                      fontSize: 14,
+                      lineHeight: 21,
+                    }}>
+                    File format : Pdf
+                  </Text>
+                  <View style={{ width: '42%' }}>
+                    <ButtonWithAutoWidth
+                      text="  Upload"
+                      role="iButton"
+                      component={() => <ArrowUpload />}
+                      txtcolor="#FFFFFF"
+                      bgcolor="#0C447D"
+                      borderColor="#0C447D"
+                      onPress={() => selectDoc(setDoc1)}
+                    />
+                  </View>
                 </View>
+                <View style={{ marginHorizontal: '5%', marginBottom: 16 }}>
+                  <Text
+                    style={{
+                      fontSize: 14,
+                      lineHeight: 21,
+                      color: errorMessage ? 'red' : '#707371',
+                      fontWeight: '400',
+                    }}>{errorMessage ? errorMessage : 'File size should not exceed 10MB'}
+
+                  </Text>
+                </View>
+              </View> :
+              <View style={{ marginHorizontal: '5%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+
+                <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
+                  <Image source={{ uri: 'https://s3-alpha-sig.figma.com/img/0af4/ff66/e5f7f0b633066aff72813f330abb6255?Expires=1717372800&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=ew0ZYhWtGQJOejr1pIl6YM1PqIJ3Qx4~tMzqGVvwzoClJQMsk2iXTgV9U4jFeYDtnrZRfNXtAg39O52b2fm3gHgtmyXjrf0thB56CJFEqHoYNsnpovDgbAuPoYhPdXtSZ-mDOIn2IUbe1jYH4ZOF7TSDoxAmQNXDHYaRxp7~VdnYwIEKQGq~I5E0B-zNE703Ufaf97zcSnWJfmkKtCkQ4YSzn35ZqDT9PhBdOqpn4Unr5yqkSivbYbTLwJoP1YUqNp~zQNeZckadza992QfJXLEiXt~ohQ3aNrSvNNYV~g7duk7fgP3IhbIdIq8nmClGpgUiN8GY4TskSUSARA2T1g__' }} style={{ width: 72, height: 72, borderRadius: 8 }} />
+                  <View style={{ gap: 8 }}>
+                    <Text
+                      style={{
+                        fontWeight: '500',
+                        color: 'black',
+                        fontSize: 16,
+                        lineHeight: 19.2,
+                      }}>
+                      Aadhar card
+                    </Text>
+                    <Text style={[textStyles.bodyB3, { color: '#545554', }]}>
+                      {(doc1.size / 1000 / 1000).toFixed(2)}MB
+                    </Text>
+                  </View>
+                </View>
+                <TouchableOpacity onPress={() => setDoc1(null)} style={{ width: 26, height: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: '#C1C4C2', borderRadius: 12 }}>
+                  <Dissmiss />
+                </TouchableOpacity>
               </View>
-              <View style={{ marginHorizontal: '5%', marginBottom: 16 }}>
-                <Text
-                  style={{
-                    fontSize: 14,
-                    lineHeight: 21,
-                    color: '#707371',
-                    fontWeight: '400',
-                  }}>
-                  File size should not exceed 10MB
-                </Text>
-              </View>
-            </View>
+            }
             {/*PAN card upload container */}
-            <View>
-              <View
-                style={{
-                  justifyContent: 'space-evenly',
-                  alignItems: 'center',
-                  height: 137,
-                  borderStyle: 'dashed',
-                  borderWidth: 1,
-                  marginHorizontal: '5%',
-                  borderColor: '#86A2BE',
-                  borderRadius: 8,
-                  backgroundColor: 'UI',
-                }}>
-                <Text
+            {doc2 == null ?
+              <View>
+                <View
                   style={{
-                    fontWeight: '500',
-                    color: 'black',
-                    fontSize: 16,
-                    lineHeight: 19.2,
+                    justifyContent: 'space-evenly',
+                    alignItems: 'center',
+                    height: 137,
+                    borderStyle: 'dashed',
+                    borderWidth: 1,
+                    marginHorizontal: '5%',
+                    borderColor: '#86A2BE',
+                    borderRadius: 8,
+                    backgroundColor: 'UI',
                   }}>
-                  PAN card{' '}
-                </Text>
-                <Text
-                  style={{
-                    fontWeight: '400',
-                    color: '#707371',
-                    fontSize: 14,
-                    lineHeight: 21,
-                  }}>
-                  File format : JPG, PNG
-                </Text>
-                <View style={{ width: '42%' }}>
-                  <ButtonWithAutoWidth
-                    text="  Upload"
-                    role="iButton"
-                    component={() => <ArrowUpload />}
-                    txtcolor="#FFFFFF"
-                    bgcolor="#0C447D"
-                    borderColor="#0C447D"
-                    onPress={() => setIsVisible(true)}
-                  />
+                  <Text
+                    style={{
+                      fontWeight: '500',
+                      color: 'black',
+                      fontSize: 16,
+                      lineHeight: 19.2,
+                    }}>
+                    PAN card{' '}
+                  </Text>
+                  <Text
+                    style={{
+                      fontWeight: '400',
+                      color: '#707371',
+                      fontSize: 14,
+                      lineHeight: 21,
+                    }}>
+                    File format : Pdf
+                  </Text>
+                  <View style={{ width: '42%' }}>
+                    <ButtonWithAutoWidth
+                      text="  Upload"
+                      role="iButton"
+                      component={() => <ArrowUpload />}
+                      txtcolor="#FFFFFF"
+                      bgcolor="#0C447D"
+                      borderColor="#0C447D"
+                      onPress={() => selectDoc(setDoc2)}
+                    />
+                  </View>
                 </View>
+                <View style={{ marginHorizontal: '5%', marginBottom: 16 }}>
+                  <Text
+                    style={{
+                      fontSize: 14,
+                      lineHeight: 21,
+                      color: errorMessage ? 'red' : '#707371',
+                      fontWeight: '400',
+                    }}>
+                    {errorMessage ? errorMessage : 'File size should not exceed 10MB'}
+                  </Text>
+                </View>
+              </View> :
+              <View style={{ marginHorizontal: '5%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+
+                <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
+                  <Image source={{ uri: 'https://s3-alpha-sig.figma.com/img/6d3c/d455/ca330fd7ce1d884704bedbeea57e394b?Expires=1717372800&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=j3DWtweZu66eBswr3vwXPthv4EmOaoA9WfOEK2jTSHG8KBdptgdwOG6JPdwj8ovPwpONksazHUo1mx7R~rrLS982miU~e2BrvV8AGhA2lAS7fSVfsk6K5FKDEyu3gxt9jz40pRUZWa7RQ6RZgSbxjMd4~G3k36kwFBd5i54sfP9t~P2lF58Mjl9SOIpH-L-QZGFe5WInfZm56~k70~WrxQ5PeGqzcanQpC40~oxJzqZF5y210a7cKrANmL6~tSXeQF1dczRzAAK7NL7RlyJA~6evYz4tM2ov99wKFfKkb0z2V2Z0k2EW2Bl0V-tcEQ5uz5nq-c~R-30WWY5YOfb6ng__' }} style={{ width: 72, height: 72, borderRadius: 8 }} resizeMode='stretch' />
+                  <View style={{ gap: 8 }}>
+                    <Text
+                      style={{
+                        fontWeight: '500',
+                        color: 'black',
+                        fontSize: 16,
+                        lineHeight: 19.2,
+                      }}>
+                      PAN card
+                    </Text>
+                    <Text style={[textStyles.bodyB3, { color: '#545554', }]}>
+                      {(doc2.size / 1000 / 1000).toFixed(2)}MB
+                    </Text>
+                  </View>
+                </View>
+                <TouchableOpacity onPress={() => setDoc2(null)} style={{ width: 26, height: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: '#C1C4C2', borderRadius: 12 }}>
+                  <Dissmiss />
+                </TouchableOpacity>
               </View>
-              <View style={{ marginHorizontal: '5%', marginBottom: 16 }}>
-                <Text
-                  style={{
-                    fontSize: 14,
-                    lineHeight: 21,
-                    color: '#707371',
-                    fontWeight: '400',
-                  }}>
-                  File size should not exceed 10MB
-                </Text>
-              </View>
-            </View>
+            }
             {/*Goods and Service task (GST) upload container */}
-            <View>
-              <View
-                style={{
-                  justifyContent: 'space-evenly',
-                  alignItems: 'center',
-                  height: 137,
-                  borderStyle: 'dashed',
-                  borderWidth: 1,
-                  marginHorizontal: '5%',
-                  borderColor: '#86A2BE',
-                  borderRadius: 8,
-                  backgroundColor: 'UI',
-                }}>
-                <Text
+            {doc3 == null ?
+              <View>
+                <View
                   style={{
-                    fontWeight: '500',
-                    color: 'black',
-                    fontSize: 16,
-                    lineHeight: 19.2,
+                    justifyContent: 'space-evenly',
+                    alignItems: 'center',
+                    height: 137,
+                    borderStyle: 'dashed',
+                    borderWidth: 1,
+                    marginHorizontal: '5%',
+                    borderColor: '#86A2BE',
+                    borderRadius: 8,
+                    backgroundColor: 'UI',
                   }}>
-                  {'Goods and Service task (GST)'}
-                </Text>
-                <Text
-                  style={{
-                    fontWeight: '400',
-                    color: '#707371',
-                    fontSize: 14,
-                    lineHeight: 21,
-                  }}>
-                  File format : JPG, PNG
-                </Text>
-                <View style={{ width: '42%' }}>
-                  <ButtonWithAutoWidth
-                    text="  Upload"
-                    role="iButton"
-                    component={() => <ArrowUpload />}
-                    txtcolor="#FFFFFF"
-                    bgcolor="#0C447D"
-                    borderColor="#0C447D"
-                    onPress={() => setIsVisible(true)}
-                  />
+                  <Text
+                    style={{
+                      fontWeight: '500',
+                      color: 'black',
+                      fontSize: 16,
+                      lineHeight: 19.2,
+                    }}>
+                    {'Goods and Service task (GST)'}
+                  </Text>
+                  <Text
+                    style={{
+                      fontWeight: '400',
+                      color: '#707371',
+                      fontSize: 14,
+                      lineHeight: 21,
+                    }}>
+                    File format : Pdf
+                  </Text>
+                  <View style={{ width: '42%' }}>
+                    <ButtonWithAutoWidth
+                      text="  Upload"
+                      role="iButton"
+                      component={() => <ArrowUpload />}
+                      txtcolor="#FFFFFF"
+                      bgcolor="#0C447D"
+                      borderColor="#0C447D"
+                      onPress={() => selectDoc(setDoc3)}
+                    />
+                  </View>
                 </View>
+                <View style={{ marginHorizontal: '5%', marginBottom: 16 }}>
+                  <Text
+                    style={{
+                      fontSize: 14,
+                      lineHeight: 21,
+                      color: errorMessage ? 'red' : '#707371',
+                      fontWeight: '400',
+                    }}>
+                    {errorMessage ? errorMessage : 'File size should not exceed 10MB'}
+                  </Text>
+                </View>
+              </View> :
+              <View style={{ marginHorizontal: '5%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+
+                <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+                  <Image source={{ uri: 'https://s3-alpha-sig.figma.com/img/eaea/4d95/6675cc6e3106b5cd5f2ab6ec8315d225?Expires=1717372800&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=Ed-oB-Wod~qYVKV5O0jB3ZmsIA4MlpYn87WQy6UGCc3cCwr2fHJIxFCzMScphr13v~-kNjk9kVF5GrxPJyl5ED9IyM~Ob4RAkWxyKoQF1SdLk-3fEucK~X8eBv5wC0c6dC0klaIhatvwUFuQLMiYMtq6saH7VHvVwLf5gNmPR2rj3tLbSIp3HTNqt8WWDbRAMBGOJR69bHuQvYNV1TMEdwa2tywe4KPcxvgW2vns4QoHAnt061iRgseI~OUmUtraXYLvzYE3vMiSU2NIyeR93IBTGSGvDdpqlJV7CEPLVNSccdsucWLSVpNZ9dZ8H7VmGWmtCe7aofEH0f6N0NDCHw__' }} style={{ width: 72, height: 72, borderRadius: 8 }} />
+                  <View style={{ gap: 8 }}>
+                    <Text
+                      style={{
+                        fontWeight: '500',
+                        color: 'black',
+                        fontSize: 16,
+                        lineHeight: 19.2,
+                      }}>
+                      Goods and Service task (GST)
+                    </Text>
+                    <Text style={[textStyles.bodyB3, { color: '#545554', }]}>
+                      {(doc3.size / 1000 / 1000).toFixed(2)}MB
+                    </Text>
+                  </View>
+                </View>
+                <TouchableOpacity onPress={() => setDoc3(null)} style={{ width: 26, height: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: '#C1C4C2', borderRadius: 12 }}>
+                  <Dissmiss />
+                </TouchableOpacity>
               </View>
-              <View style={{ marginHorizontal: '5%', marginBottom: 16 }}>
-                <Text
-                  style={{
-                    fontSize: 14,
-                    lineHeight: 21,
-                    color: '#707371',
-                    fontWeight: '400',
-                  }}>
-                  File size should not exceed 10MB
-                </Text>
-              </View>
-            </View>
+            }
             <View style={{ marginHorizontal: '5%', marginBottom: 16, flexDirection: "row" }}>
               <CheckBox />
               <View style={{ marginLeft: "2%" }}>
@@ -368,6 +574,11 @@ const KycFarmer = () => {
                   bgcolor="#0C447D"
                   borderColor="#0C447D"
                   txtcolor="#FFFFFF"
+                  onPress={() => {
+                    navigation.navigate('WarehouseDetails', {});
+                    saveKycStatus(true)
+                  }}
+                  disabled={!allFieldsFilled}
                 />
               </View>
             </View>
@@ -470,5 +681,23 @@ const styles = StyleSheet.create({
   terms: {
     fontFamily: "NotoSerif-Regular",
     color: "black"
-  }
+  },
+
+  ScrollView: {
+    backgroundColor: 'white',
+    // width: '100%',
+    marginHorizontal: "5%",
+    zIndex: 2,
+    position: 'absolute',
+    top: -300,
+    // left: '5%',
+    height: 300,
+    borderWidth: 0.5,
+    borderRadius: 8,
+    shadowColor: '#000',
+    shadowOffset: { width: 5, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
+  },
 });
