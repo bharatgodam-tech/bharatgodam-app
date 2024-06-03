@@ -1,8 +1,8 @@
 import { Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import HomeMenu from '../../components/HomeMenu';
 import HomeNotification from '../../components/HomeNotification';
-import { NavigationProp, useNavigation } from '@react-navigation/native';
+import { NavigationProp, useFocusEffect, useNavigation } from '@react-navigation/native';
 import HomeHeader from '../../components/HomeHeader';
 import textStyles from '../../components/textStyles';
 import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth';
@@ -24,22 +24,22 @@ const Warehouse = ({ route }) => {
   const [isVisible, setIsVisible] = useState<boolean | undefined>(false);
   const [kycStatus, setKycStatus] = useState(null);
 
-  useEffect(() => {
-    const fetchKycStatus = async () => {
-      try {
-        const value = await AsyncStorage.getItem('@kyc_status');
-        if (value !== null) {
-          setKycStatus(JSON.parse(value));
-        }
-        console.log(kycStatus);
-      } catch (e) {
-        // handle error
-        console.error(e);
+  const fetchKycStatus = async () => {
+    try {
+      const value = await AsyncStorage.getItem('@kyc_status');
+      if (value !== null) {
+        setKycStatus(JSON.parse(value));
       }
-    };
+    } catch (e) {
+      console.error(e);
+    }
+  };
 
-    fetchKycStatus();
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      fetchKycStatus();
+    }, [])
+  );
 
   const handleMenu = () => {
     setMenu(!menu);
