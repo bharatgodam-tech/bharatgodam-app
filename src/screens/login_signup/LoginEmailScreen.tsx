@@ -15,6 +15,8 @@ import { updateLoggedIn } from '../../redux/slices/user';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ActivityIndicator } from 'react-native-paper';
 import CustomModal from '../../components/LoadingModal';
+import { setRole,setToken } from '../../redux/slices/user';
+import { storeRole,storeToken } from '../../utils/auth';
 
 const Home = () => {
     const { width, height } = Dimensions.get('window')
@@ -44,13 +46,14 @@ const Home = () => {
         setisVisible(true)
         try {
             const response = await authApi.LOGIN_WITH_EMAIL(Email, Pass);
-            console.log(response, 99);
             if (response.data) {
-                console.log(response.data, 11);
-
-                await AsyncStorage.setItem('responseData', JSON.stringify(response.data));
-                dispatch(updateLoggedIn(true));  // Update login status in Redux
-                // navigation.navigate('Home', { data: response.data });
+                const role = response.data.data.role === "Warehouse owner" ? "owner" : "user";
+                const token = response.data.token
+                await storeRole(role)
+                await storeToken(token)
+                dispatch(updateLoggedIn(true));
+                dispatch(setRole(role));
+                dispatch(setToken(token))
             }
         } catch (error) {
             console.error(error.response.data);

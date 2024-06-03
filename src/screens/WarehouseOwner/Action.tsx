@@ -16,6 +16,7 @@ export default function Action({route}) {
     'Total weight',
     'Total amount',
   ];
+  
   const {data} = route.params;
   const renderText = (item: string, index: number) => {
     return (

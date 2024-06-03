@@ -24,34 +24,36 @@ import Bookings from '../WarehouseOwner/Bookings';
 import Action from '../WarehouseOwner/Action';
 import Reasons from '../WarehouseOwner/Reasons';
 import { RootStackParamList } from '../../types/navigationTypes';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getRole, getToken } from '../../utils/auth';
 import { ActivityIndicator } from 'react-native-paper';
 import NewDeposit from '../WarehouseOwner/NewDeposit';
 import PendingTransitions from '../WarehouseOwner/PendingTransitions';
 import Grading from '../WarehouseOwner/Grading';
+import GradingDetails from '../WarehouseOwner/GradingDetails';
+import Withdrawal from '../WarehouseOwner/Withdrawal';
+import { updateLoggedIn, setRole, setToken } from '../../redux/slices/user';
+import { useDispatch } from 'react-redux';
 
 const Stack = createStackNavigator<RootStackParamList>();
 
 const UserStack = () => {
+    const dispatch = useDispatch()
     const [initialRoute, setInitialRoute] = useState<keyof RootStackParamList | undefined>(undefined);
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const storedData = await AsyncStorage.getItem('responseData');
-                if (storedData !== null) {
-                    const responseData = JSON.parse(storedData);
-                    console.log(responseData)
-                    // Assume loggedIn is determined by presence of data
-                    const role = responseData.data.role;
-                    console.log('Role:', role); // Log the role to console
-                    setInitialRoute(role.trim() === 'Warehouse owner' ? "Dashboard" : "Home");
-                }
+                const role = await getRole();
+                const token = await getToken()
+                dispatch(updateLoggedIn(true));
+                dispatch(setRole(role));
+                dispatch(setToken(token))
+                setInitialRoute(role === "owner" ? "Dashboard" : "Home");
             } catch (error) {
                 console.error('Error fetching data', error);
             } finally {
-                setIsLoading(false); // Set loading state to false after fetching data
+                setIsLoading(false);
             }
         };
 
@@ -90,6 +92,9 @@ const UserStack = () => {
             <Stack.Screen name="New deposite" component={NewDeposit} />
             <Stack.Screen name="PendingTransitions" component={PendingTransitions} />
             <Stack.Screen name="Grading" component={Grading} />
+            <Stack.Screen name="Grading and expiry details" component={GradingDetails} />
+            <Stack.Screen name="Withdrawal" component={Withdrawal} />
+
         </Stack.Navigator>
     );
 };

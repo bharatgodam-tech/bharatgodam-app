@@ -53,4 +53,6 @@ export type RootStackParamList = {
     data: string[];
   };
   Reasons: {};
+  "Grading and expiry details":{};
+  Withdrawal:{};
 };

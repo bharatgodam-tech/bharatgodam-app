@@ -17,9 +17,8 @@ const AppContent: React.FC = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const storedData = await AsyncStorage.getItem('responseData');
+        const storedData = await AsyncStorage.getItem('userToken');
         if (storedData !== null) {
-          // Assume loggedIn is determined by presence of data
           dispatch(updateLoggedIn(true));
         }
       } catch (error) {

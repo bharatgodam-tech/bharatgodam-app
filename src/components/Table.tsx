@@ -10,9 +10,11 @@ interface TableProps {
   height: number;
   heading: string[];
   data: string[][];
-  commodity: number;
-  weight: number;
-  action: boolean;
+  commodity?: number;
+  weight?: number;
+  action?: boolean;
+  expiry?: number;
+  grading?: number
 }
 export default function Table(props: TableProps) {
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
@@ -72,6 +74,10 @@ export default function Table(props: TableProps) {
                           ? styles.commodity
                           : index === props.weight
                           ? styles.weight
+                          : index === props.expiry 
+                          ? styles.expiry
+                          : index === props.grading
+                          ? styles.grading
                           : styles.text1
                       }>
                       {items}
@@ -186,4 +192,23 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: 8,
   },
+  expiry:{
+    fontFamily: 'NotoSerif-Regular',
+    color: 'black',
+    fontSize: 14,
+    textAlign: 'center',
+    backgroundColor: '#FFE3AC',
+    padding: 4,
+    borderRadius: 10,
+  },
+  grading:{
+    fontFamily: 'NotoSerif-Regular',
+    color: 'black',
+    fontSize: 14,
+    textAlign: 'center',
+    backgroundColor: '#C8FFF5',
+    padding: 4,
+    borderRadius: 6,
+  }
+
 });
