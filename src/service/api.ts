@@ -1,5 +1,7 @@
 import { BASE_URL } from '@env';
 import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios';
+import { Warehouse } from '../types/entities';
+import { getToken } from '../utils/auth';
 
 // an Axios instance
 const api: AxiosInstance = axios.create({
@@ -14,7 +16,11 @@ interface ApiResponse {
   data: any;
   status: number;
 }
-
+interface ApiRes<T> {
+  data: T;
+  status: number;
+  message:string
+}
 // Authentication API
 const authApi = {
   signupByPhone: (phone: string): Promise<AxiosResponse<ApiResponse>> => {
@@ -205,52 +211,65 @@ const authApi = {
     return api.put<ApiResponse>(url, data, config);
   },
 };
-
+const token = getToken();
 // Warehouse API
 const warehouseApi = {
   addWarehouse: (
-  warehouse_name: string,
-  locality_area: string,
-  landmark: string,
-  pincode: string,
-  city: string,
-  state: string,
-  mobile_number: string,
-  total_capacity: number,
-  filled_capacity: number,
-  facilities: string,
-  manager: string,
-  token: string
+  data : any
 ): Promise<AxiosResponse<ApiResponse>> => {
     const url = `/api/warehouse`;
     const config: AxiosRequestConfig = {
-      headers: { Authorization: `Bearer ${token}` },
+      headers: { Authorization: `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJkYXRhIjp7Il9pZCI6IjY2NTg3ODY5ODBlZGNjMDdjZGFjYWNkYyIsImVtYWlsIjoicml5YXpuODg2QGdtYWlsLmNvbSIsInJvbGUiOiJXYXJlaG91c2Ugb3duZXIiLCJmaXJzdE5hbWUiOiJSaXlheiIsImxhc3ROYW1lIjoiTmFkYWYifSwiaWF0IjoxNzE3NDg0MDQxLCJleHAiOjE3MTc1NzA0NDF9.QGLv15WBgqANbyBCSU_LBPPcw6MwOi3I7CShlrOAXzc` },
     };
     return api.post<ApiResponse>(url,
-      {
-    "warehouse_name": warehouse_name,
-    "locality_area": locality_area,
-    "landmark": landmark,
-    "pincode": pincode,
-    "city": city,
-    "State": state,
-    "mobile_number": mobile_number,
-    "total_capacity": total_capacity,
-    "filled_capacity": filled_capacity,
-    "Facilities": facilities,
-    "manager": manager,
-  }, config);
+      data, config);
   },
 
-  getAllWarehouses: (): Promise<AxiosResponse<ApiResponse>> => {
+  getAllWarehouses: async (): Promise<Warehouse[] | null> => {
     const url = `/api/warehouse`;
-    return api.get<ApiResponse>(url);
+    try {
+      const response: AxiosResponse<ApiRes<Warehouse[]>> = await api.get<ApiRes<Warehouse[]>>(url);
+      return response.data.data;
+    } catch (error) {
+      console.error('Error fetching all warehouses:', error);
+      return null; // or handle error as needed
+    }
   },
 
-  getWarehouseByLatLong: (lat: number, long: number): Promise<AxiosResponse<ApiResponse>> => {
+  getWarehouseByLatLong: async (lat: number, long: number): Promise<Warehouse[] | null> => {
     const url = `/api/warehouse/fetchWarehouseBylatlongkm`;
-    return api.get<ApiResponse>(url, { params: { lat, long } });
+    try {
+      const response: AxiosResponse<ApiRes<Warehouse[]>> = await api.get<ApiRes<Warehouse[]>>(url, { params: { lat, long } });
+      return response.data.data;
+    } catch (error) {
+      console.error(`Error fetching warehouse at lat: ${lat}, long: ${long}`, error);
+      return null; // or handle error as needed
+    }
   },
+
+  searchWarehouses: async (params: {
+    locality_area?: string;
+    landmark?: string;
+    pincode?: string;
+    city?: string;
+    State?: string;
+    mobile_number?: string;
+    bags?: number;
+    weight?: string;
+  }): Promise<Warehouse[] | null> => {
+    const url = `/api/warehouse/search`;
+    const searchParams = new URLSearchParams(params as any).toString();
+    console.log(`${url}?${searchParams}`);
+    
+    try {
+      const response: AxiosResponse<ApiRes<Warehouse[]>> = await api.get<ApiRes<Warehouse[]>>(`${url}?${searchParams}`);
+      return response.data.data;
+    } catch (error) {
+      console.error('Error searching warehouses:', error);
+      return null;
+    }
+  },
+
 
   addItemsToWarehouse: (data: any, token: string): Promise<AxiosResponse<ApiResponse>> => {
     const url = `/api/auth/warehouse/addItems`;

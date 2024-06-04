@@ -24,7 +24,7 @@ const user = createSlice({
          state.token = payload;
       },
       setRole: (state, { payload }) => {
-         state.user = payload;
+         state.role = payload;
       },
    },
 });

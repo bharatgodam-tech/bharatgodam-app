@@ -1,3 +1,5 @@
+import { Warehouse } from "./entities";
+
 // navigationTypes.ts
 export type RootStackParamList = {
   Test: undefined;
@@ -11,7 +13,7 @@ export type RootStackParamList = {
   FinishCreatingAccountEmail: undefined;
   SelectRole: undefined;
   Home: undefined;
-  SearchResult: undefined;
+  SearchResult: {warehouses: Warehouse[]};
   WarehouseDetails: {
     WarehouseName: string;
     warehouseLocation: string;
@@ -54,4 +56,6 @@ export type RootStackParamList = {
     data: string[];
   };
   Reasons: {};
+  "Grading and expiry details":{};
+  Withdrawal:{};
 };

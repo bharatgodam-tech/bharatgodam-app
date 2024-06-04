@@ -14,11 +14,12 @@ import Location from '../../assets/Location';
 import Edit from '../../assets/Edit';
 import NavBar from '../../components/NavBar';
 import Layout from '../../layouts/layout';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../redux/store';
 import { Booking, warehouseApi } from '../../service/api';
 
 const Warehouse = ({ route }) => {
   const data = route.params && route.params.data ? route.params.data : [];
-  console.log(data, 11);
   const [items, setItems] = useState(data);
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
@@ -41,7 +42,7 @@ const Warehouse = ({ route }) => {
     const getbooking = async () => {
       try {
         const storedData = await AsyncStorage.getItem('responseData');
-        const responseData = JSON.parse(storedData)
+        const responseData = JSON.parse(storedData||"")
         console.log(responseData.token, 96);
         const response = await warehouseApi.FETCH_ALL_WAREHOUSES_BY_WAREHOUSE_OWNER_ID(responseData.data._id);
         console.log(response.data, 99);
@@ -49,7 +50,7 @@ const Warehouse = ({ route }) => {
           console.log(response.data.data, 11);
           setBooking(response.data)
         }
-      } catch (error) {
+      } catch (error : any) {
         console.error(error.response.data);
       }
     }
@@ -330,7 +331,7 @@ const Warehouse = ({ route }) => {
         </Modal>
         <Modal visible={menu} transparent={true}>
           <HomeMenu
-            variant="user"
+            variant="owner"
             exitCallBack={handleMenu}
             navigation={navigation}
           />

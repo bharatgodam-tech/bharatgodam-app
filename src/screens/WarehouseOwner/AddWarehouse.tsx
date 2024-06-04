@@ -70,19 +70,19 @@ const AddWarehouse = ({ route }) => {
 
     const Unit = [{ unit: 'MT' }, { unit: 'QT' }];
 
-    useEffect(() => {
-        const gettoken = async () => {
-            try {
-                const storedData = await AsyncStorage.getItem('responseData');
-                const responseData = JSON.parse(storedData)
-                console.log(responseData, 96);
-                setToken(responseData)
-            } catch (error) {
-                console.error(error.response.data);
-            }
-        }
-        gettoken()
-    }, [])
+    // useEffect(() => {
+    //     const gettoken = async () => {
+    //         try {
+    //             const storedData = await AsyncStorage.getItem('responseData');
+    //             const responseData = JSON.parse(storedData)
+    //             console.log(responseData, 96);
+    //             setToken(responseData)
+    //         } catch (error) {
+    //             console.error(error.response.data);
+    //         }
+    //     }
+    //     gettoken()
+    // }, [])
 
     const selectDoc = async (setDoc: React.Dispatch<React.SetStateAction<Document | null>>) => {
         try {
@@ -120,15 +120,16 @@ const AddWarehouse = ({ route }) => {
         }));
     };
     const handleAddWarehouse = async () => {
-        // try {
-        //     const response = await warehouseApi.addWarehouse(inputs.Warehouse_name, inputs.Locality_area_street, inputs.Locality_area_street, inputs.Locality_area_street, inputs.Locality_area_street, inputs.Locality_area_street, inputs.Locality_area_street, parseInt(inputs.Total_capacity), parseInt(inputs.Total_capacity), inputs.Locality_area_street, token.data._id, token.token);
-        //     console.log(response, 99);
-        //     if (response.data) {
-        //         console.log(response.data.data, 101);
-        //     }
-        // } catch (error) {
-        //     console.error(error.response.data);
-        // }
+        try {
+            console.log(inputs);
+            const response = await warehouseApi.addWarehouse(inputs);
+            console.log(response);
+            if (response.data) {
+                console.log(response.data.data);
+            }
+        } catch (error : any) {
+            console.error(error.response.data);
+        }
         setMenu(1)
     }
     const handleNavigation = () => {

@@ -7,7 +7,7 @@ import {
   Dimensions,
   ScrollView,
 } from 'react-native';
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import HomeHeader from '../../components/HomeHeader';
 import NavBar from '../../components/NavBar';
 import HomeMenu from '../../components/HomeMenu';
@@ -16,12 +16,15 @@ import {useNavigation, NavigationProp} from '@react-navigation/native';
 import Dropdown from '../../assets/Dropdown';
 import {BarChart} from 'react-native-gifted-charts';
 import LinearGradient from 'react-native-linear-gradient';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../redux/store';
 
 const height = Dimensions.get('window').height;
 
 // Bar should be config based on api response
-export default function Dashboard({route}) {
-  const {variant} = route.params;
+export default function Dashboard() {
+  const variant = useSelector((state:RootState) => state.user.role)
+  console.log(variant,1000)
   const width = Dimensions.get('window').width;
   const data = [
     {value: 10, showValue: true},

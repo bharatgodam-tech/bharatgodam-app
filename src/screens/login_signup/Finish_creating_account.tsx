@@ -27,7 +27,6 @@ const Register = ({ route }) => {
     const handleCreateAccount = async () => {
         try {
             setisVisible(true)
-            // Call the createAccountWithPhone function
             if (checked === 'Farmer/FPO/Trader') {
                 const response = await authApi.CREATE_FARMER_WITH_PHONE(fname, lname, token);
                 console.log(response.data.token)

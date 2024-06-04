@@ -15,6 +15,8 @@ import VerifyMob from '../login_signup/VerifyMob';
 import ResetOtp from '../login_signup/ResetOtp';
 import ResetPassword from '../login_signup/ResetPassword';
 import ResetAndLogin from '../login_signup/ResetAndLogin';
+import Home from '../warehouseFarmer/Home'
+import Dashboard from '../warehouseFarmer/Dashboard';
 
 import { RootStackParamList } from '../../types/navigationTypes';
 
@@ -37,6 +39,9 @@ const AuthStack = () => {
             <Stack.Screen name="ResetPassword" component={ResetPassword} />
             <Stack.Screen name="ResetOtp" component={ResetOtp} />
             <Stack.Screen name="ResetAndLogin" component={ResetAndLogin} />
+            <Stack.Screen name="Home" component={Home} />
+            <Stack.Screen name="Dashboard" component={Dashboard} />
+
         </Stack.Navigator>
     );
 };

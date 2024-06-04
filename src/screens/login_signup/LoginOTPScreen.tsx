@@ -7,13 +7,13 @@ import {
   useClearByFocusCell,
 } from 'react-native-confirmation-code-field';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
-import { useDispatch } from 'react-redux';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useDispatch, useSelector } from 'react-redux';
 import HeaderComponent from '../../components/Header';
 import CustomButton from '../../components/CustomButton';
 import textStyles from '../../components/textStyles';
 import { authApi } from '../../service/api';
-import { updateLoggedIn, setRole } from '../../redux/slices/user';
+import { storeRole, storeToken } from '../../utils/auth';
+import { updateLoggedIn, setRole, setToken } from '../../redux/slices/user';
 import CustomModal from '../../components/LoadingModal';
 
 const CELL_COUNT = 4;
@@ -33,28 +33,16 @@ const Otp = ({ route }) => {
   const handleVerifyPhone = async () => {
     try {
       setisVisible(true)
-      // Call the verifyOtpByEmail function
       const response = await authApi.VERIFY_OTP_LOGIN_PHONE(code, token);
       if (response.data) {
-        console.log(response.data.data.role, 14);
-        const role = response.data.data.role;
-
-        // Store the response data in AsyncStorage
-        await AsyncStorage.setItem('responseData', JSON.stringify(response.data));
-
-        // Update the login status and role in Redux
+        const role = response.data.data.role === "Warehouse owner" ? "owner" : "user";
+        await storeRole(role)
+        await storeToken(token)
         dispatch(updateLoggedIn(true));
         dispatch(setRole(role));
-
-        // If verification is successful, navigate to the next screen
-        if (role === 'Farmer/FPO/Trader') {
-          navigation.navigate('SelectRole', {});
-        } else if (role === 'Warehouse owner') {
-          navigation.navigate('Dashboard', { variant: 'owner' });
-        }
+        dispatch(setToken(token))
       }
     } catch (error) {
-      // Handle error if verification fails
       console.error('Verification failed:', error);
     } finally { setisVisible(false) }
   };

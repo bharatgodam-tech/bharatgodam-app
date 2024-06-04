@@ -37,11 +37,12 @@ export default function NavBar(props: NavBarProps) {
   const renderNavBar = (navElement: any) => {
     const Icon = navElement[0];
     const condition = props.current == navElement[1];
+    const condition2 = navElement[1] === "Warehouse" && props.variant === "user"
     return (
       <TouchableOpacity
         style={styles.navbarElement}
         disabled={condition}
-        onPress={() => returnNavigationFunction(navElement[1])}>
+        onPress={() => returnNavigationFunction(condition2 ? "Home" :navElement[1])}>
         <Icon selected={condition} filled={condition} />
         <Text style={condition ? styles.navTextCurrent : styles.navText}>
           {navElement[1]}

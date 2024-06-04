@@ -8,7 +8,7 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import HomeHeader from '../../components/HomeHeader';
 import HomeMenu from '../../components/HomeMenu';
 import HomeNotification from '../../components/HomeNotification';
@@ -25,6 +25,9 @@ import Weight from '../../assets/Weight';
 import Commodity from '../../assets/Commodity';
 import Bag from '../../assets/Bag';
 import NavBar from '../../components/NavBar';
+import { warehouseApi } from '../../service/api';
+import getAddressFromLocation from '../../utils/Location';
+import { get } from '../../utils/auth';
 
 
 interface DateObject {
@@ -61,6 +64,26 @@ const Home = () => {
     const handleNotification = () => {
         setNotification(!notification);
     };
+
+    const handleSearchWarehouses = async () => {
+        try {
+          const warehouses = await warehouseApi.searchWarehouses({});
+          if (warehouses) {
+            console.log('Warehouses:', warehouses[0]);
+            navigation.navigate('SearchResult', {warehouses : warehouses})
+          } else {
+            console.log('No warehouses found');
+            navigation.navigate('SearchResult', {warehouses : []})
+          }
+        } catch (error) {
+          console.error('Error searching warehouses:', error);
+          // Handle error
+        }
+      };
+
+      
+
+
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
 
     const explore = [
@@ -379,7 +402,7 @@ const Home = () => {
                             txtcolor="#FFFFFF"
                             bgcolor="#0C447D"
                             borderColor="#0C447D"
-                            onPress={() => navigation.navigate('SearchResult', {})}
+                            onPress={handleSearchWarehouses}
                         />
 
                         <View style={styles.ExploreContainer}>

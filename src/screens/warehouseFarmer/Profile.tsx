@@ -1,14 +1,17 @@
 import { StyleSheet, Text, View,TouchableOpacity,Modal} from 'react-native'
-import React,{ReactNode, useState} from 'react'
+import React,{ReactNode, useEffect, useState} from 'react'
 import NavBar from '../../components/NavBar'
 import { useNavigation,NavigationProp } from '@react-navigation/native';
 import { Verified,NotVerified,CameraModal } from '../../components/ProfileComponents';
+import {getRole} from '../../utils/auth'
 import Camera from '../../assets/Camera';
 import Edit from '../../assets/Edit';
 import Aadhar from '../../assets/Aadhar';
 import PAN from '../../assets/PAN';
 import GST from '../../assets/GST';
 import Profiles from '../../assets/Profile';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../redux/store';
 
 
 type Documents = [
@@ -17,6 +20,8 @@ type Documents = [
     ReactNode
 ]
 export default function Profile() {
+  const variant = useSelector((state:RootState) => state.user.role)
+  console.log(variant,99)
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
   const status = true
   const [camera,setCamera] = useState(false)
@@ -41,8 +46,7 @@ export default function Profile() {
         </View>
     )
   }
-  
-  
+
   return (
     <View style={styles.container}>
       <View style={styles.header}>
@@ -97,7 +101,7 @@ export default function Profile() {
         </View>
         {documents.map(item => renderDocuments(item))}
       </View>
-      <NavBar variant="user" current="Profile" navigation={navigation} />
+      <NavBar variant={variant} current="Profile" navigation={navigation} />
       <Modal visible={camera} transparent={true}>
         <CameraModal exitCallBack={handleCamera}/>
       </Modal>
