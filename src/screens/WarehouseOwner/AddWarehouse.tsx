@@ -24,6 +24,7 @@ import PasswordInput from '../../components/PasswordInput';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Dissmiss from '../../assets/Dissmiss'
 import DocumentPicker from 'react-native-document-picker';
+import { warehouseApi } from '../../service/api';
 
 const { width, height } = Dimensions.get('window');
 
@@ -43,6 +44,7 @@ const AddWarehouse = ({ route }) => {
         false,
     );
     const [SelectedUnit, setSelectedUnit] = useState<string>('');
+    const [token, setToken] = useState([]);
     const [isClicked, setIsClicked] = useState<boolean | undefined>(false);
     const [selectedItem, setSelectedItem] = useState<any>(null);
     const [menu, setMenu] = useState<number>(0);
@@ -67,6 +69,20 @@ const AddWarehouse = ({ route }) => {
     });
 
     const Unit = [{ unit: 'MT' }, { unit: 'QT' }];
+
+    useEffect(() => {
+        const gettoken = async () => {
+            try {
+                const storedData = await AsyncStorage.getItem('responseData');
+                const responseData = JSON.parse(storedData)
+                console.log(responseData, 96);
+                setToken(responseData)
+            } catch (error) {
+                console.error(error.response.data);
+            }
+        }
+        gettoken()
+    }, [])
 
     const selectDoc = async (setDoc: React.Dispatch<React.SetStateAction<Document | null>>) => {
         try {
@@ -103,6 +119,18 @@ const AddWarehouse = ({ route }) => {
             [key]: text,
         }));
     };
+    const handleAddWarehouse = async () => {
+        // try {
+        //     const response = await warehouseApi.addWarehouse(inputs.Warehouse_name, inputs.Locality_area_street, inputs.Locality_area_street, inputs.Locality_area_street, inputs.Locality_area_street, inputs.Locality_area_street, inputs.Locality_area_street, parseInt(inputs.Total_capacity), parseInt(inputs.Total_capacity), inputs.Locality_area_street, token.data._id, token.token);
+        //     console.log(response, 99);
+        //     if (response.data) {
+        //         console.log(response.data.data, 101);
+        //     }
+        // } catch (error) {
+        //     console.error(error.response.data);
+        // }
+        setMenu(1)
+    }
     const handleNavigation = () => {
         const temp = data;
         temp.push(inputs);
@@ -209,6 +237,7 @@ const AddWarehouse = ({ route }) => {
                                     <CustomInputText
                                         PlaceHolder="Pin code"
                                         onTextChange={handleTextChange('Pin_code')}
+                                        keyboard='numeric'
                                     />
                                 </View>
                                 <View
@@ -291,6 +320,7 @@ const AddWarehouse = ({ route }) => {
                                     <CustomInputText
                                         PlaceHolder="Mobile number"
                                         onTextChange={handleTextChange('Mobile_number')}
+                                        keyboard='phone-pad'
                                     />
                                 </View>
                                 {/* <View style={{ marginVertical: '2%', }}>
@@ -306,6 +336,7 @@ const AddWarehouse = ({ route }) => {
                                         <CustomInputText
                                             PlaceHolder="Total capacity"
                                             onTextChange={handleTextChange('Total_capacity')}
+                                            keyboard='numeric'
                                         />
                                     </View>
                                     <TouchableOpacity
@@ -340,6 +371,7 @@ const AddWarehouse = ({ route }) => {
                                         <CustomInputText
                                             PlaceHolder="Filled capacity"
                                             onTextChange={handleTextChange('Filled_capacity')}
+                                            keyboard='numeric'
                                         />
                                     </View>
                                     <TouchableOpacity
@@ -399,7 +431,7 @@ const AddWarehouse = ({ route }) => {
                                 bgcolor="#0C447D"
                                 borderColor="#0C447D"
                                 role="iButton"
-                                onPress={() => setMenu(1)}
+                                onPress={() => handleAddWarehouse()}
                                 disabled={!allFieldsFilled}
                             />
                         </ScrollView>

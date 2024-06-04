@@ -269,14 +269,37 @@ const authApi = {
 // Warehouse API
 const warehouseApi = {
   addWarehouse: (
-    data: any,
-    token: string,
-  ): Promise<AxiosResponse<ApiResponse>> => {
-    const url = `/api/warehouse/onboard`;
+  warehouse_name: string,
+  locality_area: string,
+  landmark: string,
+  pincode: string,
+  city: string,
+  state: string,
+  mobile_number: string,
+  total_capacity: number,
+  filled_capacity: number,
+  facilities: string,
+  manager: string,
+  token: string
+): Promise<AxiosResponse<ApiResponse>> => {
+    const url = `/api/warehouse`;
     const config: AxiosRequestConfig = {
       headers: {Authorization: `Bearer ${token}`},
     };
-    return api.post<ApiResponse>(url, data, config);
+    return api.post<ApiResponse>(url,
+      {
+    "warehouse_name": warehouse_name,
+    "locality_area": locality_area,
+    "landmark": landmark,
+    "pincode": pincode,
+    "city": city,
+    "State": state,
+    "mobile_number": mobile_number,
+    "total_capacity": total_capacity,
+    "filled_capacity": filled_capacity,
+    "Facilities": facilities,
+    "manager": manager,
+  }, config);
   },
 
   getAllWarehouses: (): Promise<AxiosResponse<ApiResponse>> => {
@@ -312,6 +335,11 @@ const warehouseApi = {
       headers: {Authorization: `Bearer ${token}`},
     };
     return api.put<ApiResponse>(url, data, config);
+  },
+
+  FETCH_ALL_WAREHOUSES_BY_WAREHOUSE_OWNER_ID: (id: string): Promise<AxiosResponse<ApiResponse>> => {
+    const url = `/api/warehouse/owner/${id}`;
+    return api.get<ApiResponse>(url);
   },
 
   updateWarehouse: (

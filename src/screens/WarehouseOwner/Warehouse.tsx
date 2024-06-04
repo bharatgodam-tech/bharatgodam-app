@@ -1,8 +1,8 @@
 import { Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import HomeMenu from '../../components/HomeMenu';
 import HomeNotification from '../../components/HomeNotification';
-import { NavigationProp, useNavigation } from '@react-navigation/native';
+import { NavigationProp, useFocusEffect, useNavigation } from '@react-navigation/native';
 import HomeHeader from '../../components/HomeHeader';
 import textStyles from '../../components/textStyles';
 import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth';
@@ -14,8 +14,12 @@ import Location from '../../assets/Location';
 import Edit from '../../assets/Edit';
 import NavBar from '../../components/NavBar';
 import Layout from '../../layouts/layout';
+<<<<<<< HEAD
 import { useSelector } from 'react-redux';
 import { RootState } from '../../redux/store';
+=======
+import { Booking, warehouseApi } from '../../service/api';
+>>>>>>> cf538c68ed0cca9b502ff067b285f0c8ca9cca88
 
 const Warehouse = ({ route }) => {
   const data = route.params && route.params.data ? route.params.data : [];
@@ -24,23 +28,43 @@ const Warehouse = ({ route }) => {
   const [notification, setNotification] = useState<boolean>(false);
   const [isVisible, setIsVisible] = useState<boolean | undefined>(false);
   const [kycStatus, setKycStatus] = useState(null);
+  const [booking, setBooking] = useState([]);
+
+  const fetchKycStatus = async () => {
+    try {
+      const value = await AsyncStorage.getItem('@kyc_status');
+      if (value !== null) {
+        setKycStatus(JSON.parse(value));
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
 
   useEffect(() => {
-    const fetchKycStatus = async () => {
+    const getbooking = async () => {
       try {
-        const value = await AsyncStorage.getItem('@kyc_status');
-        if (value !== null) {
-          setKycStatus(JSON.parse(value));
+        const storedData = await AsyncStorage.getItem('responseData');
+        const responseData = JSON.parse(storedData)
+        console.log(responseData.token, 96);
+        const response = await warehouseApi.FETCH_ALL_WAREHOUSES_BY_WAREHOUSE_OWNER_ID(responseData.data._id);
+        console.log(response.data, 99);
+        if (response.data) {
+          console.log(response.data.data, 11);
+          setBooking(response.data)
         }
-        console.log(kycStatus);
-      } catch (e) {
-        // handle error
-        console.error(e);
+      } catch (error) {
+        console.error(error.response.data);
       }
-    };
+    }
+    getbooking()
+  }, [])
 
-    fetchKycStatus();
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      fetchKycStatus();
+    }, [])
+  );
 
   const handleMenu = () => {
     setMenu(!menu);
@@ -49,7 +73,7 @@ const Warehouse = ({ route }) => {
     setNotification(!notification);
   };
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
-
+  console.log(booking, 964)
   return (
     <View style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
       <Layout>
@@ -57,7 +81,7 @@ const Warehouse = ({ route }) => {
           menuCallBack={handleMenu}
           notificationCallBack={handleNotification}
         />
-        {data.length === 0 ? (
+        {booking.length === 0 ? (
           <View style={{ marginHorizontal: 16 }}>
             <View
               style={{
@@ -122,14 +146,14 @@ const Warehouse = ({ route }) => {
             </View>
             <FlatList
               scrollEnabled
-              data={data}
+              data={booking}
               keyExtractor={(item, index) => index.toString()}
               renderItem={({ item }) => (
                 <View style={{ alignItems: 'center' }}>
                   <View style={{ alignItems: 'center' }}>
                     <View>
                       <Text style={[textStyles.headingH6_5, { color: 'black' }]}>
-                        {'Janko warehouse'}
+                        {item.warehouse_name}
                       </Text>
                     </View>
                     <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -141,7 +165,7 @@ const Warehouse = ({ route }) => {
                           textStyles.bodyB3,
                           { color: 'black', width: 82, textAlign: 'center' },
                         ]}>
-                        {'Seema hall, Shyamal, Alipur,Delhi'}
+                        {item.locality_area} {item.landmark} {item.city} {item.State}
                       </Text>
                     </View>
                   </View>
@@ -160,10 +184,10 @@ const Warehouse = ({ route }) => {
                           textStyles.bodyTable,
                           { color: '#1C1C1C', width: 70 },
                         ]}>
-                        {item.City}
+                        {'Total capacity'}
                       </Text>
                       <Text style={[textStyles.headingH7, { color: '#1C1C1C' }]}>
-                        150 MT
+                        {item.total_capacity}
                       </Text>
                     </View>
                     <View
@@ -183,7 +207,7 @@ const Warehouse = ({ route }) => {
                         Filled capacity
                       </Text>
                       <Text style={[textStyles.headingH7, { color: '#1C1C1C' }]}>
-                        50 MT
+                        {item.filled_capacity}
                       </Text>
                     </View>
                     <View
@@ -203,7 +227,7 @@ const Warehouse = ({ route }) => {
                         Remaining capacity
                       </Text>
                       <Text style={[textStyles.headingH7, { color: '#1C1C1C' }]}>
-                        100 MT
+                        {item.remainingCapacity}
                       </Text>
                     </View>
                   </View>

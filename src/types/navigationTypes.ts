@@ -39,6 +39,7 @@ export type RootStackParamList = {
   AcceptedBookingDetails: undefined;
   RejectedBookingDetails: undefined;
   'New deposite': undefined;
+  'WeightBridgeData': undefined;
   PendingTransitions: undefined;
   Grading: undefined;
   Bookings: {

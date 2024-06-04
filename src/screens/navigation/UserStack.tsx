@@ -29,6 +29,7 @@ import { ActivityIndicator } from 'react-native-paper';
 import NewDeposit from '../WarehouseOwner/NewDeposit';
 import PendingTransitions from '../WarehouseOwner/PendingTransitions';
 import Grading from '../WarehouseOwner/Grading';
+import WeightBridgeData from '../WarehouseOwner/WeightBridgeData';
 import GradingDetails from '../WarehouseOwner/GradingDetails';
 import Withdrawal from '../WarehouseOwner/Withdrawal';
 import WeighbridgeDetails from '../WarehouseOwner/WeighbridgeDetails';
@@ -91,6 +92,7 @@ const UserStack = () => {
             <Stack.Screen name="Action" component={Action} />
             <Stack.Screen name="Reasons" component={Reasons} />
             <Stack.Screen name="New deposite" component={NewDeposit} />
+            <Stack.Screen name="WeightBridgeData" component={WeightBridgeData} />
             <Stack.Screen name="PendingTransitions" component={PendingTransitions} />
             <Stack.Screen name="Grading" component={Grading} />
             <Stack.Screen name="Grading and expiry details" component={GradingDetails} />
