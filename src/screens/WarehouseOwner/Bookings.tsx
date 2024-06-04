@@ -7,7 +7,7 @@ import {
   TextInput,
   Dimensions,
 } from 'react-native';
-import React, {useState} from 'react';
+import React, {useEffect, useState,useCallback} from 'react';
 import Table from '../../components/Table';
 import HomeHeader from '../../components/HomeHeader';
 import HomeMenu from '../../components/HomeMenu';
@@ -19,6 +19,9 @@ import {ScrollView} from 'react-native-gesture-handler';
 import NavBar from '../../components/NavBar';
 import Next from '../../assets/Next';
 import Prev from '../../assets/Prev';
+import { Booking } from '../../service/api';
+import { useFocusEffect } from '@react-navigation/native';
+import { useIsFocused } from '@react-navigation/native';
 
 const height = Dimensions.get('window').height;
 
@@ -33,6 +36,7 @@ export default function Bookings({route}) {
   const [front, setFront] = useState(true);
   const [min, setMin] = useState(0);
   const [max, setMax] = useState(10);
+  const [reload,setReload] = useState(true)
   const rangeOptions = [
     'Start date',
     'End date',
@@ -58,209 +62,9 @@ export default function Bookings({route}) {
     heading.pop();
     heading = ['Booking ID', ...heading];
   }
-  let Staticdata = [
-    [
-      'BHAT',
-      'Neel Patel Farmer',
-      'Rice',
-      '28 Mar 2024',
-      '18 July 2024',
-      '5 MT',
-      '₹ 36550',
-      'Action',
-    ],
-    [
-      'BHAT',
-      'Neel Patel Farmer',
-      'Rice',
-      '28 Mar 2024',
-      '18 July 2024',
-      '5 MT',
-      '₹ 36550',
-      'Action',
-    ],
-    [
-      'BHAT',
-      'Neel Patel Farmer',
-      'Rice',
-      '28 Mar 2024',
-      '18 July 2024',
-      '5 MT',
-      '₹ 36550',
-      'Action',
-    ],
-    [
-      'BHAT',
-      'Neel Patel Farmer',
-      'Rice',
-      '28 Mar 2024',
-      '18 July 2024',
-      '5 MT',
-      '₹ 36550',
-      'Accepted',
-    ],
-    [
-      'BHAT',
-      'Neel Patel Farmer',
-      'Rice',
-      '28 Mar 2024',
-      '18 July 2024',
-      '5 MT',
-      '₹ 36550',
-      'Rejected',
-    ],
-    [
-      'BHAT',
-      'Neel Patel Farmer',
-      'Rice',
-      '28 Mar 2024',
-      '18 July 2024',
-      '5 MT',
-      '₹ 36550',
-      'Action',
-    ],
-    [
-      'BHAT',
-      'Neel Patel Farmer',
-      'Rice',
-      '28 Mar 2024',
-      '18 July 2024',
-      '5 MT',
-      '₹ 36550',
-      'Action',
-    ],
-    [
-      'BHAT',
-      'Neel Patel Farmer',
-      'Rice',
-      '28 Mar 2024',
-      '18 July 2024',
-      '5 MT',
-      '₹ 36550',
-      'Action',
-    ],
-    [
-      'BHAT',
-      'Neel Patel Farmer',
-      'Rice',
-      '28 Mar 2024',
-      '18 July 2024',
-      '5 MT',
-      '₹ 36550',
-      'Accepted',
-    ],
-    [
-      'BHAT',
-      'Neel Patel Farmer',
-      'Rice',
-      '28 Mar 2024',
-      '18 July 2024',
-      '5 MT',
-      '₹ 36550',
-      'Rejected',
-    ],
-    [
-      'HAT',
-      'Neel Patel Farmer',
-      'Rice',
-      '28 Mar 2024',
-      '18 July 2024',
-      '5 MT',
-      '₹ 36550',
-      'Action',
-    ],
-    [
-      'HAT',
-      'Neel Patel Farmer',
-      'Rice',
-      '28 Mar 2024',
-      '18 July 2024',
-      '5 MT',
-      '₹ 36550',
-      'Action',
-    ],
-    [
-      'HAT',
-      'Neel Patel Farmer',
-      'Rice',
-      '28 Mar 2024',
-      '18 July 2024',
-      '5 MT',
-      '₹ 36550',
-      'Action',
-    ],
-    [
-      'HAT',
-      'Neel Patel Farmer',
-      'Rice',
-      '28 Mar 2024',
-      '18 July 2024',
-      '5 MT',
-      '₹ 36550',
-      'Accepted',
-    ],
-    [
-      'HAT',
-      'Neel Patel Farmer',
-      'Rice',
-      '28 Mar 2024',
-      '18 July 2024',
-      '5 MT',
-      '₹ 36550',
-      'Rejected',
-    ],
-    [
-      'HAT',
-      'Neel Patel Farmer',
-      'Rice',
-      '28 Mar 2024',
-      '18 July 2024',
-      '5 MT',
-      '₹ 36550',
-      'Action',
-    ],
-    [
-      'HAT',
-      'Neel Patel Farmer',
-      'Rice',
-      '28 Mar 2024',
-      '18 July 2024',
-      '5 MT',
-      '₹ 36550',
-      'Action',
-    ],
-    [
-      'HAT',
-      'Neel Patel Farmer',
-      'Rice',
-      '28 Mar 2024',
-      '18 July 2024',
-      '5 MT',
-      '₹ 36550',
-      'Action',
-    ],
-    [
-      'HAT',
-      'Neel Patel Farmer',
-      'Rice',
-      '28 Mar 2024',
-      '18 July 2024',
-      '5 MT',
-      '₹ 36550',
-      'Accepted',
-    ],
-    [
-      'HAT',
-      'Neel Patel Farmer',
-      'Rice',
-      '28 Mar 2024',
-      '18 July 2024',
-      '5 MT',
-      '₹ 36550',
-      'Rejected',
-    ],
-  ];
-  const [data, setData] = useState(Staticdata.slice(min, max));
+  
+  const [Staticdata,setStaticData] = useState([])
+  const [data, setData] = useState([]);
   const handleMenu = () => {
     setMenu(!menu);
   };
@@ -323,6 +127,7 @@ export default function Bookings({route}) {
     setData(Staticdata.slice(min - 10, max - 10));
   };
   const handleNavigation = () => {
+
     navigation.navigate('Bookings', {
       variant: variant === 'accepted' ? 'requests' : 'accepted',
     });
@@ -336,7 +141,32 @@ export default function Bookings({route}) {
       </TouchableOpacity>
     );
   };
-
+  const getData = async() =>{ 
+      let temp = await Booking.get_all_bookings()
+      if (variant === "accepted"){
+        temp = temp.filter((item) => item.isAccepted)
+        console.log(999)
+        
+      }
+      const tempy = temp.map((item) => {
+        const warehouseName = item.warehouse?.warehouse_name;
+        const action = item.isRejected ? "Rejected" : item.isAccepted ? "Accepted" :"Action"
+        return [warehouseName,item.name,item.productname,item.fromDate,item.toDate,item.totalWeight,item.total,variant !== "accepted" && action,variant !== "accepted" && item._id]})
+        const max = tempy.length >= 10 ? 10 : tempy.length
+        const conditon = tempy.lenght >= 10
+        console.log(tempy,100)
+        setFront(conditon)
+        setMax(max)
+        setStaticData(tempy)
+        setData(tempy.slice(min, max))
+        setReload(false)
+        console.log(reload,1)
+    }
+    useEffect(() => {
+      getData()
+      setTimeout(getData,500)
+    },[route.params])
+  
   return (
     <View style={styles.container}>
     <ScrollView

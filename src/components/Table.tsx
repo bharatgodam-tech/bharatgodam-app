@@ -14,14 +14,14 @@ interface TableProps {
   weight?: number;
   action?: boolean;
   expiry?: number;
-  grading?: number
+  grading?: number;
 }
 export default function Table(props: TableProps) {
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
   const data = props.data;
   const heading = props.heading;
-  const height = data.length === 0 ? props.height*.1 :props.height * (data.length * 0.1)
-  const proportion = data.length === 0 ? 100 : 100 / data.length
+  const height = data.length === 0 ? props.height*.1 :props.height * ((data.length+1) * 0.1)
+  const proportion = data.length === 0 ? 100 : 100 / (data.length+1)
   const handleAction = (data:string[]) => {
     navigation.navigate("Action",{"data":data})
   }
@@ -46,6 +46,9 @@ export default function Table(props: TableProps) {
         return (
           <View style={[styles.rowContainer,{height:`${proportion}%`}]}>
             {item.map((items, index) => {
+              if (index === item.length-1){
+                return
+              }
               return (
                 <View style={styles.row}>
                   {index === 7 && props.action ? (

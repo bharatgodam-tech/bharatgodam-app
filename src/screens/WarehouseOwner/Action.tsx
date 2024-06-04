@@ -3,10 +3,14 @@ import React, {useState} from 'react';
 import Back from '../../assets/Back';
 import Cross from '../../assets/Cross';
 import {useNavigation, NavigationProp} from '@react-navigation/native';
+import { Booking } from '../../service/api';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../redux/store';
 
 export default function Action({route}) {
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
   const [toggleReject, setToggleReject] = useState<boolean>(false);
+  const token = useSelector((state:RootState) => state.user.token)
   const heading = [
     'Warehouse',
     'Customer name',
@@ -27,6 +31,7 @@ export default function Action({route}) {
     );
   };
   const handleAccept = () => {
+    Booking.accept_booking(data.at(-1),"6656040dac1a462e67827c39")
     navigation.navigate('Bookings', {variant: 'requests'});
   };
   const handleReject = () => {
@@ -34,7 +39,7 @@ export default function Action({route}) {
   };
   const handleConfirmReject = () => {
     handleReject();
-    navigation.navigate('Reasons', {});
+    navigation.navigate('Reasons', {id:data.at(-1)});
   };
   return (
     <View style={styles.container}>

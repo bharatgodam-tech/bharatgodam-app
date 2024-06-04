@@ -55,4 +55,7 @@ export type RootStackParamList = {
   Reasons: {};
   "Grading and expiry details":{};
   Withdrawal:{};
+  WeighbridgeDetails: {
+    variant: string
+  }
 };

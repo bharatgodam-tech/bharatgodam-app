@@ -31,6 +31,7 @@ import PendingTransitions from '../WarehouseOwner/PendingTransitions';
 import Grading from '../WarehouseOwner/Grading';
 import GradingDetails from '../WarehouseOwner/GradingDetails';
 import Withdrawal from '../WarehouseOwner/Withdrawal';
+import WeighbridgeDetails from '../WarehouseOwner/WeighbridgeDetails';
 import { updateLoggedIn, setRole, setToken } from '../../redux/slices/user';
 import { useDispatch } from 'react-redux';
 
@@ -94,6 +95,8 @@ const UserStack = () => {
             <Stack.Screen name="Grading" component={Grading} />
             <Stack.Screen name="Grading and expiry details" component={GradingDetails} />
             <Stack.Screen name="Withdrawal" component={Withdrawal} />
+            <Stack.Screen name="Weighbridge details" component={WeighbridgeDetails} />
+
 
         </Stack.Navigator>
     );
