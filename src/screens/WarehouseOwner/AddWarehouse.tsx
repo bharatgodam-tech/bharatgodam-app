@@ -52,15 +52,15 @@ const AddWarehouse = ({ route }) => {
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
     const mappingFunction = (item: { name: any; id: any }) => `${item.name}`;
-    const [inputs, setInputs] = useState<{ [key: string]: string }>({
-        Warehouse_name: '',
-        Warehouse_ID: '',
-        Locality_area_street: '',
-        Pin_code: '',
-        City: '',
-        Mobile_number: '',
-        Total_capacity: '',
-        Filled_capacity: '',
+    const [inputs, setInputs] = useState<{ [key: string]: string | number }>({
+        warehouse_name: '',
+        warehouse_id: '',
+        locality_area: '',
+        pincode: '',
+        city: '',
+        mobile_number: '',
+        total_capacity: '',
+        filled_capacity: '',
     });
     const [inputs1, setInputs1] = useState<{ [key: string]: string }>({
         Manager_name: '',
@@ -70,19 +70,19 @@ const AddWarehouse = ({ route }) => {
 
     const Unit = [{ unit: 'MT' }, { unit: 'QT' }];
 
-    useEffect(() => {
-        const gettoken = async () => {
-            try {
-                const storedData = await AsyncStorage.getItem('responseData');
-                const responseData = JSON.parse(storedData)
-                console.log(responseData, 96);
-                setToken(responseData)
-            } catch (error) {
-                console.error(error.response.data);
-            }
-        }
-        gettoken()
-    }, [])
+    // useEffect(() => {
+    //     const gettoken = async () => {
+    //         try {
+    //             const storedData = await AsyncStorage.getItem('responseData');
+    //             const responseData = JSON.parse(storedData)
+    //             console.log(responseData, 96);
+    //             setToken(responseData)
+    //         } catch (error) {
+    //             console.error(error.response.data);
+    //         }
+    //     }
+    //     gettoken()
+    // }, [])
 
     const selectDoc = async (setDoc: React.Dispatch<React.SetStateAction<Document | null>>) => {
         try {
@@ -107,10 +107,10 @@ const AddWarehouse = ({ route }) => {
         }
     };
 
-    const handleTextChange = (key: string) => (text: string) => {
+    const handleTextChange = (key: string) => (text: string,num?:boolean) => {
         setInputs(prevInputs => ({
             ...prevInputs,
-            [key]: text,
+            [key]: num ? Number(text) : text,
         }));
     };
     const handleTextChange1 = (key: string) => (text: string) => {
@@ -120,15 +120,16 @@ const AddWarehouse = ({ route }) => {
         }));
     };
     const handleAddWarehouse = async () => {
-        // try {
-        //     const response = await warehouseApi.addWarehouse(inputs.Warehouse_name, inputs.Locality_area_street, inputs.Locality_area_street, inputs.Locality_area_street, inputs.Locality_area_street, inputs.Locality_area_street, inputs.Locality_area_street, parseInt(inputs.Total_capacity), parseInt(inputs.Total_capacity), inputs.Locality_area_street, token.data._id, token.token);
-        //     console.log(response, 99);
-        //     if (response.data) {
-        //         console.log(response.data.data, 101);
-        //     }
-        // } catch (error) {
-        //     console.error(error.response.data);
-        // }
+        try {
+            console.log(inputs,100);
+            const response = await warehouseApi.addWarehouse(inputs);
+            console.log(response);
+            if (response.data) {
+                console.log(response.data.data);
+            }
+        } catch (error : any) {
+            console.error(error.response.data);
+        }
         setMenu(1)
     }
     const handleNavigation = () => {
@@ -194,7 +195,7 @@ const AddWarehouse = ({ route }) => {
                                     }}>
                                     <CustomInputText
                                         PlaceHolder="Warehouse name"
-                                        onTextChange={handleTextChange('Warehouse_name')}
+                                        onTextChange={handleTextChange('warehouse_name')}
                                     />
                                 </View>
                                 <View
@@ -205,7 +206,7 @@ const AddWarehouse = ({ route }) => {
                                     }}>
                                     <CustomInputText
                                         PlaceHolder="Warehouse ID"
-                                        onTextChange={handleTextChange('Warehouse_ID')}
+                                        onTextChange={handleTextChange('warehouse_id')}
                                     />
                                 </View>
                                 <View
@@ -216,7 +217,7 @@ const AddWarehouse = ({ route }) => {
                                     }}>
                                     <CustomInputText
                                         PlaceHolder="Locality / Area / Street "
-                                        onTextChange={handleTextChange('Locality_area_street')}
+                                        onTextChange={handleTextChange('locality_area')}
                                     />
                                 </View>
                                 <View
@@ -236,7 +237,7 @@ const AddWarehouse = ({ route }) => {
                                     }}>
                                     <CustomInputText
                                         PlaceHolder="Pin code"
-                                        onTextChange={handleTextChange('Pin_code')}
+                                        onTextChange={handleTextChange('pincode')}
                                         keyboard='numeric'
                                     />
                                 </View>
@@ -248,7 +249,7 @@ const AddWarehouse = ({ route }) => {
                                     }}>
                                     <CustomInputText
                                         PlaceHolder="City"
-                                        onTextChange={handleTextChange('City')}
+                                        onTextChange={handleTextChange('city')}
                                     />
                                 </View>
                                 {isClicked ? (
@@ -319,7 +320,7 @@ const AddWarehouse = ({ route }) => {
                                     }}>
                                     <CustomInputText
                                         PlaceHolder="Mobile number"
-                                        onTextChange={handleTextChange('Mobile_number')}
+                                        onTextChange={handleTextChange('mobile_number')}
                                         keyboard='phone-pad'
                                     />
                                 </View>
@@ -335,7 +336,7 @@ const AddWarehouse = ({ route }) => {
                                     <View style={{ width: 200, borderWidth: 1, borderRadius: 7 }}>
                                         <CustomInputText
                                             PlaceHolder="Total capacity"
-                                            onTextChange={handleTextChange('Total_capacity')}
+                                            onTextChange={handleTextChange('total_capacity',true)}
                                             keyboard='numeric'
                                         />
                                     </View>
@@ -370,7 +371,7 @@ const AddWarehouse = ({ route }) => {
                                     <View style={{ width: 200, borderWidth: 1, borderRadius: 7 }}>
                                         <CustomInputText
                                             PlaceHolder="Filled capacity"
-                                            onTextChange={handleTextChange('Filled_capacity')}
+                                            onTextChange={handleTextChange('filled_capacity',true)}
                                             keyboard='numeric'
                                         />
                                     </View>

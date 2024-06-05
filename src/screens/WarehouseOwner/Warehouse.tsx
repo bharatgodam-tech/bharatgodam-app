@@ -28,41 +28,48 @@ const Warehouse = ({ route }) => {
   const [kycStatus, setKycStatus] = useState(null);
   const [booking, setBooking] = useState([]);
 
-  const fetchKycStatus = async () => {
-    try {
-      const value = await AsyncStorage.getItem('@kyc_status');
-      if (value !== null) {
-        setKycStatus(JSON.parse(value));
-      }
-    } catch (e) {
-      console.error(e);
-    }
-  };
-
+  // const fetchKycStatus = async () => {
+  //   try {
+  //     const value = await AsyncStorage.getItem('@kyc_status');
+  //     if (value !== null) {
+  //       setKycStatus(JSON.parse(value));
+  //     }
+  //   } catch (e) {
+  //     console.error(e);
+  //   }
+  // };
   useEffect(() => {
-    const getbooking = async () => {
-      try {
-        const storedData = await AsyncStorage.getItem('responseData');
-        const responseData = JSON.parse(storedData)
-        console.log(responseData.token, 96);
-        const response = await warehouseApi.FETCH_ALL_WAREHOUSES_BY_WAREHOUSE_OWNER_ID(responseData.data._id);
-        console.log(response.data, 99);
-        if (response.data) {
-          console.log(response.data.data, 11);
-          setBooking(response.data)
-        }
-      } catch (error) {
-        console.error(error.response.data);
-      }
+    const getData = async() => {
+      
+      const temp = await warehouseApi.getAllWarehouses()
+      setBooking(temp)
     }
-    getbooking()
-  }, [])
+    getData()
+  })
+  // useEffect(() => {
+  //   const getbooking = async () => {
+  //     try {
+  //       const storedData = await AsyncStorage.getItem('responseData');
+  //       const responseData = JSON.parse(storedData||"")
+  //       console.log(responseData.token, 96);
+  //       const response = await warehouseApi.FETCH_ALL_WAREHOUSES_BY_WAREHOUSE_OWNER_ID(responseData.data._id);
+  //       console.log(response.data, 99);
+  //       if (response.data) {
+  //         console.log(response.data.data, 11);
+  //         setBooking(response.data)
+  //       }
+  //     } catch (error : any) {
+  //       console.error(error.response.data);
+  //     }
+  //   }
+  //   getbooking()
+  // }, [])
 
-  useFocusEffect(
-    useCallback(() => {
-      fetchKycStatus();
-    }, [])
-  );
+  // useFocusEffect(
+  //   useCallback(() => {
+  //     fetchKycStatus();
+  //   }, [])
+  // );
 
   const handleMenu = () => {
     setMenu(!menu);

@@ -8,6 +8,7 @@ import AuthStack from './src/screens/navigation/AuthStack';
 import UserStack from './src/screens/navigation/UserStack';
 import { store, RootState } from './src/redux/store';
 import { updateLoggedIn } from './src/redux/slices/user';
+import { getToken } from './src/utils/auth';
 
 const AppContent: React.FC = () => {
   const dispatch = useDispatch();
@@ -17,7 +18,7 @@ const AppContent: React.FC = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const storedData = await AsyncStorage.getItem('userToken');
+        const storedData = getToken();
         if (storedData !== null) {
           dispatch(updateLoggedIn(true));
         }

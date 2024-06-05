@@ -29,7 +29,6 @@ import { ActivityIndicator } from 'react-native-paper';
 import NewDeposit from '../WarehouseOwner/NewDeposit';
 import PendingTransitions from '../WarehouseOwner/PendingTransitions';
 import Grading from '../WarehouseOwner/Grading';
-import WeightBridgeData from '../WarehouseOwner/WeightBridgeData';
 import GradingDetails from '../WarehouseOwner/GradingDetails';
 import Withdrawal from '../WarehouseOwner/Withdrawal';
 import WeighbridgeDetails from '../WarehouseOwner/WeighbridgeDetails';
@@ -37,6 +36,8 @@ import { updateLoggedIn, setRole, setToken } from '../../redux/slices/user';
 import { useDispatch } from 'react-redux';
 import WarehouseOwner from '../WarehouseOwner/OwnerDashboard';
 import WeightVerification from '../WarehouseOwner/WeightVerification';
+import WeightBridgeData from '../WarehouseOwner/WeightBridgeData';
+
 
 const Stack = createStackNavigator<RootStackParamList>();
 
