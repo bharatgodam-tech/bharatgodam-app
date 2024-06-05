@@ -2,7 +2,7 @@ import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-nati
 import React, { useEffect, useState } from 'react'
 import HeaderComponent from '../../components/Header'
 import textStyles from '../../components/textStyles'
-import { Booking } from '../../service/api'
+import { Booking, Weighbridge } from '../../service/api'
 import { Calendar } from 'react-native-calendars'
 import CustomInputText from '../../components/CustomInputText'
 import Calender from '../../assets/Calender'
@@ -10,6 +10,7 @@ import TimeIMG from '../../assets/Time'
 import Weight from '../../assets/Weight'
 import Info from '../../assets/Info'
 import Dropdown from '../../assets/Dropdown'
+import {useNavigation, NavigationProp} from '@react-navigation/native';
 
 interface DateObject {
     dateString: string;
@@ -20,6 +21,7 @@ interface DateObject {
 }
 
 const WeightBridgeData = () => {
+const navigation = useNavigation<NavigationProp<Record<string, object>>>();
     const [isClickedCommodity, setIsClickedCommodity] = useState<boolean | undefined>(false);
     const [SelectedCommodity, setSelectedCommodity] = useState<string>('');
     const [Time, setTime] = useState<string>('');
@@ -27,9 +29,11 @@ const WeightBridgeData = () => {
     const [Txt1, setTxt1] = useState<string>('');
     const [DepositDate, setDepositDate] = useState<DateObject | null>(null);
     const [showCalender, setshowCalender] = useState<boolean>(false);
-    const [booking, setBooking] = useState([]);
+    const [booking,setBooking] = useState([])
     const [bookingDetails, setBookingDetails] = useState([]);
+    const [staticBookingDetails, setStaticBookingDetails] = useState([]);
     const [ModalType, setModalType] = useState<string>('');
+    const [trigger,setTrigger] = useState(false)
     const [isClickedUnit, setIsClickedUnit] = useState<boolean | undefined>(
         false,
     );
@@ -80,38 +84,40 @@ const WeightBridgeData = () => {
 
         return formattedDate;
     };
+    const handleClear = () => {
+        setSelectedCommodity("")
+        setBookingDetails([])
+        setTime("")
+        setDepositDate(null)
+        setTxt('')
+        setTxt1('')
+        setSelectedUnit("")
+        setSelectedUnit1("")
+        setTrigger(!trigger)
 
-    useEffect(() => {
-        const getbooking = async () => {
-            try {
-                const response = await Booking.get_all_bookings();
-                console.log(response, 99);
-                if (response.data) {
-                    console.log(response.data.data, 11);
-                    setBooking(response.data.data)
-                }
-            } catch (error) {
-                console.error(error.response.data);
-            }
-        }
-        getbooking()
-    }, [])
-    useEffect(() => {
-        const getbookingbyId = async () => {
-            try {
-                console.log(SelectedCommodity)
-                const response = await Booking.get_bookings_by_booking_id(SelectedCommodity);
-                // console.log(response, 99);
-                if (response.data) {
-                    console.log(response.data.data, 11);
-                    setBookingDetails(response.data.data)
-                }
-            } catch (error) {
-                console.error(error.response.data);
-            }
-        }
-        getbookingbyId()
-    }, [SelectedCommodity])
+    }
+    const saveData = () => {
+        Weighbridge.add_details(SelectedCommodity,Txt,SelectedUnit,Txt1,SelectedUnit1)
+        console.log("success")
+        navigation.goBack()
+    }
+    const getData = async() =>{ 
+        let temp = await Booking.get_all_bookings()
+          temp = temp.filter((item) => item.isAccepted)
+          const tempy = temp.map((item) => {
+          return [item._id,[item.productname,item.fromDate,item.toDate]]})
+          const temp1 = tempy.map((item) => item[0])
+          const temp2 = tempy.map((item) => item[1])
+          setBooking(temp1)
+          setStaticBookingDetails(temp2)
+
+          
+      }
+      useEffect(() => {
+        console.log(99)
+        getData()
+        setTimeout(getData,500)
+      },[])
     return (
         <View style={{ backgroundColor: '#FFFFFF', flex: 1 }}>
             <HeaderComponent title={'Enter weighbridge data'} />
@@ -151,11 +157,13 @@ const WeightBridgeData = () => {
                                         justifyContent: 'center',
                                     }}
                                     onPress={() => {
-                                        setSelectedCommodity(item._id);
+                                        setSelectedCommodity(item);
+                                        const temp = staticBookingDetails[booking.indexOf(item)]
+                                        setBookingDetails(temp)
                                         setIsClickedCommodity(!isClickedCommodity);
                                     }}>
                                     <Text style={{ fontWeight: 'bold', paddingLeft: 20 }}>
-                                        {item._id}
+                                        {item}
                                     </Text>
                                 </TouchableOpacity>
                             ))}
@@ -169,15 +177,15 @@ const WeightBridgeData = () => {
                     <View style={{ borderRadius: 8, paddingHorizontal: 12, paddingVertical: 16, gap: 12, backgroundColor: '#F7F7F7', borderColor: '#C1C4C2', }}>
                         <View style={{ flexDirection: 'row', gap: 24 }}>
                             <View style={{ width: 144, height: 24, paddingVertical: 4 }}><Text style={[textStyles.bodyTable, { color: '#1C1C1C', textAlign: 'left' }]}>Commodity</Text></View>
-                            <View style={{ width: 144, height: 24, paddingVertical: 4 }}><Text style={[textStyles.headingH8, { color: '#1C1C1C' }]}>{bookingDetails.productname}</Text></View>
+                            <View style={{ width: 144, height: 24, paddingVertical: 4 }}><Text style={[textStyles.headingH8, { color: '#1C1C1C' }]}>{bookingDetails[0]}</Text></View>
                         </View>
                         <View style={{ flexDirection: 'row', gap: 24 }}>
                             <View style={{ width: 144, height: 24, paddingVertical: 4 }}><Text style={[textStyles.bodyTable, { color: '#1C1C1C', textAlign: 'left' }]}>Start date</Text></View>
-                            <View style={{ width: 144, height: 24, paddingVertical: 4 }}><Text style={[textStyles.headingH8, { color: '#1C1C1C' }]}>{formatDate(bookingDetails.fromDate)}</Text></View>
+                            <View style={{ width: 144, height: 24, paddingVertical: 4 }}><Text style={[textStyles.headingH8, { color: '#1C1C1C' }]}>{formatDate(bookingDetails[1])}</Text></View>
                         </View>
                         <View style={{ flexDirection: 'row', gap: 24 }}>
                             <View style={{ width: 144, height: 24, paddingVertical: 4 }}><Text style={[textStyles.bodyTable, { color: '#1C1C1C', textAlign: 'left' }]}>End date</Text></View>
-                            <View style={{ width: 144, height: 24, paddingVertical: 4 }}><Text style={[textStyles.headingH8, { color: '#1C1C1C' }]}>{formatDate(bookingDetails.toDate)}</Text></View>
+                            <View style={{ width: 144, height: 24, paddingVertical: 4 }}><Text style={[textStyles.headingH8, { color: '#1C1C1C' }]}>{formatDate(bookingDetails[2])}</Text></View>
                         </View>
                     </View>
 
@@ -221,7 +229,9 @@ const WeightBridgeData = () => {
                             paddingLeft: 15
                         }}>
                         <TimeIMG />
-                        <CustomInputText PlaceHolder='Time' onTextChange={text => setTime(text)} />
+                        {trigger && <CustomInputText PlaceHolder='Time' onTextChange={text => setTime(text)} />}
+                        {!trigger && <CustomInputText PlaceHolder='Time' onTextChange={text => setTime(text)} />}
+                        
                         {/* <View style={{ justifyContent: 'center', marginLeft: 14, marginRight: 9.5 }}>
                             <Calender />
                         </View>
@@ -274,7 +284,9 @@ const WeightBridgeData = () => {
                             <View style={{ justifyContent: 'center', }}>
                                 <Weight />
                             </View>
-                            <CustomInputText PlaceHolder="Gross weight" onTextChange={txt => setTxt(txt)} keyboard='numeric' />
+                            {trigger && <CustomInputText PlaceHolder="Gross weight" txt={Txt} onTextChange={txt => setTxt(txt)} keyboard='numeric' />}
+                            {!trigger && <CustomInputText PlaceHolder="Gross weight" txt={Txt} onTextChange={txt => setTxt(txt)} keyboard='numeric'/>}
+                            
                         </View>
                         <TouchableOpacity onPressIn={() => { }} onPressOut={() => { }} style={{ justifyContent: 'center', }}>
                             <Info />
@@ -350,7 +362,8 @@ const WeightBridgeData = () => {
                             <View style={{ justifyContent: 'center', marginLeft: 14, }}>
                                 <Weight />
                             </View>
-                            <CustomInputText PlaceHolder="Tare weight" onTextChange={txt => setTxt1(txt)} keyboard='numeric' />
+                            {trigger && <CustomInputText PlaceHolder="Tare weight" txt={Txt1} onTextChange={txt => setTxt1(txt)} keyboard='numeric' />}
+                            {!trigger && <CustomInputText PlaceHolder="Tare weight" txt={Txt1} onTextChange={txt => setTxt1(txt)} keyboard='numeric' />}
                         </View>
                         <TouchableOpacity onPressIn={() => { }} onPressOut={() => { }} style={{ justifyContent: 'center', }}>
                             <Info />
@@ -409,6 +422,16 @@ const WeightBridgeData = () => {
                     <View style={{ width: 82, height: 40, backgroundColor: '#CEDAE5', alignItems: 'center', justifyContent: 'center' }}><Text style={textStyles.headingH8}>{(Txt != '' && Txt1 != '') ? parseInt(Txt) - parseInt(Txt1) : null}</Text></View>
                 </View>
             </View>
+            <View style={styles.buttonModalContainer}>
+              <TouchableOpacity style={styles.reject} onPress={handleClear}>
+                <Text style={styles.rejectText}>Clear Form</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.accept} onPress={saveData}>
+                <Text style={styles.acceptText}>
+                  Save
+                </Text>
+              </TouchableOpacity>
+            </View>
         </View >
     )
 }
@@ -463,4 +486,36 @@ const styles = StyleSheet.create({
         shadowRadius: 3.84,
         elevation: 5,
     },
+    buttonModalContainer: {
+        height: '8%',
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        paddingHorizontal:"5%",
+        marginTop: 24,
+      },
+      reject: {
+        width: '47%',
+        borderColor: '#07294B',
+        borderWidth: 1,
+        borderRadius: 8,
+        alignItems: 'center',
+        justifyContent: 'center',
+      },
+      rejectText: {
+        color: '#07294B',
+        fontFamily: 'Poppins-SemiBold',
+        fontSize: 16,
+      },
+      accept: {
+        width: '47%',
+        backgroundColor: '#07294B',
+        borderRadius: 8,
+        alignItems: 'center',
+        justifyContent: 'center',
+      },
+      acceptText: {
+        color: 'white',
+        fontFamily: 'Poppins-SemiBold',
+        fontSize: 16,
+      }
 })

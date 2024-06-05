@@ -14,12 +14,10 @@ import Location from '../../assets/Location';
 import Edit from '../../assets/Edit';
 import NavBar from '../../components/NavBar';
 import Layout from '../../layouts/layout';
-<<<<<<< HEAD
 import { useSelector } from 'react-redux';
 import { RootState } from '../../redux/store';
-=======
 import { Booking, warehouseApi } from '../../service/api';
->>>>>>> cf538c68ed0cca9b502ff067b285f0c8ca9cca88
+
 
 const Warehouse = ({ route }) => {
   const data = route.params && route.params.data ? route.params.data : [];

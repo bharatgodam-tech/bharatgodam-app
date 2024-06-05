@@ -17,6 +17,7 @@ interface PhoneInputProps {
   component?: React.FC;
   keyboard?: KeyboardTypeOptions;
   metric?: string;
+  triggerClear?:boolean;
 }
 
 const CustomInputText: React.FC<PhoneInputProps> = ({
@@ -27,12 +28,17 @@ const CustomInputText: React.FC<PhoneInputProps> = ({
   txt,
   keyboard,
   metric,
+  triggerClear,
 }) => {
   const metrics = metric ? metric : '';
   const [text, setText] = useState(txt == undefined ? '' : txt);
   const [isFocus, setIsFocused] = useState(false);
   const inputRef = useRef<TextInput>(null);
-
+  if (triggerClear) {
+    console.log(1)
+    setText('')
+    
+  }
   const handleTextChange = (input: string) => {
     setText(input);
     if (onTextChange) {

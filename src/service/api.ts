@@ -269,37 +269,40 @@ const authApi = {
 // Warehouse API
 const warehouseApi = {
   addWarehouse: (
-  warehouse_name: string,
-  locality_area: string,
-  landmark: string,
-  pincode: string,
-  city: string,
-  state: string,
-  mobile_number: string,
-  total_capacity: number,
-  filled_capacity: number,
-  facilities: string,
-  manager: string,
-  token: string
-): Promise<AxiosResponse<ApiResponse>> => {
+    warehouse_name: string,
+    locality_area: string,
+    landmark: string,
+    pincode: string,
+    city: string,
+    state: string,
+    mobile_number: string,
+    total_capacity: number,
+    filled_capacity: number,
+    facilities: string,
+    manager: string,
+    token: string,
+  ): Promise<AxiosResponse<ApiResponse>> => {
     const url = `/api/warehouse`;
     const config: AxiosRequestConfig = {
       headers: {Authorization: `Bearer ${token}`},
     };
-    return api.post<ApiResponse>(url,
+    return api.post<ApiResponse>(
+      url,
       {
-    "warehouse_name": warehouse_name,
-    "locality_area": locality_area,
-    "landmark": landmark,
-    "pincode": pincode,
-    "city": city,
-    "State": state,
-    "mobile_number": mobile_number,
-    "total_capacity": total_capacity,
-    "filled_capacity": filled_capacity,
-    "Facilities": facilities,
-    "manager": manager,
-  }, config);
+        warehouse_name: warehouse_name,
+        locality_area: locality_area,
+        landmark: landmark,
+        pincode: pincode,
+        city: city,
+        State: state,
+        mobile_number: mobile_number,
+        total_capacity: total_capacity,
+        filled_capacity: filled_capacity,
+        Facilities: facilities,
+        manager: manager,
+      },
+      config,
+    );
   },
 
   getAllWarehouses: (): Promise<AxiosResponse<ApiResponse>> => {
@@ -337,7 +340,9 @@ const warehouseApi = {
     return api.put<ApiResponse>(url, data, config);
   },
 
-  FETCH_ALL_WAREHOUSES_BY_WAREHOUSE_OWNER_ID: (id: string): Promise<AxiosResponse<ApiResponse>> => {
+  FETCH_ALL_WAREHOUSES_BY_WAREHOUSE_OWNER_ID: (
+    id: string,
+  ): Promise<AxiosResponse<ApiResponse>> => {
     const url = `/api/warehouse/owner/${id}`;
     return api.get<ApiResponse>(url);
   },
@@ -551,6 +556,38 @@ const Weighbridge = {
     } catch (error) {
       throw error;
     }
-  }
-}
-export {authApi, warehouseApi, shippingApi, Booking, GradeAndDeposit,Weighbridge};
+  },
+  add_details: (
+    booking_id: string,
+    gross_weight: string,
+    gross_weight_unit: string,
+    tore_weight: string,
+    tore_weight_unit: string,
+  ) => {
+    try {
+      const url = `api/weighbridge/add`;
+      console.log(url);
+      const response = api.post<ApiResponse>(url, {
+        booking_id: booking_id,
+        today_date: "2024-05-29T00:00:00.000Z",
+        time: "2024-05-29T00:00:00.000Z",
+        gross_weight: gross_weight,
+        gross_weight_unit: gross_weight_unit,
+        tore_weight: tore_weight,
+        tore_weight_unit: tore_weight_unit,
+      });
+      console.log(response);
+    } catch (error) {
+      console.log(error, 1);
+      throw error;
+    }
+  },
+};
+export {
+  authApi,
+  warehouseApi,
+  shippingApi,
+  Booking,
+  GradeAndDeposit,
+  Weighbridge,
+};

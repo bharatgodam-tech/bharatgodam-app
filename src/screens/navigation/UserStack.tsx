@@ -35,6 +35,8 @@ import Withdrawal from '../WarehouseOwner/Withdrawal';
 import WeighbridgeDetails from '../WarehouseOwner/WeighbridgeDetails';
 import { updateLoggedIn, setRole, setToken } from '../../redux/slices/user';
 import { useDispatch } from 'react-redux';
+import WarehouseOwner from '../WarehouseOwner/OwnerDashboard';
+import WeightVerification from '../WarehouseOwner/WeightVerification';
 
 const Stack = createStackNavigator<RootStackParamList>();
 
@@ -91,13 +93,18 @@ const UserStack = () => {
             <Stack.Screen name="Bookings" component={Bookings} />
             <Stack.Screen name="Action" component={Action} />
             <Stack.Screen name="Reasons" component={Reasons} />
-            <Stack.Screen name="New deposite" component={NewDeposit} />
-            <Stack.Screen name="WeightBridgeData" component={WeightBridgeData} />
+            <Stack.Screen name="New deposit" component={NewDeposit} />
             <Stack.Screen name="PendingTransitions" component={PendingTransitions} />
             <Stack.Screen name="Grading" component={Grading} />
             <Stack.Screen name="Grading and expiry details" component={GradingDetails} />
             <Stack.Screen name="Withdrawal" component={Withdrawal} />
             <Stack.Screen name="Weighbridge details" component={WeighbridgeDetails} />
+            <Stack.Screen name="New weighbridge data" component={WeightBridgeData} />
+            <Stack.Screen name="Owner Dashboard" component={WarehouseOwner} />
+            <Stack.Screen name="Weight Verification" component={WeightVerification} />
+
+
+            
 
 
         </Stack.Navigator>

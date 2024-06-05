@@ -38,7 +38,7 @@ export type RootStackParamList = {
   CancelBooking: undefined;
   AcceptedBookingDetails: undefined;
   RejectedBookingDetails: undefined;
-  'New deposite': undefined;
+  'New deposit': undefined;
   'WeightBridgeData': undefined;
   PendingTransitions: undefined;
   Grading: undefined;
@@ -56,7 +56,8 @@ export type RootStackParamList = {
   Reasons: {};
   "Grading and expiry details":{};
   Withdrawal:{};
-  WeighbridgeDetails: {
+  "Weighbridge details": {
     variant: string
-  }
+  },
+  "New weighbridge data":{}
 };
