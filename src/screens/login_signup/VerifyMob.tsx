@@ -10,10 +10,16 @@ import { NavigationProp, useNavigation } from '@react-navigation/native';
 import HeaderComponent from '../../components/Header';
 import CustomButton from '../../components/CustomButton';
 import textStyles from '../../components/textStyles';
+import { authApi } from '../../service/api';
+import CustomModal from '../../components/LoadingModal';
 
 const CELL_COUNT = 4;
 
-const VerifyMob = () => {
+const VerifyMob = ({ route }) => {
+    const { mobile } = route?.params;
+    const { token } = route?.params
+    const [isVisible, setisVisible] = useState<boolean>(false);
+    console.log(token, 98)
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
     const [code, setCode] = useState('');
     const ref = useBlurOnFulfill({ value: code, cellCount: CELL_COUNT });
@@ -21,6 +27,22 @@ const VerifyMob = () => {
         value: code,
         setValue: setCode,
     });
+
+    const handleVerifyEmail = async () => {
+        try {
+            setisVisible(true)
+            // Call the verifyOtpByEmail function
+            const response = await authApi.verifyOtpForPhone(code, token);
+            if (response.data) {
+                console.log(response.data, 14)
+                // If verification is successful, navigate to the next screen
+                navigation.navigate('FinishCreatingAccountPhone', { token: response.data.token, mobile: mobile });
+            }
+        } catch (error) {
+            // Handle error if verification fails
+            console.error('Verification failed:', error);
+        } finally { setisVisible(false) }
+    };
 
     return (
         <View style={styles.wrapper}>
@@ -54,11 +76,12 @@ const VerifyMob = () => {
                 <CustomButton
                     role='iButton'
                     text='Verify OTP'
-                    txtcolor='#1C1C1C'
-                    borderColor='#989E9A'
-                    bgcolor='#989E9A'
-                    onPress={() => navigation.navigate('Home', {})}
+                    bgcolor='#0C447D'
+                    txtcolor='#FFFFFF'
+                    borderColor='#0C447D'
+                    onPress={() => handleVerifyEmail()}
                 />
+                <CustomModal isVisible={isVisible} setIsVisible={setisVisible} />
             </View>
         </View>
     );

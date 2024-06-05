@@ -10,10 +10,15 @@ import { NavigationProp, useNavigation } from '@react-navigation/native';
 import HeaderComponent from '../../components/Header';
 import CustomButton from '../../components/CustomButton';
 import textStyles from '../../components/textStyles';
+import { authApi } from '../../service/api';
+import CustomModal from '../../components/LoadingModal';
 
 const CELL_COUNT = 5;
 
-const ResetOtp = () => {
+const ResetOtp = ({ route }) => {
+    const { token } = route?.params
+    const { Email } = route?.params
+    const [isVisible, setisVisible] = useState<boolean>(false);
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
     const [code, setCode] = useState('');
     const ref = useBlurOnFulfill({ value: code, cellCount: CELL_COUNT });
@@ -21,6 +26,24 @@ const ResetOtp = () => {
         value: code,
         setValue: setCode,
     });
+
+    const handleVerifyOtp = async () => {
+        // navigation.navigate('FinishCreatingAccountEmail', { email: email })
+
+        try {
+            setisVisible(true)
+            // Call the verifyOtpByEmail function
+            const response = await authApi.VERIFY_OTP_PASSWORD(code, token);
+            if (response.data) {
+                console.log(response.data, 14)
+                // If verification is successful, navigate to the next screen
+                navigation.navigate('ResetAndLogin', { token: response.data.token, Email: Email });
+            }
+        } catch (error) {
+            // Handle error if verification fails
+            console.error('Verification failed:', error);
+        } finally { setisVisible(false) }
+    };
 
     return (
         <View style={styles.container}>
@@ -48,8 +71,9 @@ const ResetOtp = () => {
                 />
                 <Text style={[textStyles.bodyB3, styles.resendCodeText]}>You didn't receive the code? Resend</Text>
 
-                <CustomButton role='iButton' text='Reset password' txtcolor='#1C1C1C' borderColor='#989E9A' bgcolor='#989E9A' onPress={() => navigation.navigate('ResetAndLogin', {})} />
+                <CustomButton role='iButton' text='Reset password' txtcolor='#ffffff' borderColor='#0C447D' bgcolor='#0C447D' onPress={() => handleVerifyOtp()} disabled={code.length !== 5} />
             </View>
+            <CustomModal isVisible={isVisible} setIsVisible={setisVisible} />
         </View>
     );
 };

@@ -22,6 +22,10 @@ import Deposite from '../assets/Deposite';
 import Comodities from '../assets/Commodities';
 import Dropdown from '../assets/Dropdown';
 import { NavigationProp } from '@react-navigation/native';
+import { removeToken } from '../utils/auth';
+import { useDispatch } from 'react-redux';
+import { setToken,setRole } from '../redux/slices/user';
+import { updateLoggedIn } from '../redux/slices/user';
 
 interface HomeMenuProps {
   exitCallBack: () => void;
@@ -44,10 +48,19 @@ type MenuOption = [
   voidFunction[]?,
 ];
 export default function HomeMenu(props: HomeMenuProps) {
-
-  const handleNavigation = (route: string) => {
+  const dispatch = useDispatch()
+  const handleNavigation = async(route: string) => {
     props.exitCallBack()
+    if (route === 'Log out'){
+      await removeToken()
+      dispatch(setToken(''));
+      dispatch(setRole(''));
+      dispatch(updateLoggedIn(false));
+      props.navigation.navigate("LoginAs", {});
+      return
+    }
     props.navigation.navigate(route, {});
+
   };
 
 
@@ -82,9 +95,11 @@ export default function HomeMenu(props: HomeMenuProps) {
       true,
       [
         'New deposite',
+        'pending transactions',
         'Grading and expiry details',
       ],
     ],
+    ['Withdrawal', <Invoices />, styles.shift2],
     ['Invoices', <Invoices />, styles.shift2],
     ['Documents', <Documents />, styles.shift2],
     ['Log out', <Logout />, {},  styles.menuLogout],

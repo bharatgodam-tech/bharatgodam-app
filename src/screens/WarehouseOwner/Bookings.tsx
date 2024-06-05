@@ -338,6 +338,7 @@ export default function Bookings({route}) {
   };
 
   return (
+    <View style={styles.container}>
     <ScrollView
       style={styles.container}
       contentContainerStyle={{alignItems: 'center'}}>
@@ -431,13 +432,6 @@ export default function Bookings({route}) {
           <Next color={!front && '#C1C4C2'} />
         </TouchableOpacity>
       </View>
-
-      <NavBar
-        variant="owner"
-        current="Bookings"
-        navigation={navigation}
-        height={height * 0.1}
-      />
       <Modal visible={menu} transparent={true}>
         <HomeMenu
           variant="owner"
@@ -449,6 +443,13 @@ export default function Bookings({route}) {
         <HomeNotification exitCallBack={handleNotification} Notification={[]} />
       </Modal>
     </ScrollView>
+    <NavBar
+    variant="owner"
+    current="Bookings"
+    navigation={navigation}
+    height={height * 0.1}
+  />
+  </View>
   );
 }
 

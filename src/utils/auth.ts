@@ -43,3 +43,21 @@ export const getRole = async () => {
     console.error(error);
   }
 };
+
+export const set = async (key : string,value : any) => {
+  try {
+    const role = await AsyncStorage.setItem(key,value);
+    return role;
+  } catch (error) {
+    console.error(error);
+  }
+};
+
+export const get = async (key : string) => {
+  try {
+    const role = await AsyncStorage.getItem(key);
+    return role;
+  } catch (error) {
+    console.error(error);
+  }
+};

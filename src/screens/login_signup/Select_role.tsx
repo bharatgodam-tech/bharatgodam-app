@@ -1,35 +1,64 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Image } from 'react-native';
 import { FlatList } from 'react-native-gesture-handler';
 import HeaderComponent from '../../components/Header';
 import textStyles from '../../components/textStyles';
-
+import componentMapping from '../../utils/componentMapping';
+import { NavigationProp, useNavigation } from '@react-navigation/native';
+import { authApi } from '../../service/api';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { setRole, updateLoggedIn } from '../../redux/slices/user';
+import { useDispatch } from 'react-redux';
+import CustomModal from '../../components/LoadingModal';
 
 interface Role {
   name: string;
+  comp: string;
   backgroundColor: string;
   image: any;
 }
 
-const ChooseRoleScreen: React.FC = () => {
+const ChooseRoleScreen: React.FC = ({ route }) => {
+  const { token, nav } = route?.params;
+  const dispatch = useDispatch();
+  const [isVisible, setisVisible] = useState<boolean>(false);
+  const navigation = useNavigation<NavigationProp<Record<string, object>>>();
   const roles = [
-    { name: 'Farmer', backgroundColor: '#E1F5FF', image: require('../../assets/images/Group.png') },
-    { name: 'FPO', backgroundColor: '#FFF4BF', image: require('../../assets/images/Group.png') },
-    { name: 'Trader', backgroundColor: '#FFD3D2', image: require('../../assets/images/Group.png') },
+    { name: 'Farmer', backgroundColor: '#E1F5FF', image: require('../../assets/images/Group.png'), comp: 'FarmerRole' },
+    { name: 'Trader', backgroundColor: '#FFF4BF', image: require('../../assets/images/Group.png'), comp: 'TraderRole' },
+    { name: 'FPO', backgroundColor: '#FFD3D2', image: require('../../assets/images/Group.png'), comp: 'FpoRole' },
   ];
 
-  const handleRoleSelection = (roleName: string) => {
+  const handleRoleSelection = async (roleName: string) => {
     // Handle role selection here
-    console.log('Selected role:', roleName);
+    setisVisible(true)
+    navigation.navigate('Home', {})
+    console.log('Selected role:', roleName)
+    if (nav == 'email') {
+      const response = await authApi.CREATE_FARMER_WITHROLE_EMAIL(roleName, token);
+      console.log(response.data)
+      await AsyncStorage.setItem('responseData', JSON.stringify(response.data));
+      dispatch(updateLoggedIn(true));
+      dispatch(setRole(roleName));
+    }
+    if (nav == 'phone') {
+      const response = await authApi.SIGNUP_FARMER_PHONE(roleName, token);
+      console.log(response.data)
+      await AsyncStorage.setItem('responseData', JSON.stringify(response.data));
+      dispatch(updateLoggedIn(true));
+      dispatch(setRole(roleName));
+    }
+    setisVisible(false)
   };
 
   const renderRoleItem = ({ item }: { item: Role }) => {
+    const RoleComponent = componentMapping[item.comp];
     return (
       <TouchableOpacity
         style={[styles.roleContainer, { backgroundColor: item.backgroundColor }]}
         onPress={() => handleRoleSelection(item.name)}
       >
-        <Image source={item.image} style={styles.roleImage} />
+        {RoleComponent && <RoleComponent />}
         <View style={styles.roleInfo}>
           <Text style={[textStyles.headingH7, styles.roleName]}>{item.name}</Text>
           {/* Additional information if needed */}
@@ -39,7 +68,6 @@ const ChooseRoleScreen: React.FC = () => {
   };
 
   return (
-
     <View style={styles.container}>
       <HeaderComponent title='Choose a role' />
       <FlatList
@@ -49,6 +77,7 @@ const ChooseRoleScreen: React.FC = () => {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.listContainer}
       />
+      <CustomModal isVisible={isVisible} setIsVisible={setisVisible} />
     </View>
   );
 };
@@ -65,10 +94,11 @@ const styles = StyleSheet.create({
   roleContainer: {
     flexDirection: 'row',
     alignItems: 'center',
+    paddingLeft: 10,
     paddingVertical: 10,
-    marginVertical: 13,
+    marginVertical: 15,
     borderBottomWidth: 1,
-    borderRadius: 15,
+    borderRadius: 8,
     borderBottomColor: '#ddd',
   },
   roleName: {

@@ -8,16 +8,12 @@ interface PhoneInputProps {
 const EmailInput: React.FC<PhoneInputProps> = ({ onPhoneNumberChange }) => {
     const [phoneNumber, setPhoneNumber] = useState('');
 
-    // const handlePhoneNumberChange = (text: string) => {
-    //     // Remove non-numeric characters from the input
-    //     // const formattedPhoneNumber = text.replace(/[^\d]/g, '');
-
-    //     // Limit input to 10 digits
-    //     // if (formattedPhoneNumber.length <= 10) {
-    //     //     setPhoneNumber(formattedPhoneNumber);
-    //     //     //   onPhoneNumberChange(formattedPhoneNumber); // Notify parent component of the phone number change
-    //     // }
-    // };
+    const handleTextChange = (input: string) => {
+        setPhoneNumber(input);
+        if (onPhoneNumberChange) {
+            onPhoneNumberChange(input); // Notify parent component of the text change
+        }
+    };
 
     return (
         <View style={styles.container}>
@@ -26,8 +22,9 @@ const EmailInput: React.FC<PhoneInputProps> = ({ onPhoneNumberChange }) => {
                     style={styles.input}
                     placeholder="Email"
                     placeholderTextColor="gray"
+                    inputMode='email'
                     // keyboardType="phone-pad"
-                    onChangeText={text => setPhoneNumber(text)}
+                    onChangeText={handleTextChange}
                     value={phoneNumber}
                 />
             </View>
