@@ -1,4 +1,4 @@
-import { Warehouse } from "./entities";
+import {Warehouse} from './entities';
 
 // navigationTypes.ts
 export type RootStackParamList = {
@@ -12,7 +12,7 @@ export type RootStackParamList = {
   FinishCreatingAccountPhone: undefined;
   FinishCreatingAccountEmail: undefined;
   SelectRole: undefined;
-  Home: undefined;
+  SearchWarehouse: undefined;
   SearchResult: {warehouses: Warehouse[]};
   WarehouseDetails: {
     WarehouseName: string;
@@ -41,25 +41,25 @@ export type RootStackParamList = {
   AcceptedBookingDetails: undefined;
   RejectedBookingDetails: undefined;
   'New deposit': undefined;
-  'WeightBridgeData': undefined;
+  WeightBridgeData: undefined;
   PendingTransitions: undefined;
   Grading: undefined;
   Bookings: {
     variant: string;
   };
-  Dashboard: {
-    variant: string;
-  };
+  Dashboard: undefined;
   AddWarehouse: undefined;
   ViewDetails: undefined;
   Action: {
     data: string[];
   };
   Reasons: {};
-  "Grading and expiry details":{};
-  Withdrawal:{};
-  "Weighbridge details": {
-    variant: string
-  },
-  "New weighbridge data":{}
+  'Grading and expiry details': {};
+  WithdrawalData: {};
+  'Weighbridge details': {
+    variant: string;
+  };
+  'New weighbridge data': {};
+  'Owner Dashboard': {};
+  'Weight Verification': {};
 };

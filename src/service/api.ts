@@ -1,13 +1,18 @@
-import { BASE_URL } from '@env';
-import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios';
-import { Warehouse } from '../types/entities';
-import { getToken } from '../utils/auth';
+import {BASE_URL} from '@env';
+import axios, {AxiosInstance, AxiosRequestConfig, AxiosResponse} from 'axios';
+import {Bookings, Warehouse, WeighbridgeDetails} from '../types/entities';
+import {useSelector} from 'react-redux';
+import {RootState} from '../redux/store';
+import {getToken} from '../utils/auth';
 
 // an Axios instance
+const token = getToken();
+
 const api: AxiosInstance = axios.create({
   baseURL: BASE_URL,
   headers: {
     'Content-Type': 'application/json',
+    Authorization: `Bearer ${token}`,
   },
 });
 
@@ -19,7 +24,7 @@ interface ApiResponse {
 interface ApiRes<T> {
   data: T;
   status: number;
-  message:string
+  message: string;
 }
 // Authentication API
 const authApi = {
@@ -271,26 +276,42 @@ const authApi = {
     return api.put<ApiResponse>(url, data, config);
   },
 };
-const token = getToken();
+
 // Warehouse API
 const warehouseApi = {
-  getAllWarehouses: async (): Promise<string[]> => {
+  addWarehouse: (data: any): Promise<AxiosResponse<ApiResponse>> => {
+    const url = `/api/warehouse`;
+    return api.post<ApiResponse>(url, data);
+  },
+
+  getAllWarehouses: async (): Promise<Warehouse[] | null> => {
+    const url = `/api/warehouse`;
     try {
-      const url = `api/warehouse`;
-      const response = await api.get<ApiResponse>(url);
+      const response: AxiosResponse<ApiRes<Warehouse[]>> = await api.get<
+        ApiRes<Warehouse[]>
+      >(url);
       return response.data.data;
     } catch (error) {
-      throw error;
+      console.error('Error fetching all warehouses:', error);
+      return null; // or handle error as needed
     }
   },
 
-  getWarehouseByLatLong: async (lat: number, long: number): Promise<Warehouse[] | null> => {
+  getWarehouseByLatLong: async (
+    lat: number,
+    long: number,
+  ): Promise<Warehouse[] | null> => {
     const url = `/api/warehouse/fetchWarehouseBylatlongkm`;
     try {
-      const response: AxiosResponse<ApiRes<Warehouse[]>> = await api.get<ApiRes<Warehouse[]>>(url, { params: { lat, long } });
+      const response: AxiosResponse<ApiRes<Warehouse[]>> = await api.get<
+        ApiRes<Warehouse[]>
+      >(url, {params: {lat, long}});
       return response.data.data;
     } catch (error) {
-      console.error(`Error fetching warehouse at lat: ${lat}, long: ${long}`, error);
+      console.error(
+        `Error fetching warehouse at lat: ${lat}, long: ${long}`,
+        error,
+      );
       return null; // or handle error as needed
     }
   },
@@ -308,16 +329,17 @@ const warehouseApi = {
     const url = `/api/warehouse/search`;
     const searchParams = new URLSearchParams(params as any).toString();
     console.log(`${url}?${searchParams}`);
-    
+
     try {
-      const response: AxiosResponse<ApiRes<Warehouse[]>> = await api.get<ApiRes<Warehouse[]>>(`${url}?${searchParams}`);
+      const response: AxiosResponse<ApiRes<Warehouse[]>> = await api.get<
+        ApiRes<Warehouse[]>
+      >(`${url}?${searchParams}`);
       return response.data.data;
     } catch (error) {
       console.error('Error searching warehouses:', error);
       return null;
     }
   },
-
 
   addItemsToWarehouse: (
     data: any,
@@ -504,10 +526,14 @@ const GradeAndDeposit = {
   },
 };
 const Booking = {
-  get_all_bookings: async (): Promise<string[]> => {
+  get_all_bookings: async (): Promise<Bookings[]> => {
+    const token = await getToken();
     try {
       const url = `/api/booking/`;
-      const response = await api.get<ApiResponse>(url);
+      const config: AxiosRequestConfig = {
+        headers: {Authorization: `Bearer ${token}`},
+      };
+      const response = await api.get<ApiResponse>(url, config);
       return response.data.data;
     } catch (error) {
       throw error;
@@ -519,27 +545,43 @@ const Booking = {
     const url = `/api/booking/booking/${id}`;
     return api.get<ApiResponse>(url);
   },
-  accept_booking: (id: string, token: string) => {
+  accept_booking: async (id: string) => {
+    const token = await getToken();
+    const config: AxiosRequestConfig = {
+      headers: {Authorization: `Bearer ${token}`},
+    };
     try {
       const url = `api/booking/${id}/accept`;
       console.log(url);
-      const response = api.put<ApiResponse>(url, {
-        acceptedBy: token,
-      });
+      const response = api.put<ApiResponse>(
+        url,
+        {
+          acceptedBy: token,
+        },
+        config,
+      );
       console.log(response);
     } catch (error) {
       console.log(error, 1);
       throw error;
     }
   },
-  reject_booking: (id: string, token: string, reason: string) => {
+  reject_booking: async (id: string, reason: string) => {
+    const token = await getToken();
+    const config: AxiosRequestConfig = {
+      headers: {Authorization: `Bearer ${token}`},
+    };
     try {
       const url = `api/booking/${id}/reject`;
       console.log(url);
-      const response = api.put<ApiResponse>(url, {
-        rejectedBy: token,
-        reasonOfRejected: reason,
-      });
+      const response = api.put<ApiResponse>(
+        url,
+        {
+          rejectedBy: token,
+          reasonOfRejected: reason,
+        },
+        config,
+      );
       console.log(response);
     } catch (error) {
       console.log(error, 1);
@@ -549,34 +591,53 @@ const Booking = {
 };
 
 const Weighbridge = {
-  get_all_details: async (): Promise<string[]> => {
+  get_all_details: async (): Promise<WeighbridgeDetails[]> => {
+    const token = await getToken();
+    const config: AxiosRequestConfig = {
+      headers: {Authorization: `Bearer ${token}`},
+    };
     try {
       const url = `api/weighbridge`;
-      const response = await api.get<ApiResponse>(url);
+      const response = await api.get<ApiResponse>(url, config);
       return response.data.data;
     } catch (error) {
       throw error;
     }
   },
-  add_details: (
+  add_details: async (
     booking_id: string,
     gross_weight: string,
     gross_weight_unit: string,
     tore_weight: string,
     tore_weight_unit: string,
+    time: string,
+    truck_number?: string,
+    driver_name?: string,
   ) => {
+    const token = await getToken();
+    const config: AxiosRequestConfig = {
+      headers: {Authorization: `Bearer ${token}`},
+    };
+    const today = new Date().toISOString().substring(0, 10).replaceAll('-', '');
+
     try {
       const url = `api/weighbridge/add`;
-      console.log(url);
-      const response = api.post<ApiResponse>(url, {
-        booking_id: booking_id,
-        today_date: "2024-05-29T00:00:00.000Z",
-        time: "2024-05-29T00:00:00.000Z",
-        gross_weight: gross_weight,
-        gross_weight_unit: gross_weight_unit,
-        tore_weight: tore_weight,
-        tore_weight_unit: tore_weight_unit,
-      });
+
+      const response = api.post<ApiResponse>(
+        url,
+        {
+          booking_id: booking_id,
+          today_date: today,
+          time: time,
+          gross_weight: gross_weight,
+          gross_weight_unit: gross_weight_unit,
+          tore_weight: tore_weight,
+          tore_weight_unit: tore_weight_unit,
+          truck_number: 'MH 47A\n2345',
+          driver_name: 'Arjun',
+        },
+        config,
+      );
       console.log(response);
     } catch (error) {
       console.log(error, 1);

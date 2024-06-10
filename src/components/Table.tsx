@@ -9,7 +9,7 @@ const width = Dimensions.get('window').width;
 interface TableProps {
   height: number;
   heading: string[];
-  data: string[][];
+  data: (string | boolean | undefined)[][];
   commodity?: number;
   weight?: number;
   action?: boolean;
@@ -22,7 +22,7 @@ export default function Table(props: TableProps) {
   const heading = props.heading;
   const height = data.length === 0 ? props.height*.1 :props.height * ((data.length+1) * 0.1)
   const proportion = data.length === 0 ? 100 : 100 / (data.length+1)
-  const handleAction = (data:string[]) => {
+  const handleAction = (data:(string | boolean | undefined)[]) => {
     navigation.navigate("Action",{"data":data})
   }
   return (

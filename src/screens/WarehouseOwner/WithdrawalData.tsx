@@ -9,7 +9,6 @@ import {
 } from 'react-native';
 import React, {useState} from 'react';
 import Back from '../../assets/Back';
-import {useNavigation, NavigationProp} from '@react-navigation/native';
 import Dropdown from '../../assets/Dropdown';
 import Calender from '../../assets/Calender';
 import {Calendar} from 'react-native-calendars';
@@ -23,11 +22,20 @@ import {
   useBlurOnFulfill,
   useClearByFocusCell,
 } from 'react-native-confirmation-code-field';
+import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
+import {RootStackParamList} from '../../types/navigationTypes';
+import {useSelector} from 'react-redux';
+import {RootState} from '../../redux/store';
+
+type WithdrawalDataProps = NativeStackScreenProps<
+  RootStackParamList,
+  'WithdrawalData'
+>;
 
 const {width, height} = Dimensions.get('window');
 
-export default function Withdrawal() {
-  const navigation = useNavigation<NavigationProp<Record<string, object>>>();
+const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation}) => {
+  const variant = useSelector((state: RootState) => state.user.role);
   const today = new Date();
   const month = today.toLocaleString('default', {month: 'short'});
   const day = today.getDate();
@@ -331,9 +339,11 @@ export default function Withdrawal() {
                 <Text style={styles.rejectText}>Back</Text>
               </TouchableOpacity>
               <TouchableOpacity style={styles.accept}>
-                <Text style={styles.acceptText} onPress={() => {
-                  handleverifyotp()
-                  handleotp()
+                <Text
+                  style={styles.acceptText}
+                  onPress={() => {
+                    handleverifyotp();
+                    handleotp();
                   }}>
                   Verify OTP
                 </Text>
@@ -385,10 +395,9 @@ export default function Withdrawal() {
                 </Text>
               </TouchableOpacity>
             ) : (
-              <TouchableOpacity style={[styles.OTPButton,{backgroundColor:"#989E9A"}]}>
-                <Text
-                  style={[styles.rejectText,{color:"black"}]}
-                  disabled>
+              <TouchableOpacity
+                style={[styles.OTPButton, {backgroundColor: '#989E9A'}]}>
+                <Text style={[styles.rejectText, {color: 'black'}]} disabled>
                   Verify OTP
                 </Text>
               </TouchableOpacity>
@@ -398,7 +407,9 @@ export default function Withdrawal() {
       </Modal>
     </ScrollView>
   );
-}
+};
+
+export default WithdrawalData;
 
 const styles = StyleSheet.create({
   container: {
