@@ -9,27 +9,30 @@ import {
 } from 'react-native';
 import React, {useEffect, useState, useCallback} from 'react';
 import Table from '../../components/Table';
-import HomeHeader from '../../components/HomeHeader';
 import HomeMenu from '../../components/HomeMenu';
 import HomeNotification from '../../components/HomeNotification';
-import {useNavigation, NavigationProp} from '@react-navigation/native';
 import Sort from '../../assets/Sort';
 import Searching from '../../assets/Searching';
 import {ScrollView} from 'react-native-gesture-handler';
-import NavBar from '../../components/NavBar';
 import Next from '../../assets/Next';
 import Prev from '../../assets/Prev';
 import Back from '../../assets/Back';
-import {Booking, Weighbridge} from '../../service/api';
-import {useFocusEffect} from '@react-navigation/native';
-import {useIsFocused} from '@react-navigation/native';
+import {Weighbridge} from '../../service/api';
+import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
+import {RootStackParamList} from '../../types/navigationTypes';
+
+type WeighbridgeDetailsProps = NativeStackScreenProps<
+  RootStackParamList,
+  'Weighbridge details'
+>;
 
 const height = Dimensions.get('window').height;
 
-export default function WeighbridgeDetails({route}) {
+const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
+  route,
+  navigation,
+}) => {
   const {variant = 'inbound'} = route.params;
-//   const variant = 'outbound';
-  const navigation = useNavigation<NavigationProp<Record<string, object>>>();
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
   const [search, setSearch] = useState('');
@@ -62,8 +65,10 @@ export default function WeighbridgeDetails({route}) {
     'Truck\nnumber',
     'Truck driver\nname',
   ];
-  const [Staticdata, setStaticData] = useState([]);
-  const [data, setData] = useState([]);
+  const [Staticdata, setStaticData] = useState<
+    (string | boolean | undefined)[][]
+  >([]);
+  const [data, setData] = useState<(string | boolean | undefined)[][]>([]);
   const handleMenu = () => {
     setMenu(!menu);
   };
@@ -139,28 +144,39 @@ export default function WeighbridgeDetails({route}) {
       </TouchableOpacity>
     );
   };
-  const getData = async() =>{ 
-    let temp = await Weighbridge.get_all_details()
-    if (variant === "inbound"){
-      temp = temp.filter((item) => item.booking_id.isItemInWarehouse) 
+  const getData = async () => {
+    let temp = await Weighbridge.get_all_details();
+    if (variant === 'inbound') {
+      temp = temp.filter(item => item.booking_id.isItemInWarehouse);
+    } else {
+      temp = temp.filter(item => !item.booking_id.isItemInWarehouse);
+      console.log(temp, 100);
     }
-    else {
-        temp = temp.filter((item) => !item.booking_id.isItemInWarehouse) 
-        console.log(temp,100)
-    }
-    const tempy = temp.map((item) => {
-        return [item._id,item.booking_id.name,item.booking_id.productname,item.booking_id.fromDate,item.booking_id.fromTime,item.gross_weight,item.tore_weight,item.booking_id.totalWeight,"MH 47A\n2345","Arjun",""]
-    })
-      const max = tempy.length >= 10 ? 10 : tempy.length
-      const conditon = tempy.lenght >= 10
-      console.log(tempy,100)
-      setFront(conditon)
-      setMax(max)
-      setStaticData(tempy)
-      setData(tempy.slice(min, max))
-      setReload(false)
-      console.log(reload,1)
-  }
+    const tempy = temp.map(item => {
+      return [
+        item._id,
+        item.booking_id.name,
+        item.booking_id.productname,
+        item.booking_id.fromDate,
+        item.booking_id.fromTime,
+        item.gross_weight,
+        item.tore_weight,
+        item.booking_id.totalWeight,
+        item.truck_number,
+        item.driver_name,
+        '',
+      ];
+    });
+    const max = tempy.length >= 10 ? 10 : tempy.length;
+    const conditon = tempy.length >= 10;
+    console.log(tempy, 100);
+    setFront(conditon);
+    setMax(max);
+    setStaticData(tempy);
+    setData(tempy.slice(min, max));
+    setReload(false);
+    console.log(reload, 1);
+  };
   useEffect(() => {
     getData();
     setTimeout(getData, 500);
@@ -171,39 +187,39 @@ export default function WeighbridgeDetails({route}) {
       <ScrollView
         style={styles.container}
         contentContainerStyle={{alignItems: 'center'}}>
-         <View style={styles.header}>
-            <TouchableOpacity onPress={() => navigation.goBack()}>
+        <View style={styles.header}>
+          <TouchableOpacity onPress={() => navigation.goBack()}>
             <Back />
-            </TouchableOpacity>
+          </TouchableOpacity>
           <Text style={styles.heading}>Weighbridge data{'\n'}details</Text>
         </View>
         <View style={styles.navigationButtonContainer}>
           <TouchableOpacity
             style={
-              variant === 'inbound' ? styles.focusButton : styles.idleButton 
+              variant === 'inbound' ? styles.focusButton : styles.idleButton
             }
             disabled={variant === 'inbound' ? true : false}
             onPress={handleNavigation}>
             <Text
               style={
                 variant === 'inbound'
-                  ?  styles.buttonText : styles.buttonTextIdle
-                  
+                  ? styles.buttonText
+                  : styles.buttonTextIdle
               }>
               Delivery inbound
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={
-              variant !== 'inbound' ?  styles.focusButton : styles.idleButton
+              variant !== 'inbound' ? styles.focusButton : styles.idleButton
             }
-            disabled={variant !== 'inbound' ? true : false }
+            disabled={variant !== 'inbound' ? true : false}
             onPress={handleNavigation}>
             <Text
               style={
                 variant !== 'inbound'
                   ? styles.buttonText
-                  :  styles.buttonTextIdle
+                  : styles.buttonTextIdle
               }>
               Delivery outbound
             </Text>
@@ -232,7 +248,8 @@ export default function WeighbridgeDetails({route}) {
           )}
         </View>
         <Text style={styles.desc}>
-        Here's the weighbridge data for commodities{'\n'}entering the warehouse.
+          Here's the weighbridge data for commodities{'\n'}entering the
+          warehouse.
         </Text>
         <Table
           height={height}
@@ -283,10 +300,11 @@ export default function WeighbridgeDetails({route}) {
           />
         </Modal>
       </ScrollView>
-      
     </View>
   );
-}
+};
+
+export default WeighbridgeDetails;
 
 const styles = StyleSheet.create({
   container: {
@@ -392,11 +410,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     flexDirection: 'row',
   },
-  desc:{
-    fontSize:14,
-    color:"black",
-    fontFamily:"NotoSerif-Regular",
-    marginBottom:16
+  desc: {
+    fontSize: 14,
+    color: 'black',
+    fontFamily: 'NotoSerif-Regular',
+    marginBottom: 16,
   },
   search: {
     width: '70%',

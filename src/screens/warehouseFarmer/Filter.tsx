@@ -10,7 +10,10 @@ import HeaderComponent from '../../components/Header';
 import CheckBox from '../../components/CheckBox';
 import CheckButton from '../../components/CheckButton';
 import Slider from '../../components/Slider';
-import {NavigationProp, useNavigation} from '@react-navigation/native';
+import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
+import {RootStackParamList} from '../../types/navigationTypes';
+
+type FilterProps = NativeStackScreenProps<RootStackParamList, 'Filter'>;
 
 type filters = [string, string[]];
 interface warehouselicense {
@@ -65,8 +68,7 @@ type AllKeys =
   | keyof warehousestructure
   | keyof checkbutton;
 
-const Filter = () => {
-  const navigation = useNavigation<NavigationProp<Record<string, object>>>();
+const Filter: React.FC<FilterProps> = ({navigation}) => {
   const [filterTextData, setFilterTextData] = useState<filterTextData>({
     'Warehouse license': {
       'WDRA license': false,

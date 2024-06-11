@@ -11,8 +11,10 @@ import Edit from '../../assets/Edit'
 import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types'
 import { RootStackParamList } from '../../types/navigationTypes'
 
-type SearchScreenProps = NativeStackScreenProps<RootStackParamList, 'SearchResult'>
-
+type SearchScreenProps = NativeStackScreenProps<
+  RootStackParamList,
+  'SearchResult'
+>;
 
 const SearchResult:React.FC<SearchScreenProps> = ({route,navigation}) => {
     const {warehouses} = route?.params
@@ -71,14 +73,8 @@ const SearchResult:React.FC<SearchScreenProps> = ({route,navigation}) => {
             <View style={{ width: 328, height: 172, backgroundColor: 'brown', borderTopLeftRadius: 8, borderTopRightRadius: 8 }}>
                 <Image source={{ uri: item.main_photo[0] }} style={{ width: '100%', height: '100%', borderTopLeftRadius: 8, borderTopRightRadius: 8 }}></Image>
             </View>
-            <TouchableOpacity onPress={() => navigation.navigate('WarehouseDetails', {
-                warehouseLocation: '',
-                WarehouseName: item.warehouse_name,
-                availableCapacity: item.remainingCapacity,
-                totalCapacity: item.total_capacity,
-                price:  15,
-                bagSize: firstCommodity ? parseInt(firstCommodity.weight) : 15,
-                transportCharge:15
+            <TouchableOpacity key={index+1} onPress={() => navigation.navigate('WarehouseDetails', {
+              warehouse:item
             })} style={{ width: 328, height: 160, borderBottomLeftRadius: 8, borderBottomRightRadius: 8, paddingHorizontal: 8, paddingVertical: 12, flexDirection: 'column', justifyContent: 'space-evenly' }}>
                 <View><Text style={[textStyles.headingH6_5, { color: 'black' }]}>{item.warehouse_name}</Text></View>
                 <View style={{ flexDirection: 'row', alignItems: 'center' }}><View style={{ padding: 5 }}><Location /></View><Text style={[textStyles.bodyB3, { width: 58, color: 'black' }]}>{`${item.landmark}, ${item.locality_area}`}</Text></View>
@@ -97,11 +93,11 @@ const SearchResult:React.FC<SearchScreenProps> = ({route,navigation}) => {
     )
 }
 
-export default SearchResult
+export default SearchResult;
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        backgroundColor: '#F7F7F7'
-    },
-})
+  container: {
+    flex: 1,
+    backgroundColor: '#F7F7F7',
+  },
+});

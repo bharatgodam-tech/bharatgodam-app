@@ -7,13 +7,26 @@ import { RadioButton } from 'react-native-paper'
 import { TextInput } from 'react-native'
 import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth'
 import { NavigationProp, useNavigation } from '@react-navigation/native'
-
-const CancelBooking = () => {
-
+import { RootStackParamList } from '../../types/navigationTypes'
+import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types'
+import { Booking } from '../../service/api'
+type CancelScreenProps = NativeStackScreenProps<RootStackParamList, 'CancelBooking'>
+const CancelBooking:React.FC<CancelScreenProps> = ({navigation,route}) => {
+    const {bookingId} = route.params
     const [checked, setChecked] = useState('');
     const [text, setText] = useState('');
-    const navigation = useNavigation<NavigationProp<Record<string, object>>>();
-
+   
+    const handlecancelBooking = async() => {
+        console.log("Reason for rejection : ",text||checked);
+        try {
+        const booking = await Booking.cancel_booking(bookingId,text||checked)
+        console.log(booking, 100);
+        navigation.goBack();
+        } catch (error) {
+            console.log("Error in booking : ",error);
+        }
+       
+    };
     return (
         <View style={{ flex: 1, backgroundColor: '#F7F7F7' }}>
             <HeaderComponent title={'Booking accepted'} />
@@ -30,7 +43,7 @@ const CancelBooking = () => {
                     <View style={{ gap: 8, marginHorizontal: 16 }}>
                         <View style={{ flexDirection: 'row', }}>
                             <View style={{ width: 164, height: 24, }}><Text style={[textStyles.bodyTable, { color: '#1C1C1C', textAlign: 'left' }]}>Booking ID</Text></View>
-                            <View style={{ width: 164, height: 24, }}><Text style={[textStyles.headingH8, { color: '#1C1C1C' }]}>#244465</Text></View>
+                            <View style={{ width: 164, height: 24, }}><Text style={[textStyles.headingH8, { color: '#1C1C1C' }]}>{bookingId}</Text></View>
                         </View>
                         <View style={{ flexDirection: 'row', }}>
                             <View style={{ width: 164, height: 24, }}><Text style={[textStyles.bodyTable, { color: '#1C1C1C', textAlign: 'left' }]}>Commodity</Text></View>
@@ -114,7 +127,7 @@ const CancelBooking = () => {
                             bgcolor="#0C447D"
                             borderColor="#0C447D"
                             txtcolor="#FFFFFF"
-                            onPress={() => navigation.navigate('MyBooking', {})}
+                            onPress={handlecancelBooking}
                         />
                     </View>
                 </View>

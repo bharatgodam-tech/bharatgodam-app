@@ -5,44 +5,49 @@ import Warehouse from '../assets/Warehouse';
 import Home from '../assets/Home';
 import MyBookings from '../assets/MyBookings';
 import DashBoard from '../assets/DashBoard';
-import {NavigationProp} from '@react-navigation/native';
+import {RootState} from '../redux/store';
+import {useNavigation, NavigationProp} from '@react-navigation/native';
+import {useSelector} from 'react-redux';
 
 interface NavBarProps {
-  variant: string;
   current: string;
-  navigation: NavigationProp<Record<string, object>>;
-  height?: number;
 }
 
 export default function NavBar(props: NavBarProps) {
-  const handleNavigation = (route: string) => {
-    props.navigation.navigate(
-      route,
-      route === 'Dashboard' ? {variant: 'owner'} : {},
-    );
+  const variant = useSelector((state: RootState) => state.user.role);
+  const navigation = useNavigation<NavigationProp<Record<string, object>>>();
+  const handleNavigation = (route: any) => {
+    console.log(route);
+    if (route === 'Home' && variant === 'user') {
+      navigation.navigate('Dashboard', {});
+      return;
+    }
+    if (route === 'Warehouse' && variant === 'user') {
+      navigation.navigate('SearchWarehouse', {});
+      return;
+    }
+    navigation.navigate(route, {});
   };
   const returnNavigationFunction = (route: string) => {
+    console.log(route);
     if (props.current !== route) {
       return handleNavigation(route);
     }
   };
   const navElements = [
-    props.variant === 'user' ? [Home, 'Home'] : [DashBoard, 'Dashboard'],
+    variant === 'user' ? [Home, 'Home'] : [DashBoard, 'Dashboard'],
     [Warehouse, 'Warehouse'],
-    props.variant === 'user'
-      ? [MyBookings, 'MyBooking']
-      : [MyBookings, 'Bookings'],
+    variant === 'user' ? [MyBookings, 'MyBooking'] : [MyBookings, 'Bookings'],
     [Profile, 'Profile'],
   ];
   const renderNavBar = (navElement: any) => {
     const Icon = navElement[0];
     const condition = props.current == navElement[1];
-    const condition2 = navElement[1] === "Warehouse" && props.variant === "user"
     return (
       <TouchableOpacity
         style={styles.navbarElement}
         disabled={condition}
-        onPress={() => returnNavigationFunction(condition2 ? "Home" :navElement[1])}>
+        onPress={() => returnNavigationFunction(navElement[1])}>
         <Icon selected={condition} filled={condition} />
         <Text style={condition ? styles.navTextCurrent : styles.navText}>
           {navElement[1]}
@@ -51,11 +56,7 @@ export default function NavBar(props: NavBarProps) {
     );
   };
   return (
-    <View
-      style={[
-        styles.navbarContainer,
-        {height: props.height ? props.height : '10%'},
-      ]}>
+    <View style={styles.navbarContainer}>
       {navElements.map(item => renderNavBar(item))}
     </View>
   );
@@ -64,6 +65,7 @@ export default function NavBar(props: NavBarProps) {
 const styles = StyleSheet.create({
   navbarContainer: {
     width: '100%',
+    height: '10%',
     backgroundColor: 'white',
     borderTopWidth: 1,
     borderTopColor: '#ECECEC',

@@ -1,4 +1,4 @@
-import { Warehouse } from "./entities";
+import {Warehouse} from './entities';
 
 // navigationTypes.ts
 export type RootStackParamList = {
@@ -12,17 +12,9 @@ export type RootStackParamList = {
   FinishCreatingAccountPhone: undefined;
   FinishCreatingAccountEmail: undefined;
   SelectRole: undefined;
-  Home: undefined;
+  SearchWarehouse: undefined;
   SearchResult: {warehouses: Warehouse[]};
-  WarehouseDetails: {
-    WarehouseName: string;
-    warehouseLocation: string;
-    availableCapacity: number;
-    totalCapacity: number;
-    price: number;
-    bagSize: number;
-    transportCharge: number;
-  };
+  WarehouseDetails: {warehouse: Warehouse};
   WarehouseDetailOwner: undefined;
   Filter: undefined;
   VerifyEmail: undefined;
@@ -34,32 +26,36 @@ export type RootStackParamList = {
   KycOwner: undefined;
   Profile: undefined;
   Warehouse: undefined;
-  BookWarehouse: undefined;
+  BookWarehouse: {
+    warehouse : Warehouse
+  };
   WOBookWarehouse: undefined;
   MyBooking: undefined;
-  CancelBooking: undefined;
+  CancelBooking: {
+    bookingId : string;
+  };
   AcceptedBookingDetails: undefined;
   RejectedBookingDetails: undefined;
   'New deposit': undefined;
-  'WeightBridgeData': undefined;
+  WeightBridgeData: undefined;
   PendingTransitions: undefined;
   Grading: undefined;
   Bookings: {
     variant: string;
   };
-  Dashboard: {
-    variant: string;
-  };
+  Dashboard: undefined;
   AddWarehouse: undefined;
   ViewDetails: undefined;
   Action: {
     data: string[];
   };
   Reasons: {};
-  "Grading and expiry details":{};
-  Withdrawal:{};
-  "Weighbridge details": {
-    variant: string
-  },
-  "New weighbridge data":{}
+  'Grading and expiry details': {};
+  WithdrawalData: {};
+  'Weighbridge details': {
+    variant: string;
+  };
+  'New weighbridge data': {};
+  'Owner Dashboard': {};
+  'Weight Verification': {};
 };
