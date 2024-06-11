@@ -9,7 +9,7 @@ import CustomButton from '../../components/CustomButton';
 import CustomInputText from '../../components/CustomInputText';
 import textStyles from '../../components/textStyles';
 import { authApi } from '../../service/api';
-import { updateLoggedIn, setRole } from '../../redux/slices/user';
+import { updateLoggedIn, setRole, setToken } from '../../redux/slices/user';
 import CustomModal from '../../components/LoadingModal';
 
 const Register = ({ route }) => {
@@ -42,6 +42,7 @@ const Register = ({ route }) => {
                     // Update the login status and role in Redux
                     dispatch(updateLoggedIn(true));
                     dispatch(setRole(checked));
+                    // dispatch(setToken(token))
 
                     // If account creation is successful, navigate to the next screen
                     // if (checked === 'Farmer/FPO/Trader') {

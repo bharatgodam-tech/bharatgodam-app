@@ -43,6 +43,7 @@ const Otp = ({ route }) => {
         dispatch(setToken(token))
       }
     } catch (error) {
+      
       console.error('Verification failed:', error);
     } finally { setisVisible(false) }
   };

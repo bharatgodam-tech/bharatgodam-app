@@ -1,5 +1,5 @@
 import { createSlice } from '@reduxjs/toolkit';
-type AuthState = {
+export type AuthState = {
    loggedIn: boolean;
    user: {};
    token: string | null;

@@ -70,14 +70,16 @@ const Home = () => {
     const handleSearchWarehouses = async () => {
         try {
           const warehouses = await warehouseApi.searchWarehouses({});
-          if (warehouses) {
+          if (warehouses && warehouses.length>0) {
             console.log('Warehouses:', warehouses[0]);
-            navigation.navigate('SearchResult', {warehouses : warehouses})
+            navigation.navigate('SearchResult', {warehouses})
           } else {
             console.log('No warehouses found');
             navigation.navigate('SearchResult', {warehouses : []})
           }
         } catch (error) {
+            console.log("Here");
+            
           console.error('Error searching warehouses:', error);
           // Handle error
         }

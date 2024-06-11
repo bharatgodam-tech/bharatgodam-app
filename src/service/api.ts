@@ -1,7 +1,8 @@
 import { BASE_URL } from '@env';
 import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios';
-import { Warehouse } from '../types/entities';
+import { ICreateBooking, IUpdateUserRequest, User, Warehouse } from '../types/entities';
 import { getToken } from '../utils/auth';
+
 
 // an Axios instance
 const api: AxiosInstance = axios.create({
@@ -259,19 +260,45 @@ const authApi = {
     });
   },
 
-  updateUser: (
-    id: string,
-    data: any,
-    token: string,
-  ): Promise<AxiosResponse<ApiResponse>> => {
-    const url = `/api/auth/${id}`;
+  // updateUser: (
+  //   id: string,
+  //   data: any,
+  //   token: string,
+  // ): Promise<AxiosResponse<ApiResponse>> => {
+  //   const url = `/api/auth/${id}`;
+  //   const config: AxiosRequestConfig = {
+  //     headers: {Authorization: `Bearer ${token}`},
+  //   };
+  //   return api.put<ApiResponse>(url, data, config);
+  // },
+  updateUser:async  (userData : IUpdateUserRequest,token:string): Promise<User> => {
+    const url = `/api/auth/update`;
     const config: AxiosRequestConfig = {
       headers: {Authorization: `Bearer ${token}`},
     };
-    return api.put<ApiResponse>(url, data, config);
+    try{
+      const response = await api.put<ApiRes<User>>(url, userData,config);
+      return response.data.data;
+    }catch(err){
+      console.log("Error in useUser : ",err);
+      throw new Error('Error fetching user info');
+    }
+  },
+
+  getUser: async (token : string): Promise<User> => {
+    try {
+      const url = `/api/auth/fetchUserInfo`;
+      const config: AxiosRequestConfig = {
+        headers: {Authorization: `Bearer ${token}`},
+      };
+      const response = await api.get<ApiRes<User>>(url,config);
+      return response.data.data;
+    } catch (error) {
+      throw error;
+    }
   },
 };
-const token = getToken();
+
 // Warehouse API
 const warehouseApi = {
   getAllWarehouses: async (): Promise<string[]> => {
@@ -545,6 +572,29 @@ const Booking = {
       console.log(error, 1);
       throw error;
     }
+  },
+
+  get_all_bookings_farmer: async (): Promise<string[]> => {
+    try {
+      const url = `/api/booking/farmer/allData`;
+      const response = await api.get<ApiResponse>(url);
+      return response.data.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  create_booking:async (
+    token:string,
+    id : string,
+    data : ICreateBooking
+  ): Promise<AxiosResponse<ApiResponse>> => {
+    const config: AxiosRequestConfig = {
+      headers: {Authorization: `Bearer ${token}`},
+    };
+    const url = `/api/booking/booking/farmer/${id}`;
+    const res =  await api.post<ApiResponse>(url,data,config);
+    return res.data.data;
   },
 };
 

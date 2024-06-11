@@ -16,9 +16,17 @@ export interface Commodity {
     price_perday: string;
     _id: string;
 }
-
+interface Address {
+    street: string;
+    landmark: string;
+    pincode: string;
+    city: string;
+    state: string;
+    buildingName: string;
+  }
 // Define type for User
 export interface User extends MongoDocument{
+    Address: Address;
     firstName: string;
     lastName: string;
     email: string;
@@ -34,6 +42,8 @@ export interface User extends MongoDocument{
     isArchived: boolean;
     isVerified: boolean;
     isRejected: boolean;
+    profilePicture: string;
+    phone: string;
 }
 
 // Define type for Manager
@@ -78,4 +88,23 @@ export interface Warehouse extends MongoDocument{
     isArchived: boolean;
     Commodity: Commodity[];
     manager : Manager | string;
+}
+
+
+export interface IUpdateUserRequest {
+    firstName: string;
+    lastName: string;
+    Address: Address;
+    phone: string;
+    email: string;
+}
+
+export interface ICreateBooking{
+    fromDate:string,
+    toDate:string,
+    commodity:string,
+    weight:number,
+    unit:string,
+    noOfBags:string,
+    bagSize:string,
 }

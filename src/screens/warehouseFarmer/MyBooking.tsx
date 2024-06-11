@@ -13,6 +13,8 @@ import Logistic from '../../assets/Logistic';
 import Weight from '../../assets/Weight';
 import TimeTruck from '../../assets/TimeTruck';
 import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth';
+import { useSelector } from 'react-redux';
+import { authApi } from '../../service/api';
 
 const { width, height } = Dimensions.get('window');
 
@@ -35,7 +37,13 @@ const MyBooking = () => {
     const [notification, setNotification] = useState<boolean>(false);
     const [selectedButton, setSelectedButton] = useState(true);
     const [selectedStatusButton, setSelectedStatusButton] = useState('Accepted');
-
+    const token = useSelector((state)=>state.user.token);
+    // const [data, setData] = useState<Warehouse[]>(warehouseData);
+    const user =  authApi.getUser(token);
+    console.log("Token : ",token);
+    console.log("User : ",user);
+    
+    
     const handlePress = (button: boolean | ((prevState: boolean) => boolean)) => {
         setSelectedButton(button);
     };
