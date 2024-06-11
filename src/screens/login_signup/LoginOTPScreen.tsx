@@ -12,8 +12,8 @@ import HeaderComponent from '../../components/Header';
 import CustomButton from '../../components/CustomButton';
 import textStyles from '../../components/textStyles';
 import {authApi} from '../../service/api';
-import {storeRole, storeToken} from '../../utils/auth';
-import {updateLoggedIn, setRole, setToken} from '../../redux/slices/user';
+import {storeName, storeRole, storeToken} from '../../utils/auth';
+import {updateLoggedIn, setRole, setToken,setName} from '../../redux/slices/user';
 import CustomModal from '../../components/LoadingModal';
 
 const CELL_COUNT = 4;
@@ -37,11 +37,15 @@ const Otp = ({route}) => {
       if (response.data) {
         const role =
           response.data.data.role === 'Warehouse owner' ? 'owner' : 'user';
+        const token = response.data.token;
+        const name = response.data.data.firstName;
         await storeRole(role);
-        await storeToken(response.data.token);
+        await storeToken(token);
+        await storeName(name);
         dispatch(updateLoggedIn(true));
         dispatch(setRole(role));
-        dispatch(setToken(response.data.token));
+        dispatch(setToken(token));
+        dispatch(setName(name));
       }
     } catch (error) {
       console.error('Verification failed:', error);

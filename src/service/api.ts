@@ -1,6 +1,6 @@
 import {BASE_URL} from '@env';
 import axios, {AxiosInstance, AxiosRequestConfig, AxiosResponse} from 'axios';
-import {Bookings, Warehouse, WeighbridgeDetails} from '../types/entities';
+import {Bookings, Warehouse, WeighbridgeDetails, WithdrawalDetails, addShipping, addShippingParams} from '../types/entities';
 import {useSelector} from 'react-redux';
 import {RootState} from '../redux/store';
 import {getToken} from '../utils/auth';
@@ -645,6 +645,43 @@ const Weighbridge = {
     }
   },
 };
+
+const Withdrawalapi = {
+  get_all_withdrawal: async(): Promise<WithdrawalDetails[]> => {
+    const token = await getToken();
+    const config: AxiosRequestConfig = {
+      headers: {Authorization: `Bearer ${token}`},
+    };
+    try {
+      const url = `api/shipping/getWithdrawl`;
+      const response = await api.get<ApiResponse>(url, config);
+      return response.data.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+  add_shipping: async(payload:addShipping,params:addShippingParams) => {
+    const token = await getToken();
+    const config: AxiosRequestConfig = {
+      headers: {Authorization: `Bearer ${token}`},
+    };
+    console.log(payload)
+    try {
+      const url = `api/shipping/${params.warehouse_id}/${params.booking_id}`;
+      console.log(url);
+      const response = await api.post<ApiResponse>(
+        url,
+        payload,
+        config,
+      );
+      console.log(response.data.message);
+    } catch (error) {
+      console.log(error, 1);
+      throw error;
+    }
+  }
+}
+
 export {
   authApi,
   warehouseApi,
@@ -652,4 +689,5 @@ export {
   Booking,
   GradeAndDeposit,
   Weighbridge,
+  Withdrawalapi
 };

@@ -1,4 +1,4 @@
-import {Warehouse} from './entities';
+import {Warehouse, WithdrawalDetails, addShipping, addShippingParams} from './entities';
 
 // navigationTypes.ts
 export type RootStackParamList = {
@@ -55,7 +55,12 @@ export type RootStackParamList = {
   };
   Reasons: {};
   'Grading and expiry details': {};
-  WithdrawalData: {};
+  Withdrawal: {};
+  WithdrawalData: {
+    data?: string[];
+    payload?: addShipping;
+    params: addShippingParams;
+  };
   'Weighbridge details': {
     variant: string;
   };

@@ -110,3 +110,31 @@ export interface WeighbridgeDetails {
   truck_number?: string;
   driver_name?: string;
 }
+
+export interface WithdrawalDetails {
+  commodity: {itemName: string; quantity: string}[];
+  warehouse: {_id: string; warehouse_name: string};
+  noOfBags: string;
+  totalBags: string;
+  truckNumber: string;
+  driverName: string;
+  bookingId: {
+    _id: string;
+    fromDate: string;
+    toDate: string;
+    noOfBags: string;
+    bagSize: string;
+  };
+}
+
+export interface addShipping {
+  driverName: string;
+  truckNumber: string;
+  commodity: {itemName: string; quantity: string}[];
+  totalBags: string;
+}
+
+export interface addShippingParams {
+  warehouse_id: string;
+  booking_id: string;
+}
