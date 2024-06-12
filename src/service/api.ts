@@ -1,9 +1,10 @@
 import {BASE_URL} from '@env';
 import axios, {AxiosInstance, AxiosRequestConfig, AxiosResponse} from 'axios';
-import {Bookings, Warehouse, WeighbridgeDetails, WithdrawalDetails, addShipping, addShippingParams} from '../types/entities';
+import { ICreateBooking, IUpdateUserRequest, User,Bookings, Warehouse, WeighbridgeDetails, FarmerBooking, WithdrawalDetails, addShipping, addShippingParams} from '../types/entities';
 import {useSelector} from 'react-redux';
 import {RootState} from '../redux/store';
 import {getToken} from '../utils/auth';
+
 
 // an Axios instance
 const token = getToken();
@@ -264,16 +265,39 @@ const authApi = {
     });
   },
 
-  updateUser: (
-    id: string,
-    data: any,
-    token: string,
-  ): Promise<AxiosResponse<ApiResponse>> => {
-    const url = `/api/auth/${id}`;
+  // updateUser: (
+  //   id: string,
+  //   data: any,
+  //   token: string,
+  // ): Promise<AxiosResponse<ApiResponse>> => {
+  //   const url = `/api/auth/${id}`;
+  //   const config: AxiosRequestConfig = {
+  //     headers: {Authorization: `Bearer ${token}`},
+  //   };
+  //   return api.put<ApiResponse>(url, data, config);
+  // },
+  updateUser:async  (userData : IUpdateUserRequest,token:string): Promise<User> => {
+    const url = `/api/auth/update`;
     const config: AxiosRequestConfig = {
       headers: {Authorization: `Bearer ${token}`},
     };
-    return api.put<ApiResponse>(url, data, config);
+    try{
+      const response = await api.put<ApiRes<User>>(url, userData,config);
+      return response.data.data;
+    }catch(err){
+      console.log("Error in useUser : ",err);
+      throw new Error('Error fetching user info');
+    }
+  },
+
+  getUser: async (user_id: string): Promise<User> => {
+    try {
+      const url = `api/auth/fetch/${user_id}`;
+      const response = await api.get<ApiRes<User>>(url);
+      return response.data.data;
+    } catch (error) {
+      throw error;
+    }
   },
 };
 
@@ -526,14 +550,16 @@ const GradeAndDeposit = {
   },
 };
 const Booking = {
-  get_all_bookings: async (): Promise<Bookings[]> => {
+  get_all_bookings: async (): Promise<FarmerBooking[]> => {
     const token = await getToken();
+    console.log("Auth token :",token);
+    
     try {
       const url = `/api/booking/`;
       const config: AxiosRequestConfig = {
         headers: {Authorization: `Bearer ${token}`},
       };
-      const response = await api.get<ApiResponse>(url, config);
+      const response = await api.get<ApiRes<FarmerBooking[]>>(url, config);
       return response.data.data;
     } catch (error) {
       throw error;
@@ -587,6 +613,57 @@ const Booking = {
       console.log(error, 1);
       throw error;
     }
+  },
+ 
+  cancel_booking:async (
+    id : string,
+    reason : string
+  ): Promise<AxiosResponse<ApiResponse>> => {
+    
+    
+    const token = await getToken()
+    const config: AxiosRequestConfig = {
+      headers: {Authorization: `Bearer ${token}`},
+    };
+    const url = `/api/booking/cancel/${id}`;
+    try{
+      const res =  await api.post<ApiResponse>(url,{
+        "reason" : reason
+      },config);
+      return res.data.data;
+    }catch(err){
+      throw err;
+    }
+    
+  },
+  // get_all_bookings_farmer: async (): Promise<FarmerBooking[]> => {
+  //   try {
+  //     const url = `/api/booking`;
+  //     const response = await api.get<ApiRes<FarmerBooking[]>>(url);
+  //     return response.data.data;
+  //   } catch (error) {
+  //     throw error;
+  //   }
+  // },
+
+  create_booking:async (
+    id : string,
+    data : ICreateBooking
+  ): Promise<AxiosResponse<ApiResponse>> => {
+    console.log("Data in create Booking : ",data);
+    
+    const token = await getToken()
+    const config: AxiosRequestConfig = {
+      headers: {Authorization: `Bearer ${token}`},
+    };
+    const url = `/api/booking/farmer/${id}`;
+    try{
+      const res =  await api.post<ApiResponse>(url,data,config);
+      return res.data.data;
+    }catch(err){
+      throw err;
+    }
+    
   },
 };
 
@@ -675,6 +752,38 @@ const Withdrawalapi = {
         config,
       );
       console.log(response.data.message);
+    } catch (error) {
+      console.log(error, 1);
+      throw error;
+    }
+  },
+  sendOTP:async(phone:string) => {
+    try {
+      const url = `https://backend.bharatgodam.com/api/shipping/send-otp`;
+      console.log(url);
+      const response = await api.post<ApiResponse>(
+        url,
+        {phone:phone}
+      );
+    } catch (error) {
+      console.log(error, 1);
+      throw error;
+    }
+  },
+  verifyOTP:async(otp:string,phone:string) => {
+    try {
+      const url = `https://backend.bharatgodam.com/api/shipping/verify-otp`;
+      console.log(url);
+      const response = await api.post<ApiResponse>(
+        url,
+        {phone:phone,
+          otp:otp
+        }
+      );
+      if(response.status === 200){
+        return true
+      }
+      return false
     } catch (error) {
       console.log(error, 1);
       throw error;

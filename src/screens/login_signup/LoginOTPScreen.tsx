@@ -48,6 +48,7 @@ const Otp = ({route}) => {
         dispatch(setName(name));
       }
     } catch (error) {
+      
       console.error('Verification failed:', error);
     } finally {
       setisVisible(false);

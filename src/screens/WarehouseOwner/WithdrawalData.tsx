@@ -26,9 +26,9 @@ import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native
 import {RootStackParamList} from '../../types/navigationTypes';
 import {useSelector} from 'react-redux';
 import {RootState} from '../../redux/store';
-import { Withdrawalapi } from '../../service/api';
+import { Withdrawalapi, authApi } from '../../service/api';
 import Deposite from '../../assets/Deposite';
-import { WithdrawalDetails } from '../../types/entities';
+import { WithdrawalDetails, addShipping, addShippingParams } from '../../types/entities';
 
 type WithdrawalDataProps = NativeStackScreenProps<
   RootStackParamList,
@@ -39,20 +39,22 @@ const {width, height} = Dimensions.get('window');
 
 const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
   const variant = useSelector((state: RootState) => state.user.role);
-  const {data = [],payload,params} = route.params;
   const today = new Date();
   const month = today.toLocaleString('default', {month: 'short'});
   const day = today.getDate();
   const year = today.getFullYear();
   const date = `${day} ${month} ${year}`;
-  const [withdrawalData,setWithdrawalData] = useState(data)
+  const [data,setData] = useState(route.params.data ? route.params.data : [])
+  const [payload,setPayload] = useState<addShipping>(route.params.payload ? route.params.payload : {} as addShipping)
+  const [params,setParams] = useState<addShippingParams>(route.params.params ? route.params.params : {} as addShippingParams)
   const [toggleDeposite, setToggleDeposite] = useState(false);
   const [toggleWithdrawal, setToggleWithdrawal] = useState(false);
   const [toggleCalendar, setToggleCalendar] = useState(false);
   const [toggleOTP, setToggleOTP] = useState(false);
+  const [phone,setPhone] = useState("")
   const [searchID, setSearchID] = useState('');
   const [depositId,setDepositId] = useState<string[]>([])
-  const [StaticData,setStaticData] = useState([])
+  const [StaticData,setStaticData] = useState<WithdrawalDetails[]>([])
   const [withdrawal, setWithdrawal] = useState('');
   const [tentative, setTentative] = useState('');
   const [withdrawalValue, setWithdrawalValue] = useState('');
@@ -91,7 +93,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
     return (
       <View style={styles.requestTextContainer}>
         <Text style={styles.desc}>{item}</Text>
-        <Text style={styles.value}>{withdrawalData[index]}</Text>
+        <Text style={styles.value}>{data[index]}</Text>
       </View>
     );
   };
@@ -102,11 +104,17 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
   const handleToggleWithdrawal = () => {
     setToggleWithdrawal(!toggleWithdrawal);
   };
-  const handleSearch = (option: string) => {
+  const handleSearch = async(option: string) => {
     setToggleDeposite(!toggleDeposite);
     setSearchID(option);
     const temp:WithdrawalDetails = StaticData[depositId.indexOf(option)]
-    setWithdrawalData([temp.warehouse.warehouse_name,
+    const user_id = temp.User
+    const userDetails = await authApi.getUser(user_id)
+    console.log(userDetails.phone)
+    setData([
+      userDetails.firstName,
+      userDetails.email,
+      temp.warehouse.warehouse_name,
       temp.commodity[0].itemName,
       convertDate(temp.bookingId.fromDate),
       convertDate(temp.bookingId.toDate),
@@ -115,6 +123,17 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
       temp.bookingId.noOfBags,
       temp.bookingId.bagSize,
     ])
+    setPayload({
+      driverName:temp.driverName,
+      truckNumber:temp.truckNumber,
+      commodity:temp.commodity.map((item) =>({itemName: item.itemName,quantity: item.quantity})),
+      totalBags:temp.totalBags
+    })
+    setParams({
+      warehouse_id : temp.warehouse._id,
+      booking_id : temp.bookingId._id
+    })
+    setPhone(userDetails.phone)
   };
   const handleWithdrawal = (option: string) => {
     setToggleWithdrawal(!toggleWithdrawal);
@@ -131,11 +150,19 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
     await Withdrawalapi.add_shipping(payload,params)
     navigation.goBack()
   }
-  const handleotp = () => {
+  const handleotp = async() => {
     setOtp(!otp);
+    await Withdrawalapi.sendOTP(phone)
   };
-  const handleverifyotp = () => {
+  const handleverifyotp = async() => {
+    console.log(code,1110)
+    const response = await Withdrawalapi.verifyOTP(code,phone)
+    setCode("")
+    if (response){
+      await Withdrawalapi.add_shipping(payload,params)
+    }
     setVerifyOtp(!verifyOtp);
+    navigation.goBack()
   };
   const withdrawalOptions = ['Partial withdrawal', 'Full withdrawal'];
   const renderDropdownOptions = (option: string, deposite?: boolean) => {
@@ -161,6 +188,8 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
     };
     getData()
   },[])
+
+  
   return (
     <ScrollView
       style={styles.container}
@@ -376,8 +405,8 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
                 <Text
                   style={styles.acceptText}
                   onPress={() => {
-                    handleverifyotp();
-                    handleotp();
+                    setVerifyOtp(!verifyOtp)
+                    setOtp(!otp);
                   }}>
                   Verify OTP
                 </Text>
@@ -424,7 +453,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
               <TouchableOpacity style={styles.OTPButton}>
                 <Text
                   style={styles.acceptText}
-                  onPress={() => navigation.goBack()}>
+                  onPress={handleverifyotp}>
                   Verify OTP
                 </Text>
               </TouchableOpacity>
@@ -556,7 +585,7 @@ const styles = StyleSheet.create({
   value: {
     fontFamily: 'Poppins-SemiBold',
     color: 'black',
-    fontSize: 12,
+    fontSize: 11,
     flex: 1,
   },
   dropDownOptionsContainerWithdrawal: {

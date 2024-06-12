@@ -15,9 +15,17 @@ export interface Commodity {
   price_perday: string;
   _id: string;
 }
-
+interface Address {
+    street: string;
+    landmark: string;
+    pincode: string;
+    city: string;
+    state: string;
+    buildingName: string;
+  }
 // Define type for User
 export interface User extends MongoDocument {
+    Address: Address;
   firstName: string;
   lastName: string;
   email: string;
@@ -33,6 +41,8 @@ export interface User extends MongoDocument {
   isArchived: boolean;
   isVerified: boolean;
   isRejected: boolean;
+    profilePicture: string;
+    phone: string;
 }
 
 // Define type for Manager
@@ -81,9 +91,8 @@ export interface Warehouse extends MongoDocument {
 
 // Define type for Bookings
 export interface Bookings {
-  warehouse: {
-    warehouse_name: string;
-  };
+  status: string;
+  warehouse: Partial<Warehouse>;
   isAccepted: boolean;
   isRejected: boolean;
   productname: string;
@@ -111,7 +120,66 @@ export interface WeighbridgeDetails {
   driver_name?: string;
 }
 
+
+export interface IUpdateUserRequest {
+    firstName: string;
+    lastName: string;
+    Address: Address;
+    phone: string;
+    email: string;
+}
+
+export interface ICreateBooking{
+    fromDate:string,
+    toDate:string,
+    commodity:string,
+    weight:string,
+    unit:string,
+    noOfBags:string,
+    bagSize:string,
+}
+
+interface ShippingDetails {
+    _id: string;
+}
+
+export interface FarmerBooking extends MongoDocument {
+    user: string;
+    warehouse: Partial<Warehouse>;
+    Mobile_no: string;
+    name: string;
+    productname: string;
+    requestcapacity: string;
+    reason_of_rejected: string;
+    total: number;
+    totalWeight: number;
+    distance: number;
+    distancePrice: number;
+    distanceTotal: number;
+    status: string;
+    isAccepted: boolean;
+    acceptedBy: string;
+    isRejected: boolean;
+    rejectedBy: string;
+    shippingDetails: ShippingDetails[];
+    fromDate: number;
+    fromTime: number;
+    fromTimestamp: number;
+    isItemInWarehouse: boolean;
+    isItemOutForTransport: boolean;
+    items: any[];
+    toDate: number;
+    toTime: number;
+    toTimestamp: number;
+    isBookingWithdrawn: boolean;
+    Commodity: any[];
+}
+
+
+
+
 export interface WithdrawalDetails {
+  User:string;
   commodity: {itemName: string; quantity: string}[];
   warehouse: {_id: string; warehouse_name: string};
   noOfBags: string;

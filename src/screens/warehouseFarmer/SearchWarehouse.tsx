@@ -27,6 +27,7 @@ import NavBar from '../../components/NavBar';
 import {warehouseApi} from '../../service/api';
 import getAddressFromLocation from '../../utils/Location';
 import {get} from '../../utils/auth';
+import { Warehouse } from '../../types/entities';
 
 interface DateObject {
   dateString: string;
@@ -39,7 +40,7 @@ interface DateObject {
 const {width, height} = Dimensions.get('window');
 const SearchWarehouse = () => {
   const [addr, setAddr] = useState();
-  const [warehouse, setWarehouse] = useState();
+  const [warehouse, setWarehouse] = useState<Warehouse[]|null>(null);
   const [isClickedCommodity, setIsClickedCommodity] = useState<
     boolean | undefined
   >(false);
@@ -135,7 +136,7 @@ const SearchWarehouse = () => {
   };
   useEffect(() => {
     const callback = async data => {
-      const temp = await warehouseApi.searchWarehouses({city: data.city});
+      const temp = await warehouseApi.searchWarehouses({});
       console.log(temp, 1000);
       setAddr(data);
       setWarehouse(temp);

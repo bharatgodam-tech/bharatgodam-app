@@ -8,7 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import HomeHeader from '../../components/HomeHeader';
 import HomeMenu from '../../components/HomeMenu';
 import HomeNotification from '../../components/HomeNotification';
@@ -22,145 +22,102 @@ import Logistic from '../../assets/Logistic';
 import Weight from '../../assets/Weight';
 import TimeTruck from '../../assets/TimeTruck';
 import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth';
+import { useSelector } from 'react-redux';
+import { Booking, authApi } from '../../service/api';
+import { Bookings, FarmerBooking} from '../../types/entities';
 
 const {width, height} = Dimensions.get('window');
 
-const MyBooking = () => {
-  const data = [
-    {
-      warehouseName: 'Janko warehouseA',
-      warehouseLocation: 'Araria, Bihar',
-      availableCapacity: '788.00 MT',
-      totalCapacity: '988.00 MT',
-      price: '₹0.3',
-      bagSize: '/25 kg bag/day',
-      img: 'https://s3-alpha-sig.figma.com/img/eda3/a744/06b063ca426f3e1483290b1c01ebba1d?Expires=1716768000&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=oc9omMvCP1CyruQrOc4kl93OnnmNaVMKFReCw6a9OzC256GJEFi3b9d3lOwRtJRKFgzzVUTl8rJeXIuuLS-fBd0R7qqf7zBSUDg8tRp-LX6hs3EJE7LXBXmp4engZXxkaG32ovOXp6nIbr5CjiubKGUT~~nA1If6elwxT14Zob-AnKVVR--A7WuY06~0IRfTQkClYc1oPcwoZvocR9YXvBnEQ-1T~vg2JQ3s1vh4zGWH3wAs6SAodVUZXKPuaH-DXw5igS3jyO1yS9a8ibrjuGEjBHsJpn-WeiFmZTt-O3hMflvobGF4qAzg7XKAZcK9X4R1S-f6UgEYjlOiG8eU-g__',
-      transportCharge: '+₹5/km transport charge',
-      status: 'Accepted',
-    },
-    {
-      warehouseName: 'Janko warehouseA',
-      warehouseLocation: 'Araria, Bihar',
-      availableCapacity: '788.00 MT',
-      totalCapacity: '988.00 MT',
-      price: '₹0.3',
-      bagSize: '/25 kg bag/day',
-      img: 'https://s3-alpha-sig.figma.com/img/eda3/a744/06b063ca426f3e1483290b1c01ebba1d?Expires=1716768000&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=oc9omMvCP1CyruQrOc4kl93OnnmNaVMKFReCw6a9OzC256GJEFi3b9d3lOwRtJRKFgzzVUTl8rJeXIuuLS-fBd0R7qqf7zBSUDg8tRp-LX6hs3EJE7LXBXmp4engZXxkaG32ovOXp6nIbr5CjiubKGUT~~nA1If6elwxT14Zob-AnKVVR--A7WuY06~0IRfTQkClYc1oPcwoZvocR9YXvBnEQ-1T~vg2JQ3s1vh4zGWH3wAs6SAodVUZXKPuaH-DXw5igS3jyO1yS9a8ibrjuGEjBHsJpn-WeiFmZTt-O3hMflvobGF4qAzg7XKAZcK9X4R1S-f6UgEYjlOiG8eU-g__',
-      transportCharge: '+₹5/km transport charge',
-      status: 'Accepted',
-    },
-    {
-      warehouseName: 'Janko warehouseA',
-      warehouseLocation: 'Araria, Bihar',
-      availableCapacity: '788.00 MT',
-      totalCapacity: '988.00 MT',
-      price: '₹0.3',
-      bagSize: '/25 kg bag/day',
-      img: 'https://s3-alpha-sig.figma.com/img/eda3/a744/06b063ca426f3e1483290b1c01ebba1d?Expires=1716768000&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=oc9omMvCP1CyruQrOc4kl93OnnmNaVMKFReCw6a9OzC256GJEFi3b9d3lOwRtJRKFgzzVUTl8rJeXIuuLS-fBd0R7qqf7zBSUDg8tRp-LX6hs3EJE7LXBXmp4engZXxkaG32ovOXp6nIbr5CjiubKGUT~~nA1If6elwxT14Zob-AnKVVR--A7WuY06~0IRfTQkClYc1oPcwoZvocR9YXvBnEQ-1T~vg2JQ3s1vh4zGWH3wAs6SAodVUZXKPuaH-DXw5igS3jyO1yS9a8ibrjuGEjBHsJpn-WeiFmZTt-O3hMflvobGF4qAzg7XKAZcK9X4R1S-f6UgEYjlOiG8eU-g__',
-      transportCharge: '+₹5/km transport charge',
-      status: 'Accepted',
-    },
-    {
-      warehouseName: 'Janko warehouseP',
-      warehouseLocation: 'Araria, Bihar',
-      availableCapacity: '788.00 MT',
-      totalCapacity: '988.00 MT',
-      price: '₹0.3',
-      bagSize: '/25 kg bag/day',
-      img: 'https://s3-alpha-sig.figma.com/img/eda3/a744/06b063ca426f3e1483290b1c01ebba1d?Expires=1716768000&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=oc9omMvCP1CyruQrOc4kl93OnnmNaVMKFReCw6a9OzC256GJEFi3b9d3lOwRtJRKFgzzVUTl8rJeXIuuLS-fBd0R7qqf7zBSUDg8tRp-LX6hs3EJE7LXBXmp4engZXxkaG32ovOXp6nIbr5CjiubKGUT~~nA1If6elwxT14Zob-AnKVVR--A7WuY06~0IRfTQkClYc1oPcwoZvocR9YXvBnEQ-1T~vg2JQ3s1vh4zGWH3wAs6SAodVUZXKPuaH-DXw5igS3jyO1yS9a8ibrjuGEjBHsJpn-WeiFmZTt-O3hMflvobGF4qAzg7XKAZcK9X4R1S-f6UgEYjlOiG8eU-g__',
-      transportCharge: '+₹5/km transport charge',
-      status: 'Pending',
-    },
-    {
-      warehouseName: 'Janko warehouseP',
-      warehouseLocation: 'Araria, Bihar',
-      availableCapacity: '788.00 MT',
-      totalCapacity: '988.00 MT',
-      price: '₹0.3',
-      bagSize: '/25 kg bag/day',
-      img: 'https://s3-alpha-sig.figma.com/img/eda3/a744/06b063ca426f3e1483290b1c01ebba1d?Expires=1716768000&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=oc9omMvCP1CyruQrOc4kl93OnnmNaVMKFReCw6a9OzC256GJEFi3b9d3lOwRtJRKFgzzVUTl8rJeXIuuLS-fBd0R7qqf7zBSUDg8tRp-LX6hs3EJE7LXBXmp4engZXxkaG32ovOXp6nIbr5CjiubKGUT~~nA1If6elwxT14Zob-AnKVVR--A7WuY06~0IRfTQkClYc1oPcwoZvocR9YXvBnEQ-1T~vg2JQ3s1vh4zGWH3wAs6SAodVUZXKPuaH-DXw5igS3jyO1yS9a8ibrjuGEjBHsJpn-WeiFmZTt-O3hMflvobGF4qAzg7XKAZcK9X4R1S-f6UgEYjlOiG8eU-g__',
-      transportCharge: '+₹5/km transport charge',
-      status: 'Pending',
-    },
-    {
-      warehouseName: 'Janko warehouseP',
-      warehouseLocation: 'Araria, Bihar',
-      availableCapacity: '788.00 MT',
-      totalCapacity: '988.00 MT',
-      price: '₹0.3',
-      bagSize: '/25 kg bag/day',
-      img: 'https://s3-alpha-sig.figma.com/img/eda3/a744/06b063ca426f3e1483290b1c01ebba1d?Expires=1716768000&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=oc9omMvCP1CyruQrOc4kl93OnnmNaVMKFReCw6a9OzC256GJEFi3b9d3lOwRtJRKFgzzVUTl8rJeXIuuLS-fBd0R7qqf7zBSUDg8tRp-LX6hs3EJE7LXBXmp4engZXxkaG32ovOXp6nIbr5CjiubKGUT~~nA1If6elwxT14Zob-AnKVVR--A7WuY06~0IRfTQkClYc1oPcwoZvocR9YXvBnEQ-1T~vg2JQ3s1vh4zGWH3wAs6SAodVUZXKPuaH-DXw5igS3jyO1yS9a8ibrjuGEjBHsJpn-WeiFmZTt-O3hMflvobGF4qAzg7XKAZcK9X4R1S-f6UgEYjlOiG8eU-g__',
-      transportCharge: '+₹5/km transport charge',
-      status: 'Pending',
-    },
-    {
-      warehouseName: 'Janko warehouseR',
-      warehouseLocation: 'Araria, Bihar',
-      availableCapacity: '788.00 MT',
-      totalCapacity: '988.00 MT',
-      price: '₹0.3',
-      bagSize: '/25 kg bag/day',
-      img: 'https://s3-alpha-sig.figma.com/img/eda3/a744/06b063ca426f3e1483290b1c01ebba1d?Expires=1716768000&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=oc9omMvCP1CyruQrOc4kl93OnnmNaVMKFReCw6a9OzC256GJEFi3b9d3lOwRtJRKFgzzVUTl8rJeXIuuLS-fBd0R7qqf7zBSUDg8tRp-LX6hs3EJE7LXBXmp4engZXxkaG32ovOXp6nIbr5CjiubKGUT~~nA1If6elwxT14Zob-AnKVVR--A7WuY06~0IRfTQkClYc1oPcwoZvocR9YXvBnEQ-1T~vg2JQ3s1vh4zGWH3wAs6SAodVUZXKPuaH-DXw5igS3jyO1yS9a8ibrjuGEjBHsJpn-WeiFmZTt-O3hMflvobGF4qAzg7XKAZcK9X4R1S-f6UgEYjlOiG8eU-g__',
-      transportCharge: '+₹5/km transport charge',
-      status: 'Rejected',
-    },
-    {
-      warehouseName: 'Janko warehouseR',
-      warehouseLocation: 'Araria, Bihar',
-      availableCapacity: '788.00 MT',
-      totalCapacity: '988.00 MT',
-      price: '₹0.3',
-      bagSize: '/25 kg bag/day',
-      img: 'https://s3-alpha-sig.figma.com/img/eda3/a744/06b063ca426f3e1483290b1c01ebba1d?Expires=1716768000&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=oc9omMvCP1CyruQrOc4kl93OnnmNaVMKFReCw6a9OzC256GJEFi3b9d3lOwRtJRKFgzzVUTl8rJeXIuuLS-fBd0R7qqf7zBSUDg8tRp-LX6hs3EJE7LXBXmp4engZXxkaG32ovOXp6nIbr5CjiubKGUT~~nA1If6elwxT14Zob-AnKVVR--A7WuY06~0IRfTQkClYc1oPcwoZvocR9YXvBnEQ-1T~vg2JQ3s1vh4zGWH3wAs6SAodVUZXKPuaH-DXw5igS3jyO1yS9a8ibrjuGEjBHsJpn-WeiFmZTt-O3hMflvobGF4qAzg7XKAZcK9X4R1S-f6UgEYjlOiG8eU-g__',
-      transportCharge: '+₹5/km transport charge',
-      status: 'Rejected',
-    },
-    {
-      warehouseName: 'Janko warehouseR',
-      warehouseLocation: 'Araria, Bihar',
-      availableCapacity: '788.00 MT',
-      totalCapacity: '988.00 MT',
-      price: '₹0.3',
-      bagSize: '/25 kg bag/day',
-      img: 'https://s3-alpha-sig.figma.com/img/eda3/a744/06b063ca426f3e1483290b1c01ebba1d?Expires=1716768000&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=oc9omMvCP1CyruQrOc4kl93OnnmNaVMKFReCw6a9OzC256GJEFi3b9d3lOwRtJRKFgzzVUTl8rJeXIuuLS-fBd0R7qqf7zBSUDg8tRp-LX6hs3EJE7LXBXmp4engZXxkaG32ovOXp6nIbr5CjiubKGUT~~nA1If6elwxT14Zob-AnKVVR--A7WuY06~0IRfTQkClYc1oPcwoZvocR9YXvBnEQ-1T~vg2JQ3s1vh4zGWH3wAs6SAodVUZXKPuaH-DXw5igS3jyO1yS9a8ibrjuGEjBHsJpn-WeiFmZTt-O3hMflvobGF4qAzg7XKAZcK9X4R1S-f6UgEYjlOiG8eU-g__',
-      transportCharge: '+₹5/km transport charge',
-      status: 'Rejected',
-    },
+function convertFormattedNumberToDateString(formattedDateNumber: number): string {
+  // Convert the number to a string
+  const formattedDateString = formattedDateNumber.toString();
+
+  // Extract the year, month, and day from the formatted date string
+  const year = formattedDateString.substring(0, 4);
+  const month = formattedDateString.substring(4, 6);
+  const day = formattedDateString.substring(6, 8);
+
+  // Create a date object
+  const date = new Date(`${year}-${month}-${day}`);
+  
+  // Define month names
+  const monthNames = [
+      "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"
   ];
+  
+  // Get the day of the month with the correct ordinal suffix
+  const dayWithSuffix = getDayWithSuffix(date.getDate());
 
-  const [menu, setMenu] = useState<boolean>(false);
-  const [notification, setNotification] = useState<boolean>(false);
-  const [selectedButton, setSelectedButton] = useState(true);
-  const [selectedStatusButton, setSelectedStatusButton] = useState('Accepted');
+  // Get the full month name
+  const monthName = monthNames[date.getMonth()];
 
-  const handlePress = (button: boolean | ((prevState: boolean) => boolean)) => {
-    setSelectedButton(button);
-  };
-  const handlePressStatus = (button: React.SetStateAction<string>) => {
-    setSelectedStatusButton(button);
-  };
-  const handleMenu = () => {
-    setMenu(!menu);
-  };
-  const handleNotification = () => {
-    setNotification(!notification);
-  };
-  const navigation = useNavigation<NavigationProp<Record<string, object>>>();
+  // Construct the formatted date string
+  const humanReadableDateString = `${dayWithSuffix} ${monthName}`;
+
+  return humanReadableDateString;
+}
+
+function getDayWithSuffix(day: number): string {
+  if (day > 3 && day < 21) return day + 'th'; // catch 11th, 12th, 13th
+  switch (day % 10) {
+      case 1: return day + 'st';
+      case 2: return day + 'nd';
+      case 3: return day + 'rd';
+      default: return day + 'th';
+  }
+}
+
+const MyBooking = () => {
+  
+
+    const [menu, setMenu] = useState<boolean>(false);
+    // const [user, setUser] = useState<User|[]>([]);
+    const [bookings, setbookings] = useState<FarmerBooking[]|[]>([]);
+    const [notification, setNotification] = useState<boolean>(false);
+    const [selectedButton, setSelectedButton] = useState(true);
+    const [selectedStatusButton, setSelectedStatusButton] = useState('Accepted');
+    
+    const fetchBookings = async()=>{
+        const response = await Booking.get_all_bookings();
+        // console.log("bookings : ",response);
+        setbookings(response)
+  }
+
+   
+    useEffect(()=>{
+        fetchBookings();
+        console.log(bookings);
+    },[])
+    
+    
+    const handlePress = (button: boolean | ((prevState: boolean) => boolean)) => {
+        setSelectedButton(button);
+    };
+    const handlePressStatus = (button: React.SetStateAction<string>) => {
+        setSelectedStatusButton(button);
+    };
+    const handleMenu = () => {
+        setMenu(!menu);
+    };
+    const handleNotification = () => {
+        setNotification(!notification);
+    };
+    const navigation = useNavigation<NavigationProp<Record<string, object>>>();
 
   const renderContent = () => {
     let filteredData;
     switch (selectedStatusButton) {
       case 'Accepted':
-        filteredData = data.filter(item => item.status === 'Accepted');
+        filteredData = bookings.filter(item => item.status === 'Accepted');
         break;
       case 'Pending':
-        filteredData = data.filter(item => item.status === 'Pending');
+        filteredData = bookings.filter(item => item.status === 'Pending');
         break;
       case 'Rejected':
-        filteredData = data.filter(item => item.status === 'Rejected');
+        filteredData = bookings.filter(item => item.status === 'Cancelled');
         break;
       default:
-        filteredData = data;
+        filteredData = bookings;
     }
 
     return (
@@ -183,14 +140,14 @@ const MyBooking = () => {
                   borderRadius: 8,
                 }}>
                 <Image
-                  source={{uri: item.img}}
+                  source={{uri: item.warehouse.main_photo[0]}}
                   style={{width: '100%', height: '100%', borderRadius: 8}}
                 />
               </View>
               <View style={{marginLeft: 8}}>
                 <View>
                   <Text style={[textStyles.headingH6_5, {color: 'black'}]}>
-                    {item.warehouseName}
+                    {item.warehouse.warehouse_name}
                   </Text>
                 </View>
                 <View style={{flexDirection: 'row', alignItems: 'center'}}>
@@ -198,7 +155,7 @@ const MyBooking = () => {
                     <Location />
                   </View>
                   <Text style={[textStyles.bodyB3, {color: 'black'}]}>
-                    {item.warehouseLocation}
+                    {item.warehouse.landmark}, {item.warehouse.State}
                   </Text>
                 </View>
               </View>
@@ -216,7 +173,7 @@ const MyBooking = () => {
                     <Calender />
                   </View>
                   <Text style={[textStyles.bodyB3, {color: 'black'}]}>
-                    {' 27 Mar - 27 May'}
+                    {convertFormattedNumberToDateString(item.fromDate)} - {convertFormattedNumberToDateString(item.toDate)}
                   </Text>
                 </View>
                 <View style={{flexDirection: 'row', alignItems: 'center'}}>
@@ -224,7 +181,7 @@ const MyBooking = () => {
                     <Weight />
                   </View>
                   <Text style={[textStyles.bodyB3, {color: 'black'}]}>
-                    {' 55 MT'}
+                    {item.totalWeight} kg
                   </Text>
                 </View>
               </View>
@@ -234,7 +191,7 @@ const MyBooking = () => {
                     <Logistic />
                   </View>
                   <Text style={[textStyles.bodyB3, {color: 'black'}]}>
-                    {' 10 MT capacity truck'}
+                    {`${item.warehouse.remainingCapacity}MT capacity truck`}
                   </Text>
                 </View>
                 <View style={{flexDirection: 'row', alignItems: 'center'}}>
@@ -242,7 +199,7 @@ const MyBooking = () => {
                     <TimeTruck />
                   </View>
                   <Text style={[textStyles.bodyB3, {color: 'black'}]}>
-                    {' 22 Mar, Fri'}
+                    {item.createdAt.toString()}
                   </Text>
                 </View>
               </View>
@@ -259,7 +216,9 @@ const MyBooking = () => {
                   text="Cancel booking"
                   borderColor="#07294B"
                   txtcolor="#07294B"
-                  onPress={() => navigation.navigate('CancelBooking', {})}
+                  onPress={() => navigation.navigate('CancelBooking', {
+                    bookingId : item._id
+                  })}
                 />
               </View>
               <View style={{width: '48%'}}>

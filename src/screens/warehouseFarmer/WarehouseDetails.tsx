@@ -19,8 +19,11 @@ import BankLoan from '../../assets/BankLoan';
 import Logistic from '../../assets/Logistic';
 import WDRA from '../../assets/WDRA';
 import Tick from '../../assets/Tick';
-import { RootStackParamList } from '../../../App'
+// import { RootStackParamList } from '../../../App'
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useSelector } from 'react-redux';
+import { authApi } from '../../service/api';
+import { RootStackParamList } from '../../types/navigationTypes';
 
 type WarehouseDetailsRouteProp = RouteProp<RootStackParamList, 'WarehouseDetails'>;
 
@@ -29,20 +32,19 @@ type Props = {
 };
 
 const WarehouseDetails = ({ route }: Props) => {
-    const { WarehouseName, warehouseLocation, availableCapacity, totalCapacity, price, bagSize, transportCharge } = route.params;
-
+    const {warehouse } = route.params;
+    console.log("Warehouse : ",warehouse);
+    
+    const token = useSelector((state)=>state.user.token);
     const [isVisible, setIsVisible] = useState<boolean | undefined>(false);
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
-    const [kycStatus, setKycStatus] = useState(null);
+    const [kycStatus, setKycStatus] = useState<boolean>(false);
 
     useEffect(() => {
         const fetchKycStatus = async () => {
             try {
-                const value = await AsyncStorage.getItem('@kyc_status_farmer');
-                if (value !== null) {
-                    setKycStatus(JSON.parse(value));
-                }
-                console.log(kycStatus)
+                const response = await authApi.getUser(token);
+                setKycStatus(!response.isKycDone);
             } catch (e) {
                 // handle error
                 console.error(e);
@@ -74,10 +76,10 @@ const WarehouseDetails = ({ route }: Props) => {
                 <View style={styles.banner}></View>
                 <View style={styles.customView1}>
                     <View style={styles.customView3}>
-                        <View ><Text style={[textStyles.headingH6_5, { color: 'black' }]}>{WarehouseName}</Text></View>
-                        <View style={{ flexDirection: 'row', alignItems: 'center' }} ><View style={{ padding: 5 }}><Location /></View><View style={{ flexDirection: 'column' }}><Text style={[textStyles.bodyB3, { width: 'auto', color: 'black' }]}>{warehouseLocation}</Text><Text style={[textStyles.bodyB4, { color: '#0038FF' }]}>View on map</Text></View></View>
-                        <View style={{ flexDirection: 'row' }} ><Text style={[textStyles.bodyB3, { color: 'black' }]}>Available capacity :</Text><Text style={[textStyles.bodyBoldB3, { color: 'black' }]}> {availableCapacity}</Text></View>
-                        <View style={{ flexDirection: 'row' }} ><Text style={[textStyles.bodyB3, { color: 'black' }]}>Total capacity :</Text><Text style={[textStyles.bodyBoldB3, { color: 'black' }]}> {totalCapacity}</Text></View>
+                        <View ><Text style={[textStyles.headingH6_5, { color: 'black' }]}>{warehouse.warehouse_name}</Text></View>
+                        <View style={{ flexDirection: 'row', alignItems: 'center' }} ><View style={{ padding: 5 }}><Location /></View><View style={{ flexDirection: 'column' }}><Text style={[textStyles.bodyB3, { width: 'auto', color: 'black' }]}>{warehouse.locality_area}</Text><Text style={[textStyles.bodyB4, { color: '#0038FF' }]}>View on map</Text></View></View>
+                        <View style={{ flexDirection: 'row' }} ><Text style={[textStyles.bodyB3, { color: 'black' }]}>Available capacity :</Text><Text style={[textStyles.bodyBoldB3, { color: 'black' }]}> {warehouse.remainingCapacity}</Text></View>
+                        <View style={{ flexDirection: 'row' }} ><Text style={[textStyles.bodyB3, { color: 'black' }]}>Total capacity :</Text><Text style={[textStyles.bodyBoldB3, { color: 'black' }]}> {warehouse.total_capacity}</Text></View>
                     </View>
                     <View style={styles.line} />
                     <View style={styles.customView4}>
@@ -256,7 +258,7 @@ const WarehouseDetails = ({ route }: Props) => {
                                 </View>
                                 <View style={{ paddingVertical: 12, paddingHorizontal: 8, justifyContent: 'space-between', alignItems: 'flex-end', flexDirection: 'row' }}>
                                     <View style={{ gap: 4 }}>
-                                        <View ><Text style={[textStyles.headingH6_5, { color: 'black' }]}>{WarehouseName}</Text></View>
+                                        <View ><Text style={[textStyles.headingH6_5, { color: 'black' }]}>{warehouse.warehouse_name}</Text></View>
                                         <View style={{ flexDirection: 'row', alignItems: 'center' }} ><View style={{ padding: 5 }}><Location /></View><View style={{ flexDirection: 'column' }}><Text style={[textStyles.bodyB3, { width: 'auto', color: 'black' }]}>Alipur, Delhi</Text></View></View>
                                     </View>
                                     <View style={{ gap: 4, height: 38, width: 39 }}>
@@ -271,7 +273,7 @@ const WarehouseDetails = ({ route }: Props) => {
                                 </View>
                                 <View style={{ paddingVertical: 12, paddingHorizontal: 8, justifyContent: 'space-between', alignItems: 'flex-end', flexDirection: 'row' }}>
                                     <View style={{ gap: 4 }}>
-                                        <View ><Text style={[textStyles.headingH6_5, { color: 'black' }]}>{WarehouseName}</Text></View>
+                                        <View ><Text style={[textStyles.headingH6_5, { color: 'black' }]}>{warehouse.warehouse_name}</Text></View>
                                         <View style={{ flexDirection: 'row', alignItems: 'center' }} ><View style={{ padding: 5 }}><Location /></View><View style={{ flexDirection: 'column' }}><Text style={[textStyles.bodyB3, { width: 'auto', color: 'black' }]}>Alipur, Delhi</Text></View></View>
                                     </View>
                                     <View style={{ gap: 4, height: 38, width: 39 }}>
@@ -303,7 +305,9 @@ const WarehouseDetails = ({ route }: Props) => {
                             // if kyc is false we will add kyc
                             // setIsVisible(true)
                             if (kycStatus == true) {
-                                navigation.navigate('BookWarehouse', {})
+                                navigation.navigate('BookWarehouse', {
+                                    warehouse : warehouse
+                                })
                             } else {
                                 setIsVisible(true)
                             }

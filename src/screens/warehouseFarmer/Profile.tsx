@@ -16,14 +16,32 @@ import {useSelector} from 'react-redux';
 import {RootState} from '../../redux/store';
 import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
 import {RootStackParamList} from '../../types/navigationTypes';
+import { authApi } from '../../service/api';
+import { User } from '../../types/entities';
 
 type ProfileProps = NativeStackScreenProps<RootStackParamList, 'Profile'>;
 
 type Documents = [string, string, ReactNode];
 const Profile: React.FC<ProfileProps> = ({navigation}) => {
+  
+  const [user, setUser] = useState<Partial<User>>({});
+  const token = useSelector((state)=>state.user.token);
   const variant = useSelector((state: RootState) => state.user.role);
   const status = true;
   const [camera, setCamera] = useState(false);
+
+  const fetchUser = async(token : string)=>{
+    const response = await authApi.getUser(token);
+    setUser(response);
+}
+console.log("Token : ",token);
+
+
+useEffect(()=>{
+  fetchUser(token);
+  console.log("User : ",user);
+},[token])
+
   const handleCamera = () => {
     setCamera(!camera);
   };
@@ -32,7 +50,7 @@ const Profile: React.FC<ProfileProps> = ({navigation}) => {
     ['PAN Card', '2 MB', <PAN />],
     ['Goods and Service task (GST)', '4 MB', <GST />],
   ];
-  const renderDocuments = (item: Documents) => {
+  const renderDocuments = (item: Documents,user : Partial<User>) => {
     return (
       <View style={styles.documentOptionContainer}>
         <View style={styles.documentOptionPhotoContainer}>{item[2]}</View>
@@ -60,9 +78,9 @@ const Profile: React.FC<ProfileProps> = ({navigation}) => {
           </TouchableOpacity>
         </View>
         <View>
-          <Text style={styles.headerText}>Users Name</Text>
-          <Text style={styles.detailsMail}>username@gmail.com</Text>
-          <Text style={styles.detailsNumber}>+91 8123456789</Text>
+          <Text style={styles.headerText}>{user.firstName}</Text>
+          <Text style={styles.detailsMail}>{user.email}</Text>
+          <Text style={styles.detailsNumber}>+91 {user.phone}</Text>
         </View>
         <TouchableOpacity style={styles.editButton}>
           <Edit />
@@ -76,11 +94,11 @@ const Profile: React.FC<ProfileProps> = ({navigation}) => {
             {status ? <Verified /> : <NotVerified />}
           </View>
         </View>
-        <Text style={styles.addressText}>121/11A</Text>
-        <Text style={styles.addressText}>Rashtri street</Text>
-        <Text style={styles.addressText}>Near post office</Text>
-        <Text style={styles.addressText}>Mumbai - 563244</Text>
-        <Text style={styles.addressText}>Maharashtra</Text>
+        <Text style={styles.addressText}>{user.Address?.buildingName}</Text>
+        <Text style={styles.addressText}>{user.Address?.street}</Text>
+        <Text style={styles.addressText}>Near{user.Address?.landmark}</Text>
+        <Text style={styles.addressText}>{user.Address?.city} - {user.Address?.pincode}</Text>
+        <Text style={styles.addressText}>{user.Address?.state}</Text>
       </View>
       <View style={styles.documentsContainer}>
         <View style={styles.addressHeaderContiner}>
@@ -89,7 +107,7 @@ const Profile: React.FC<ProfileProps> = ({navigation}) => {
             {status ? <Verified /> : <NotVerified />}
           </View>
         </View>
-        {documents.map(item => renderDocuments(item))}
+        {documents.map(item => renderDocuments(item,user))}
       </View>
       <NavBar current="Profile" />
       <Modal visible={camera} transparent={true}>

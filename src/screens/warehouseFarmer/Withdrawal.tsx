@@ -97,6 +97,7 @@ const Withdrawal: React.FC<WithdrawalProps> = ({navigation}) => {
     };
     getData();
   }, []);
+
   return (
     <View style={styles.container}>
       <View style={styles.header}>

@@ -12,6 +12,10 @@ import Weight from '../../assets/Weight'
 import CustomInputText from '../../components/CustomInputText'
 import { black } from 'react-native-paper/lib/typescript/styles/themes/v2/colors'
 import CustomButton from '../../components/CustomButton'
+import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types'
+import { RootStackParamList } from '../../types/navigationTypes'
+import { Booking } from '../../service/api'
+import { value } from 'react-native-extended-stylesheet'
 
 interface DateObject {
     dateString: string;
@@ -20,8 +24,9 @@ interface DateObject {
     timestamp: number;
     year: number;
 }
-
-const BookWarehouse = () => {
+type SearchScreenProps = NativeStackScreenProps<RootStackParamList, 'BookWarehouse'>
+const BookWarehouse:React.FC<SearchScreenProps> = ({navigation,route}) => {
+    const {warehouse} = route.params
     const [isClickedCommodity, setIsClickedCommodity] = useState<
         boolean | undefined
     >(false);
@@ -34,19 +39,49 @@ const BookWarehouse = () => {
     const [showCalender, setshowCalender] = useState<boolean>(false);
     const [ModalType, setModalType] = useState<string>('');
     const [SelectedCommodity, setSelectedCommodity] = useState<string>('');
+    const [Selectedweight, setSelectedweight] = useState<string>('');
+    const [numberOfBags, setnumberOfBags] = useState<string>('');
     const [SelectedUnit, setSelectedUnit] = useState<string>('');
     const [SelectedBagsize, setSelectedBagsize] = useState<string>('');
     const [startDate, setStartDate] = useState<DateObject | null>(null);
     const [endDate, setEndDate] = useState<DateObject | null>(null);
     const [menu, setMenu] = useState<boolean>(false);
     const [notification, setNotification] = useState<boolean>(false);
+
     const handleMenu = () => {
         setMenu(!menu);
     };
     const handleNotification = () => {
         setNotification(!notification);
     };
-    const navigation = useNavigation<NavigationProp<Record<string, object>>>();
+
+    function convertDateStringToFormattedString(dateString: string): string {
+        const [year, month, day] = dateString.split('-');
+        const formattedDateString = `${year}${month}${day}`;
+        return formattedDateString;
+    }
+
+    const handleBooking = async() => {
+        try {
+            const booking = await Booking.create_booking(warehouse._id,{
+                
+                "fromDate":convertDateStringToFormattedString(startDate?.dateString||'20240720'),
+                "toDate":convertDateStringToFormattedString(endDate?.dateString||"20240820"),
+                "commodity":SelectedCommodity,
+                "weight":Selectedweight,
+                "unit":SelectedUnit,
+                "noOfBags" : numberOfBags,
+                "bagSize":SelectedBagsize
+        })
+        console.log(booking, 100);
+        navigation.goBack();
+        } catch (error) {
+            console.log("Error in booking : ",error);
+            
+        }
+       
+    };
+    //const navigation = useNavigation<NavigationProp<Record<string, object>>>();
 
     const explore = [
         { id: 1, color: '#C8FFF5' },
@@ -65,7 +100,7 @@ const BookWarehouse = () => {
         { commodity: 'Rice', code: 'RC1', iso: 'RCF1' },
         { commodity: 'Jowar', code: 'JW1', iso: 'JWF1' },
     ];
-    const Unit = [{ unit: 'MT' }, { unit: 'QT' }];
+    const Unit = [{ unit: 'kg' }];
     const BagSize = [
         { BagSize: '25 kg bag' },
         { BagSize: '50 kg bag' },
@@ -103,8 +138,8 @@ const BookWarehouse = () => {
         <View style={{ backgroundColor: '#FFFFFF', flex: 1 }}>
             <HeaderComponent title={'Book warehouse'} />
             <View style={{ alignItems: 'center', justifyContent: 'space-between' }}>
-                <View ><Text style={[textStyles.headingH6_5, { color: 'black' }]}>{'Janko warehouse'}</Text></View>
-                <View style={{ flexDirection: 'row', alignItems: 'center' }} ><View style={{ padding: 5 }}><Location /></View><View style={{ flexDirection: 'column' }}><Text style={[textStyles.bodyB3, { width: 'auto', color: 'black' }]}>{'Alipur, Delhi'}</Text></View></View>
+                <View ><Text style={[textStyles.headingH6_5, { color: 'black' }]}>{warehouse.warehouse_name}</Text></View>
+                <View style={{ flexDirection: 'row', alignItems: 'center' }} ><View style={{ padding: 5 }}><Location /></View><View style={{ flexDirection: 'column' }}><Text style={[textStyles.bodyB3, { width: 'auto', color: 'black' }]}>{warehouse.locality_area},{warehouse.State}</Text></View></View>
                 <View style={styles.SearchContainer}>
                     <View
                         style={{
@@ -201,7 +236,7 @@ const BookWarehouse = () => {
                         <ScrollView
                             showsVerticalScrollIndicator={false}
                             style={styles.commodityScrollView}>
-                            {Commodities.map((item, index) => (
+                            {warehouse.Commodity.map((item, index) => (
                                 <TouchableOpacity
                                     key={index}
                                     style={{
@@ -211,11 +246,11 @@ const BookWarehouse = () => {
                                         justifyContent: 'center',
                                     }}
                                     onPress={() => {
-                                        setSelectedCommodity(item.commodity);
+                                        setSelectedCommodity(item.name);
                                         setIsClickedCommodity(!isClickedCommodity);
                                     }}>
                                     <Text style={{ fontWeight: 'bold', paddingLeft: 20 }}>
-                                        {item.commodity}
+                                        {item.name}
                                     </Text>
                                 </TouchableOpacity>
                             ))}
@@ -242,7 +277,11 @@ const BookWarehouse = () => {
                             <View style={{ justifyContent: 'center', marginLeft: 14, }}>
                                 <Weight />
                             </View>
-                            <CustomInputText PlaceHolder="Weight" />
+                            <CustomInputText PlaceHolder="Weight" onTextChange={(weight)=>{
+                                console.log(weight);
+                                setSelectedweight(weight)
+                                
+                            }}/>
                         </View>
                         <TouchableOpacity
                             style={{
@@ -305,7 +344,9 @@ const BookWarehouse = () => {
                             <View style={{ justifyContent: 'center', marginLeft: 14, }}>
                                 <Bag />
                             </View>
-                            <CustomInputText PlaceHolder="No. of bags" />
+                            <CustomInputText PlaceHolder="No. of bags" onTextChange={(value)=>{
+                                setnumberOfBags(value)
+                            }}/>
                         </View>
                         <TouchableOpacity
                             style={{
@@ -338,7 +379,7 @@ const BookWarehouse = () => {
                                         justifyContent: 'center',
                                     }}
                                     onPress={() => {
-                                        setSelectedBagsize(item.BagSize);
+                                        setSelectedBagsize(item.BagSize.split(' ')[0]);
                                         setIsClickedBagsize(!isClickedBagsize);
                                     }}>
                                     <Text style={{ fontWeight: 'bold', paddingLeft: 20 }}>
@@ -364,7 +405,7 @@ const BookWarehouse = () => {
                         txtcolor="#FFFFFF"
                         bgcolor="#0C447D"
                         borderColor="#0C447D"
-                        onPress={() => navigation.navigate('SearchResult', {})}
+                        onPress={handleBooking}
                     />
                 </View>
             </View>

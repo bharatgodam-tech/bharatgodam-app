@@ -49,6 +49,8 @@ const Home = () => {
                 const role = response.data.data.role === "Warehouse owner" ? "owner" : "user";
                 const name = response.data.data.firstName
                 const token = response.data.token
+                console.log("Token in login screen",token);
+                
                 await storeRole(role)
                 await storeToken(token)
                 await storeName(name)
