@@ -1,4 +1,4 @@
-import {Warehouse} from './entities';
+import {FarmerBooking, Warehouse} from './entities';
 
 // navigationTypes.ts
 export type RootStackParamList = {
@@ -34,8 +34,12 @@ export type RootStackParamList = {
   CancelBooking: {
     bookingId : string;
   };
-  AcceptedBookingDetails: undefined;
-  RejectedBookingDetails: undefined;
+  AcceptedBookingDetails: {
+    booking?: Partial<FarmerBooking>;
+  };
+  RejectedBookingDetails: {
+    booking?: Partial<FarmerBooking>;
+  };
   'New deposit': undefined;
   WeightBridgeData: undefined;
   PendingTransitions: undefined;

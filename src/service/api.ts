@@ -306,9 +306,13 @@ const authApi = {
 
 // Warehouse API
 const warehouseApi = {
-  addWarehouse: (data: any): Promise<AxiosResponse<ApiResponse>> => {
+  addWarehouse: async (data: any): Promise<AxiosResponse<ApiResponse>> => {
+    const token = await getToken()
+    const config: AxiosRequestConfig = {
+      headers: {Authorization: `Bearer ${token}`},
+    };
     const url = `/api/warehouse`;
-    return api.post<ApiResponse>(url, data);
+    return api.post<ApiResponse>(url, data,config);
   },
 
   getAllWarehouses: async (): Promise<Warehouse[] | null> => {
