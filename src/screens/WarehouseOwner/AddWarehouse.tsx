@@ -135,6 +135,20 @@ const AddWarehouse = ({route}) => {
     }
     setMenu(1);
   };
+
+  const handleAddManager = async () => {
+    try {
+      console.log(inputs, 100);
+      const response = await warehouseApi.addWarehouse(inputs);
+      console.log(response, 100);
+      if (response.data) {
+        console.log(response.data.data);
+      }
+    } catch (error: any) {
+      console.error(error.response.data);
+    }
+    setMenu(1);
+  };
   const handleNavigation = () => {
     const temp = data;
     temp.push(inputs);

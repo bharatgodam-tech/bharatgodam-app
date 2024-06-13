@@ -15,7 +15,9 @@ export type RootStackParamList = {
   SearchWarehouse: undefined;
   SearchResult: {warehouses: Warehouse[]};
   WarehouseDetails: {warehouse: Warehouse};
-  WarehouseDetailOwner: undefined;
+  WarehouseDetailOwner: {
+    warehouse?:Warehouse
+  };
   Filter: undefined;
   VerifyEmail: undefined;
   VerifyMob: undefined;
@@ -49,7 +51,9 @@ export type RootStackParamList = {
   };
   Dashboard: undefined;
   AddWarehouse: undefined;
-  ViewDetails: undefined;
+  ViewDetails: {
+    warehouse?:Warehouse;
+  };
   Action: {
     data: string[];
   };
