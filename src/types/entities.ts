@@ -206,3 +206,32 @@ export interface addShippingParams {
   warehouse_id: string;
   booking_id: string;
 }
+
+export interface GradingDetails {
+  _id:string;
+          commodityName:string;
+          depositDate:string;
+          slotNumber:string;
+          revalidationDate:string;
+          expiraryDate:string;
+          foreignMatter:string;
+          otherFoodGrain:string;
+          other:string;
+          damagedGrain:string;
+          immatureGrain:string;
+          weevilledGrain:string;
+          grade:string;
+          warehouseName:string,
+          totalAmt:string,
+          totalWeight:string
+}
+
+export interface addDeposit{
+  bookingId: string,
+    depositDate: string,
+    slotNumber: number,
+    revalidationDate: string,
+    expiraryDate: string,
+    commodityType: string,
+}
+

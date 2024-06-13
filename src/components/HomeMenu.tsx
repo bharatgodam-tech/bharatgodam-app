@@ -98,7 +98,7 @@ export default function HomeMenu(props: HomeMenuProps) {
       styles.shift2,
       {fontFamily: '', color: ''},
       true,
-      ['New deposit', 'pending transactions', 'Grading and expiry details'],
+      ['New deposit', 'Pending transactions', 'Grading and expiry details'],
     ],
     ['Owner Dashboard'],
     ['Weight Verification'],

@@ -5,53 +5,29 @@ import textStyles from '../../components/textStyles';
 import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
 import { GradeAndDeposit } from '../../service/api';
+import { GradingDetails} from '../../types/entities';
 
 const PendingTransitions = () => {
-    const [pendingTransition, setpendingTransition] = useState([])
+    // wrong type used should change
+    const [pendingTransition, setpendingTransition] = useState<GradingDetails[]>([])
 
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
 
     useEffect(() => {
-        const getbooking = async () => {
-            try {
-                const response = await GradeAndDeposit.get_deposit_by_status('Pending');
-                console.log(response, 99);
-                if (response.data) {
-                    console.log(response.data.data, 11);
-                    setpendingTransition(response.data.data)
-                }
-            } catch (error) {
-                console.error(error.response.data);
-            }
-        }
-        getbooking()
-    }, [])
-
-    // const pendingTransition = [
-    //     {
-    //         "Deposit id": "6789",
-    //         "Deposit date": "21 July 2024",
-    //         "Warehouse name": "Janco warehouse",
-    //         "Commodity": "Wheat",
-    //         "Total weight": "5.5 MT",
-    //         "Total amount": "₹ 36550"
-    //     },
-    //     {
-    //         "Deposit id": "6790",
-    //         "Deposit date": "22 July 2024",
-    //         "Warehouse name": "Another warehouse",
-    //         "Commodity": "Corn",
-    //         "Total weight": "3.2 MT",
-    //         "Total amount": "₹ 28500"
-    //     },
-    // ];
+        const getData = async () => {
+          const temp = await GradeAndDeposit.get_deposit();
+          console.log(temp[0])
+          setpendingTransition(temp)
+        };
+        getData();
+      }, []);
 
     const monthNames = [
         "January", "February", "March", "April", "May", "June",
         "July", "August", "September", "October", "November", "December"
     ];
 
-    const formatDate = (datetimeString) => {
+    const formatDate = (datetimeString:string) => {
         const date = new Date(datetimeString);
         const day = String(date.getUTCDate()).padStart(2, '0');
         const month = monthNames[date.getUTCMonth()];
@@ -99,7 +75,7 @@ const PendingTransitions = () => {
                                     <Text style={styles.labelText}>{'Commodity'}</Text>
                                 </View>
                                 <View style={styles.valueContainer}>
-                                    <Text style={styles.valueText}>{item._id}</Text>
+                                    <Text style={styles.valueText}>{item.commodityName}</Text>
                                 </View>
                             </View>
                             <View style={styles.row}>

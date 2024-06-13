@@ -1,6 +1,6 @@
 import {BASE_URL} from '@env';
 import axios, {AxiosInstance, AxiosRequestConfig, AxiosResponse} from 'axios';
-import { ICreateBooking, IUpdateUserRequest, User,Bookings, Warehouse, WeighbridgeDetails, FarmerBooking, WithdrawalDetails, addShipping, addShippingParams} from '../types/entities';
+import { ICreateBooking, IUpdateUserRequest, User,Bookings, Warehouse, WeighbridgeDetails, FarmerBooking, WithdrawalDetails, addShipping, addShippingParams, GradingDetails, addDeposit} from '../types/entities';
 import {useSelector} from 'react-redux';
 import {RootState} from '../redux/store';
 import {getToken} from '../utils/auth';
@@ -490,23 +490,20 @@ const shippingApi = {
 };
 
 const GradeAndDeposit = {
-  addDeposit: (
-    bookingId: string,
-    depositDate: string,
-    slotNumber: number,
-    revalidationDate: string,
-    expiraryDate: string,
-    commodityType: string,
-  ): Promise<AxiosResponse<ApiResponse>> => {
-    const url = `/api/deposit/add`;
-    return api.post<ApiResponse>(url, {
-      bookingId: bookingId,
-      depositDate: depositDate,
-      slotNumber: slotNumber,
-      revalidationDate: revalidationDate,
-      expiraryDate: expiraryDate,
-      commodityType: commodityType,
-    });
+  addDeposit: async(payload:addDeposit) => {
+    const token = await getToken();
+    console.log("Auth token :",token);
+    console.log(payload)
+    try {
+      const url = `/api/deposit/add`;
+      const config: AxiosRequestConfig = {
+        headers: {Authorization: `Bearer ${token}`},
+      };
+      const response = await api.post<ApiResponse>(url,payload,config);
+     console.log(response.data)
+    } catch (error) {
+      throw error;
+    }
   },
   get_deposit_by_status: (
     status: string,
@@ -514,13 +511,18 @@ const GradeAndDeposit = {
     const url = `/api/deposit/status/${status}`;
     return api.get<ApiResponse>(url);
   },
-  get_deposit_by_deposit_Id: (
+  get_deposit_by_deposit_Id: async(
     id: string,
   ): Promise<AxiosResponse<ApiResponse>> => {
+    const token = await getToken();
+    const config: AxiosRequestConfig = {
+      headers: {Authorization: `Bearer ${token}`},
+    }
+    console.log("Auth token :",token);
     const url = `/api/deposit/${id}`;
-    return api.get<ApiResponse>(url);
+    return api.get<ApiResponse>(url,config);
   },
-  add_grade: (
+  add_grade: async(
     id: string,
     assignerName: string,
     gradeDate: string,
@@ -532,8 +534,9 @@ const GradeAndDeposit = {
     weevilledGrain: number,
     grade: string,
   ): Promise<AxiosResponse<ApiResponse>> => {
-    const url = `/api/grade/add-grade/${id}`;
-    return api.put<ApiResponse>(url, {
+    const token = await getToken();
+    console.log("Auth token :",token);
+    console.log({
       assignerName: assignerName,
       gradeDate: gradeDate,
       // "images": [
@@ -546,7 +549,61 @@ const GradeAndDeposit = {
       immatureGrain: immatureGrain,
       weevilledGrain: weevilledGrain,
       grade: grade,
-    });
+    },990)
+    try {
+      const url = `/api/grade/add/${id}`;
+      const config: AxiosRequestConfig = {
+        headers: {Authorization: `Bearer ${token}`},
+      };
+      const response = await api.put<ApiResponse>(url,{
+        assignerName: assignerName,
+        gradeDate: gradeDate,
+        // "images": [
+  
+        // ],
+        foreignMatter: foreignMatter,
+        otherFoodGrain: otherFoodGrain,
+        other: other,
+        damagedGrain: damagedGrain,
+        immatureGrain: immatureGrain,
+        weevilledGrain: weevilledGrain,
+        grade: grade,
+      }, config);
+      console.log(response.data.message)
+      return response.data.message;
+    } catch (error) {
+      throw error;
+    }
+  },
+  get_deposit: async (): Promise<addDeposit[]> => {
+    const token = await getToken();
+    console.log("Auth token :",token);
+    
+    try {
+      const url = `/api/deposit/`;
+      const config: AxiosRequestConfig = {
+        headers: {Authorization: `Bearer ${token}`},
+      };
+      const response = await api.get<ApiResponse>(url, config);
+      return response.data.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+  get_grading: async (): Promise<GradingDetails[]> => {
+    const token = await getToken();
+    console.log("Auth token :",token);
+    
+    try {
+      const url = `/api/grade/fetch-all`;
+      const config: AxiosRequestConfig = {
+        headers: {Authorization: `Bearer ${token}`},
+      };
+      const response = await api.get<ApiResponse>(url, config);
+      return response.data.data;
+    } catch (error) {
+      throw error;
+    }
   },
 };
 const Booking = {
