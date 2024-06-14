@@ -7,7 +7,7 @@ import {
   TextInput,
   Dimensions,
 } from 'react-native';
-import React, {useEffect, useState, useCallback} from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import Table from '../../components/Table';
 import HomeHeader from '../../components/HomeHeader';
 import HomeMenu from '../../components/HomeMenu';
@@ -18,9 +18,9 @@ import {ScrollView} from 'react-native-gesture-handler';
 import NavBar from '../../components/NavBar';
 import Next from '../../assets/Next';
 import Prev from '../../assets/Prev';
-import {Booking} from '../../service/api';
-import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
-import {RootStackParamList} from '../../types/navigationTypes';
+import { Booking, authApi } from '../../service/api';
+import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types';
+import { RootStackParamList } from '../../types/navigationTypes';
 
 type BookingsProps = NativeStackScreenProps<RootStackParamList, 'Bookings'>;
 
@@ -156,21 +156,24 @@ const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
       temp = temp.filter(item => item.isAccepted);
     }
     console.log('temp-', JSON.stringify(temp));
-    const tempy: (string | boolean)[][] = temp.map(item => {
-      // const warehouseName = item.warehouse?.warehouse_name;
+    const tempy = [];
+    for (const item of temp) {
       const fromDate = convertDate(item.fromDate);
       const toDate = convertDate(item.toDate);
       const action = item.isRejected
         ? 'Rejected'
         : item.isAccepted
-        ? 'Accepted'
-        : 'Action';
-      let commodities = ''
-      item.Commodity?.map(com => commodities += com.name)
+          ? 'Accepted'
+          : 'Action';
+      const user = await authApi.getUser(item.user?._id);
+      let commodities = '';
+      if (item.Commodity) {
+        item.Commodity.forEach(com => commodities += com.name);
+      }
       const data = [
         item._id,
         item.warehouse?.warehouse_name,
-        '',
+        user.firstName,
         commodities,
         fromDate,
         toDate,
@@ -179,8 +182,9 @@ const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
         action,
         item._id,
       ];
-      return variant === 'accepted' ? data.slice(0, 9) : data.slice(1);
-    });
+      tempy.push(variant === 'accepted' ? data.slice(0, 9) : data.slice(1));
+    }
+
     const max = tempy.length >= 10 ? 10 : tempy.length;
     const conditon = tempy.length >= 10;
     // console.log(tempy, 100);
@@ -200,7 +204,7 @@ const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
     <View style={styles.container}>
       <ScrollView
         style={styles.container}
-        contentContainerStyle={{alignItems: 'center'}}>
+        contentContainerStyle={{ alignItems: 'center' }}>
         <HomeHeader
           menuCallBack={handleMenu}
           notificationCallBack={handleNotification}
