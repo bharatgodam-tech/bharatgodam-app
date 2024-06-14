@@ -212,6 +212,7 @@ const MyBooking = () => {
               style={{flexDirection: 'row', justifyContent: 'space-between'}}>
               <View style={{width: '48%'}}>
                 <ButtonWithAutoWidth
+                disabled = {item.status==="Cancelled"}
                   role="iButton"
                   text="Cancel booking"
                   borderColor="#07294B"
@@ -232,15 +233,15 @@ const MyBooking = () => {
                     switch (item.status) {
                       case 'Accepted':
                         navigation.navigate('AcceptedBookingDetails', {
-                          data: item,
+                          booking: item,
                         });
                         break;
                       // case 'Pending':
                       //     navigation.navigate('PendingBookingDetails', { data: item });
                       //     break;
-                      case 'Rejected':
+                      case 'Cancelled':
                         navigation.navigate('RejectedBookingDetails', {
-                          data: item,
+                          booking: item,
                         });
                         break;
                       default:

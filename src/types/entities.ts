@@ -6,26 +6,32 @@ export interface MongoDocument {
   __v: number;
 }
 
+interface price_perday {
+  "_id": string,
+  "price": number,
+  "weight": string
+}
+
 // Define type for Commodity
 export interface Commodity {
   name: string;
   bags: string;
   weight: string;
   AddedBy: string;
-  price_perday: string;
+  price_perday: price_perday[];
   _id: string;
 }
 interface Address {
-    street: string;
-    landmark: string;
-    pincode: string;
-    city: string;
-    state: string;
-    buildingName: string;
-  }
+  street: string;
+  landmark: string;
+  pincode: string;
+  city: string;
+  state: string;
+  buildingName: string;
+}
 // Define type for User
 export interface User extends MongoDocument {
-    Address: Address;
+  Address: Address;
   firstName: string;
   lastName: string;
   email: string;
@@ -41,8 +47,8 @@ export interface User extends MongoDocument {
   isArchived: boolean;
   isVerified: boolean;
   isRejected: boolean;
-    profilePicture: string;
-    phone: string;
+  profilePicture: string;
+  phone: string;
 }
 
 // Define type for Manager
@@ -122,60 +128,66 @@ export interface WeighbridgeDetails {
 
 
 export interface IUpdateUserRequest {
-    firstName: string;
-    lastName: string;
-    Address: Address;
-    phone: string;
-    email: string;
+  firstName: string;
+  lastName: string;
+  Address: Address;
+  phone: string;
+  email: string;
 }
 
-export interface ICreateBooking{
-    fromDate:string,
-    toDate:string,
-    commodity:string,
-    weight:string,
-    unit:string,
-    noOfBags:string,
-    bagSize:string,
+export interface ICreateBooking {
+  fromDate: string,
+  toDate: string,
+  commodity: string,
+  weight: string,
+  unit: string,
+  noOfBags: string,
+  bagSize: string,
 }
 
 interface ShippingDetails {
-    _id: string;
+  _id: string;
 }
 
 export interface FarmerBooking extends MongoDocument {
-    user: string;
-    warehouse: Partial<Warehouse>;
-    Mobile_no: string;
-    name: string;
-    productname: string;
-    requestcapacity: string;
-    reason_of_rejected: string;
-    total: number;
-    totalWeight: number;
-    distance: number;
-    distancePrice: number;
-    distanceTotal: number;
-    status: string;
-    isAccepted: boolean;
-    acceptedBy: string;
-    isRejected: boolean;
-    rejectedBy: string;
-    shippingDetails: ShippingDetails[];
-    fromDate: number;
-    fromTime: number;
-    fromTimestamp: number;
-    isItemInWarehouse: boolean;
-    isItemOutForTransport: boolean;
-    items: any[];
-    toDate: number;
-    toTime: number;
-    toTimestamp: number;
-    isBookingWithdrawn: boolean;
-    Commodity: any[];
+  user: string;
+  warehouse: Partial<Warehouse>;
+  Mobile_no: string;
+  name: string;
+  productname: string;
+  requestcapacity: string;
+  reason_of_rejected: string;
+  total: number;
+  totalWeight: number;
+  distance: number;
+  distancePrice: number;
+  distanceTotal: number;
+  status: string;
+  isAccepted: boolean;
+  acceptedBy: string;
+  isRejected: boolean;
+  rejectedBy: string;
+  shippingDetails: ShippingDetails[];
+  fromDate: number;
+  fromTime: number;
+  fromTimestamp: number;
+  isItemInWarehouse: boolean;
+  isItemOutForTransport: boolean;
+  items: any[];
+  toDate: number;
+  toTime: number;
+  toTimestamp: number;
+  isBookingWithdrawn: boolean;
+  Commodity: any[];
 }
 
-
+export interface AddCommodity {
+  name: string,
+  weight: string,
+  price_perday: number,
+  isActive: boolean,
+  isArchived: boolean
+}
 
 
 export interface WithdrawalDetails {

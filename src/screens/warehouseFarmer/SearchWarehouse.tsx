@@ -68,19 +68,6 @@ const SearchWarehouse = () => {
 
   const handleSearchWarehouses = async () => {
     navigation.navigate('SearchResult', {warehouses: warehouse, addr: addr});
-    // try {
-    //   const warehouses = await warehouseApi.searchWarehouses({});
-    //   if (warehouses) {
-    //     console.log('Warehouses:', warehouses[0]);
-    //     navigation.navigate('SearchResult', {warehouses : warehouses,})
-    //   } else {
-    //     console.log('No warehouses found');
-    //     navigation.navigate('SearchResult', {warehouses : []})
-    //   }
-    // } catch (error) {
-    //   console.error('Error searching warehouses:', error);
-    //   // Handle error
-    // }
   };
 
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
@@ -135,9 +122,10 @@ const SearchWarehouse = () => {
       : (setshowCalender(!showCalender), setModalType('END_DATE'));
   };
   useEffect(() => {
-    const callback = async data => {
-      const temp = await warehouseApi.searchWarehouses({});
-      console.log(temp, 1000);
+    const callback = async (data : any) => {
+      const temp = await warehouseApi.searchWarehouses(addr);
+      // console.log(temp, 1000);
+      // console.log("addr : ",data);
       setAddr(data);
       setWarehouse(temp);
     };
@@ -168,6 +156,7 @@ const SearchWarehouse = () => {
               }}>
               <CustomInput
                 PlaceHolder="Location"
+                readonly = {true}
                 component={() => (
                   <View style={{justifyContent: 'center', marginLeft: 15}}>
                     <Search color={'#545554'} props={undefined} />

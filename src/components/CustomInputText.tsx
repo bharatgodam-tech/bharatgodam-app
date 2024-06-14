@@ -18,6 +18,7 @@ interface PhoneInputProps {
   keyboard?: KeyboardTypeOptions;
   metric?: string;
   triggerClear?:boolean;
+  readonly ?:boolean;
 }
 
 const CustomInputText: React.FC<PhoneInputProps> = ({
@@ -28,6 +29,7 @@ const CustomInputText: React.FC<PhoneInputProps> = ({
   txt,
   keyboard,
   metric,
+  readonly = false,
   triggerClear,
 }) => {
   const metrics = metric ? metric : '';
@@ -58,6 +60,7 @@ const CustomInputText: React.FC<PhoneInputProps> = ({
           <Text style={[textStyles.bodyB4, styles.text]}>{PlaceHolder}</Text>
         )}
         <TextInput
+        readOnly={readonly}
           ref={inputRef}
           style={[
             text === '' ? textStyles.bodyB3 : textStyles.headingH8,

@@ -20,7 +20,8 @@ import NavBar from '../../components/NavBar';
 import Layout from '../../layouts/layout';
 import {useSelector} from 'react-redux';
 import {RootState} from '../../redux/store';
-import {Booking, warehouseApi} from '../../service/api';
+import {Booking, authApi, warehouseApi} from '../../service/api';
+import { User, Warehouse as warehouse } from '../../types/entities';
 
 const Warehouse = ({route}) => {
   const data = route.params && route.params.data ? route.params.data : [];
@@ -30,6 +31,7 @@ const Warehouse = ({route}) => {
   const [isVisible, setIsVisible] = useState<boolean | undefined>(false);
   const [kycStatus, setKycStatus] = useState(null);
   const [booking, setBooking] = useState([]);
+ 
 
   // const fetchKycStatus = async () => {
   //   try {
@@ -80,7 +82,7 @@ const Warehouse = ({route}) => {
     setNotification(!notification);
   };
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
-  console.log(booking, 964);
+  // console.log(booking, 964);
   return (
     <View style={{flex: 1, backgroundColor: '#FFFFFF'}}>
       <Layout>
@@ -252,7 +254,9 @@ const Warehouse = ({route}) => {
                         text="View details"
                         borderColor="#07294B"
                         txtcolor="#07294B"
-                        onPress={() => navigation.navigate('ViewDetails', {})}
+                        onPress={() => navigation.navigate('ViewDetails', {
+                          warehouse : item as warehouse
+                        })}
                       />
                     </View>
                     <View style={{width: '46%'}}>
@@ -262,7 +266,9 @@ const Warehouse = ({route}) => {
                         borderColor="#07294B"
                         txtcolor="#07294B"
                         onPress={() => {
-                          navigation.navigate('WarehouseDetailOwner', {});
+                          navigation.navigate('WarehouseDetailOwner', {
+                            warehouse:item as warehouse
+                          });
                         }}
                         component={() => <Edit />}
                       />

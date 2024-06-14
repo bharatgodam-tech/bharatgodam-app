@@ -1,6 +1,6 @@
 import {BASE_URL} from '@env';
 import axios, {AxiosInstance, AxiosRequestConfig, AxiosResponse} from 'axios';
-import { ICreateBooking, IUpdateUserRequest, User,Bookings, Warehouse, WeighbridgeDetails, FarmerBooking, WithdrawalDetails, addShipping, addShippingParams, GradingDetails, addDeposit} from '../types/entities';
+import { ICreateBooking, IUpdateUserRequest, User,Bookings, Warehouse, WeighbridgeDetails, FarmerBooking, AddCommodity, WithdrawalDetails, addShipping, addShippingParams, GradingDetails, addDeposit} from '../types/entities';
 import {useSelector} from 'react-redux';
 import {RootState} from '../redux/store';
 import {getToken} from '../utils/auth';
@@ -303,9 +303,13 @@ const authApi = {
 
 // Warehouse API
 const warehouseApi = {
-  addWarehouse: (data: any): Promise<AxiosResponse<ApiResponse>> => {
+  addWarehouse: async (data: any): Promise<AxiosResponse<ApiResponse>> => {
+    const token = await getToken()
+    const config: AxiosRequestConfig = {
+      headers: {Authorization: `Bearer ${token}`},
+    };
     const url = `/api/warehouse`;
-    return api.post<ApiResponse>(url, data);
+    return api.post<ApiResponse>(url, data,config);
   },
 
   getAllWarehouses: async (): Promise<Warehouse[] | null> => {
@@ -320,6 +324,26 @@ const warehouseApi = {
       return null; // or handle error as needed
     }
   },
+
+  getAllWarehousesforOwner: async (): Promise<Warehouse[] | null> => {
+    const token = await getToken();
+    console.log(token);
+    
+    const url = `/api/warehouse/owner`;
+    const config: AxiosRequestConfig = {
+      headers: {Authorization: `Bearer ${token}`},
+    };
+    try {
+      const response: AxiosResponse<ApiRes<Warehouse[]>> = await api.get<
+        ApiRes<Warehouse[]>
+      >(url,config);
+      return response.data.data;
+    } catch (error) {
+      console.error('Error fetching all warehouses:', error);
+      return null; // or handle error as needed
+    }
+  },
+
 
   getWarehouseByLatLong: async (
     lat: number,
@@ -376,15 +400,22 @@ const warehouseApi = {
     return api.post<ApiResponse>(url, data, config);
   },
 
-  updateItemsInWarehouse: (
-    data: any,
-    token: string,
+  updateItemsInWarehouse: async (
+    data: AddCommodity,
+    id:string,
   ): Promise<AxiosResponse<ApiResponse>> => {
-    const url = `/api/auth/warehouse/updateItems`;
-    const config: AxiosRequestConfig = {
-      headers: {Authorization: `Bearer ${token}`},
-    };
-    return api.put<ApiResponse>(url, data, config);
+    const token = await getToken();
+    console.log(token);
+    try {
+      const url = `/api/warehouse/commodity/${id}`;
+      const config: AxiosRequestConfig = {
+        headers: {Authorization: `Bearer ${token}`},
+      };
+      const response = await api.put<ApiResponse>(url,data, config);
+      return response.data.data;
+    } catch (error) {
+      throw error;
+    }
   },
 
   FETCH_ALL_WAREHOUSES_BY_WAREHOUSE_OWNER_ID: (

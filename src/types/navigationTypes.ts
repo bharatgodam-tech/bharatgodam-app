@@ -1,4 +1,4 @@
-import {Warehouse, WithdrawalDetails, addShipping, addShippingParams} from './entities';
+import {FarmerBooking, Warehouse, WithdrawalDetails, addShipping, addShippingParams} from './entities';
 
 // navigationTypes.ts
 export type RootStackParamList = {
@@ -15,7 +15,9 @@ export type RootStackParamList = {
   SearchWarehouse: undefined;
   SearchResult: {warehouses: Warehouse[]};
   WarehouseDetails: {warehouse: Warehouse};
-  WarehouseDetailOwner: undefined;
+  WarehouseDetailOwner: {
+    warehouse?:Warehouse
+  };
   Filter: undefined;
   VerifyEmail: undefined;
   VerifyMob: undefined;
@@ -34,8 +36,12 @@ export type RootStackParamList = {
   CancelBooking: {
     bookingId : string;
   };
-  AcceptedBookingDetails: undefined;
-  RejectedBookingDetails: undefined;
+  AcceptedBookingDetails: {
+    booking?: Partial<FarmerBooking>;
+  };
+  RejectedBookingDetails: {
+    booking?: Partial<FarmerBooking>;
+  };
   'New deposit': undefined;
   WeightBridgeData: undefined;
   "Pending transactions": undefined;
@@ -45,7 +51,9 @@ export type RootStackParamList = {
   };
   Dashboard: undefined;
   AddWarehouse: undefined;
-  ViewDetails: undefined;
+  ViewDetails: {
+    warehouse?:Warehouse;
+  };
   Action: {
     data: string[];
   };

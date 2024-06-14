@@ -13,13 +13,25 @@ import Commodity from '../../assets/Commodity'
 import CheckBox from '../../components/CheckBox'
 import HeaderComponent from '../../components/Header'
 import Plus from '../../assets/Plus'
-
-const WarehouseDetailsOwner = () => {
+import { warehouseApi } from '../../service/api'
+import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types'
+import { RootStackParamList } from '../../types/navigationTypes'
+import { AddCommodity } from '../../types/entities'
+type DetailsScreenProps = NativeStackScreenProps<
+    RootStackParamList,
+    'WarehouseDetailOwner'
+>;
+const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({navigation,route}) => {
+    const {warehouse} = route.params;
+    console.log(warehouse?._id);
     const [menu, setMenu] = useState<boolean>(false);
     const [notification, setNotification] = useState<boolean>(false);
     const [isVisible, setIsVisible] = useState<boolean | undefined>(false);
     const [isClickedCommodity, setIsClickedCommodity] = useState<boolean | undefined>(false);
     const [SelectedCommodity, setSelectedCommodity] = useState<string>('');
+    const [SelectedWeight, setSelectedWeight] = useState<number>(0);
+    const [SelectedPriceperDay, setSelectedPriceperDay] = useState<number>(0);
+    const [commodities,setCommodities] = useState<AddCommodity[]|[]>([])
 
     const Commodities = [
         { commodity: 'Bajra', code: 'BJ1', iso: 'BJF1' },
@@ -37,10 +49,60 @@ const WarehouseDetailsOwner = () => {
     const handleMenu = () => {
         setMenu(!menu);
     };
+
+    // const handleAddCommodity = async (data:AddCommodity) => {
+    //     try {
+    //       const response = await warehouseApi.updateItemsInWarehouse(data,warehouse?._id||'');
+    //       console.log(response, 100);
+    //       if (response.data) {
+    //         console.log(response.data.data);
+    //       }
+    //     } catch (error: any) {
+    //       console.error(error.response.data);
+    //     }
+    //   };
+
+      const handleBulkAddCommodities = async (commodities:AddCommodity[]) => {
+        console.log("Data in add commodity :",commodities);
+        if(commodities.length<=1){
+            console.log("Data in add commodity :",commodities);
+            try {
+              const response = await warehouseApi.updateItemsInWarehouse({
+                "name": SelectedCommodity,
+                "weight": SelectedWeight.toString(),
+                "price_perday": SelectedPriceperDay,
+                "isActive": true,
+                "isArchived": false
+              },warehouse?._id||'');
+              console.log(response, 100);
+              if (response.data) {
+                console.log(response.data);
+              }
+            } catch (error: any) {
+              console.error(error);
+            }
+          }
+        try {
+          const promises = commodities.map((commodity) =>
+            warehouseApi.updateItemsInWarehouse(commodity, warehouse?._id||'')
+          );
+          const responses = await Promise.all(promises);
+          responses.forEach((response, index) => {
+            console.log(`Response for commodity ${index}:`, response.data);
+          });
+         if(responses.length>0){
+            console.log(responses);
+            navigation.goBack();
+         }
+        } catch (error :  any) {
+          console.error(error);
+        }
+      };
+    
     const handleNotification = () => {
         setNotification(!notification);
     };
-    const navigation = useNavigation<NavigationProp<Record<string, object>>>();
+    //const navigation = useNavigation<NavigationProp<Record<string, object>>>();
 
     return (
         <View style={{ flex: 1 }}>
@@ -50,11 +112,11 @@ const WarehouseDetailsOwner = () => {
                     <View style={{ alignItems: 'center' }}>
                         <View style={{ alignItems: 'center' }}>
                             <View>
-                                <Text style={[textStyles.headingH6_5, { color: 'black' }]}>{'Janko warehouse'}</Text>
+                                <Text style={[textStyles.headingH6_5, { color: 'black' }]}>{warehouse?.warehouse_name}</Text>
                             </View>
                             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                                 <View style={{ padding: 5 }}><Location /></View>
-                                <Text style={[textStyles.bodyB3, { color: 'black' }]}>{'Alipur, Delhi'}</Text>
+                                <Text style={[textStyles.bodyB3, { color: 'black' }]}>{`${warehouse?.locality_area} ${warehouse?.State}`}</Text>
                             </View>
                         </View>
                     </View>
@@ -65,15 +127,15 @@ const WarehouseDetailsOwner = () => {
                     <View style={{ gap: 24, flexDirection: 'row', marginTop: 24 }}>
                         <View style={{ borderRadius: 8, gap: 8, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: '#FFE4F2', alignItems: 'center' }}>
                             <Text style={[textStyles.bodyTable, { color: '#1C1C1C', width: 70 }]}>Total capacity</Text>
-                            <Text style={[textStyles.headingH7, { color: '#1C1C1C' }]}>150 MT</Text>
+                            <Text style={[textStyles.headingH7, { color: '#1C1C1C' }]}>{warehouse?.total_capacity}</Text>
                         </View>
                         <View style={{ borderRadius: 8, gap: 8, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: '#C8FFF5', alignItems: 'center' }}>
                             <Text style={[textStyles.bodyTable, { color: '#1C1C1C', width: 65 }]}>Filled capacity</Text>
-                            <Text style={[textStyles.headingH7, { color: '#1C1C1C' }]}>50 MT</Text>
+                            <Text style={[textStyles.headingH7, { color: '#1C1C1C' }]}>{warehouse?.filled_capacity}</Text>
                         </View>
                         <View style={{ borderRadius: 8, gap: 8, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: '#FFE3AC', alignItems: 'center' }}>
                             <Text style={[textStyles.bodyTable, { color: '#1C1C1C', width: 78 }]}>Remaining capacity</Text>
-                            <Text style={[textStyles.headingH7, { color: '#1C1C1C' }]}>100 MT</Text>
+                            <Text style={[textStyles.headingH7, { color: '#1C1C1C' }]}>{warehouse?.remainingCapacity}</Text>
                         </View>
                     </View>
                     <View style={{ gap: 16, marginTop: 24 }}>
@@ -220,60 +282,68 @@ const WarehouseDetailsOwner = () => {
                             </View>
                             <View style={{ borderBottomWidth: 1, borderColor: '#E0E1E1', flexDirection: 'row', height: 62 }}>
                                 <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 80, alignItems: 'center', justifyContent: 'center' }}>
-                                    <CheckBox />
+                                    <CheckBox onPress={()=>setSelectedPriceperDay(25)}/>
                                 </View>
                                 <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center' }}>
                                     <Text style={[textStyles.bodyB3, { color: '#000000', width: 35, height: 21, textAlign: 'center' }]}>25 kg</Text>
                                 </View>
                                 <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center' }}>
-                                    <TextInput inputMode='numeric' maxLength={4} style={[textStyles.bodyB3, { borderWidth: 2, width: 56, height: 32, borderRadius: 4, borderColor: '#86A2BE', textAlign: 'center' }]}></TextInput>
+                                    <TextInput inputMode='numeric' onChangeText={(text)=>{
+                                        setSelectedPriceperDay(parseInt(text))
+                                    }} maxLength={4} style={[textStyles.bodyB3, { borderWidth: 2, width: 56, height: 32, borderRadius: 4, borderColor: '#86A2BE', textAlign: 'center' }]}></TextInput>
                                 </View>
                             </View>
                             <View style={{ borderBottomWidth: 1, borderColor: '#E0E1E1', flexDirection: 'row', height: 62 }}>
                                 <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 80, alignItems: 'center', justifyContent: 'center' }}>
-                                    <CheckBox />
+                                    <CheckBox onPress={()=>setSelectedWeight(50)}/>
                                 </View>
                                 <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center' }}>
                                     <Text style={[textStyles.bodyB3, { color: '#000000', width: 35, height: 21, textAlign: 'center' }]}>50 kg</Text>
                                 </View>
                                 <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center' }}>
-                                    <TextInput inputMode='numeric' maxLength={4} style={[textStyles.bodyB3, { borderWidth: 2, width: 56, height: 32, borderRadius: 4, borderColor: '#86A2BE', textAlign: 'center' }]}></TextInput>
+                                    <TextInput inputMode='numeric' maxLength={4} style={[textStyles.bodyB3, { borderWidth: 2, width: 56, height: 32, borderRadius: 4, borderColor: '#86A2BE', textAlign: 'center' }]} onChangeText={(text)=>{
+                                        setSelectedPriceperDay(parseInt(text))
+                                    }}></TextInput>
                                 </View>
                             </View>
                             <View style={{ borderBottomWidth: 1, borderColor: '#E0E1E1', flexDirection: 'row', height: 62 }}>
                                 <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 80, alignItems: 'center', justifyContent: 'center' }}>
-                                    <CheckBox />
+                                    <CheckBox onPress={()=>setSelectedWeight(75)} />
                                 </View>
                                 <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center' }}>
                                     <Text style={[textStyles.bodyB3, { color: '#000000', width: 35, height: 21, textAlign: 'center' }]}>75 kg</Text>
                                 </View>
                                 <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center' }}>
-                                    <TextInput inputMode='numeric' maxLength={4} style={[textStyles.bodyB3, { borderWidth: 2, width: 56, height: 32, borderRadius: 4, borderColor: '#86A2BE', textAlign: 'center' }]}></TextInput>
-                                </View>
-                            </View>
-                            <View style={{ borderBottomWidth: 1, borderColor: '#E0E1E1', flexDirection: 'row', height: 62 }}>
-                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 80, alignItems: 'center', justifyContent: 'center' }}>
-                                    <CheckBox />
-                                </View>
-                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center' }}>
-                                    <Text style={[textStyles.bodyB3, { color: '#000000', width: 43, height: 21, textAlign: 'center' }]}>100 kg</Text>
-                                </View>
-                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center' }}>
-                                    <TextInput inputMode='numeric' maxLength={4} style={[textStyles.bodyB3, { borderWidth: 2, width: 56, height: 32, borderRadius: 4, borderColor: '#86A2BE', textAlign: 'center' }]}></TextInput>
+                                    <TextInput inputMode='numeric' maxLength={4} style={[textStyles.bodyB3, { borderWidth: 2, width: 56, height: 32, borderRadius: 4, borderColor: '#86A2BE', textAlign: 'center' }]} onChangeText={(text)=>{
+                                        setSelectedPriceperDay(parseInt(text))
+                                    }}></TextInput>
                                 </View>
                             </View>
                         </View>
                         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-                            <TouchableOpacity style={{ width: 40, height: 40, backgroundColor: '#0C447D', alignItems: 'center', justifyContent: 'center', borderRadius: 24 }}><Plus props={undefined} color={'#fff'} /></TouchableOpacity>
+                            <TouchableOpacity onPress={()=>{
+                                console.log(commodities);
+                                setCommodities((prev) => [
+                                    ...prev,
+                                    {
+                                      "name": SelectedCommodity,
+                                      "weight": SelectedWeight.toString(),
+                                      "price_perday": SelectedPriceperDay,
+                                      "isActive": true,
+                                      "isArchived": false
+                                    }
+                                  ]);
+                                setIsClickedCommodity(true)
+                            }} style={{ width: 40, height: 40, backgroundColor: '#0C447D', alignItems: 'center', justifyContent: 'center', borderRadius: 24 }}><Plus props={undefined} color={'#fff'} /></TouchableOpacity>
                             <Text style={[textStyles.headingH6_5, { color: 'black' }]}>{'Add another commodity'}</Text>
                         </View>
                         <View style={{ flexDirection: 'row', justifyContent: 'space-between', }}>
 
                             <View style={{ width: '48%' }}>
-                                <ButtonWithAutoWidth role='iButton' text='Cancel' borderColor='#07294B' txtcolor='#07294B' onPress={() => navigation.navigate('CancelBooking', {})} />
+                                <ButtonWithAutoWidth role='iButton' text='Cancel' borderColor='#07294B' txtcolor='#07294B' onPress={() => navigation.goBack()} />
                             </View>
                             <View style={{ width: '48%' }}>
-                                <ButtonWithAutoWidth role='iButton' text='Save' bgcolor='#0C447D' borderColor='#0C447D' txtcolor='#FFFFFF' onPress={() => { navigation.navigate('Warehouse', {}) }} />
+                                <ButtonWithAutoWidth role='iButton' text='Save' bgcolor='#0C447D' borderColor='#0C447D' txtcolor='#FFFFFF' onPress={()=>handleBulkAddCommodities(commodities)} />
                             </View>
                         </View>
                     </View>
