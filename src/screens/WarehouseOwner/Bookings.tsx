@@ -151,11 +151,11 @@ const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
     );
   };
   const getData = async () => {
-    let temp = await Booking.get_all_bookings();
+    let temp = await Booking.get_all_warehouse_owner_bookings();
     if (variant === 'accepted') {
       temp = temp.filter(item => item.isAccepted);
-      console.log(999);
     }
+    console.log('temp-', JSON.stringify(temp));
     const tempy: (string | boolean)[][] = temp.map(item => {
       // const warehouseName = item.warehouse?.warehouse_name;
       const fromDate = convertDate(item.fromDate);
@@ -165,11 +165,13 @@ const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
         : item.isAccepted
         ? 'Accepted'
         : 'Action';
+      let commodities = ''
+      item.Commodity?.map(com => commodities += com.name)
       const data = [
         item._id,
-        item.name,
+        item.warehouse?.warehouse_name,
         '',
-        item.productname,
+        commodities,
         fromDate,
         toDate,
         item.totalWeight + ' MT',
