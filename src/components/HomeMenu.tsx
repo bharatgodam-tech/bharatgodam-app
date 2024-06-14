@@ -21,6 +21,7 @@ import Add from '../assets/Add';
 import Deposite from '../assets/Deposite';
 import Comodities from '../assets/Commodities';
 import Dropdown from '../assets/Dropdown';
+import Withdrawal from '../assets/Withdrawal';
 import {removeToken} from '../utils/auth';
 import {useDispatch, useSelector} from 'react-redux';
 import {setToken, setRole} from '../redux/slices/user';
@@ -49,6 +50,7 @@ type MenuOption = [
 export default function HomeMenu(props: HomeMenuProps) {
   const dispatch = useDispatch();
   const variant = useSelector((state: RootState) => state.user.role);
+  const name = useSelector((state: RootState) => state.user.name);
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
   const handleNavigation = async (route: any) => {
     props.exitCallBack();
@@ -61,7 +63,9 @@ export default function HomeMenu(props: HomeMenuProps) {
       return;
     }
     if (route === 'Withdrawal' && variant === 'owner') {
+      console.log(1001);
       navigation.navigate('WithdrawalData', {});
+      return;
     }
 
     navigation.navigate(route, {});
@@ -71,6 +75,7 @@ export default function HomeMenu(props: HomeMenuProps) {
     ['My Bookings', <MyBookings />, styles.shift1],
     ['Loan', <Loan />, styles.shift1],
     ['Wishlist', <WishList />, styles.shift1],
+    ['Withdrawal', <Withdrawal />, styles.shift2],
     ['Invoices', <Invoices />, styles.shift2],
     ['Language', <Language />, styles.shift2],
     ['Log out', <Logout />, {}, styles.menuLogout],
@@ -93,11 +98,11 @@ export default function HomeMenu(props: HomeMenuProps) {
       styles.shift2,
       {fontFamily: '', color: ''},
       true,
-      ['New deposit', 'pending transactions', 'Grading and expiry details'],
+      ['New deposit', 'Pending transactions', 'Grading and expiry details'],
     ],
     ['Owner Dashboard'],
     ['Weight Verification'],
-    ['Withdrawal', <Invoices />, styles.shift2],
+    ['Withdrawal', <Withdrawal />, styles.shift2],
     ['Invoices', <Invoices />, styles.shift2],
     ['Documents', <Documents />, styles.shift2],
     ['Log out', <Logout />, {}, styles.menuLogout],
@@ -109,12 +114,10 @@ export default function HomeMenu(props: HomeMenuProps) {
           <>
             <View style={styles.menuHeaderContainer}>
               <View style={styles.menuHeader}>
-                <TouchableOpacity
-                  onPress={() => handleNavigation('LoginAs')}
-                  style={styles.menuHeaderButton}>
+                <View style={styles.menuHeaderButton}>
                   <User />
-                  <Text style={styles.menuHeaderText}>Log in/Sign up now</Text>
-                </TouchableOpacity>
+                  <Text style={styles.menuHeaderText}>{name}</Text>
+                </View>
                 <TouchableOpacity onPress={props.exitCallBack}>
                   <Cross />
                 </TouchableOpacity>
@@ -150,7 +153,7 @@ export default function HomeMenu(props: HomeMenuProps) {
 
             <View style={styles.ownerNamePhotoContainer}>
               <View style={styles.ownerPhotoContainer}></View>
-              <Text style={styles.ownerName}>Owner name</Text>
+              <Text style={styles.ownerName}>{name}</Text>
             </View>
             <View style={styles.menus}>
               {MenuOwnerOptions.map(item => {
@@ -221,13 +224,15 @@ const styles = StyleSheet.create({
   },
   menuHeaderButton: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
     width: '80%',
   },
   menuHeaderText: {
+    flex: 1,
     fontFamily: 'NotoSerif-Regular',
     color: 'black',
+    textAlign: 'center',
+    alignSelf: 'center',
   },
   menus: {
     width: '100%',

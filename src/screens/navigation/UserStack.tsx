@@ -24,7 +24,7 @@ import Bookings from '../WarehouseOwner/Bookings';
 import Action from '../WarehouseOwner/Action';
 import Reasons from '../WarehouseOwner/Reasons';
 import {RootStackParamList} from '../../types/navigationTypes';
-import {getRole, getToken} from '../../utils/auth';
+import {getName, getRole, getToken} from '../../utils/auth';
 import {ActivityIndicator} from 'react-native-paper';
 import NewDeposit from '../WarehouseOwner/NewDeposit';
 import PendingTransitions from '../WarehouseOwner/PendingTransitions';
@@ -32,12 +32,13 @@ import Grading from '../WarehouseOwner/Grading';
 import GradingDetails from '../WarehouseOwner/GradingDetails';
 import WithdrawalData from '../WarehouseOwner/WithdrawalData';
 import WeighbridgeDetails from '../WarehouseOwner/WeighbridgeDetails';
-import {updateLoggedIn, setRole, setToken} from '../../redux/slices/user';
+import {updateLoggedIn, setRole, setToken, setName} from '../../redux/slices/user';
 import {useDispatch} from 'react-redux';
 import WarehouseOwner from '../WarehouseOwner/OwnerDashboard';
 import WeightVerification from '../WarehouseOwner/WeightVerification';
 import WeightBridgeData from '../WarehouseOwner/WeightBridgeData';
 import Search from '../../assets/Search';
+import Withdrawal from '../warehouseFarmer/Withdrawal';
 
 const Stack = createStackNavigator<RootStackParamList>();
 
@@ -50,9 +51,11 @@ const UserStack = () => {
       try {
         const role = await getRole();
         const token = await getToken();
+        const name = await getName();
         dispatch(updateLoggedIn(true));
         dispatch(setRole(role));
         dispatch(setToken(token));
+        dispatch(setName(name))
       } catch (error) {
         console.error('Error fetching data', error);
       } finally {
@@ -104,12 +107,13 @@ const UserStack = () => {
       <Stack.Screen name="Action" component={Action} />
       <Stack.Screen name="Reasons" component={Reasons} />
       <Stack.Screen name="New deposit" component={NewDeposit} />
-      <Stack.Screen name="PendingTransitions" component={PendingTransitions} />
+      <Stack.Screen name="Pending transactions" component={PendingTransitions} />
       <Stack.Screen name="Grading" component={Grading} />
       <Stack.Screen
         name="Grading and expiry details"
         component={GradingDetails}
       />
+      <Stack.Screen name="Withdrawal" component={Withdrawal} />
       <Stack.Screen name="WithdrawalData" component={WithdrawalData} />
       <Stack.Screen name="Weighbridge details" component={WeighbridgeDetails} />
       <Stack.Screen name="New weighbridge data" component={WeightBridgeData} />

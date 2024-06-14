@@ -11,12 +11,11 @@ import CustomInputText from '../../components/CustomInputText';
 import Layout from '../../layouts/layout';
 import { authApi } from '../../service/api';
 import { RootState } from '../../redux/store';
-import { updateLoggedIn } from '../../redux/slices/user';
+import { updateLoggedIn,setRole,setToken,setName  } from '../../redux/slices/user';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ActivityIndicator } from 'react-native-paper';
 import CustomModal from '../../components/LoadingModal';
-import { setRole,setToken } from '../../redux/slices/user';
-import { storeRole,storeToken } from '../../utils/auth';
+import { storeRole,storeToken,storeName} from '../../utils/auth';
 
 const Home = () => {
     const { width, height } = Dimensions.get('window')
@@ -48,14 +47,17 @@ const Home = () => {
             const response = await authApi.LOGIN_WITH_EMAIL(Email, Pass);
             if (response.data) {
                 const role = response.data.data.role === "Warehouse owner" ? "owner" : "user";
+                const name = response.data.data.firstName
                 const token = response.data.token
                 console.log("Token in login screen",token);
                 
                 await storeRole(role)
                 await storeToken(token)
+                await storeName(name)
                 dispatch(updateLoggedIn(true));
                 dispatch(setRole(role));
                 dispatch(setToken(token))
+                dispatch(setName(name))
             }
         } catch (error) {
             console.error(error.response.data);

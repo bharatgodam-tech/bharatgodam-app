@@ -190,3 +190,61 @@ export interface AddCommodity {
 }
 
 
+
+export interface WithdrawalDetails {
+  User:string;
+  commodity: {itemName: string; quantity: string}[];
+  warehouse: {_id: string; warehouse_name: string};
+  noOfBags: string;
+  totalBags: string;
+  truckNumber: string;
+  driverName: string;
+  bookingId: {
+    _id: string;
+    fromDate: string;
+    toDate: string;
+    noOfBags: string;
+    bagSize: string;
+  };
+}
+
+export interface addShipping {
+  driverName: string;
+  truckNumber: string;
+  commodity: {itemName: string; quantity: string}[];
+  totalBags: string;
+}
+
+export interface addShippingParams {
+  warehouse_id: string;
+  booking_id: string;
+}
+
+export interface GradingDetails {
+  _id:string;
+          commodityName:string;
+          depositDate:string;
+          slotNumber:string;
+          revalidationDate:string;
+          expiraryDate:string;
+          foreignMatter:string;
+          otherFoodGrain:string;
+          other:string;
+          damagedGrain:string;
+          immatureGrain:string;
+          weevilledGrain:string;
+          grade:string;
+          warehouseName:string,
+          totalAmt:string,
+          totalWeight:string
+}
+
+export interface addDeposit{
+  bookingId: string,
+    depositDate: string,
+    slotNumber: number,
+    revalidationDate: string,
+    expiraryDate: string,
+    commodityType: string,
+}
+

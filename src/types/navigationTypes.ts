@@ -1,4 +1,4 @@
-import {FarmerBooking, Warehouse} from './entities';
+import {FarmerBooking, Warehouse, WithdrawalDetails, addShipping, addShippingParams} from './entities';
 
 // navigationTypes.ts
 export type RootStackParamList = {
@@ -47,7 +47,7 @@ export type RootStackParamList = {
   };
   'New deposit': undefined;
   WeightBridgeData: undefined;
-  PendingTransitions: undefined;
+  "Pending transactions": undefined;
   Grading: undefined;
   Bookings: {
     variant: string;
@@ -62,7 +62,12 @@ export type RootStackParamList = {
   };
   Reasons: {};
   'Grading and expiry details': {};
-  WithdrawalData: {};
+  Withdrawal: {};
+  WithdrawalData: {
+    data?: string[];
+    payload?: addShipping;
+    params: addShippingParams;
+  };
   'Weighbridge details': {
     variant: string;
   };

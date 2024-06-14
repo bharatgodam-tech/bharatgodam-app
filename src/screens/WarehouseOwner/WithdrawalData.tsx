@@ -7,7 +7,7 @@ import {
   Modal,
   Dimensions,
 } from 'react-native';
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import Back from '../../assets/Back';
 import Dropdown from '../../assets/Dropdown';
 import Calender from '../../assets/Calender';
@@ -26,6 +26,9 @@ import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native
 import {RootStackParamList} from '../../types/navigationTypes';
 import {useSelector} from 'react-redux';
 import {RootState} from '../../redux/store';
+import { Withdrawalapi, authApi } from '../../service/api';
+import Deposite from '../../assets/Deposite';
+import { WithdrawalDetails, addShipping, addShippingParams } from '../../types/entities';
 
 type WithdrawalDataProps = NativeStackScreenProps<
   RootStackParamList,
@@ -34,18 +37,24 @@ type WithdrawalDataProps = NativeStackScreenProps<
 
 const {width, height} = Dimensions.get('window');
 
-const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation}) => {
+const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
   const variant = useSelector((state: RootState) => state.user.role);
   const today = new Date();
   const month = today.toLocaleString('default', {month: 'short'});
   const day = today.getDate();
   const year = today.getFullYear();
   const date = `${day} ${month} ${year}`;
+  const [data,setData] = useState(route.params.data ? route.params.data : [])
+  const [payload,setPayload] = useState<addShipping>(route.params.payload ? route.params.payload : {} as addShipping)
+  const [params,setParams] = useState<addShippingParams>(route.params.params ? route.params.params : {} as addShippingParams)
   const [toggleDeposite, setToggleDeposite] = useState(false);
   const [toggleWithdrawal, setToggleWithdrawal] = useState(false);
   const [toggleCalendar, setToggleCalendar] = useState(false);
   const [toggleOTP, setToggleOTP] = useState(false);
+  const [phone,setPhone] = useState("")
   const [searchID, setSearchID] = useState('');
+  const [depositId,setDepositId] = useState<string[]>([])
+  const [StaticData,setStaticData] = useState<WithdrawalDetails[]>([])
   const [withdrawal, setWithdrawal] = useState('');
   const [tentative, setTentative] = useState('');
   const [withdrawalValue, setWithdrawalValue] = useState('');
@@ -64,24 +73,22 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation}) => {
     'Total no of bags',
     'Bag size',
   ];
-  const data = [
-    'Neel Patel Farmer',
-    'neelpatel@farmer.com',
-    'BHAT',
-    'Wheat',
-    '27 Mar 2024',
-    '6 May 2024',
-    '5.5 MT',
-    '5.5 MT',
-    '400',
-    '25 kg bag',
-  ];
   const [code, setCode] = useState('');
   const ref = useBlurOnFulfill({value: code, cellCount: 4});
   const [props, getCellOnLayoutHandler] = useClearByFocusCell({
     value: code,
     setValue: setCode,
   });
+  const convertDate = (dateString: string) => {
+    dateString = String(dateString);
+    const year = Number(dateString.slice(0, 4));
+    const month = Number(dateString.slice(4, 6)) - 1;
+    const day = Number(dateString.slice(6, 8));
+    let monthName = new Date(year, month, day).toLocaleDateString('en-US', {
+      month: 'short',
+    });
+    return `${day} ${monthName} ${year} `;
+  };
   const renderText = (item: string, index: number) => {
     return (
       <View style={styles.requestTextContainer}>
@@ -97,9 +104,36 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation}) => {
   const handleToggleWithdrawal = () => {
     setToggleWithdrawal(!toggleWithdrawal);
   };
-  const handleSearch = (option: string) => {
+  const handleSearch = async(option: string) => {
     setToggleDeposite(!toggleDeposite);
     setSearchID(option);
+    const temp:WithdrawalDetails = StaticData[depositId.indexOf(option)]
+    const user_id = temp.User
+    const userDetails = await authApi.getUser(user_id)
+    console.log(userDetails.phone)
+    setData([
+      userDetails.firstName,
+      userDetails.email,
+      temp.warehouse.warehouse_name,
+      temp.commodity[0].itemName,
+      convertDate(temp.bookingId.fromDate),
+      convertDate(temp.bookingId.toDate),
+      temp.commodity[0].quantity + 'MT',
+      temp.commodity[0].quantity + 'MT',
+      temp.bookingId.noOfBags,
+      temp.bookingId.bagSize,
+    ])
+    setPayload({
+      driverName:temp.driverName,
+      truckNumber:temp.truckNumber,
+      commodity:temp.commodity.map((item) =>({itemName: item.itemName,quantity: item.quantity})),
+      totalBags:temp.totalBags
+    })
+    setParams({
+      warehouse_id : temp.warehouse._id,
+      booking_id : temp.bookingId._id
+    })
+    setPhone(userDetails.phone)
   };
   const handleWithdrawal = (option: string) => {
     setToggleWithdrawal(!toggleWithdrawal);
@@ -112,20 +146,31 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation}) => {
   const handleValue = (value: string) => {
     setWithdrawalValue(value);
   };
-  const handleotp = () => {
+  const handleWithdrawalRequest = async() => {
+    await Withdrawalapi.add_shipping(payload,params)
+    navigation.goBack()
+  }
+  const handleotp = async() => {
     setOtp(!otp);
+    await Withdrawalapi.sendOTP(phone)
   };
-  const handleverifyotp = () => {
+  const handleverifyotp = async() => {
+    console.log(code,1110)
+    const response = await Withdrawalapi.verifyOTP(code,phone)
+    setCode("")
+    if (response){
+      await Withdrawalapi.add_shipping(payload,params)
+    }
     setVerifyOtp(!verifyOtp);
+    navigation.goBack()
   };
-  const depositeId = ['6789', '6789', '6789', '6789', '6789'];
   const withdrawalOptions = ['Partial withdrawal', 'Full withdrawal'];
   const renderDropdownOptions = (option: string, deposite?: boolean) => {
     return (
       <TouchableOpacity
         style={[
           styles.dropDownOptions,
-          deposite && {height: `${100 / depositeId.length}%`},
+          deposite && {height: height*0.07},
         ]}
         onPress={() =>
           deposite ? handleSearch(option) : handleWithdrawal(option)
@@ -134,41 +179,59 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation}) => {
       </TouchableOpacity>
     );
   };
+
+  useEffect(() => {
+    const getData = async () => {
+      const temp = await Withdrawalapi.get_all_withdrawal();
+      setDepositId(temp.map((item) => item.bookingId._id))
+      setStaticData(temp)
+    };
+    getData()
+  },[])
+
+  
   return (
     <ScrollView
       style={styles.container}
-      contentContainerStyle={{alignItems: 'center', height: height * 1.2}}>
+      contentContainerStyle={{alignItems: 'center'}}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <Back />
         </TouchableOpacity>
         <Text style={styles.heading}>Withdrawal data</Text>
       </View>
+      {variant === "owner" &&
       <TouchableOpacity style={styles.sortby} onPress={handleToggleDeposite}>
-        <View
-          style={{
-            justifyContent: searchID ? 'space-between' : 'center',
-            height: '70%',
-          }}>
-          <Text style={searchID ? styles.sortText1 : styles.sortText2}>
-            Deposite ID
-          </Text>
-          {searchID && <Text style={styles.selectedText}>{searchID}</Text>}
-        </View>
-        <Dropdown />
-      </TouchableOpacity>
+      <View
+        style={{
+          justifyContent: searchID ? 'space-between' : 'center',
+          height: '70%',
+        }}>
+        <Text style={searchID ? styles.sortText1 : styles.sortText2}>
+          Deposite ID
+        </Text>
+        {searchID && <Text style={styles.selectedText}>{searchID}</Text>}
+      </View>
+      <Dropdown />
+    </TouchableOpacity> }
       {toggleDeposite && (
-        <View
+        <ScrollView
           style={[
             styles.dropDownOptionsContainerDeposite,
-            {height: `${depositeId.length * 8}%`},
-          ]}>
-          {depositeId.map(option => renderDropdownOptions(option, true))}
-        </View>
+            {top:searchID ? "18%" : "36%"}
+          ]}
+          contentContainerStyle={{
+            alignItems: 'center',
+            justifyContent: 'center',}}
+          >
+
+          {depositId.map(option => renderDropdownOptions(option, true))}
+        </ScrollView>
       )}
-      {searchID && (
+      {(searchID || data.length > 0) && (
         <View style={styles.requestContainer}>
-          {heading.map((item, index) => renderText(item, index))}
+          {variant === "owner" && heading.map((item, index) => renderText(item, index))}
+          {variant === "user" && heading.slice(2).map((item, index) => renderText(item, index))}
         </View>
       )}
       <View style={styles.inputContainer}>
@@ -202,7 +265,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation}) => {
       <TouchableOpacity
         style={styles.sortby}
         onPress={handleToggleWithdrawal}
-        disabled={!searchID}>
+        disabled={!searchID && data.length === 0}>
         <View
           style={{
             justifyContent: withdrawal ? 'space-between' : 'center',
@@ -216,7 +279,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation}) => {
         <Dropdown />
       </TouchableOpacity>
       {toggleWithdrawal && (
-        <View style={styles.dropDownOptionsContainerWithdrawal}>
+        <View style={[styles.dropDownOptionsContainerWithdrawal,{top: variant === "owner" ?'88%' : "62%",}]}>
           {withdrawalOptions.map(option => renderDropdownOptions(option))}
         </View>
       )}
@@ -226,7 +289,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation}) => {
             PlaceHolder="Weight to be withdrawn"
             onTextChange={handleValue}
             keyboard="numeric"
-            metric="MT"
+            metric={data[7].split(" ")[1]}
           />
         </View>
       )}
@@ -243,10 +306,10 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation}) => {
           </View>
         </View>
       )}
-      {searchID &&
+      {(searchID || data) &&
       (withdrawal === 'Full withdrawal' || withdrawalValue) &&
       tentative ? (
-        <TouchableOpacity style={styles.withdrawButton} onPress={handleotp}>
+        <TouchableOpacity style={styles.withdrawButton} onPress={variant === "owner" ? handleotp : handleWithdrawalRequest}>
           <Text style={[styles.selectedText, {color: 'white'}]}>Withdraw</Text>
         </TouchableOpacity>
       ) : (
@@ -342,8 +405,8 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation}) => {
                 <Text
                   style={styles.acceptText}
                   onPress={() => {
-                    handleverifyotp();
-                    handleotp();
+                    setVerifyOtp(!verifyOtp)
+                    setOtp(!otp);
                   }}>
                   Verify OTP
                 </Text>
@@ -390,7 +453,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation}) => {
               <TouchableOpacity style={styles.OTPButton}>
                 <Text
                   style={styles.acceptText}
-                  onPress={() => navigation.goBack()}>
+                  onPress={handleverifyotp}>
                   Verify OTP
                 </Text>
               </TouchableOpacity>
@@ -422,7 +485,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: '3%',
-    marginBottom: 24,
+    // marginBottom: 24,
   },
   heading: {
     color: 'black',
@@ -460,6 +523,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     flexDirection: 'row',
     opacity: 1,
+    marginBottom:14
   },
   sortText1: {
     color: '#707371',
@@ -485,8 +549,7 @@ const styles = StyleSheet.create({
     width: '90%',
     zIndex: 1,
     position: 'absolute',
-    top: '19%',
-    height: '200%',
+    height: height*0.3,
     paddingVertical: '1%',
     borderColor: '#989E9A',
     borderWidth: 1,
@@ -496,21 +559,21 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 5,
-    alignItems: 'center',
-    justifyContent: 'center',
+   
   },
   requestContainer: {
     width: '90%',
-    height: height * 0.4,
+    height: "auto",
     alignSelf: 'center',
     borderColor: '#C1C4C2',
     borderWidth: 1,
     borderRadius: 8,
-    padding: '5%',
-    marginTop: 24,
+    paddingLeft: '5%',
+    paddingVertical: "5%",
+    // marginTop: 24,
   },
   requestTextContainer: {
-    height: '10%',
+    height: height * 0.045,
     flexDirection: 'row',
   },
   desc: {
@@ -522,7 +585,7 @@ const styles = StyleSheet.create({
   value: {
     fontFamily: 'Poppins-SemiBold',
     color: 'black',
-    fontSize: 12,
+    fontSize: 11,
     flex: 1,
   },
   dropDownOptionsContainerWithdrawal: {
@@ -530,7 +593,6 @@ const styles = StyleSheet.create({
     width: '90%',
     zIndex: 1,
     position: 'absolute',
-    top: '73%',
     height: height * 0.12,
     paddingVertical: '1%',
     borderColor: '#989E9A',

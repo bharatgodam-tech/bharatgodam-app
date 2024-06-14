@@ -37,6 +37,7 @@ interface Document {
 
 const Grading = ({ route }) => {
     const { id } = route?.params
+    console.log(id,99)
     const [isClickedCommodity, setIsClickedCommodity] = useState<boolean | undefined>(false);
     const [SelectedCommodity, setSelectedCommodity] = useState<string>('');
     const [SelectedGrade, setSelectedGrade] = useState<string>('');
@@ -88,12 +89,9 @@ const Grading = ({ route }) => {
 
     const hendleSubmit = async () => {
         try {
-            const response = await GradeAndDeposit.add_grade(id, inputs['Assayer name'], ExpiryDate?.dateString, parseInt(inputs['Foreign matter (%  by weight)']), parseInt(inputs['Other food grains (% by  weight)']), parseInt(inputs['Other wheat (% by  weight)']), parseInt(inputs['Damaged grains (% by  weight)']), parseInt(inputs['Immature and shrivelled grains (% by  weight)']), parseInt(inputs['Weevilled grains (% by  weight)']), SelectedGrade);
-            console.log(response, 99);
-            if (response.data) {
-                console.log(response.data.data, 101);
-                navigation.navigate('Dashboard', { variant: 'owner' })
-            }
+            await GradeAndDeposit.add_grade(id, inputs['Assayer name'], ExpiryDate?.dateString, inputs['Foreign matter (%  by weight)'], inputs['Other food grains (% by  weight)'], inputs['Other wheat (% by  weight)'], inputs['Damaged grains (% by  weight)'],inputs['Immature and shrivelled grains (% by  weight)'],inputs['Weevilled grains (% by  weight)'], SelectedGrade);
+            navigation.navigate('Dashboard',{})
+            
         } catch (error) {
             console.error(error.response.data);
         }
@@ -144,8 +142,8 @@ const Grading = ({ route }) => {
             <HeaderComponent title={'Grading'} />
             <Layout>
                 <View style={styles.content}>
-                    <Text style={[textStyles.bodyB3, { color: '#1C1C1C' }]}>Enter grading information for the <Text style={[textStyles.headingH7]}>deposit ID 6789</Text></Text>
-                    <Text style={[textStyles.bodyB2, { color: '#1C1C1C' }]}>Commodity : <Text style={[textStyles.headingH7]}>Wheat</Text></Text>
+                    <Text style={[textStyles.bodyB3, { color: '#1C1C1C' }]}>Enter grading information for the <Text style={[textStyles.headingH7]}>deposit ID {Data._id}</Text></Text>
+                    <Text style={[textStyles.bodyB2, { color: '#1C1C1C' }]}>Commodity : <Text style={[textStyles.headingH7]}>{Data.commodityName}</Text></Text>
                     <View style={{ borderWidth: 1, borderRadius: 7, borderColor: '#707371' }}>
                         <CustomInputText PlaceHolder="Assayer name" onTextChange={handleTextChange('Assayer name')} />
                     </View>
