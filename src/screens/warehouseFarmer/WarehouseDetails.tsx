@@ -38,21 +38,21 @@ const WarehouseDetails = ({ route }: Props) => {
     const token = useSelector((state)=>state.user.token);
     const [isVisible, setIsVisible] = useState<boolean | undefined>(false);
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
-    const [kycStatus, setKycStatus] = useState<boolean>(false);
+    const [kycStatus, setKycStatus] = useState<boolean>(true);
 
-    useEffect(() => {
-        const fetchKycStatus = async () => {
-            try {
-                const response = await authApi.getUser(token);
-                setKycStatus(!response.isKycDone);
-            } catch (e) {
-                // handle error
-                console.error(e);
-            }
-        };
+    // useEffect(() => {
+    //     const fetchKycStatus = async () => {
+    //         try {
+    //             const response = await authApi.getUser(token);
+    //             setKycStatus(!response.isKycDone);
+    //         } catch (e) {
+    //             // handle error
+    //             console.error(e);
+    //         }
+    //     };
 
-        fetchKycStatus();
-    }, [[kycStatus], []]);
+    //     fetchKycStatus();
+    // }, [[kycStatus], []]);
 
     return (
         <View style={styles.container}>

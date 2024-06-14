@@ -152,6 +152,7 @@ const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
   };
   const getData = async () => {
     let temp = await Booking.get_all_bookings();
+    console.log(temp,109)
     if (variant === 'accepted') {
       temp = temp.filter(item => item.isAccepted);
       console.log(999);

@@ -644,10 +644,12 @@ const Booking = {
     
     try {
       const url = `/api/booking/`;
+      // const url = `api/booking/farmer/allData`
       const config: AxiosRequestConfig = {
         headers: {Authorization: `Bearer ${token}`},
       };
       const response = await api.get<ApiRes<FarmerBooking[]>>(url, config);
+      console.log(response.data.data,34)
       return response.data.data;
     } catch (error) {
       throw error;
