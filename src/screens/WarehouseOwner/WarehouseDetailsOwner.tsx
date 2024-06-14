@@ -282,7 +282,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({navigation,route})
                             </View>
                             <View style={{ borderBottomWidth: 1, borderColor: '#E0E1E1', flexDirection: 'row', height: 62 }}>
                                 <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 80, alignItems: 'center', justifyContent: 'center' }}>
-                                    <CheckBox onPress={()=>setSelectedPriceperDay(25)}/>
+                                    <CheckBox onPress={()=>setSelectedWeight(25)}/>
                                 </View>
                                 <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center' }}>
                                     <Text style={[textStyles.bodyB3, { color: '#000000', width: 35, height: 21, textAlign: 'center' }]}>25 kg</Text>

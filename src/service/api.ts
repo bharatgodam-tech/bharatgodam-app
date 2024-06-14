@@ -328,11 +328,11 @@ const warehouseApi = {
     }
   },
 
-  getAllWarehousesforOwner: async (): Promise<Warehouse[] | null> => {
-    const token = await getToken();
-    console.log(token);
-    
+  getAllWarehousesForOwner: async (): Promise<Warehouse[] | null> => {
     const url = `/api/warehouse/owner`;
+    const token = await getToken();
+    //console.log(token,1000);
+    
     const config: AxiosRequestConfig = {
       headers: {Authorization: `Bearer ${token}`},
     };

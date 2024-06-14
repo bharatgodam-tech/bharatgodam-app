@@ -12,7 +12,7 @@ import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/nati
 import { Booking } from '../../service/api'
 type CancelScreenProps = NativeStackScreenProps<RootStackParamList, 'CancelBooking'>
 const CancelBooking:React.FC<CancelScreenProps> = ({navigation,route}) => {
-    const {bookingId} = route.params
+    const {bookingId,warehouse} = route.params
     const [checked, setChecked] = useState('');
     const [text, setText] = useState('');
    
@@ -33,11 +33,11 @@ const CancelBooking:React.FC<CancelScreenProps> = ({navigation,route}) => {
             <ScrollView>
                 <View style={{ alignItems: 'center' }}>
                     <View>
-                        <Text style={[textStyles.headingH6_5, { color: 'black' }]}>{'Janko warehouse'}</Text>
+                        <Text style={[textStyles.headingH6_5, { color: 'black' }]}>{warehouse?.warehouse_name}</Text>
                     </View>
                     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                         <View style={{ padding: 5 }}><Location /></View>
-                        <Text style={[textStyles.bodyB3, { color: 'black' }]}>{'Alipur, Delhi'}</Text>
+                        <Text style={[textStyles.bodyB3, { color: 'black' }]}>{`${warehouse?.city} ${warehouse?.State}`}</Text>
                     </View>
                     <Text style={[textStyles.headingH8, { color: '#1C1C1C', width: 328, marginVertical: 16 }]}>Are you sure you want to cancel your warehouse booking?</Text>
                     <View style={{ gap: 8, marginHorizontal: 16 }}>
