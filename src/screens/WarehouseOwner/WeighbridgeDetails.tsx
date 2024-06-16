@@ -146,11 +146,11 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
   };
   const getData = async () => {
     let temp = await Weighbridge.get_all_details();
+    console.log(temp,101)
     if (variant === 'inbound') {
       temp = temp.filter(item => item.booking_id.isItemInWarehouse);
     } else {
       temp = temp.filter(item => !item.booking_id.isItemInWarehouse);
-      console.log(temp, 100);
     }
     const tempy = temp.map(item => {
       return [

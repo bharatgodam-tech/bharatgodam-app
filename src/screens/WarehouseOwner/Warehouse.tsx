@@ -45,11 +45,13 @@ const Warehouse = ({route}) => {
   // };
   useEffect(() => {
     const getData = async () => {
-      const temp = await warehouseApi.getAllWarehouses();
+      const temp = await warehouseApi.getAllWarehousesForOwner();
+      //console.log("Bookings : ",booking);
+      
       setBooking(temp);
     };
     getData();
-  });
+  },[booking]);
   // useEffect(() => {
   //   const getbooking = async () => {
   //     try {
@@ -90,7 +92,7 @@ const Warehouse = ({route}) => {
           menuCallBack={handleMenu}
           notificationCallBack={handleNotification}
         />
-        {booking.length === 0 ? (
+        {booking==null && booking.length === 0 ? (
           <View style={{marginHorizontal: 16}}>
             <View
               style={{
@@ -282,7 +284,9 @@ const Warehouse = ({route}) => {
                       bgcolor="#0C447D"
                       txtcolor="#FFFFFF"
                       onPress={() => {
-                        navigation.navigate('WOBookWarehouse', {});
+                        navigation.navigate('WOBookWarehouse',  {
+                          warehouse:item as Partial<warehouse>
+                        });
                       }}
                     />
                   </View>

@@ -18,7 +18,7 @@ const RejectedBookingDetails: React.FC<SearchScreenProps> = ({navigation,route})
 
     //const navigation = useNavigation<NavigationProp<Record<string, object>>>();
     const booking = route.params.booking
-    console.log(booking);
+    console.log("booking : ",booking);
     
     return (
         <View style={{ flex: 1, backgroundColor: '#FFFFFF' }}>

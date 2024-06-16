@@ -67,7 +67,7 @@ const SearchWarehouse = () => {
   };
 
   const handleSearchWarehouses = async () => {
-    navigation.navigate('SearchResult', {warehouses: warehouse, addr: addr});
+    navigation.navigate('SearchResult', {warehouses: warehouse, addr: `${addr.city}, ${addr.State}`});
   };
 
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
@@ -123,15 +123,27 @@ const SearchWarehouse = () => {
   };
   useEffect(() => {
     const callback = async (data : any) => {
-      const temp = await warehouseApi.searchWarehouses(addr);
-      // console.log(temp, 1000);
-      // console.log("addr : ",data);
       setAddr(data);
-      setWarehouse(temp);
+      console.log(data,113);
+      
+      // const temp = await warehouseApi.searchWarehouses(addr);
+      // setWarehouse(temp);
     };
 
     getAddressFromLocation(callback);
   }, []);
+
+  useEffect(() => {
+    if (addr) {
+      const searchWarehouses = async () => {
+        const temp = await warehouseApi.searchWarehouses({
+          city: addr.city
+        });
+        setWarehouse(temp);
+      };
+      searchWarehouses();
+    }
+  }, [addr]);
   return (
     <View style={styles.container}>
       <HomeHeader

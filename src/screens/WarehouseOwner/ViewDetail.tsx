@@ -24,7 +24,7 @@ type DetailsScreenProps = NativeStackScreenProps<
 
 const ViewDetails: React.FC<DetailsScreenProps> = ({ navigation, route }) => {
     const { warehouse } = route?.params
-    console.log(warehouse?.Commodity[0].price_perday);
+    //console.log(warehouse?.Commodity[0].price_perday);
 
     const [menu, setMenu] = useState<boolean>(false);
     const [notification, setNotification] = useState<boolean>(false);

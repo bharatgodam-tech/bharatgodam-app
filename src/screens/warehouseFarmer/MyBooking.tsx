@@ -78,7 +78,7 @@ const MyBooking = () => {
     const [selectedStatusButton, setSelectedStatusButton] = useState('Accepted');
     
     const fetchBookings = async()=>{
-        const response = await Booking.get_all_bookings();
+        const response = await Booking.get_all_bookings_farmer();
         // console.log("bookings : ",response);
         setbookings(response)
   }
@@ -218,13 +218,15 @@ const MyBooking = () => {
                   borderColor="#07294B"
                   txtcolor="#07294B"
                   onPress={() => navigation.navigate('CancelBooking', {
-                    bookingId : item._id
+                    bookingId : item._id,
+                    warehouse:item.warehouse
                   })}
                 />
               </View>
               <View style={{width: '48%'}}>
                 <ButtonWithAutoWidth
                   role="iButton"
+                  disabled={item.status==="Pending"}
                   text="View details"
                   bgcolor="#0C447D"
                   borderColor="#0C447D"

@@ -11,8 +11,9 @@ import CustomButton from '../../components/CustomButton';
 import {NavigationProp, useNavigation} from '@react-navigation/native';
 import {RadioButton} from 'react-native-paper';
 import Layout from '../../layouts/layout';
-import {GradeAndDeposit, Withdrawalapi, authApi} from '../../service/api';
+import {GradeAndDeposit, Booking, authApi} from '../../service/api';
 import {WithdrawalDetails, addDeposit} from '../../types/entities';
+import { convertDate } from '../../utils/date';
 
 interface DateObject {
   dateString: string;
@@ -76,9 +77,10 @@ return `${year}-${monthNumber}-${day}`;
 
   useEffect(() => {
     const getData = async () => {
-      const temp = await Withdrawalapi.get_all_withdrawal();
-      console.log(temp.map(item => item.bookingId._id));
-      setBooking(temp.map(item => item.bookingId._id));
+      let temp = await Booking.get_all_bookings();
+      temp = temp.filter(item => item.isAccepted);
+      console.log(temp[0],103)
+      setBooking(temp.map(item => item._id));
       setStaticData(temp);
     };
     getData();
@@ -155,16 +157,6 @@ return `${year}-${monthNumber}-${day}`;
     'Total no of bags',
     'Bag size',
   ];
-  const convertDate = (dateString: string) => {
-    dateString = String(dateString);
-    const year = Number(dateString.slice(0, 4));
-    const month = Number(dateString.slice(4, 6)) - 1;
-    const day = Number(dateString.slice(6, 8));
-    let monthName = new Date(year, month, day).toLocaleDateString('en-US', {
-      month: 'short',
-    });
-    return `${day} ${monthName} ${year} `;
-  };
   const renderText = (item: string, index: number) => {
     return (
       <View style={styles.requestTextContainer}>
@@ -176,21 +168,22 @@ return `${year}-${monthNumber}-${day}`;
   const handleSelected = async (item: string) => {
     setSelectedCommodity(item);
     const temp: WithdrawalDetails = StaticData[booking.indexOf(item)];
-    const user_id = temp.User;
+    console.log(temp,990)
+    const user_id = temp.user._id;
     const userDetails = await authApi.getUser(user_id);
-    console.log(userDetails.phone);
     setBookingDetails([
       userDetails.firstName,
       userDetails.email,
       temp.warehouse.warehouse_name,
-      temp.commodity[0].itemName,
-      convertDate(temp.bookingId.fromDate),
-      convertDate(temp.bookingId.toDate),
-      temp.commodity[0].quantity + 'MT',
-      temp.commodity[0].quantity + 'MT',
-      temp.bookingId.noOfBags,
-      temp.bookingId.bagSize,
+      temp.productname,
+      convertDate(temp.fromDate),
+      convertDate(temp.toDate),
+      temp.totalWeight + 'MT',
+      temp.totalWeight + 'MT',
+      temp.noOfBags,
+      temp.bagSize,
     ]);
+    console.log(1)
     setIsClickedCommodity(!isClickedCommodity);
   };
   const handleSubmit = async () => {

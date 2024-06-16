@@ -17,8 +17,17 @@ type SearchScreenProps = NativeStackScreenProps<
 >;
 
 const SearchResult: React.FC<SearchScreenProps> = ({ route, navigation }) => {
-    const { warehouses } = route?.params
+    const { warehouses,addr } = route?.params
+
+    function formatDate(date: Date): string {
+        const day = date.getDate();
+        const month = date.toLocaleString('en-US', { month: 'short' });
+        const weekDay = date.toLocaleString('en-US', { weekday: 'short' });
     
+        return `${day} ${month}, ${weekDay}`;
+    }
+    
+    const today = new Date;
     return (
         <View style={styles.container}>
             <View style={{ borderWidth: 1, borderRadius: 8, borderColor: '#707371', justifyContent: 'space-between', width: '90%', marginHorizontal: '5%', margin: 16, height: 56, flexDirection: 'row', alignItems: 'center' }}>
@@ -27,8 +36,8 @@ const SearchResult: React.FC<SearchScreenProps> = ({ route, navigation }) => {
                         <Back />
                     </TouchableOpacity>
                     <View>
-                        <Text style={[textStyles.headingH8, { color: 'black' }]}>Maharashtra, Mumbai</Text>
-                        <Text style={textStyles.bodyB4}>27 Apr, Tues</Text>
+                        <Text style={[textStyles.headingH8, { color: 'black' }]}>{addr}</Text>
+                        <Text style={textStyles.bodyB4}>{formatDate(today)}</Text>
                     </View>
                 </View>
                 <TouchableOpacity style={{ marginRight: 8, }} onPress={() => navigation.goBack()}>
@@ -57,7 +66,7 @@ const SearchResult: React.FC<SearchScreenProps> = ({ route, navigation }) => {
                 </TouchableOpacity>
             </View>
             <View style={{ justifyContent: 'center', alignItems: 'center' }}>
-                <Text style={[textStyles.headingH6, { color: 'black' }]}>Showing warehouses in Maharashtra</Text>
+                <Text style={[textStyles.headingH6, { color: 'black' }]}>Showing warehouses in {addr?.split(',')[0]}</Text>
             </View>
             <View style={{ padding: 16, height: '76.5%' }}>
                 <ScrollView>

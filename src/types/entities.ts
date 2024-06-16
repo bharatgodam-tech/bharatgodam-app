@@ -190,6 +190,7 @@ export interface AddCommodity {
 }
 
 
+
 export interface WithdrawalDetails {
   User:string;
   commodity: {itemName: string; quantity: string}[];

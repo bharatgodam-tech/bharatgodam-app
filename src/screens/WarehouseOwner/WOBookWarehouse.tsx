@@ -13,6 +13,8 @@ import CustomInputText from '../../components/CustomInputText'
 import { black } from 'react-native-paper/lib/typescript/styles/themes/v2/colors'
 import CustomButton from '../../components/CustomButton'
 import Dissmiss from '../../assets/Dissmiss'
+import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types'
+import { RootStackParamList } from '../../types/navigationTypes'
 
 interface DateObject {
     dateString: string;
@@ -22,7 +24,12 @@ interface DateObject {
     year: number;
 }
 
-const WOBookWarehouse = () => {
+type DetailsScreenProps = NativeStackScreenProps<
+    RootStackParamList,
+    'WOBookWarehouse'
+>;
+
+const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
     const [isClickedCommodity, setIsClickedCommodity] = useState<
         boolean | undefined
     >(false);
@@ -48,8 +55,8 @@ const WOBookWarehouse = () => {
     const handleNotification = () => {
         setNotification(!notification);
     };
-    const navigation = useNavigation<NavigationProp<Record<string, object>>>();
-
+    //const navigation = useNavigation<NavigationProp<Record<string, object>>>();
+    const {warehouse} = route.params
     const explore = [
         { id: 1, color: '#C8FFF5' },
         { id: 2, color: '#FFE4F2' },
@@ -105,8 +112,8 @@ const WOBookWarehouse = () => {
         <View style={{ backgroundColor: '#FFFFFF', flex: 1 }}>
             <HeaderComponent title={'Book warehouse'} />
             <View style={{ alignItems: 'center', justifyContent: 'space-between' }}>
-                <View ><Text style={[textStyles.headingH6_5, { color: 'black' }]}>{'Janko warehouse'}</Text></View>
-                <View style={{ flexDirection: 'row', alignItems: 'center' }} ><View style={{ padding: 5 }}><Location /></View><View style={{ flexDirection: 'column' }}><Text style={[textStyles.bodyB3, { width: 'auto', color: 'black' }]}>{'Alipur, Delhi'}</Text></View></View>
+                <View ><Text style={[textStyles.headingH6_5, { color: 'black' }]}>{warehouse?.warehouse_name}</Text></View>
+                <View style={{ flexDirection: 'row', alignItems: 'center' }} ><View style={{ padding: 5 }}><Location /></View><View style={{ flexDirection: 'column' }}><Text style={[textStyles.bodyB3, { width: 'auto', color: 'black' }]}>{`${warehouse?.city} ${warehouse?.State}`}</Text></View></View>
                 <View style={styles.SearchContainer}>
                     <View
                         style={{
@@ -372,7 +379,7 @@ const WOBookWarehouse = () => {
             >
                 <View style={styles.modalOverlay} />
                 <View style={styles.modalContainer}>
-                    <TouchableOpacity onPress={() => { setIsVisible(false); navigation.navigate('Warehouse', {}) }} style={styles.DissmissBotton}>
+                    <TouchableOpacity onPress={() => { setIsVisible(false); navigation.goBack() }} style={styles.DissmissBotton}>
                         <Dissmiss />
                     </TouchableOpacity>
                     <View style={styles.optionPosition}>

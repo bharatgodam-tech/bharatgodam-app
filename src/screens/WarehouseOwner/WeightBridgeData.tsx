@@ -21,6 +21,7 @@ import Cross from '../../assets/Cross';
 import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
 import {RootStackParamList} from '../../types/navigationTypes';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
+import { convertDate } from '../../utils/date';
 
 interface DateObject {
   dateString: string;
@@ -92,16 +93,6 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation}) => {
   };
   const Unit = [{unit: 'MT'}, {unit: 'QT'}];
 
-  const convertDate = (dateString: string) => {
-    dateString = String(dateString);
-    const year = Number(dateString.slice(0, 4));
-    const month = Number(dateString.slice(4, 6)) - 1;
-    const day = Number(dateString.slice(6, 8));
-    let monthName = new Date(year, month, day).toLocaleDateString('en-US', {
-      month: 'short',
-    });
-    return `${day} ${monthName} ${year} `;
-  };
   const handleClearToggle = () => {
     setClearToggle(!clearToggle);
   };
@@ -135,6 +126,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation}) => {
   const getData = async () => {
     let temp = await Booking.get_all_bookings();
     temp = temp.filter(item => item.isAccepted);
+    console.log(temp, 100);
     const tempy: [string, string[]][] = temp.map(item => {
       return [item._id, [item.productname, item.fromDate, item.toDate]];
     });

@@ -13,7 +13,7 @@ export type RootStackParamList = {
   FinishCreatingAccountEmail: undefined;
   SelectRole: undefined;
   SearchWarehouse: undefined;
-  SearchResult: {warehouses: Warehouse[]};
+  SearchResult: {warehouses: Warehouse[],addr?:string};
   WarehouseDetails: {warehouse: Warehouse};
   WarehouseDetailOwner: {
     warehouse?:Warehouse
@@ -31,10 +31,13 @@ export type RootStackParamList = {
   BookWarehouse: {
     warehouse : Warehouse
   };
-  WOBookWarehouse: undefined;
+  WOBookWarehouse: {
+    warehouse ?: Partial<Warehouse>
+  };
   MyBooking: undefined;
   CancelBooking: {
     bookingId : string;
+    warehouse?:Partial<Warehouse>
   };
   AcceptedBookingDetails: {
     booking?: Partial<FarmerBooking>;
