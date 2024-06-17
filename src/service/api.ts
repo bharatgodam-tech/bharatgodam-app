@@ -18,13 +18,12 @@ import {
 import {getToken} from '../utils/auth';
 
 // an Axios instance
-const token = getToken();
+
 
 const api: AxiosInstance = axios.create({
   baseURL: BASE_URL,
   headers: {
     'Content-Type': 'application/json',
-    Authorization: `Bearer ${token}`,
   },
 });
 api.defaults.baseURL = BASE_URL;
