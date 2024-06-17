@@ -78,7 +78,7 @@ const MyBooking = () => {
     const [selectedStatusButton, setSelectedStatusButton] = useState('Accepted');
     
     const fetchBookings = async()=>{
-        const response = await Booking.get_all_bookings();
+        const response = await Booking.get_all_bookings_farmer();
         // console.log("bookings : ",response);
         setbookings(response)
   }
@@ -114,7 +114,7 @@ const MyBooking = () => {
         filteredData = bookings.filter(item => item.status === 'Pending');
         break;
       case 'Rejected':
-        filteredData = bookings.filter(item => item.status === 'Cancelled');
+        filteredData = bookings.filter(item => item.status === 'Rejected');
         break;
       default:
         filteredData = bookings;

@@ -19,6 +19,7 @@ import {useSelector} from 'react-redux';
 import {RootState} from '../../redux/store';
 import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
 import {RootStackParamList} from '../../types/navigationTypes';
+import Toast from 'react-native-toast-message';
 
 const height = Dimensions.get('window').height;
 type DashboardProps = NativeStackScreenProps<RootStackParamList, 'Dashboard'>;

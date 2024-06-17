@@ -24,6 +24,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSelector } from 'react-redux';
 import { authApi } from '../../service/api';
 import { RootStackParamList } from '../../types/navigationTypes';
+import { RootState } from '@reduxjs/toolkit/query';
 
 type WarehouseDetailsRouteProp = RouteProp<RootStackParamList, 'WarehouseDetails'>;
 

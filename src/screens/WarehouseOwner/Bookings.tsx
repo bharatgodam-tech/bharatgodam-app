@@ -18,6 +18,7 @@ import {ScrollView} from 'react-native-gesture-handler';
 import NavBar from '../../components/NavBar';
 import Next from '../../assets/Next';
 import Prev from '../../assets/Prev';
+import { convertDate } from '../../utils/date';
 import { Booking, authApi } from '../../service/api';
 import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types';
 import { RootStackParamList } from '../../types/navigationTypes';
@@ -131,16 +132,6 @@ const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
       variant: variant === 'accepted' ? 'requests' : 'accepted',
     });
   };
-  const convertDate = (dateString: string) => {
-    dateString = String(dateString);
-    const year = Number(dateString.slice(0, 4));
-    const month = Number(dateString.slice(4, 6)) - 1;
-    const day = Number(dateString.slice(6, 8));
-    let monthName = new Date(year, month, day).toLocaleDateString('en-US', {
-      month: 'short',
-    });
-    return `${day} ${monthName} ${year} `;
-  };
   const renderDropdownOptions = (option: string) => {
     return (
       <TouchableOpacity
@@ -151,15 +142,15 @@ const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
     );
   };
   const getData = async () => {
-    let temp = await Booking.get_all_warehouse_owner_bookings();
+    let temp = await Booking.get_all_bookings();
     if (variant === 'accepted') {
       temp = temp.filter(item => item.isAccepted);
     }
     console.log('temp-', JSON.stringify(temp));
     const tempy = [];
     for (const item of temp) {
-      const fromDate = convertDate(item.fromDate);
-      const toDate = convertDate(item.toDate);
+      const fromDate = convertDate(String(item.fromDate));
+      const toDate = convertDate(String(item.toDate));
       const action = item.isRejected
         ? 'Rejected'
         : item.isAccepted

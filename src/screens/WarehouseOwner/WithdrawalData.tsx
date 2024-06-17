@@ -14,6 +14,7 @@ import Calender from '../../assets/Calender';
 import {Calendar} from 'react-native-calendars';
 import ChevronLeft from '../../assets/ChevronLeft';
 import ChevronRight from '../../assets/ChevronRight';
+import CalendarModal from '../../components/Calendar';
 import CustomInputText from '../../components/CustomInputText';
 import Cross from '../../assets/Cross';
 import {
@@ -26,9 +27,10 @@ import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native
 import {RootStackParamList} from '../../types/navigationTypes';
 import {useSelector} from 'react-redux';
 import {RootState} from '../../redux/store';
-import { Withdrawalapi, authApi } from '../../service/api';
+import { Withdrawalapi, authApi,GradeAndDeposit,Booking } from '../../service/api';
 import Deposite from '../../assets/Deposite';
 import { WithdrawalDetails, addShipping, addShippingParams } from '../../types/entities';
+import { convertDate } from '../../utils/date';
 
 type WithdrawalDataProps = NativeStackScreenProps<
   RootStackParamList,
@@ -79,16 +81,6 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
     value: code,
     setValue: setCode,
   });
-  const convertDate = (dateString: string) => {
-    dateString = String(dateString);
-    const year = Number(dateString.slice(0, 4));
-    const month = Number(dateString.slice(4, 6)) - 1;
-    const day = Number(dateString.slice(6, 8));
-    let monthName = new Date(year, month, day).toLocaleDateString('en-US', {
-      month: 'short',
-    });
-    return `${day} ${monthName} ${year} `;
-  };
   const renderText = (item: string, index: number) => {
     return (
       <View style={styles.requestTextContainer}>
@@ -107,33 +99,36 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
   const handleSearch = async(option: string) => {
     setToggleDeposite(!toggleDeposite);
     setSearchID(option);
-    const temp:WithdrawalDetails = StaticData[depositId.indexOf(option)]
-    const user_id = temp.User
+    const tempy:WithdrawalDetails = StaticData[depositId.indexOf(option)]
+    console.log(tempy)
+    const temp:WithdrawalDetails = await Booking.get_bookings_by_booking_id(tempy.bookingId)
+    console.log(temp)
+    const user_id = tempy.User
     const userDetails = await authApi.getUser(user_id)
     console.log(userDetails.phone)
     setData([
       userDetails.firstName,
       userDetails.email,
       temp.warehouse.warehouse_name,
-      temp.commodity[0].itemName,
-      convertDate(temp.bookingId.fromDate),
-      convertDate(temp.bookingId.toDate),
-      temp.commodity[0].quantity + 'MT',
-      temp.commodity[0].quantity + 'MT',
-      temp.bookingId.noOfBags,
-      temp.bookingId.bagSize,
+      temp.warehouse.Commodity[0].name,
+      convertDate(temp.fromDate),
+      convertDate(temp.toDate),
+      temp.totalWeight + 'MT',
+      temp.totalWeight + 'MT',
+      temp.noOfBags,
+      temp.bagSize + "KG",
     ])
     setPayload({
-      driverName:temp.driverName,
-      truckNumber:temp.truckNumber,
-      commodity:temp.commodity.map((item) =>({itemName: item.itemName,quantity: item.quantity})),
-      totalBags:temp.totalBags
+      driverName:"TN-12-9955",
+      truckNumber:"Riyaz Khan",
+      commodity:tempy.commodity.map((item) =>({itemName: item.itemName,quantity: item.quantity})),
+      totalBags:tempy.totalBags
     })
-    setParams({
-      warehouse_id : temp.warehouse._id,
-      booking_id : temp.bookingId._id
-    })
-    setPhone(userDetails.phone)
+    // setParams({
+    //   warehouse_id : temp.warehouse._id,
+    //   booking_id : temp.bookingId._id
+    // })
+    // setPhone(userDetails.phone)
   };
   const handleWithdrawal = (option: string) => {
     setToggleWithdrawal(!toggleWithdrawal);
@@ -182,8 +177,8 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
 
   useEffect(() => {
     const getData = async () => {
-      const temp = await Withdrawalapi.get_all_withdrawal();
-      setDepositId(temp.map((item) => item.bookingId._id))
+      const temp = await GradeAndDeposit.get_deposit();
+      setDepositId(temp.map((item) => item._id))
       setStaticData(temp)
     };
     getData()
@@ -317,75 +312,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
           <Text style={styles.selectedText}>Withdraw</Text>
         </TouchableOpacity>
       )}
-
-      <Modal visible={toggleCalendar} transparent={true}>
-        <TouchableOpacity
-          style={styles.calendarContainer}
-          onPress={handleToggleCalendar}>
-          <Calendar
-            style={styles.calendar}
-            hideExtraDays={true}
-            theme={{
-              todayBackgroundColor: '#0d69d7',
-              todayTextColor: 'white',
-              'stylesheet.calendar.header': {
-                headerContainer: {
-                  position: 'absolute',
-                  flexDirection: 'row',
-                  left: 0,
-                  paddingLeft: 20,
-                  paddingRight: 20,
-                },
-                header: {
-                  flexDirection: 'row',
-                  justifyContent: 'flex-end',
-                  marginTop: 10,
-                  alignItems: 'center',
-                },
-                monthText: {
-                  fontSize: 20,
-                  fontWeight: '500',
-                  color: 'black',
-                  justifySelf: 'flex-start',
-                  alignSelf: 'flex-start',
-                },
-              },
-            }}
-            renderArrow={direction => {
-              if (direction == 'left') {
-                return <ChevronLeft />;
-              }
-              return <ChevronRight />;
-            }}
-            onDayPress={days => {
-              const cday = new Date().getDate();
-              const cmonth = new Date().getMonth();
-              if (days.month < cmonth + 1) {
-                setError(true);
-                return;
-              }
-              if (days.month === cmonth + 1 && days.day <= cday) {
-                setError(true);
-                return;
-              }
-              const selectedDate = new Date(days.dateString);
-              const month = selectedDate.toLocaleString('default', {
-                month: 'short',
-              });
-              const day = selectedDate.getDate();
-              const year = selectedDate.getFullYear();
-              setTentative(`${day} ${month} ${year}`);
-              setToggleCalendar(false);
-              setError(false);
-            }}
-          />
-          {error && (
-            <Text style={{fontSize: 16, color: 'black', marginTop: 16}}>
-              Please select a valid date
-            </Text>
-          )}
-        </TouchableOpacity>
-      </Modal>
+      <CalendarModal toggleCalendar={toggleCalendar} handleToggleCalendar={handleToggleCalendar} setDate={setTentative}/>
       <Modal transparent={true} visible={otp}>
         <TouchableOpacity style={styles.modalContainer} onPress={handleotp}>
           <View style={styles.modalInnerContainer}>
@@ -681,14 +608,6 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  calendarContainer: {alignItems: 'center', justifyContent: 'center', flex: 1},
-  calendar: {
-    width: width * 0.9,
-    height: height * 0.55,
-    borderRadius: 40,
-    borderWidth: 1,
-    borderColor: '#707371',
   },
   modalContainer: {
     alignItems: 'center',
