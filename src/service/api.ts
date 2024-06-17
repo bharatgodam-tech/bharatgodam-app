@@ -643,7 +643,23 @@ const Booking = {
     console.log("Auth token :",token);
     
     try {
-      const url = `/api/booking/`;
+      const url = `/api/booking`;
+      const config: AxiosRequestConfig = {
+        headers: {Authorization: `Bearer ${token}`},
+      };
+      const response = await api.get<ApiRes<FarmerBooking[]>>(url, config);
+      return response.data.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  get_all_warehouse_owner_bookings: async (): Promise<FarmerBooking[]> => {
+    const token = await getToken();
+    console.log("Auth token :",token);
+
+    try {
+      const url = `/api/booking/owner-warehouses/all-bookings`;
       const config: AxiosRequestConfig = {
         headers: {Authorization: `Bearer ${token}`},
       };
