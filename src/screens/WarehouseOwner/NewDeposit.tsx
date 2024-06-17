@@ -193,7 +193,7 @@ return `${year}-${monthNumber}-${day}`;
       slotNumber:Number(SlotNo),
       revalidationDate: formatDate(RevalidationDate),
       expiraryDate: formatDate(ExpiryDate),
-      commodityType: checked
+      commodityType: checked,
     };
     await GradeAndDeposit.addDeposit(payload)
     navigation.navigate("Pending transactions",{})

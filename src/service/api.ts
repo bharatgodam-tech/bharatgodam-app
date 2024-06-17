@@ -529,9 +529,10 @@ const Booking = {
   },
   get_all_bookings_farmer: async (): Promise<FarmerBooking[]> => {
     try {
-      const url = `/api/booking/owner-warehouses/all-bookings`;
+      const url = `/api/booking`;
 
       const response = await api.get<ApiRes<FarmerBooking[]>>(url);
+      console.log(response.data.data.length)
       return response.data.data;
     } catch (error) {
       throw error;
