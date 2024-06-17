@@ -86,9 +86,16 @@ const authApi = {
     token: string,
   ): Promise<AxiosResponse<ApiResponse>> => {
     const url = `/api/auth/verify-otp/phone`;
-    return api.post<ApiResponse>(url, {
-      otp: otp,
-    });
+    const config: AxiosRequestConfig = {
+      headers: {Authorization: `Bearer ${token}`},
+    };
+    return api.post<ApiResponse>(
+      url,
+      {
+        otp: otp,
+      },
+      config,
+    );
   },
 
   VERIFY_OTP_LOGIN_PHONE: (
@@ -96,9 +103,16 @@ const authApi = {
     token: string,
   ): Promise<AxiosResponse<ApiResponse>> => {
     const url = `/api/auth/login/verify-otp`;
-    return api.post<ApiResponse>(url, {
-      otp: otp,
-    });
+    const config: AxiosRequestConfig = {
+      headers: {Authorization: `Bearer ${token}`},
+    };
+    return api.post<ApiResponse>(
+      url,
+      {
+        otp: otp,
+      },
+      config,
+    );
   },
 
   verifyOtpByEmail: (
@@ -106,9 +120,16 @@ const authApi = {
     token: string,
   ): Promise<AxiosResponse<ApiResponse>> => {
     const url = `/api/auth/verify-otp/email`;
-    return api.post<ApiResponse>(url, {
-      otp: otp,
-    });
+    const config: AxiosRequestConfig = {
+      headers: {Authorization: `Bearer ${token}`},
+    };
+    return api.post<ApiResponse>(
+      url,
+      {
+        otp: otp,
+      },
+      config,
+    );
   },
 
   CREATE_ACCOUNT_WITH_PHONE: (
@@ -118,11 +139,18 @@ const authApi = {
     token: string,
   ): Promise<AxiosResponse<ApiResponse>> => {
     const url = `/api/auth/create/phone`;
-    return api.post<ApiResponse>(url, {
-      firstName: firstName,
-      lastName: lastName,
-      role: role,
-    });
+    const config: AxiosRequestConfig = {
+      headers: {Authorization: `Bearer ${token}`},
+    };
+    return api.post<ApiResponse>(
+      url,
+      {
+        firstName: firstName,
+        lastName: lastName,
+        role: role,
+      },
+      config,
+    );
   },
 
   CREATE_FARMER_WITH_PHONE: (
@@ -131,10 +159,17 @@ const authApi = {
     token: string,
   ): Promise<AxiosResponse<ApiResponse>> => {
     const url = `/api/auth/createFarmer`;
-    return api.post<ApiResponse>(url, {
-      firstName: firstName,
-      lastName: lastName,
-    });
+    const config: AxiosRequestConfig = {
+      headers: {Authorization: `Bearer ${token}`},
+    };
+    return api.post<ApiResponse>(
+      url,
+      {
+        firstName: firstName,
+        lastName: lastName,
+      },
+      config,
+    );
   },
 
   SIGNUP_FARMER_PHONE: (
@@ -142,9 +177,16 @@ const authApi = {
     token: string,
   ): Promise<AxiosResponse<ApiResponse>> => {
     const url = `/api/auth/signupFarmer`;
-    return api.post<ApiResponse>(url, {
-      role: role,
-    });
+    const config: AxiosRequestConfig = {
+      headers: {Authorization: `Bearer ${token}`},
+    };
+    return api.post<ApiResponse>(
+      url,
+      {
+        role: role,
+      },
+      config,
+    );
   },
 
   CREATE_ACCOUNT_WITH_EMAIL: (
@@ -155,12 +197,19 @@ const authApi = {
     token: string,
   ): Promise<AxiosResponse<ApiResponse>> => {
     const url = `/api/auth/create/email`;
-    return api.post<ApiResponse>(url, {
-      firstName: firstName,
-      lastName: lastName,
-      role: role,
-      password: password,
-    });
+    const config: AxiosRequestConfig = {
+      headers: {Authorization: `Bearer ${token}`},
+    };
+    return api.post<ApiResponse>(
+      url,
+      {
+        firstName: firstName,
+        lastName: lastName,
+        role: role,
+        password: password,
+      },
+      config,
+    );
   },
 
   SIGNUP_WITH_FARMER_WITH_EMAIL: (
@@ -170,11 +219,18 @@ const authApi = {
     token: string,
   ): Promise<AxiosResponse<ApiResponse>> => {
     const url = `/api/auth/createFarmer/email`;
-    return api.post<ApiResponse>(url, {
-      firstName: firstName,
-      lastName: lastName,
-      password: password,
-    });
+    const config: AxiosRequestConfig = {
+      headers: {Authorization: `Bearer ${token}`},
+    };
+    return api.post<ApiResponse>(
+      url,
+      {
+        firstName: firstName,
+        lastName: lastName,
+        password: password,
+      },
+      config,
+    );
   },
 
   CREATE_FARMER_WITHROLE_EMAIL: (
@@ -182,10 +238,18 @@ const authApi = {
     token: string,
   ): Promise<AxiosResponse<ApiResponse>> => {
     const url = `/api/auth/signupFarmer/email`;
-    return api.post<ApiResponse>(url, {
-      role: role,
-    });
+    const config: AxiosRequestConfig = {
+      headers: {Authorization: `Bearer ${token}`},
+    };
+    return api.post<ApiResponse>(
+      url,
+      {
+        role: role,
+      },
+      config,
+    );
   },
+
 
   RESET_PASSWORD: (email: string): Promise<AxiosResponse<ApiResponse>> => {
     const url = `/api/auth/resetpassword`;
@@ -199,8 +263,12 @@ const authApi = {
     token: string,
   ): Promise<AxiosResponse<ApiResponse>> => {
     const url = `/api/auth/verifyResetPassword`;
+    const config: AxiosRequestConfig = {
+      headers: {Authorization: `Bearer ${token}`},
+    };
     return api.post<ApiResponse>(url, {
       otp: otp,
+      config
     });
   },
 

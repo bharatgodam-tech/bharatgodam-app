@@ -6,8 +6,8 @@ import textStyles from '../../components/textStyles';
 import componentMapping from '../../utils/componentMapping';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
 import { authApi } from '../../service/api';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { setRole, updateLoggedIn } from '../../redux/slices/user';
+import {storeName, storeRole, storeToken} from '../../utils/auth';
+import {updateLoggedIn, setRole, setToken,setName} from '../../redux/slices/user';
 import { useDispatch } from 'react-redux';
 import CustomModal from '../../components/LoadingModal';
 
@@ -32,23 +32,35 @@ const ChooseRoleScreen: React.FC = ({ route }) => {
   const handleRoleSelection = async (roleName: string) => {
     // Handle role selection here
     setisVisible(true)
-    navigation.navigate('Home', {})
+    const role = "user"
     console.log('Selected role:', roleName)
     if (nav == 'email') {
       const response = await authApi.CREATE_FARMER_WITHROLE_EMAIL(roleName, token);
-      console.log(response.data)
-      await AsyncStorage.setItem('responseData', JSON.stringify(response.data));
+      console.log(response.data.token)
+      const auth_token = response.data.token;
+      const name = response.data.data.firstName;
+      await storeRole(role);
+      await storeToken(auth_token);
+      await storeName(name);
       dispatch(updateLoggedIn(true));
-      dispatch(setRole(roleName));
+      dispatch(setRole(role));
+      dispatch(setToken(auth_token));
+      dispatch(setName(name));
     }
     if (nav == 'phone') {
       const response = await authApi.SIGNUP_FARMER_PHONE(roleName, token);
-      console.log(response.data)
-      await AsyncStorage.setItem('responseData', JSON.stringify(response.data));
+      const auth_token = response.data.token;
+      const name = response.data.data.firstName;
+      await storeRole(role);
+      await storeToken(auth_token);
+      await storeName(name);
       dispatch(updateLoggedIn(true));
-      dispatch(setRole(roleName));
+      dispatch(setRole(role));
+      dispatch(setToken(auth_token));
+      dispatch(setName(name));
     }
     setisVisible(false)
+    navigation.navigate('Dashboard', {})
   };
 
   const renderRoleItem = ({ item }: { item: Role }) => {
