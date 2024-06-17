@@ -303,6 +303,15 @@ const authApi = {
       throw error;
     }
   },
+  getUserProfile: async (): Promise<User> => {
+    try {
+      const url = `api/auth/fetchUserInfo`;
+      const response = await api.get<ApiRes<User>>(url);
+      return response.data.data;
+    } catch (error) {
+      throw error;
+    }
+  }
 };
 
 // Warehouse API
