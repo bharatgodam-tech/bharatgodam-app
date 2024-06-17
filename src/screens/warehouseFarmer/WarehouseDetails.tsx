@@ -24,6 +24,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSelector } from 'react-redux';
 import { authApi } from '../../service/api';
 import { RootStackParamList } from '../../types/navigationTypes';
+import { RootState } from '@reduxjs/toolkit/query';
 
 type WarehouseDetailsRouteProp = RouteProp<RootStackParamList, 'WarehouseDetails'>;
 
@@ -40,19 +41,19 @@ const WarehouseDetails = ({ route }: Props) => {
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
     const [kycStatus, setKycStatus] = useState<boolean>(true);
 
-    // useEffect(() => {
-    //     const fetchKycStatus = async () => {
-    //         try {
-    //             const response = await authApi.getUser(token);
-    //             setKycStatus(!response.isKycDone);
-    //         } catch (e) {
-    //             // handle error
-    //             console.error(e);
-    //         }
-    //     };
+    useEffect(() => {
+        // const fetchKycStatus = async () => {
+        //     try {
+        //         const response = await authApi.getUser(token);
+        //         setKycStatus(response.isKycDone);
+        //     } catch (e) {
+        //         // handle error
+        //         console.error(e);
+        //     }
+        // };
 
-    //     fetchKycStatus();
-    // }, [[kycStatus], []]);
+        setKycStatus(true);
+    }, [[kycStatus], []]);
 
     return (
         <View style={styles.container}>

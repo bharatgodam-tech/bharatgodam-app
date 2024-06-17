@@ -17,6 +17,7 @@ import { warehouseApi } from '../../service/api'
 import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types'
 import { RootStackParamList } from '../../types/navigationTypes'
 import { AddCommodity } from '../../types/entities'
+import Toast from 'react-native-toast-message'
 type DetailsScreenProps = NativeStackScreenProps<
     RootStackParamList,
     'WarehouseDetailOwner'
@@ -77,6 +78,17 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({navigation,route})
               console.log(response, 100);
               if (response.data) {
                 console.log(response.data);
+                Toast.show({
+                    type:'success',
+                    text1: 'Success',
+                    text2: 'Commodities added successfully',
+                    visibilityTime: 3000,
+                    position: 'bottom',
+                    autoHide: true,
+                    topOffset: 40,
+                    bottomOffset: 40,
+                })
+                navigation.goBack();
               }
             } catch (error: any) {
               console.error(error);
@@ -92,6 +104,16 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({navigation,route})
           });
          if(responses.length>0){
             console.log(responses);
+            Toast.show({
+                type:'success',
+                text1: 'Success',
+                text2: 'Commodities added successfully',
+                visibilityTime: 3000,
+                position: 'bottom',
+                autoHide: true,
+                topOffset: 40,
+                bottomOffset: 40,
+            })
             navigation.goBack();
          }
         } catch (error :  any) {

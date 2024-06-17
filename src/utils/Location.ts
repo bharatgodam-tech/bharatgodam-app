@@ -25,7 +25,7 @@ async function getAddressFromLocation(cb) {
   }
 }
 
-async function fetchGeocodeData(latitude: number, longitude: number) {
+export async function fetchGeocodeData(latitude: number, longitude: number) {
   const url = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${GOOGLE_MAPS_API_KEY}`;
   const response = await fetch(url);
   const data = await response.json();
@@ -68,7 +68,7 @@ async function fetchGeocodeData(latitude: number, longitude: number) {
   }
 }
 
-async function requestLocationPermission() {
+export async function requestLocationPermission() {
   if (Platform.OS === 'android') {
     const granted = await PermissionsAndroid.request(
       PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
