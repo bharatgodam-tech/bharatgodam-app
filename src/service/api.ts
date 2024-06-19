@@ -19,7 +19,6 @@ import {getToken} from '../utils/auth';
 
 // an Axios instance
 
-
 const api: AxiosInstance = axios.create({
   baseURL: BASE_URL,
   headers: {
@@ -250,7 +249,6 @@ const authApi = {
     );
   },
 
-
   RESET_PASSWORD: (email: string): Promise<AxiosResponse<ApiResponse>> => {
     const url = `/api/auth/resetpassword`;
     return api.post<ApiResponse>(url, {
@@ -268,7 +266,7 @@ const authApi = {
     };
     return api.post<ApiResponse>(url, {
       otp: otp,
-      config
+      config,
     });
   },
 
@@ -311,7 +309,7 @@ const authApi = {
     } catch (error) {
       throw error;
     }
-  }
+  },
 };
 
 // Warehouse API
@@ -541,7 +539,7 @@ const Booking = {
       const url = `/api/booking`;
 
       const response = await api.get<ApiRes<FarmerBooking[]>>(url);
-      console.log(response.data.data.length)
+      console.log(response.data.data.length);
       return response.data.data;
     } catch (error) {
       throw error;
@@ -706,6 +704,42 @@ const Withdrawalapi = {
     }
   },
 };
+const DashboardData = async (timeLine:string) => {
+  const base = 'api/booking/';
+  try {
+    const url1 = base + `current-booking/count` + filter;
+    const url2 = base + 'total-booking/count';
+    const url3 = base + 'totalGoods-count';
+    const url4 = base + `pending-count`;
+    const url5 = base + `accepted-count`;
+    const url6 = base + 'rejected-count';
+    const response1 = await api.get<ApiResponse>(url1);
+    const response2 = await api.get<ApiResponse>(url2);
+    const response3 = await api.get<ApiResponse>(url3);
+    const response4 = await api.get<ApiResponse>(url4);
+    const response5 = await api.get<ApiResponse>(url5);
+    const response6 = await api.get<ApiResponse>(url6);
+    return [
+      response1.data.data,
+      response2.data.data,
+      response3.data.data + ' MT',
+      response4.data.data,
+      response5.data.data,
+      response6.data.data,
+    ];
+  } catch (error) {
+    throw error;
+  }
+};
+const DashboardGraph = async(timeLine:string) => {
+  try {
+    const url = `current-booking/count?filter=${timeLine}`;
+    const response = await api.get<ApiResponse>(url);
+    return response.data.data;
+  } catch (error) {
+    throw error;
+  }
+}
 
 export {
   authApi,
@@ -715,4 +749,6 @@ export {
   GradeAndDeposit,
   Weighbridge,
   Withdrawalapi,
+  DashboardData,
+  DashboardGraph
 };
