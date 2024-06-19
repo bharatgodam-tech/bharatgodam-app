@@ -26,6 +26,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import Dissmiss from '../../assets/Dissmiss';
 import DocumentPicker from 'react-native-document-picker';
 import {warehouseApi} from '../../service/api';
+import MapComponent, { Address } from '../../components/MapComponent';
 
 const {width, height} = Dimensions.get('window');
 
@@ -51,6 +52,7 @@ const AddWarehouse = ({route}) => {
   const [menu, setMenu] = useState<number>(0);
   const [doc3, setDoc3] = useState<Document | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [Address, setAddress] = useState<Address | null|undefined>(null);
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
   const mappingFunction = (item: {name: any; id: any}) => `${item.name}`;
   const [inputs, setInputs] = useState<{[key: string]: string | number}>({
@@ -70,20 +72,6 @@ const AddWarehouse = ({route}) => {
   });
 
   const Unit = [{unit: 'MT'}, {unit: 'QT'}];
-
-  // useEffect(() => {
-  //     const gettoken = async () => {
-  //         try {
-  //             const storedData = await AsyncStorage.getItem('responseData');
-  //             const responseData = JSON.parse(storedData)
-  //             console.log(responseData, 96);
-  //             setToken(responseData)
-  //         } catch (error) {
-  //             console.error(error.response.data);
-  //         }
-  //     }
-  //     gettoken()
-  // }, [])
 
   const selectDoc = async (
     setDoc: React.Dispatch<React.SetStateAction<Document | null>>,
@@ -122,6 +110,19 @@ const AddWarehouse = ({route}) => {
       [key]: text,
     }));
   };
+
+  useEffect(() => {
+    if (Address) {
+      setInputs(prevInputs => ({
+        ...prevInputs,
+        locality_area: Address.locality_area,
+        landmark: Address.landmark,
+        pincode: Address.pincode,
+        city: Address.city,
+        state: Address.State,
+      }));
+    }
+  }, [Address]);
   const handleAddWarehouse = async () => {
     try {
       console.log(inputs, 100);
@@ -229,6 +230,24 @@ const AddWarehouse = ({route}) => {
                     onTextChange={handleTextChange('warehouse_id')}
                   />
                 </View>
+
+                <View
+                  style={{
+                    marginVertical: '2%',
+                    height:250,
+                    zIndex:1,
+                    borderWidth: 1,
+                    borderRadius: 7,
+                  }}>
+                  <MapComponent onAddressSelected={(address)=>{
+                  setAddress(address)
+                  
+                  console.log(address);
+                }}/>
+                </View>
+                
+                   
+               
                 <View
                   style={{
                     marginVertical: '2%',

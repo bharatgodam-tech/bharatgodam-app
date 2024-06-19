@@ -601,6 +601,8 @@ const Booking = {
     id: string,
     data: ICreateBooking,
   ): Promise<AxiosResponse<ApiResponse>> => {
+    console.log(data);
+    
     const url = `/api/booking/farmer/${id}`;
     try {
       const res = await api.post<ApiResponse>(url, data);

@@ -3,6 +3,7 @@ import { View, StyleSheet } from 'react-native';
 import MapView, { Marker, Region } from 'react-native-maps';
 import {  fetchGeocodeData} from '../utils/Location';
 import getAddressFromLocation from '../utils/Location';
+import Geolocation from '@react-native-community/geolocation';
 
 export type Address = {
     locality_area: string;
@@ -10,6 +11,11 @@ export type Address = {
     pincode: string;
     city: string;
     State: string;
+  };
+
+  export type Location = {
+    latitude: number;
+    longitude: number;
   };
 
 interface MapComponentProps {
@@ -29,14 +35,20 @@ const MapComponent: React.FC<MapComponentProps> = ({ onAddressSelected }) => {
   });
 
   useEffect(() => {
-    getAddressFromLocation((address:any) => {
-      if (address) {
+    console.log("Component mounted");
+    
+    getAddressFromLocation((address : Address, location : Location) => {
+      if (address && location) {
+        const { latitude, longitude } = location;
+        console.log(latitude, longitude);
+        
+        setMarkerPosition({ latitude, longitude });
         onAddressSelected(address);
-        setMarkerPosition({ latitude: address.latitude, longitude: address.longitude });
+        
         setRegion((prevRegion) => ({
           ...prevRegion,
-          latitude: address.latitude,
-          longitude: address.longitude,
+          latitude: latitude,
+          longitude: longitude,
         }));
       }
     });
@@ -58,7 +70,7 @@ const MapComponent: React.FC<MapComponentProps> = ({ onAddressSelected }) => {
       >
         <Marker
           coordinate={markerPosition}
-          draggable
+          draggable={true}
           onDragEnd={handleDragEnd}
         />
       </MapView>
@@ -74,6 +86,8 @@ const styles = StyleSheet.create({
   },
   map: {
     ...StyleSheet.absoluteFillObject,
+    height:'100%',
+    width:'100%'
   },
 });
 

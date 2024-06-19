@@ -20,11 +20,10 @@ import Logistic from '../../assets/Logistic';
 import WDRA from '../../assets/WDRA';
 import Tick from '../../assets/Tick';
 // import { RootStackParamList } from '../../../App'
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSelector } from 'react-redux';
-import { authApi } from '../../service/api';
 import { RootStackParamList } from '../../types/navigationTypes';
-import { RootState } from '@reduxjs/toolkit/query';
+import { formatDate } from '../../utils/date';
+import { Warehouse } from '../../types/entities';
 
 type WarehouseDetailsRouteProp = RouteProp<RootStackParamList, 'WarehouseDetails'>;
 
@@ -32,10 +31,67 @@ type Props = {
     route: WarehouseDetailsRouteProp;
 };
 
+function calculateTotalCost(
+    warehouse: Warehouse,
+    commodityName: string,
+    totalWeight: number,
+    totalDays: number
+  ): number {
+    // Find the commodity in the warehouse
+    const commodity = warehouse.Commodity.find(c => c.name === commodityName);
+  
+    if (!commodity) {
+      throw new Error(`Commodity ${commodityName} not found in the warehouse.`);
+    }
+  
+    // Sort price_perday by weight in descending order
+    const sortedPricePerDay = commodity.price_perday.sort((a, b) => parseInt(b.weight) - parseInt(a.weight));
+  
+    let remainingWeight = totalWeight;
+    let totalCost = 0;
+  
+    // Calculate the total cost
+    for (const pricePerDay of sortedPricePerDay) {
+      const weight = parseInt(pricePerDay.weight);
+      
+      if (remainingWeight >= weight) {
+        const count = Math.floor(remainingWeight / weight);
+        totalCost += count * pricePerDay.price * totalWeight/weight * totalDays;
+        remainingWeight -= count * weight;
+      }
+    }
+  
+    // Check if there is any remaining weight that could not be matched
+    if (remainingWeight > 0) {
+      throw new Error(`Unable to match the total weight with available price per day options.`);
+    }
+  
+    return totalCost;
+  }
+
+  function calculateDaysBetweenDates(startDate: string|undefined, endDate: string|undefined): number {
+    // Parse the start and end dates into Date objects
+    const start = new Date(startDate||"");
+    const end = new Date(endDate||"");
+  
+    // Calculate the difference in time (milliseconds)
+    const differenceInTime = end.getTime() - start.getTime();
+  
+    // Convert the time difference from milliseconds to days
+    const differenceInDays = differenceInTime / (1000 * 3600 * 24);
+  
+    // Return the absolute value of the difference in days to avoid negative results
+    return Math.abs(differenceInDays);
+  }
+
 const WarehouseDetails = ({ route }: Props) => {
-    const {warehouse } = route.params;
-    console.log("Warehouse : ",warehouse);
+    const {warehouse,Bookingdata } = route.params;
+    console.log(Bookingdata);
+
+   const  totalDays = calculateDaysBetweenDates(Bookingdata?.startDate?.dateString,Bookingdata?.endDate?.dateString);
+    const totalCost = calculateTotalCost(warehouse,Bookingdata?.SelectedCommodity,Bookingdata?.weight,totalDays);
     
+
     const token = useSelector((state)=>state.user.token);
     const [isVisible, setIsVisible] = useState<boolean | undefined>(false);
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
@@ -86,8 +142,8 @@ const WarehouseDetails = ({ route }: Props) => {
                     <View style={styles.customView4}>
                         <View ><Text style={[textStyles.headingH7, { color: 'black' }]}>Dates, commodity & weight</Text></View>
                         <View style={styles.DetailContainer}>
-                            <View style={{ height: 40, width: 312, flexDirection: 'row' }}><TouchableOpacity style={{ borderColor: '#989E9A', borderWidth: 1, height: 40, width: 141, borderRadius: 4, alignItems: 'center', justifyContent: 'space-evenly', flexDirection: 'row' }}><Calender /><Text style={[textStyles.uiText, { color: '#0038FF', lineHeight: 19 }]}>21 Mar - 21 Apr</Text></TouchableOpacity><TouchableOpacity style={{ borderColor: '#989E9A', borderWidth: 1, height: 40, width: 90, marginLeft: 8, borderRadius: 4, alignItems: 'center', justifyContent: 'space-evenly', flexDirection: 'row' }}><Commodity /><Text style={[textStyles.uiText, { color: '#0038FF', lineHeight: 19 }]}>Wheat</Text></TouchableOpacity></View>
-                            <View style={{ height: 40, width: 312, flexDirection: 'row' }}><TouchableOpacity style={{ borderColor: '#989E9A', borderWidth: 1, height: 40, width: 81, borderRadius: 4, alignItems: 'center', justifyContent: 'space-evenly', flexDirection: 'row' }}><Weight /><Text style={[textStyles.uiText, { color: '#0038FF', lineHeight: 19 }]}>10 MT</Text></TouchableOpacity><TouchableOpacity style={{ borderColor: '#989E9A', borderWidth: 1, height: 40, width: 155, marginLeft: 8, borderRadius: 4, alignItems: 'center', justifyContent: 'space-evenly', flexDirection: 'row' }}><Bag /><Text style={[textStyles.uiText, { color: '#0038FF', lineHeight: 19 }]}>{'400 (25 kg bag)'}</Text></TouchableOpacity></View>
+                            <View style={{ height: 40, width: 312, flexDirection: 'row' }}><TouchableOpacity style={{ borderColor: '#989E9A', borderWidth: 1, height: 40, width: 141, borderRadius: 4, alignItems: 'center', justifyContent: 'space-evenly', flexDirection: 'row' }}><Calender /><Text style={[textStyles.uiText, { color: '#0038FF', lineHeight: 19 }]}>{formatDate(Bookingdata?.startDate?.dateString || "")} - {formatDate(Bookingdata?.endDate?.dateString || "")}</Text></TouchableOpacity><TouchableOpacity style={{ borderColor: '#989E9A', borderWidth: 1, height: 40, width: 90, marginLeft: 8, borderRadius: 4, alignItems: 'center', justifyContent: 'space-evenly', flexDirection: 'row' }}><Commodity /><Text style={[textStyles.uiText, { color: '#0038FF', lineHeight: 19 }]}>{Bookingdata?.SelectedCommodity}</Text></TouchableOpacity></View>
+                            <View style={{ height: 40, width: 312, flexDirection: 'row' }}><TouchableOpacity style={{ borderColor: '#989E9A', borderWidth: 1, height: 40, width: 81, borderRadius: 4, alignItems: 'center', justifyContent: 'space-evenly', flexDirection: 'row' }}><Weight /><Text style={[textStyles.uiText, { color: '#0038FF', lineHeight: 19 }]}>{Bookingdata?.weight} {Bookingdata?.SelectedUnit}</Text></TouchableOpacity><TouchableOpacity style={{ borderColor: '#989E9A', borderWidth: 1, height: 40, width: 155, marginLeft: 8, borderRadius: 4, alignItems: 'center', justifyContent: 'space-evenly', flexDirection: 'row' }}><Bag /><Text style={[textStyles.uiText, { color: '#0038FF', lineHeight: 19 }]}>{`400 (${Bookingdata?.SelectedBagsize})`}</Text></TouchableOpacity></View>
                         </View>
                     </View>
                 </View>
@@ -290,10 +346,10 @@ const WarehouseDetails = ({ route }: Props) => {
             <View style={styles.paymentDetails}>
                 <View style={styles.bookInfoContainer}>
                     <View style={{ flexDirection: 'row' }}>
-                        <Text style={[textStyles.headingH7, { color: 'black' }]}>₹ 3660</Text><Text style={[textStyles.bodyB3, { color: '#1C1C1C' }]}> for 30 days, 10 MT / 400 (25 kg bag)</Text>
+                        <Text style={[textStyles.headingH7, { color: 'black' }]}>{totalCost}</Text><Text style={[textStyles.bodyB3, { color: '#1C1C1C' }]}> for{totalDays} days, {Bookingdata?.weight} {Bookingdata?.SelectedUnit} / 400 ({Bookingdata?.SelectedBagsize})</Text>
                     </View>
                     <Text style={textStyles.bodyB4}>+₹ 100 for 20 km transport charge</Text>
-                    <Text style={[textStyles.headingH6_5, { color: 'black' }]}>To pay : ₹ 3760</Text>
+                    <Text style={[textStyles.headingH6_5, { color: 'black' }]}>To pay : ₹ {totalCost+100}</Text>
                 </View>
                 <View style={styles.bookButtonContainer}>
                     <ButtonWithAutoWidth
@@ -307,7 +363,10 @@ const WarehouseDetails = ({ route }: Props) => {
                             // setIsVisible(true)
                             if (kycStatus == true) {
                                 navigation.navigate('BookWarehouse', {
-                                    warehouse : warehouse
+                                    warehouse : warehouse,
+                                    Bookingdata:Bookingdata,
+                                    TotalCost:totalCost,
+                                    Totaldays:totalDays
                                 })
                             } else {
                                 setIsVisible(true)
