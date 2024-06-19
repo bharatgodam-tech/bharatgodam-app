@@ -10,14 +10,35 @@ import Filter from '../../assets/Filter'
 import Edit from '../../assets/Edit'
 import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types'
 import { RootStackParamList } from '../../types/navigationTypes'
+import { Warehouse } from '../../types/entities'
+import { NavigationData } from './SearchWarehouse'
 
 type SearchScreenProps = NativeStackScreenProps<
     RootStackParamList,
     'SearchResult'
 >;
 
+function calculateCostPerBagPerDay(warehouse: Warehouse , bookingdata: NavigationData): number | null {
+    const selectedCommodity = warehouse.Commodity.find(commodity => commodity.name === bookingdata.SelectedCommodity);
+    if (!selectedCommodity) {
+      console.error('Commodity not found in the warehouse');
+      return null;
+    }
+  
+    const bagWeight = parseFloat(bookingdata.SelectedBagsize.split(' ')[0]);
+    const pricePerDay = selectedCommodity.price_perday.find(price => parseFloat(price.weight) === bagWeight);
+    if (!pricePerDay) {
+      console.error('Price per day not found for the selected bag size');
+      return null;
+    }
+  
+    return pricePerDay.price;
+  }
+  
+
 const SearchResult: React.FC<SearchScreenProps> = ({ route, navigation }) => {
-    const { warehouses,addr } = route?.params
+    const { warehouses,addr,Bookingdata } = route?.params
+    
 
     function formatDate(date: Date): string {
         const day = date.getDate();
@@ -81,14 +102,15 @@ const SearchResult: React.FC<SearchScreenProps> = ({ route, navigation }) => {
                                     <Image source={{ uri: item.main_photo[0] }} style={{ width: '100%', height: '100%', borderTopLeftRadius: 8, borderTopRightRadius: 8 }}></Image>
                                 </View>
                                 <TouchableOpacity key={index + 1} onPress={() => navigation.navigate('WarehouseDetails', {
-                                    warehouse: item
+                                    warehouse: item,
+                                    Bookingdata:Bookingdata
                                 })} style={{ width: 328, height: 160, borderBottomLeftRadius: 8, borderBottomRightRadius: 8, paddingHorizontal: 8, paddingVertical: 12, flexDirection: 'column', justifyContent: 'space-evenly' }}>
                                     <View><Text style={[textStyles.headingH6_5, { color: 'black' }]}>{item.warehouse_name}</Text></View>
                                     <View style={{ flexDirection: 'row', alignItems: 'center' }}><View style={{ padding: 5 }}><Location /></View><Text style={[textStyles.bodyB3, { width: 58, color: 'black' }]}>{`${item.landmark}, ${item.locality_area}`}</Text></View>
                                     <View><Text style={textStyles.bodyB4}>{item.remainingCapacity}MT Available capacity</Text></View>
                                     <View style={{ alignItems: 'flex-end' }}>
-                                        <View style={{ flexDirection: 'row', marginBottom: 4 }}><Text style={[textStyles.headingH7, { color: 'black' }]}>₹{'15'}</Text><Text style={[textStyles.bodyB4, { color: 'black' }]}>/{firstCommodity ? firstCommodity.weight : '15'} bag/day</Text></View>
-                                        <View><Text style={textStyles.bodyB4}>₹{'15'}</Text></View>
+                                        <View style={{ flexDirection: 'row', marginBottom: 4 }}><Text style={[textStyles.headingH7, { color: 'black' }]}>₹{calculateCostPerBagPerDay(item,Bookingdata)}</Text><Text style={[textStyles.bodyB4, { color: 'black' }]}>/{firstCommodity ? firstCommodity.weight : '15'} bag/day</Text></View>
+                                        <View><Text style={textStyles.bodyB4}>₹{calculateCostPerBagPerDay(item,Bookingdata)}</Text></View>
                                     </View>
                                 </TouchableOpacity>
                             </View>

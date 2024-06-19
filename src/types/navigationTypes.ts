@@ -1,3 +1,4 @@
+import { NavigationData } from '../screens/warehouseFarmer/SearchWarehouse';
 import {FarmerBooking, Warehouse, WithdrawalDetails, addShipping, addShippingParams} from './entities';
 
 // navigationTypes.ts
@@ -13,8 +14,8 @@ export type RootStackParamList = {
   FinishCreatingAccountEmail: undefined;
   SelectRole: undefined;
   SearchWarehouse: undefined;
-  SearchResult: {warehouses: Warehouse[],addr?:string};
-  WarehouseDetails: {warehouse: Warehouse};
+  SearchResult: {warehouses: Warehouse[],addr?:string,Bookingdata?:NavigationData};
+  WarehouseDetails: {warehouse: Warehouse,Bookingdata?:NavigationData};
   WarehouseDetailOwner: {
     warehouse?:Warehouse
   };
@@ -30,6 +31,9 @@ export type RootStackParamList = {
   Warehouse: undefined;
   BookWarehouse: {
     warehouse : Warehouse
+    Bookingdata : NavigationData,
+    Totaldays:number,
+    TotalCost: number
   };
   WOBookWarehouse: {
     warehouse ?: Partial<Warehouse>

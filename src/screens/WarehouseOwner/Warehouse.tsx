@@ -84,7 +84,6 @@ const Warehouse = ({route}) => {
     setNotification(!notification);
   };
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
-  // console.log(booking, 964);
   return (
     <View style={{flex: 1, backgroundColor: '#FFFFFF'}}>
       <Layout>

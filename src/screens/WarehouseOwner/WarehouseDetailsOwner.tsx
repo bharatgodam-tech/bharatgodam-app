@@ -82,11 +82,6 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({navigation,route})
                     type:'success',
                     text1: 'Success',
                     text2: 'Commodities added successfully',
-                    visibilityTime: 3000,
-                    position: 'bottom',
-                    autoHide: true,
-                    topOffset: 40,
-                    bottomOffset: 40,
                 })
                 navigation.goBack();
               }

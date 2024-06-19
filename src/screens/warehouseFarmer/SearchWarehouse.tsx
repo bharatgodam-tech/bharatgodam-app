@@ -37,9 +37,18 @@ interface DateObject {
   year: number;
 }
 
+export interface NavigationData {
+  SelectedBagsize: string | null;
+  SelectedCommodity: string | null;
+  SelectedUnit: string | null;
+  endDate: DateObject | null;
+  startDate: DateObject | null;
+  weight: string | null;
+}
+
 const {width, height} = Dimensions.get('window');
 const SearchWarehouse = () => {
-  const [addr, setAddr] = useState();
+  const [addr, setAddr] = useState<string>("");
   const [warehouse, setWarehouse] = useState<Warehouse[]|null>(null);
   const [isClickedCommodity, setIsClickedCommodity] = useState<
     boolean | undefined
@@ -57,6 +66,7 @@ const SearchWarehouse = () => {
   const [SelectedBagsize, setSelectedBagsize] = useState<string>('');
   const [startDate, setStartDate] = useState<DateObject | null>(null);
   const [endDate, setEndDate] = useState<DateObject | null>(null);
+  const [weight, setweight] = useState<String>("");
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
   const handleMenu = () => {
@@ -67,7 +77,15 @@ const SearchWarehouse = () => {
   };
 
   const handleSearchWarehouses = async () => {
-    navigation.navigate('SearchResult', {warehouses: warehouse, addr: `${addr.city}, ${addr.State}`});
+    const data= {
+      SelectedBagsize,
+      SelectedCommodity,
+      SelectedUnit,
+      endDate,
+      startDate,
+      weight: weight || "", // Ensure weight is not null
+    };
+    navigation.navigate('SearchResult', {warehouses: warehouse, addr: `${addr.city}, ${addr.State}`,Bookingdata : data});
   };
 
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
@@ -96,6 +114,8 @@ const SearchWarehouse = () => {
     {BagSize: '75 kg bag'},
     {BagSize: '100 kg bag'},
   ];
+
+  
 
   const handleChangeDate = (date: DateObject) => {
     setshowCalender(false);
@@ -169,6 +189,7 @@ const SearchWarehouse = () => {
               <CustomInput
                 PlaceHolder="Location"
                 readonly = {true}
+                txt={`${addr.city}, ${addr.State}`||""}
                 component={() => (
                   <View style={{justifyContent: 'center', marginLeft: 15}}>
                     <Search color={'#545554'} props={undefined} />
@@ -350,7 +371,7 @@ const SearchWarehouse = () => {
                 <View style={{justifyContent: 'center', marginLeft: 14}}>
                   <Weight />
                 </View>
-                <CustomInput PlaceHolder="Weight" />
+                <CustomInput PlaceHolder="Weight" onTextChange={(value)=>setweight(`${value}${SelectedUnit}`)}/>
               </View>
               <TouchableOpacity
                 style={{

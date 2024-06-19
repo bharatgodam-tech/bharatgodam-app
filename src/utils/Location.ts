@@ -17,7 +17,7 @@ async function getAddressFromLocation(cb) {
       console.log(latitude,longitude)
       const temp = await fetchGeocodeData(latitude, longitude);
       console.log(temp,111)
-      cb(temp)
+      cb(temp, { latitude, longitude })
     });
     console.log(position,102)
   } catch (error) {
