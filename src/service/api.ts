@@ -708,13 +708,14 @@ const Withdrawalapi = {
 };
 const DashboardData = async (timeLine:string) => {
   const base = 'api/booking/';
+  const filter = `?filter=${timeLine}`
   try {
     const url1 = base + `current-booking/count` + filter;
-    const url2 = base + 'total-booking/count';
-    const url3 = base + 'totalGoods-count';
-    const url4 = base + `pending-count`;
-    const url5 = base + `accepted-count`;
-    const url6 = base + 'rejected-count';
+    const url2 = base + 'total-booking/count'  + filter;
+    const url3 = base + 'totalGoods-count'  + filter;
+    const url4 = base + `pending-count`  + filter;
+    const url5 = base + `accepted-count`  + filter;
+    const url6 = base + 'rejected-count'  + filter;
     const response1 = await api.get<ApiResponse>(url1);
     const response2 = await api.get<ApiResponse>(url2);
     const response3 = await api.get<ApiResponse>(url3);

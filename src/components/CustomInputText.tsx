@@ -64,7 +64,7 @@ const CustomInputText: React.FC<PhoneInputProps> = ({
           ref={inputRef}
           style={[
             text === '' ? textStyles.bodyB3 : textStyles.headingH8,
-            {color: color},
+            {color: "black"},
           ]}
           placeholder={PlaceHolder}
           onFocus={() => setIsFocused(true)}
@@ -93,6 +93,7 @@ const styles = StyleSheet.create({
   },
   text: {
     fontSize: 12,
+    color:"#696969",
     lineHeight: 33,
     padding: 0,
     margin: 0,
@@ -100,7 +101,7 @@ const styles = StyleSheet.create({
   },
   metrics: {
     alignSelf: 'center',
-    color: 'black',
+    color: '#696969',
     fontWeight: 'bold',
   },
 });

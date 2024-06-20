@@ -343,7 +343,7 @@ const SearchWarehouse = () => {
                       setSelectedCommodity(item.commodity);
                       setIsClickedCommodity(!isClickedCommodity);
                     }}>
-                    <Text style={{fontWeight: 'bold', paddingLeft: 20}}>
+                    <Text style={{fontWeight: 'bold', paddingLeft: 20,color:"#696969"}}>
                       {item.commodity}
                     </Text>
                   </TouchableOpacity>
@@ -414,7 +414,7 @@ const SearchWarehouse = () => {
                       setSelectedUnit(item.unit);
                       setIsClickedUnit(!isClickedUnit);
                     }}>
-                    <Text style={{fontWeight: 'bold', paddingLeft: 20}}>
+                    <Text style={{fontWeight: 'bold', paddingLeft: 20,color:"#696969"}}>
                       {item.unit}
                     </Text>
                   </TouchableOpacity>
@@ -485,7 +485,7 @@ const SearchWarehouse = () => {
                       setSelectedBagsize(item.BagSize);
                       setIsClickedBagsize(!isClickedBagsize);
                     }}>
-                    <Text style={{fontWeight: 'bold', paddingLeft: 20}}>
+                    <Text style={{fontWeight: 'bold', paddingLeft: 20,color:"#696969"}}>
                       {item.BagSize}
                     </Text>
                   </TouchableOpacity>

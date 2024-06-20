@@ -91,11 +91,11 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
   };
   useEffect(() => {
     const getData = async () => {
-      const temp = await DashboardData();
+      const temp = await DashboardData(range);
       setData(temp);
     };
     getData();
-  });
+  },[range]);
   return (
     <View style={styles.container}>
       <ScrollView style={styles.container}>

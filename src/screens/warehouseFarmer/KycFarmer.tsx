@@ -29,6 +29,7 @@ import { IUpdateUserRequest } from '../../types/entities';
 import { authApi } from '../../service/api';
 import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types';
 import { RootStackParamList } from '../../types/navigationTypes';
+import { UploadKycFiles } from '../../service/fileupload';
 import { getToken } from '../../utils/auth';
 
 interface Document {
@@ -129,6 +130,12 @@ const KycFarmer:React.FC<SearchScreenProps> = ({route,navigation}) => {
     }
   };
 
+  const handleSubmit = async() => {
+    const data = [doc1,doc2]
+    await UploadKycFiles(data)
+    navigation.navigate("Dashboard")
+  }
+
   const mappingFunction = (item: { name: any; id: any }) => `${item.name}`;
   const allFieldsFilled1 = Object.values(userData).every(input => input !== '') && (selectedItem !== null)
   const allFieldsFilled = (doc1 !== null) && (doc2 !== null) && (doc3 !== null);
@@ -224,7 +231,7 @@ const KycFarmer:React.FC<SearchScreenProps> = ({route,navigation}) => {
                       
                       setIsClicked(false);
                     }}>
-                    <Text style={{ fontWeight: 'bold', paddingLeft: 20 }}>{mappingFunction(item)}</Text>
+                    <Text style={{ fontWeight: 'bold', paddingLeft: 20 ,color:"#696969"}}>{mappingFunction(item)}</Text>
                   </TouchableOpacity>
                 ))}
               </ScrollView></View> : null}
@@ -606,10 +613,7 @@ const KycFarmer:React.FC<SearchScreenProps> = ({route,navigation}) => {
                   bgcolor="#0C447D"
                   borderColor="#0C447D"
                   txtcolor="#FFFFFF"
-                  onPress={() => {
-                    // navigation.navigate('WarehouseDetails', {});
-                    saveKycStatus(true)
-                  }}
+                  onPress={handleSubmit}
                   disabled={!allFieldsFilled}
                 />
               </View>
