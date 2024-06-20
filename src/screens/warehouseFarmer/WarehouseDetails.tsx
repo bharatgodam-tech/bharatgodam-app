@@ -64,9 +64,9 @@ function calculateTotalCost(
   
     // Check if there is any remaining weight that could not be matched
     if (remainingWeight > 0) {
-      throw new Error(`Unable to match the total weight with available price per day options.`);
+      return totalCost+1;
     }
-  
+    
     return totalCost;
   }
 

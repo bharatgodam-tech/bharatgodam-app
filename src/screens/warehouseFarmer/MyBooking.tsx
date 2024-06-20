@@ -155,7 +155,7 @@ const MyBooking = () => {
                     <Location />
                   </View>
                   <Text style={[textStyles.bodyB3, {color: 'black'}]}>
-                    {item.warehouse.landmark}, {item.warehouse.State}
+                    {item.warehouse.city}, {item.warehouse.State}
                   </Text>
                 </View>
               </View>

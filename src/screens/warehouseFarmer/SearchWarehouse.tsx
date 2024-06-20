@@ -46,6 +46,8 @@ export interface NavigationData {
   weight: string | null;
 }
 
+
+
 const {width, height} = Dimensions.get('window');
 const SearchWarehouse = () => {
   const [addr, setAddr] = useState<string>("");
@@ -66,7 +68,7 @@ const SearchWarehouse = () => {
   const [SelectedBagsize, setSelectedBagsize] = useState<string>('');
   const [startDate, setStartDate] = useState<DateObject | null>(null);
   const [endDate, setEndDate] = useState<DateObject | null>(null);
-  const [weight, setweight] = useState<String>("");
+  const [weight, setweight] = useState<string>("");
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
   const handleMenu = () => {
@@ -75,6 +77,18 @@ const SearchWarehouse = () => {
   const handleNotification = () => {
     setNotification(!notification);
   };
+
+  const GetNoOfBags = (bagsize:string,weight:string)=>{
+    const Bag = parseInt(bagsize.split(" ")[0]);
+    const Weight = parseInt(weight);
+    const Bags = Weight/Bag
+
+    if(SelectedUnit=='MT'){
+      return (Bags*1000).toString();
+    }else{
+      return (Bags*100).toString();
+    }
+}
 
   const handleSearchWarehouses = async () => {
     const data= {
@@ -157,13 +171,14 @@ const SearchWarehouse = () => {
     if (addr) {
       const searchWarehouses = async () => {
         const temp = await warehouseApi.searchWarehouses({
-          city: addr.city
+          city: addr.city,
+          commodity_name:SelectedCommodity
         });
         setWarehouse(temp);
       };
       searchWarehouses();
     }
-  }, [addr]);
+  }, [addr,SelectedCommodity]);
   return (
     <View style={styles.container}>
       <HomeHeader
@@ -189,7 +204,6 @@ const SearchWarehouse = () => {
               <CustomInput
                 PlaceHolder="Location"
                 readonly = {true}
-                txt={`${addr.city}, ${addr.State}`||""}
                 component={() => (
                   <View style={{justifyContent: 'center', marginLeft: 15}}>
                     <Search color={'#545554'} props={undefined} />
@@ -371,7 +385,7 @@ const SearchWarehouse = () => {
                 <View style={{justifyContent: 'center', marginLeft: 14}}>
                   <Weight />
                 </View>
-                <CustomInput PlaceHolder="Weight" onTextChange={(value)=>setweight(`${value}${SelectedUnit}`)}/>
+                <CustomInput PlaceHolder="Weight" onTextChange={(value)=>setweight(value)}/>
               </View>
               <TouchableOpacity
                 style={{
@@ -442,7 +456,9 @@ const SearchWarehouse = () => {
                 <View style={{justifyContent: 'center', marginLeft: 14}}>
                   <Bag />
                 </View>
-                <CustomInput PlaceHolder="No. of bags" />
+                <CustomInput PlaceHolder="No. of bags" txt={weight&&SelectedUnit&&SelectedBagsize?GetNoOfBags(SelectedBagsize,weight):''} />
+
+
               </View>
               <TouchableOpacity
                 style={{
