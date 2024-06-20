@@ -56,6 +56,8 @@ const MapComponent: React.FC<MapComponentProps> = ({ onAddressSelected }) => {
 
   const handleDragEnd = async (e: any) => {
     const { latitude, longitude } = e.nativeEvent.coordinate;
+    console.log("Dragged to ",latitude);
+    
     setMarkerPosition({ latitude, longitude });
     const address = await fetchGeocodeData(latitude, longitude);
     onAddressSelected(address);

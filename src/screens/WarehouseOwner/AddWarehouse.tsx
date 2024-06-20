@@ -27,6 +27,7 @@ import Dissmiss from '../../assets/Dissmiss';
 import DocumentPicker from 'react-native-document-picker';
 import {warehouseApi} from '../../service/api';
 import MapComponent, { Address } from '../../components/MapComponent';
+import { Warehouse } from '../../types/entities';
 
 const {width, height} = Dimensions.get('window');
 
@@ -46,7 +47,6 @@ const AddWarehouse = ({route}) => {
     false,
   );
   const [SelectedUnit, setSelectedUnit] = useState<string>('');
-  const [token, setToken] = useState([]);
   const [isClicked, setIsClicked] = useState<boolean | undefined>(false);
   const [selectedItem, setSelectedItem] = useState<any>(null);
   const [menu, setMenu] = useState<number>(0);
@@ -54,6 +54,7 @@ const AddWarehouse = ({route}) => {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [Address, setAddress] = useState<Address | null|undefined>(null);
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
+  const [warehouseId,setWarehouseId] = useState<string>("")
   const mappingFunction = (item: {name: any; id: any}) => `${item.name}`;
   const [inputs, setInputs] = useState<{[key: string]: string | number}>({
     warehouse_name: '',
@@ -66,10 +67,10 @@ const AddWarehouse = ({route}) => {
     filled_capacity: '',
   });
   const [inputs1, setInputs1] = useState<{[key: string]: string}>({
-    Manager_name: '',
-    Manager_email_id: '',
-    Create_password: '',
-  });
+  managerName:"",
+  email:"",
+  password:""
+  })
 
   const Unit = [{unit: 'MT'}, {unit: 'QT'}];
 
@@ -129,24 +130,25 @@ const AddWarehouse = ({route}) => {
       const response = await warehouseApi.addWarehouse(inputs);
       console.log(response, 100);
       if (response.data) {
-        console.log(response.data.data);
+        console.log("Added_Warehouse : ",response.data.data);
+        setWarehouseId((response.data.data as Warehouse)._id)
       }
     } catch (error: any) {
-      console.error(error.response.data);
+      console.error(error);
     }
     setMenu(1);
   };
 
   const handleAddManager = async () => {
     try {
-      console.log(inputs, 100);
-      const response = await warehouseApi.addWarehouse(inputs);
+      console.log(inputs1, 100);
+      const response = await warehouseApi.addWarehouseManager(inputs1,warehouseId);
       console.log(response, 100);
       if (response.data) {
         console.log(response.data.data);
       }
     } catch (error: any) {
-      console.error(error.response.data);
+      console.error(error);
     }
     setMenu(1);
   };
@@ -163,7 +165,7 @@ const AddWarehouse = ({route}) => {
   }, [inputs1]);
 
   const allFieldsFilled =
-    Object.values(inputs).every(input => input !== '') &&
+    // Object.values(inputs).every(input => input !== '') &&
     selectedItem !== null &&
     SelectedUnit !== '';
   const allFieldsFilled1 = Object.values(inputs1).every(input => input !== '');
@@ -256,6 +258,7 @@ const AddWarehouse = ({route}) => {
                   }}>
                   <CustomInputText
                     PlaceHolder="Locality / Area / Street "
+                    txt={Address?.locality_area||""}
                     onTextChange={handleTextChange('locality_area')}
                   />
                 </View>
@@ -276,6 +279,7 @@ const AddWarehouse = ({route}) => {
                   }}>
                   <CustomInputText
                     PlaceHolder="Pin code"
+                    txt={Address?.pincode||""}
                     onTextChange={handleTextChange('pincode')}
                     keyboard="numeric"
                   />
@@ -288,6 +292,7 @@ const AddWarehouse = ({route}) => {
                   }}>
                   <CustomInputText
                     PlaceHolder="City"
+                    txt={Address?.city||""}
                     onTextChange={handleTextChange('city')}
                   />
                 </View>
@@ -674,19 +679,19 @@ const AddWarehouse = ({route}) => {
               style={{marginVertical: '2%', borderWidth: 1, borderRadius: 7}}>
               <CustomInputText
                 PlaceHolder="Manager name"
-                onTextChange={handleTextChange1('Manager_name')}
+                onTextChange={handleTextChange1('managerName')}
               />
             </View>
             <View
               style={{marginVertical: '2%', borderWidth: 1, borderRadius: 7}}>
               <CustomInputText
                 PlaceHolder="Manager email id"
-                onTextChange={handleTextChange1('Manager_email_id')}
+                onTextChange={handleTextChange1('email')}
               />
             </View>
             <View style={{marginVertical: '2%', borderRadius: 7}}>
               <PasswordInput
-                onTextChange={handleTextChange1('Create_password')}
+                onTextChange={handleTextChange1('password')}
                 PlaceHolder="Create password"
               />
             </View>
@@ -701,6 +706,7 @@ const AddWarehouse = ({route}) => {
               borderColor="#0C447D"
               role="iButton"
               onPress={() => {
+                handleAddManager();
                 setMenu(0);
                 handleNavigation();
               }}

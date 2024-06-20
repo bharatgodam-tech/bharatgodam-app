@@ -308,7 +308,16 @@ const authApi = {
 // Warehouse API
 const warehouseApi = {
   addWarehouse: async (data: any): Promise<AxiosResponse<ApiResponse>> => {
+    console.log("data in add warehouse : ",data);
+    
     const url = `/api/warehouse`;
+    return api.post<ApiResponse>(url, data);
+  },
+
+  addWarehouseManager: async (data: any,id:string): Promise<AxiosResponse<ApiResponse>> => {
+    console.log("data in add warehouse : ",data);
+    
+    const url = `/api/warehouse/${id}`;
     return api.post<ApiResponse>(url, data);
   },
 
@@ -366,6 +375,7 @@ const warehouseApi = {
     mobile_number?: string;
     bags?: number;
     weight?: string;
+    commodity_name?: string;
   }): Promise<Warehouse[] | null> => {
     const url = `/api/warehouse/search`;
     const searchParams = new URLSearchParams(params as any).toString();
