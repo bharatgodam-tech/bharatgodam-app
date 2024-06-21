@@ -30,7 +30,7 @@ const Register = ({ route }) => {
             if (checked === 'Farmer/FPO/Trader') {
                 const response = await authApi.CREATE_FARMER_WITH_PHONE(fname, lname, token);
                 console.log(response.data.token)
-                navigation.navigate('SelectRole', { token: response.data.token, nav: 'email' })
+                navigation.navigate('SelectRole', { token: response.data.token, nav: 'phone' })
             } else {
                 const response = await authApi.CREATE_ACCOUNT_WITH_PHONE(fname, lname, checked, token);
                 if (response.data) {

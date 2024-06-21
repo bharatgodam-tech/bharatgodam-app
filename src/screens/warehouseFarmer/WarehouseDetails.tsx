@@ -101,7 +101,7 @@ const WarehouseDetails = ({ route }: Props) => {
     useEffect(() => {
         const fetchKycStatus = async () => {
             try {
-                const response = await authApi.getUser(token);
+                const response = await authApi.getUserProfile();
                 setKycStatus(response.isKycDone);
             } catch (e) {
                 // handle error
@@ -110,7 +110,7 @@ const WarehouseDetails = ({ route }: Props) => {
         };
         fetchKycStatus()
         // setKycStatus(true);
-    }, [[kycStatus], []]);
+    }, []);
 
     return (
         <View style={styles.container}>
