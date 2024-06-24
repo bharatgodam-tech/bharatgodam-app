@@ -24,7 +24,11 @@ import { useSelector } from 'react-redux';
 import { RootStackParamList } from '../../types/navigationTypes';
 import { formatDate } from '../../utils/date';
 import { Warehouse } from '../../types/entities';
+<<<<<<< HEAD
 import { NavigationData } from './SearchWarehouse';
+=======
+import { authApi } from '../../service/api';
+>>>>>>> 8f0c059ccb5a163393372726c69b2ccf3c347015
 
 type WarehouseDetailsRouteProp = RouteProp<RootStackParamList, 'WarehouseDetails'>;
 
@@ -121,21 +125,21 @@ const WarehouseDetails = ({ route }: Props) => {
     const token = useSelector((state)=>state.user.token);
     const [isVisible, setIsVisible] = useState<boolean | undefined>(false);
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
-    const [kycStatus, setKycStatus] = useState<boolean>(true);
+    const [kycStatus, setKycStatus] = useState<boolean>(false);
 
     useEffect(() => {
-        // const fetchKycStatus = async () => {
-        //     try {
-        //         const response = await authApi.getUser(token);
-        //         setKycStatus(response.isKycDone);
-        //     } catch (e) {
-        //         // handle error
-        //         console.error(e);
-        //     }
-        // };
-
-        setKycStatus(true);
-    }, [[kycStatus], []]);
+        const fetchKycStatus = async () => {
+            try {
+                const response = await authApi.getUserProfile();
+                setKycStatus(response.isKycDone);
+            } catch (e) {
+                // handle error
+                console.error(e);
+            }
+        };
+        fetchKycStatus()
+        // setKycStatus(true);
+    }, []);
 
     return (
         <View style={styles.container}>

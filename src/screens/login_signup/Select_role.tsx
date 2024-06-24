@@ -33,7 +33,6 @@ const ChooseRoleScreen: React.FC = ({ route }) => {
     // Handle role selection here
     setisVisible(true)
     const role = "user"
-    console.log('Selected role:', roleName)
     if (nav == 'email') {
       const response = await authApi.CREATE_FARMER_WITHROLE_EMAIL(roleName, token);
       console.log(response.data.token)
@@ -59,8 +58,8 @@ const ChooseRoleScreen: React.FC = ({ route }) => {
       dispatch(setToken(auth_token));
       dispatch(setName(name));
     }
-    setisVisible(false)
-    navigation.navigate('Dashboard', {})
+    // setisVisible(false)
+    // navigation.navigate('Dashboard', {})
   };
 
   const renderRoleItem = ({ item }: { item: Role }) => {

@@ -19,6 +19,7 @@ import {useSelector} from 'react-redux';
 import {RootState} from '../../redux/store';
 import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
 import {RootStackParamList} from '../../types/navigationTypes';
+import {DashboardData} from '../../service/api';
 import Toast from 'react-native-toast-message';
 
 const height = Dimensions.get('window').height;
@@ -27,13 +28,13 @@ type DashboardProps = NativeStackScreenProps<RootStackParamList, 'Dashboard'>;
 // Bar should be config based on api response
 const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
   const variant = useSelector((state: RootState) => state.user.role);
-  console.log(variant, 1000);
   const width = Dimensions.get('window').width;
-  const data = [
-    {value: 10, showValue: true},
-    {value: 30, showValue: true},
-    {value: 57, showValue: true},
-  ];
+  const [data, setData] = useState([]);
+  const [graphData,setGraphData] = useState([
+    {value: 10},
+    {value: 30},
+    {value: 57},
+  ]);
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
   const [range, setRange] = useState('Last 3 months');
@@ -47,12 +48,12 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
     'Last 1 year',
   ];
   const dashboardOptions = [
-    ['Current\nbookings', '0', '#FFE4F2'],
-    ['Total\nbookings', '6', '#C8FFF5'],
-    ['Total\ngoods', '57 MT', '#FFE3AC'],
-    ['Pending\nrequests', '3', '#FFE4F2'],
-    ['Approved\nrequests', '3', '#C8FFF5'],
-    ['Rejected\nrequests', '0', '#FFE3AC'],
+    ['Current\nbookings', '#FFE4F2'],
+    ['Total\nbookings', '#C8FFF5'],
+    ['Total\ngoods', '#FFE3AC'],
+    ['Pending\nrequests', '#FFE4F2'],
+    ['Approved\nrequests', '#C8FFF5'],
+    ['Rejected\nrequests', '#FFE3AC'],
   ];
   const handleMenu = () => {
     setMenu(!menu);
@@ -80,14 +81,21 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
       </TouchableOpacity>
     );
   };
-  const renderDashboardOptions = (options: string[]) => {
+  const renderDashboardOptions = (options: string[],index:number) => {
     return (
-      <View style={[styles.dashboardOption, {backgroundColor: options[2]}]}>
+      <View style={[styles.dashboardOption, {backgroundColor: options[1]}]}>
         <Text style={styles.dashboardOptionText}>{options[0]}</Text>
-        <Text style={styles.dashboardOptionNumber}>{options[1]}</Text>
+        <Text style={styles.dashboardOptionNumber}>{data[index]}</Text>
       </View>
     );
   };
+  useEffect(() => {
+    const getData = async () => {
+      const temp = await DashboardData(range);
+      setData(temp);
+    };
+    getData();
+  },[range]);
   return (
     <View style={styles.container}>
       <ScrollView style={styles.container}>
@@ -151,18 +159,18 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
             <View style={styles.dashboardOptionRowContainer}>
               {dashboardOptions
                 .splice(0, 3)
-                .map(option => renderDashboardOptions(option))}
+                .map((option,index) => renderDashboardOptions(option,index))}
             </View>
             <View style={styles.dashboardOptionRowContainer}>
               {dashboardOptions
                 .splice(0, 3)
-                .map(option => renderDashboardOptions(option))}
+                .map((option,index) => renderDashboardOptions(option,index+3))}
             </View>
           </View>
 
           <View style={styles.graphContainer}>
             <BarChart
-              data={data}
+              data={graphData}
               height={height * 0.23}
               width={width * 0.7}
               rulesLength={width * 0.65}

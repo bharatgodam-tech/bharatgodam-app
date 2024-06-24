@@ -30,15 +30,16 @@ const Profile: React.FC<ProfileProps> = ({navigation}) => {
   const status = true;
   const [camera, setCamera] = useState(false);
 
-  const fetchUser = async(token : string)=>{
-    const response = await authApi.getUser(token);
+  const fetchUser = async()=>{
+    const response = await authApi.getUserProfile();
+    console.log(response)
     setUser(response);
 }
 console.log("Token : ",token);
 
 
 useEffect(()=>{
-  fetchUser(token);
+  fetchUser();
   console.log("User : ",user);
 },[token])
 

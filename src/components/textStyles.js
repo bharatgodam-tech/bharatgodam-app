@@ -18,6 +18,7 @@ const textStyles = StyleSheet.create({
         lineHeight: 24,
         letterSpacing: -0.01,
         textAlign: 'center',
+        color:"#696969"
     },
     headingH6_5: {
         fontFamily: 'Poppins-Regular',
@@ -28,6 +29,8 @@ const textStyles = StyleSheet.create({
         lineHeight: 21.6,
         letterSpacing: -0.02,
         textAlign: 'left',
+        color:"#696969"
+
     },
     headingH7: {
         fontFamily: 'Poppins-Regular',
@@ -38,6 +41,8 @@ const textStyles = StyleSheet.create({
         lineHeight: 19.2,
         letterSpacing: -0.03,
         textAlign: 'left',
+        color:"#696969"
+
     },
     headingH8: {
         fontFamily: 'Poppins-Regular',
@@ -48,6 +53,8 @@ const textStyles = StyleSheet.create({
         lineHeight: 16.8,
         letterSpacing: -0.02,
         textAlign: 'left',
+        color:"#696969"
+
     },
     bodyB2: {
         fontFamily: 'NotoSerif-Regular',
@@ -56,6 +63,8 @@ const textStyles = StyleSheet.create({
         lineHeight: 19.2,
         letterSpacing: -0.01,
         textAlign: 'left',
+        color:"#696969"
+
     },
     bodyB3: {
         fontFamily: 'NotoSerif-Regular',
@@ -66,6 +75,8 @@ const textStyles = StyleSheet.create({
         lineHeight: 21,
         letterSpacing: -0.01,
         textAlign: 'left',
+        color:"#696969"
+
     },
     bodyB4: {
         fontFamily: 'NotoSerif-Regular',
@@ -75,6 +86,8 @@ const textStyles = StyleSheet.create({
         fontWeight: '400',
         lineHeight: 18,
         textAlign: 'left',
+        color:"#696969"
+
     },
     bodyBoldB3: {
         fontFamily: 'NotoSerif-Regular',
@@ -85,6 +98,8 @@ const textStyles = StyleSheet.create({
         lineHeight: 21,
         letterSpacing: -0.02,
         textAlign: 'left',
+        color:"#696969"
+
     },
     uiText: {
         fontFamily: 'Poppins-Regular',
@@ -95,6 +110,8 @@ const textStyles = StyleSheet.create({
         lineHeight: 14,
         letterSpacing: -0.02,
         textAlign: 'left',
+        color:"#696969"
+
     },
     bodyTable: {
         fontFamily: 'NotoSerif-Regular',
@@ -103,6 +120,8 @@ const textStyles = StyleSheet.create({
         lineHeight: 16.8,
         letterSpacing: -0.01,
         textAlign: 'center',
+        color:"#696969"
+
     },
 });
 
