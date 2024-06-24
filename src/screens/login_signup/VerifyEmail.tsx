@@ -12,6 +12,7 @@ import CustomButton from '../../components/CustomButton';
 import textStyles from '../../components/textStyles';
 import { authApi } from '../../service/api';
 import CustomModal from '../../components/LoadingModal';
+import { convertDate } from '../../utils/date';
 
 const CELL_COUNT = 5;
 

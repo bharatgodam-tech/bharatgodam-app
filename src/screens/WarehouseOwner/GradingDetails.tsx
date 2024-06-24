@@ -7,20 +7,27 @@ import {
   TouchableOpacity,
   ScrollView,
 } from 'react-native';
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import Back from '../../assets/Back';
 import Searching from '../../assets/Searching';
 import Sort from '../../assets/Sort';
 import Table from '../../components/Table';
-import NavBar from '../../components/NavBar';
 import Next from '../../assets/Next';
 import Prev from '../../assets/Prev';
-import {useNavigation, NavigationProp} from '@react-navigation/native';
+import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
+import {RootStackParamList} from '../../types/navigationTypes';
+import {GradeAndDeposit} from '../../service/api';
+import { convertDate } from '../../utils/date';
+
+type GradingDetailsProps = NativeStackScreenProps<
+  RootStackParamList,
+  'Grading and expiry details'
+>;
 
 const height = Dimensions.get('window').height;
+// convert date should be placed in utils
 
-export default function GradingDetails() {
-  const navigation = useNavigation<NavigationProp<Record<string, object>>>();
+const GradingDetails: React.FC<GradingDetailsProps> = ({navigation}) => {
   const [search, setSearch] = useState('');
   const [toggleSort, setToggleSort] = useState(false);
   const [back, setBack] = useState(false);
@@ -53,309 +60,8 @@ export default function GradingDetails() {
     'Weevilled\ngrains in %',
     'Grade',
   ];
-  const Staticdata: string[][] = [
-    [
-      '6789',
-      'Wheat',
-      '21 Jul 2025',
-      '25455',
-      '21 Dec 2024',
-      '21 Mar 2025',
-      '1.5',
-      '1.6',
-      '5',
-      '2',
-      '2',
-      '1',
-      'Grade I',
-    ],
-    [
-      '6789',
-      'Wheat',
-      '21 Jul 2025',
-      '25455',
-      '21 Dec 2024',
-      '21 Mar 2025',
-      '1.5',
-      '1.6',
-      '5',
-      '2',
-      '2',
-      '1',
-      'Grade I',
-    ],
-    [
-      '6789',
-      'Wheat',
-      '21 Jul 2025',
-      '25455',
-      '21 Dec 2024',
-      '21 Mar 2025',
-      '1.5',
-      '1.6',
-      '5',
-      '2',
-      '2',
-      '1',
-      'Grade I',
-    ],
-    [
-      '6789',
-      'Wheat',
-      '21 Jul 2025',
-      '25455',
-      '21 Dec 2024',
-      '21 Mar 2025',
-      '1.5',
-      '1.6',
-      '5',
-      '2',
-      '2',
-      '1',
-      'Grade I',
-    ],
-    [
-      '6789',
-      'Wheat',
-      '21 Jul 2025',
-      '25455',
-      '21 Dec 2024',
-      '21 Mar 2025',
-      '1.5',
-      '1.6',
-      '5',
-      '2',
-      '2',
-      '1',
-      'Grade I',
-    ],
-    [
-      '6789',
-      'Wheat',
-      '21 Jul 2025',
-      '25455',
-      '21 Dec 2024',
-      '21 Mar 2025',
-      '1.5',
-      '1.6',
-      '5',
-      '2',
-      '2',
-      '1',
-      'Grade I',
-    ],
-    [
-      '6789',
-      'Wheat',
-      '21 Jul 2025',
-      '25455',
-      '21 Dec 2024',
-      '21 Mar 2025',
-      '1.5',
-      '1.6',
-      '5',
-      '2',
-      '2',
-      '1',
-      'Grade I',
-    ],
-    [
-      '6789',
-      'Wheat',
-      '21 Jul 2025',
-      '25455',
-      '21 Dec 2024',
-      '21 Mar 2025',
-      '1.5',
-      '1.6',
-      '5',
-      '2',
-      '2',
-      '1',
-      'Grade I',
-    ],
-    [
-      '6789',
-      'Wheat',
-      '21 Jul 2025',
-      '25455',
-      '21 Dec 2024',
-      '21 Mar 2025',
-      '1.5',
-      '1.6',
-      '5',
-      '2',
-      '2',
-      '1',
-      'Grade I',
-    ],
-    [
-      '6789',
-      'Wheat',
-      '21 Jul 2025',
-      '25455',
-      '21 Dec 2024',
-      '21 Mar 2025',
-      '1.5',
-      '1.6',
-      '5',
-      '2',
-      '2',
-      '1',
-      'Grade I',
-    ],
-    [
-      '6789',
-      'Wheat',
-      '21 Jul 2025',
-      '25455',
-      '21 Dec 2024',
-      '21 Mar 2025',
-      '1.5',
-      '1.6',
-      '5',
-      '2',
-      '2',
-      '1',
-      'Grade I',
-    ],
-    [
-      '6789',
-      'Wheat',
-      '21 Jul 2025',
-      '25455',
-      '21 Dec 2024',
-      '21 Mar 2025',
-      '1.5',
-      '1.6',
-      '5',
-      '2',
-      '2',
-      '1',
-      'Grade I',
-    ],
-    [
-      '6789',
-      'Wheat',
-      '21 Jul 2025',
-      '25455',
-      '21 Dec 2024',
-      '21 Mar 2025',
-      '1.5',
-      '1.6',
-      '5',
-      '2',
-      '2',
-      '1',
-      'Grade I',
-    ],
-    [
-      '6789',
-      'Wheat',
-      '21 Jul 2025',
-      '25455',
-      '21 Dec 2024',
-      '21 Mar 2025',
-      '1.5',
-      '1.6',
-      '5',
-      '2',
-      '2',
-      '1',
-      'Grade I',
-    ],
-    [
-      '6789',
-      'Wheat',
-      '21 Jul 2025',
-      '25455',
-      '21 Dec 2024',
-      '21 Mar 2025',
-      '1.5',
-      '1.6',
-      '5',
-      '2',
-      '2',
-      '1',
-      'Grade I',
-    ],
-    [
-      '6789',
-      'Wheat',
-      '21 Jul 2025',
-      '25455',
-      '21 Dec 2024',
-      '21 Mar 2025',
-      '1.5',
-      '1.6',
-      '5',
-      '2',
-      '2',
-      '1',
-      'Grade I',
-    ],
-    [
-      '6789',
-      'Wheat',
-      '21 Jul 2025',
-      '25455',
-      '21 Dec 2024',
-      '21 Mar 2025',
-      '1.5',
-      '1.6',
-      '5',
-      '2',
-      '2',
-      '1',
-      'Grade I',
-    ],
-    [
-      '6789',
-      'Wheat',
-      '21 Jul 2025',
-      '25455',
-      '21 Dec 2024',
-      '21 Mar 2025',
-      '1.5',
-      '1.6',
-      '5',
-      '2',
-      '2',
-      '1',
-      'Grade I',
-    ],
-    [
-      '6789',
-      'Wheat',
-      '21 Jul 2025',
-      '25455',
-      '21 Dec 2024',
-      '21 Mar 2025',
-      '1.5',
-      '1.6',
-      '5',
-      '2',
-      '2',
-      '1',
-      'Grade I',
-    ],
-    [
-      '6789',
-      'Wheat',
-      '21 Jul 2025',
-      '25455',
-      '21 Dec 2024',
-      '21 Mar 2025',
-      '1.5',
-      '1.6',
-      '5',
-      '2',
-      '2',
-      '1',
-      'Grade I',
-    ],
-  ];
-  const [data, setData] = useState(Staticdata.slice(min, max));
+  const [Staticdata,setStaticData] = useState<string[][]>([])
+  const [data, setData] = useState<string[][]>([]);
 
   // handle search logic here
   const handleSearch = () => {};
@@ -421,15 +127,45 @@ export default function GradingDetails() {
     setMin(min - 10);
     setData(Staticdata.slice(min - 10, max - 10));
   };
+
+  useEffect(() => {
+    const getData = async () => {
+      const temp = await GradeAndDeposit.get_grading();
+      const tempy = temp.map(item => [
+          item._id,
+          item.commodityName,
+          convertDate(item.depositDate.replaceAll("-","").slice(0,8)),
+          item.slotNumber,
+          convertDate(item.revalidationDate.replaceAll("-","").slice(0,8)),
+          convertDate(item.expiraryDate.replaceAll("-","").slice(0,8)),
+          item.foreignMatter,
+          item.otherFoodGrain,
+          item.other,
+          item.damagedGrain,
+          item.immatureGrain,
+          item.weevilledGrain,
+          item.grade,
+          ""
+        ])
+        const max = temp.length >= 10 ? 10 : tempy.length;
+        const conditon = temp.length >= 10;
+        // console.log(tempy, 100);
+        setFront(conditon);
+        setMax(max);
+        setData(tempy.slice(min, max));
+        setStaticData(tempy)
+    };
+    getData();
+  }, []);
   return (
     <View style={styles.container}>
       <ScrollView
         style={styles.container}
         contentContainerStyle={{alignItems: 'center'}}>
         <View style={styles.header}>
-            <TouchableOpacity onPress={() => navigation.goBack()}>
+          <TouchableOpacity onPress={() => navigation.goBack()}>
             <Back />
-            </TouchableOpacity>
+          </TouchableOpacity>
           <Text style={styles.heading}>Grading & expiry date{'\n'}details</Text>
         </View>
         <View style={styles.filterContainer}>
@@ -491,7 +227,9 @@ export default function GradingDetails() {
       </ScrollView>
     </View>
   );
-}
+};
+
+export default GradingDetails;
 
 const styles = StyleSheet.create({
   container: {

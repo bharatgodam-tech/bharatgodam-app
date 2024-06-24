@@ -21,16 +21,16 @@ import Add from '../assets/Add';
 import Deposite from '../assets/Deposite';
 import Comodities from '../assets/Commodities';
 import Dropdown from '../assets/Dropdown';
-import { NavigationProp } from '@react-navigation/native';
-import { removeToken } from '../utils/auth';
-import { useDispatch } from 'react-redux';
-import { setToken,setRole } from '../redux/slices/user';
-import { updateLoggedIn } from '../redux/slices/user';
+import Withdrawal from '../assets/Withdrawal';
+import {removeToken} from '../utils/auth';
+import {useDispatch, useSelector} from 'react-redux';
+import {setToken, setRole} from '../redux/slices/user';
+import {updateLoggedIn} from '../redux/slices/user';
+import {RootState} from '../redux/store';
+import {useNavigation, NavigationProp} from '@react-navigation/native';
 
 interface HomeMenuProps {
   exitCallBack: () => void;
-  variant: string;
-  navigation: NavigationProp<Record<string, object>>;
 }
 interface TextStyle {
   fontFamily: string;
@@ -40,37 +40,45 @@ interface TextStyle {
 type voidFunction = () => void;
 type MenuOption = [
   string,
-  ReactNode,
-  ViewStyle,
+  ReactNode?,
+  ViewStyle?,
   TextStyle?,
   boolean?,
   string[]?,
   voidFunction[]?,
 ];
 export default function HomeMenu(props: HomeMenuProps) {
-  const dispatch = useDispatch()
-  const handleNavigation = async(route: string) => {
-    props.exitCallBack()
-    if (route === 'Log out'){
-      await removeToken()
+  const dispatch = useDispatch();
+  const variant = useSelector((state: RootState) => state.user.role);
+  const name = useSelector((state: RootState) => state.user.name);
+  const navigation = useNavigation<NavigationProp<Record<string, object>>>();
+  const handleNavigation = async (route: any) => {
+    props.exitCallBack();
+    if (route === 'Log out') {
+      await removeToken();
       dispatch(setToken(''));
       dispatch(setRole(''));
       dispatch(updateLoggedIn(false));
-      props.navigation.navigate("LoginAs", {});
-      return
+      navigation.navigate('LoginAs', {});
+      return;
     }
-    props.navigation.navigate(route, {});
+    if (route === 'Withdrawal' && variant === 'owner') {
+      console.log(1001);
+      navigation.navigate('WithdrawalData', {});
+      return;
+    }
 
+    navigation.navigate(route, {});
   };
-
 
   const MenuOptions: MenuOption[] = [
     ['My Bookings', <MyBookings />, styles.shift1],
     ['Loan', <Loan />, styles.shift1],
     ['Wishlist', <WishList />, styles.shift1],
+    ['Withdrawal', <Withdrawal />, styles.shift2],
     ['Invoices', <Invoices />, styles.shift2],
     ['Language', <Language />, styles.shift2],
-    ['Log out', <Logout />, {},styles.menuLogout],
+    ['Log out', <Logout />, {}, styles.menuLogout],
   ];
   const MenuOwnerOptions: MenuOption[] = [
     ['Add warehouse', <Add />, {}],
@@ -82,10 +90,7 @@ export default function HomeMenu(props: HomeMenuProps) {
       {},
       {fontFamily: '', color: ''},
       true,
-      [
-        'New weighbridge data',
-        'Weighbridge details',
-      ],
+      ['New weighbridge data', 'Weighbridge details'],
     ],
     [
       'Deposit',
@@ -93,30 +98,26 @@ export default function HomeMenu(props: HomeMenuProps) {
       styles.shift2,
       {fontFamily: '', color: ''},
       true,
-      [
-        'New deposite',
-        'pending transactions',
-        'Grading and expiry details',
-      ],
+      ['New deposit', 'Pending transactions', 'Grading and expiry details'],
     ],
-    ['Withdrawal', <Invoices />, styles.shift2],
+    ['Owner Dashboard'],
+    ['Weight Verification'],
+    ['Withdrawal', <Withdrawal />, styles.shift2],
     ['Invoices', <Invoices />, styles.shift2],
     ['Documents', <Documents />, styles.shift2],
-    ['Log out', <Logout />, {},  styles.menuLogout],
+    ['Log out', <Logout />, {}, styles.menuLogout],
   ];
   return (
     <View style={styles.menuContainer}>
       <View style={styles.menu}>
-        {props.variant == 'user' && (
+        {variant === 'user' && (
           <>
             <View style={styles.menuHeaderContainer}>
               <View style={styles.menuHeader}>
-                <TouchableOpacity
-                  onPress={() => handleNavigation("LoginAs")}
-                  style={styles.menuHeaderButton}>
+                <View style={styles.menuHeaderButton}>
                   <User />
-                  <Text style={styles.menuHeaderText}>Log in/Sign up now</Text>
-                </TouchableOpacity>
+                  <Text style={styles.menuHeaderText}>{name}</Text>
+                </View>
                 <TouchableOpacity onPress={props.exitCallBack}>
                   <Cross />
                 </TouchableOpacity>
@@ -125,7 +126,7 @@ export default function HomeMenu(props: HomeMenuProps) {
             <View style={styles.menus}>
               {MenuOptions.map(item => {
                 const logout =
-                  item[3] == styles.menuLogout ? styles.menuLogout : {};
+                  item[3] === styles.menuLogout ? styles.menuLogout : {};
                 return (
                   <>
                     <TouchableOpacity
@@ -142,7 +143,7 @@ export default function HomeMenu(props: HomeMenuProps) {
             </View>
           </>
         )}
-        {props.variant == 'owner' && (
+        {variant === 'owner' && (
           <>
             <View style={styles.menuHeaderOwner}>
               <TouchableOpacity onPress={props.exitCallBack}>
@@ -152,7 +153,7 @@ export default function HomeMenu(props: HomeMenuProps) {
 
             <View style={styles.ownerNamePhotoContainer}>
               <View style={styles.ownerPhotoContainer}></View>
-              <Text style={styles.ownerName}>Owner name</Text>
+              <Text style={styles.ownerName}>{name}</Text>
             </View>
             <View style={styles.menus}>
               {MenuOwnerOptions.map(item => {
@@ -166,7 +167,7 @@ export default function HomeMenu(props: HomeMenuProps) {
                       style={[styles.menuOptions, item[2]]}
                       onPress={() => {
                         setVisible(!visible);
-                        !item[4] && handleNavigation(item[0])
+                        !item[4] && handleNavigation(item[0]);
                       }}>
                       {item[1]}
                       <Text style={[styles.menuOptionText, logout]}>
@@ -223,13 +224,15 @@ const styles = StyleSheet.create({
   },
   menuHeaderButton: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
     width: '80%',
   },
   menuHeaderText: {
+    flex: 1,
     fontFamily: 'NotoSerif-Regular',
     color: 'black',
+    textAlign: 'center',
+    alignSelf: 'center',
   },
   menus: {
     width: '100%',

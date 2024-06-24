@@ -23,6 +23,14 @@ import statesOfIndia from '../../components/State';
 import textStyles from '../../components/textStyles';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import DocumentPicker from 'react-native-document-picker';
+import { useSelector } from 'react-redux';
+import { AuthState } from '../../redux/slices/user';
+import { IUpdateUserRequest } from '../../types/entities';
+import { authApi } from '../../service/api';
+import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types';
+import { RootStackParamList } from '../../types/navigationTypes';
+import { UploadKycFiles } from '../../service/fileupload';
+import { getToken } from '../../utils/auth';
 
 interface Document {
   fileCopyUri: string | null;
@@ -31,8 +39,9 @@ interface Document {
   type: string;
   uri: string;
 }
+type SearchScreenProps = NativeStackScreenProps<RootStackParamList, 'KycFarmer'>
 
-const KycFarmer = () => {
+const KycFarmer:React.FC<SearchScreenProps> = ({route,navigation}) => {
 
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isClickedContinue, setIsClickedContinue] = useState<
@@ -40,24 +49,33 @@ const KycFarmer = () => {
   >(false);
   const [selectedItem, setSelectedItem] = useState<any>(null);
   const [isClicked, setIsClicked] = useState(false);
-  const [kycStatus, setKycStatus] = useState(null);
+  const [kycStatus, setKycStatus] = useState<boolean|null>(null);
   const [isVisible, setIsVisible] = useState<boolean | undefined>(false);
   const [doc1, setDoc1] = useState<Document | null>(null);
   const [doc2, setDoc2] = useState<Document | null>(null);
   const [doc3, setDoc3] = useState<Document | null>(null);
-  const navigation = useNavigation<NavigationProp<Record<string, object>>>();
-  const [inputs, setInputs] = useState<{ [key: string]: string }>({
-    Fname: '',
-    Lname: '',
-    Email: '',
-    Mobile: '',
-    Flat_no_Building_name: '',
-    Locality_area_street: '',
-    Pin_code: '',
-    City: '',
+  const token = useSelector((state)=>state.user.token);
+  console.log("User token in kyc : ",token);
+  
+  const [userData, setUserData] = useState<IUpdateUserRequest>({
+    firstName: '',
+    lastName: '',
+    Address: {
+      street: '',
+      landmark: '',
+      pincode: '',
+      city: '',
+      state: '',
+      buildingName: '',
+    },
+    phone: '',
+    email: '',
   });
 
-  const saveKycStatus = async (status) => {
+
+  
+  
+  const saveKycStatus = async (status : boolean) => {
     try {
       await AsyncStorage.setItem('@kyc_status_farmer', JSON.stringify(status));
       setKycStatus(status);
@@ -90,16 +108,36 @@ const KycFarmer = () => {
     }
   };
 
-  const handleTextChange = (key: string) => (text: string) => {
-    setInputs(prevInputs => ({
-      ...prevInputs,
-      [key]: text,
+  const handleTextChange = (field: keyof IUpdateUserRequest, nestedField?: keyof IUpdateUserRequest['Address']) => (text: string) => {
+    setUserData(prevUserData => ({
+      ...prevUserData,
+      [field]: nestedField ? {
+        ...prevUserData['Address'],
+        [nestedField]: text,
+      } : text,
     }));
-
   };
 
+  const handleUpdate = async () => {
+    try {
+      console.log("Update called with User Data :",userData);
+      
+      const updatedUser = await authApi.updateUser(userData,token);
+      console.log('Updated user:', updatedUser);
+      setIsClickedContinue(true)
+    } catch (error) {
+      console.error("Error in kyc",error)
+    }
+  };
+
+  const handleSubmit = async() => {
+    const data = [doc1,doc2]
+    await UploadKycFiles(data)
+    navigation.navigate("Dashboard")
+  }
+
   const mappingFunction = (item: { name: any; id: any }) => `${item.name}`;
-  const allFieldsFilled1 = Object.values(inputs).every(input => input !== '') && (selectedItem !== null)
+  const allFieldsFilled1 = Object.values(userData).every(input => input !== '') && (selectedItem !== null)
   const allFieldsFilled = (doc1 !== null) && (doc2 !== null) && (doc3 !== null);
 
   return (
@@ -156,32 +194,32 @@ const KycFarmer = () => {
             <View>
               {/* <Text>KycPersonalDetail</Text> */}
               <View style={{ marginHorizontal: "5%", marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
-                <CustomInputText PlaceHolder='First Name' onTextChange={handleTextChange('Fname')} />
+                <CustomInputText PlaceHolder='First Name' onTextChange={handleTextChange('firstName')} />
 
                 <View style={{ borderTopWidth: 1, width: "100%" }}></View>
 
-                <CustomInputText PlaceHolder='Last Name' onTextChange={handleTextChange('Lname')} />
+                <CustomInputText PlaceHolder='Last Name' onTextChange={handleTextChange('lastName')} />
               </View>
               <View style={{ marginHorizontal: "5%", marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
-                <CustomInputText PlaceHolder='Email' onTextChange={handleTextChange('Email')} />
+                <CustomInputText PlaceHolder='Email' onTextChange={handleTextChange('email')} />
               </View>
               <View style={{ marginHorizontal: "5%", marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
-                <CustomInputText PlaceHolder='Mobile' onTextChange={handleTextChange('Mobile')} />
+                <CustomInputText PlaceHolder='Mobile' onTextChange={handleTextChange('phone')} />
               </View>
               <View style={{ marginHorizontal: "5%", marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
-                <CustomInputText PlaceHolder='Flat no / Building name' onTextChange={handleTextChange('Flat_no_Building_name')} />
+                <CustomInputText PlaceHolder='Flat no / Building name' onTextChange={handleTextChange('Address', 'buildingName')} />
               </View>
               <View style={{ marginHorizontal: "5%", marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
-                <CustomInputText PlaceHolder='Locality / Area / Street ' onTextChange={handleTextChange('Locality_area_street')} />
+                <CustomInputText PlaceHolder='Locality / Area / Street ' onTextChange={handleTextChange('Address', 'street')} />
               </View>
               <View style={{ marginHorizontal: "5%", marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
-                <CustomInputText PlaceHolder='Landmark (optional)' />
+                <CustomInputText PlaceHolder='Landmark (optional)' onTextChange={handleTextChange('Address', 'landmark')}/>
               </View>
               <View style={{ marginHorizontal: "5%", marginVertical: '2%', borderWidth: 1, borderRadius: 7, zIndex: -1 }}>
-                <CustomInputText PlaceHolder='Pin code' onTextChange={handleTextChange('Pin_code')} />
+                <CustomInputText PlaceHolder='Pin code' onTextChange={handleTextChange('Address','pincode')} />
               </View>
               <View style={{ marginHorizontal: "5%", marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
-                <CustomInputText PlaceHolder='City' onTextChange={handleTextChange('City')} />
+                <CustomInputText PlaceHolder='City' onTextChange={handleTextChange('Address','city')} />
               </View>
               {isClicked ? <View><ScrollView showsVerticalScrollIndicator={false} style={styles.ScrollView}>
                 {statesOfIndia.map((item, index) => (
@@ -190,9 +228,10 @@ const KycFarmer = () => {
                     style={{ width: '100%', borderRadius: 8, height: 50, justifyContent: 'center' }}
                     onPress={() => {
                       setSelectedItem(item);
+                      
                       setIsClicked(false);
                     }}>
-                    <Text style={{ fontWeight: 'bold', paddingLeft: 20 }}>{mappingFunction(item)}</Text>
+                    <Text style={{ fontWeight: 'bold', paddingLeft: 20 ,color:"#696969"}}>{mappingFunction(item)}</Text>
                   </TouchableOpacity>
                 ))}
               </ScrollView></View> : null}
@@ -230,7 +269,7 @@ const KycFarmer = () => {
                   bgcolor="#0C447D"
                   borderColor="#0C447D"
                   txtcolor="#FFFFFF"
-                  onPress={() => setIsClickedContinue(true)}
+                  onPress={handleUpdate}
                   disabled={!allFieldsFilled1}
                 />
               </View>
@@ -574,10 +613,7 @@ const KycFarmer = () => {
                   bgcolor="#0C447D"
                   borderColor="#0C447D"
                   txtcolor="#FFFFFF"
-                  onPress={() => {
-                    navigation.navigate('WarehouseDetails', {});
-                    saveKycStatus(true)
-                  }}
+                  onPress={handleSubmit}
                   disabled={!allFieldsFilled}
                 />
               </View>

@@ -1,4 +1,5 @@
-import { Warehouse } from "./entities";
+import { NavigationData } from '../screens/warehouseFarmer/SearchWarehouse';
+import {FarmerBooking, Warehouse, WithdrawalDetails, addShipping, addShippingParams} from './entities';
 
 // navigationTypes.ts
 export type RootStackParamList = {
@@ -12,18 +13,12 @@ export type RootStackParamList = {
   FinishCreatingAccountPhone: undefined;
   FinishCreatingAccountEmail: undefined;
   SelectRole: undefined;
-  Home: undefined;
-  SearchResult: {warehouses: Warehouse[]};
-  WarehouseDetails: {
-    WarehouseName: string;
-    warehouseLocation: string;
-    availableCapacity: number;
-    totalCapacity: number;
-    price: number;
-    bagSize: number;
-    transportCharge: number;
+  SearchWarehouse: undefined;
+  SearchResult: {warehouses: Warehouse[],addr?:string,Bookingdata?:NavigationData};
+  WarehouseDetails: {warehouse: Warehouse,Bookingdata?:NavigationData};
+  WarehouseDetailOwner: {
+    warehouse?:Warehouse
   };
-  WarehouseDetailOwner: undefined;
   Filter: undefined;
   VerifyEmail: undefined;
   VerifyMob: undefined;
@@ -34,28 +29,53 @@ export type RootStackParamList = {
   KycOwner: undefined;
   Profile: undefined;
   Warehouse: undefined;
-  BookWarehouse: undefined;
-  WOBookWarehouse: undefined;
+  BookWarehouse: {
+    warehouse : Warehouse
+    Bookingdata : NavigationData,
+    Totaldays:number,
+    TotalCost: number
+  };
+  WOBookWarehouse: {
+    warehouse ?: Partial<Warehouse>
+  };
   MyBooking: undefined;
-  CancelBooking: undefined;
-  AcceptedBookingDetails: undefined;
-  RejectedBookingDetails: undefined;
-  'New deposite': undefined;
-  'WeightBridgeData': undefined;
-  PendingTransitions: undefined;
+  CancelBooking: {
+    bookingId : string;
+    warehouse?:Partial<Warehouse>
+  };
+  AcceptedBookingDetails: {
+    booking?: Partial<FarmerBooking>;
+  };
+  RejectedBookingDetails: {
+    booking?: Partial<FarmerBooking>;
+  };
+  'New deposit': undefined;
+  WeightBridgeData: undefined;
+  "Pending transactions": undefined;
   Grading: undefined;
   Bookings: {
     variant: string;
   };
-  Dashboard: {
-    variant: string;
-  };
+  Dashboard: undefined;
   AddWarehouse: undefined;
-  ViewDetails: undefined;
+  ViewDetails: {
+    warehouse?:Warehouse;
+  };
   Action: {
     data: string[];
   };
   Reasons: {};
-  "Grading and expiry details":{};
-  Withdrawal:{};
+  'Grading and expiry details': {};
+  Withdrawal: {};
+  WithdrawalData: {
+    data?: string[];
+    payload?: addShipping;
+    params: addShippingParams;
+  };
+  'Weighbridge details': {
+    variant: string;
+  };
+  'New weighbridge data': {};
+  'Owner Dashboard': {};
+  'Weight Verification': {};
 };

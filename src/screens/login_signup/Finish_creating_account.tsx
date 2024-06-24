@@ -2,14 +2,14 @@ import { View, Text, StyleSheet } from 'react-native';
 import React, { useState } from 'react';
 import { RadioButton } from 'react-native-paper';
 import { useDispatch } from 'react-redux';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import HeaderComponent from '../../components/Header';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
 import CustomButton from '../../components/CustomButton';
 import CustomInputText from '../../components/CustomInputText';
 import textStyles from '../../components/textStyles';
 import { authApi } from '../../service/api';
-import { updateLoggedIn, setRole } from '../../redux/slices/user';
+import {storeName, storeRole, storeToken} from '../../utils/auth';
+import {updateLoggedIn, setRole, setToken,setName} from '../../redux/slices/user';
 import CustomModal from '../../components/LoadingModal';
 
 const Register = ({ route }) => {
@@ -30,29 +30,23 @@ const Register = ({ route }) => {
             if (checked === 'Farmer/FPO/Trader') {
                 const response = await authApi.CREATE_FARMER_WITH_PHONE(fname, lname, token);
                 console.log(response.data.token)
-                navigation.navigate('SelectRole', { token: response.data.token, nav: 'email' })
+                navigation.navigate('SelectRole', { token: response.data.token, nav: 'phone' })
             } else {
                 const response = await authApi.CREATE_ACCOUNT_WITH_PHONE(fname, lname, checked, token);
                 if (response.data) {
-                    console.log(response.data, 14);
-
-                    // Store the response data in AsyncStorage
-                    await AsyncStorage.setItem('responseData', JSON.stringify(response.data));
-
-                    // Update the login status and role in Redux
+                    const token = response.data.token;
+                    const name = response.data.data.firstName;
+                    const role = "owner"
+                    await storeRole(role);
+                    await storeToken(token);
+                    await storeName(name);
                     dispatch(updateLoggedIn(true));
-                    dispatch(setRole(checked));
-
-                    // If account creation is successful, navigate to the next screen
-                    // if (checked === 'Farmer/FPO/Trader') {
-                    //     navigation.navigate('SelectRole', {});
-                    // } else if (checked === 'Warehouse owner') {
-                    //     navigation.navigate('Dashboard', { variant: 'owner' });
-                    // }
+                    dispatch(setRole(role));
+                    dispatch(setToken(token));
+                    dispatch(setName(name));
                 }
             }
         } catch (error) {
-            // Handle error if account creation fails
             console.error('Account creation failed:', error);
         } finally { setisVisible(false) }
     };

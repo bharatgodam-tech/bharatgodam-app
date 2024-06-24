@@ -7,24 +7,28 @@ import {
   TextInput,
   Dimensions,
 } from 'react-native';
-import React, {useState} from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import Table from '../../components/Table';
 import HomeHeader from '../../components/HomeHeader';
 import HomeMenu from '../../components/HomeMenu';
 import HomeNotification from '../../components/HomeNotification';
-import {useNavigation, NavigationProp} from '@react-navigation/native';
 import Sort from '../../assets/Sort';
 import Searching from '../../assets/Searching';
 import {ScrollView} from 'react-native-gesture-handler';
 import NavBar from '../../components/NavBar';
 import Next from '../../assets/Next';
 import Prev from '../../assets/Prev';
+import { convertDate } from '../../utils/date';
+import { Booking, authApi } from '../../service/api';
+import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types';
+import { RootStackParamList } from '../../types/navigationTypes';
+
+type BookingsProps = NativeStackScreenProps<RootStackParamList, 'Bookings'>;
 
 const height = Dimensions.get('window').height;
 
-export default function Bookings({route}) {
+const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
   const {variant = 'accepted'} = route.params;
-  const navigation = useNavigation<NavigationProp<Record<string, object>>>();
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
   const [search, setSearch] = useState('');
@@ -33,6 +37,7 @@ export default function Bookings({route}) {
   const [front, setFront] = useState(true);
   const [min, setMin] = useState(0);
   const [max, setMax] = useState(10);
+  const [reload, setReload] = useState(true);
   const rangeOptions = [
     'Start date',
     'End date',
@@ -58,209 +63,9 @@ export default function Bookings({route}) {
     heading.pop();
     heading = ['Booking ID', ...heading];
   }
-  let Staticdata = [
-    [
-      'BHAT',
-      'Neel Patel Farmer',
-      'Rice',
-      '28 Mar 2024',
-      '18 July 2024',
-      '5 MT',
-      '₹ 36550',
-      'Action',
-    ],
-    [
-      'BHAT',
-      'Neel Patel Farmer',
-      'Rice',
-      '28 Mar 2024',
-      '18 July 2024',
-      '5 MT',
-      '₹ 36550',
-      'Action',
-    ],
-    [
-      'BHAT',
-      'Neel Patel Farmer',
-      'Rice',
-      '28 Mar 2024',
-      '18 July 2024',
-      '5 MT',
-      '₹ 36550',
-      'Action',
-    ],
-    [
-      'BHAT',
-      'Neel Patel Farmer',
-      'Rice',
-      '28 Mar 2024',
-      '18 July 2024',
-      '5 MT',
-      '₹ 36550',
-      'Accepted',
-    ],
-    [
-      'BHAT',
-      'Neel Patel Farmer',
-      'Rice',
-      '28 Mar 2024',
-      '18 July 2024',
-      '5 MT',
-      '₹ 36550',
-      'Rejected',
-    ],
-    [
-      'BHAT',
-      'Neel Patel Farmer',
-      'Rice',
-      '28 Mar 2024',
-      '18 July 2024',
-      '5 MT',
-      '₹ 36550',
-      'Action',
-    ],
-    [
-      'BHAT',
-      'Neel Patel Farmer',
-      'Rice',
-      '28 Mar 2024',
-      '18 July 2024',
-      '5 MT',
-      '₹ 36550',
-      'Action',
-    ],
-    [
-      'BHAT',
-      'Neel Patel Farmer',
-      'Rice',
-      '28 Mar 2024',
-      '18 July 2024',
-      '5 MT',
-      '₹ 36550',
-      'Action',
-    ],
-    [
-      'BHAT',
-      'Neel Patel Farmer',
-      'Rice',
-      '28 Mar 2024',
-      '18 July 2024',
-      '5 MT',
-      '₹ 36550',
-      'Accepted',
-    ],
-    [
-      'BHAT',
-      'Neel Patel Farmer',
-      'Rice',
-      '28 Mar 2024',
-      '18 July 2024',
-      '5 MT',
-      '₹ 36550',
-      'Rejected',
-    ],
-    [
-      'HAT',
-      'Neel Patel Farmer',
-      'Rice',
-      '28 Mar 2024',
-      '18 July 2024',
-      '5 MT',
-      '₹ 36550',
-      'Action',
-    ],
-    [
-      'HAT',
-      'Neel Patel Farmer',
-      'Rice',
-      '28 Mar 2024',
-      '18 July 2024',
-      '5 MT',
-      '₹ 36550',
-      'Action',
-    ],
-    [
-      'HAT',
-      'Neel Patel Farmer',
-      'Rice',
-      '28 Mar 2024',
-      '18 July 2024',
-      '5 MT',
-      '₹ 36550',
-      'Action',
-    ],
-    [
-      'HAT',
-      'Neel Patel Farmer',
-      'Rice',
-      '28 Mar 2024',
-      '18 July 2024',
-      '5 MT',
-      '₹ 36550',
-      'Accepted',
-    ],
-    [
-      'HAT',
-      'Neel Patel Farmer',
-      'Rice',
-      '28 Mar 2024',
-      '18 July 2024',
-      '5 MT',
-      '₹ 36550',
-      'Rejected',
-    ],
-    [
-      'HAT',
-      'Neel Patel Farmer',
-      'Rice',
-      '28 Mar 2024',
-      '18 July 2024',
-      '5 MT',
-      '₹ 36550',
-      'Action',
-    ],
-    [
-      'HAT',
-      'Neel Patel Farmer',
-      'Rice',
-      '28 Mar 2024',
-      '18 July 2024',
-      '5 MT',
-      '₹ 36550',
-      'Action',
-    ],
-    [
-      'HAT',
-      'Neel Patel Farmer',
-      'Rice',
-      '28 Mar 2024',
-      '18 July 2024',
-      '5 MT',
-      '₹ 36550',
-      'Action',
-    ],
-    [
-      'HAT',
-      'Neel Patel Farmer',
-      'Rice',
-      '28 Mar 2024',
-      '18 July 2024',
-      '5 MT',
-      '₹ 36550',
-      'Accepted',
-    ],
-    [
-      'HAT',
-      'Neel Patel Farmer',
-      'Rice',
-      '28 Mar 2024',
-      '18 July 2024',
-      '5 MT',
-      '₹ 36550',
-      'Rejected',
-    ],
-  ];
-  const [data, setData] = useState(Staticdata.slice(min, max));
+
+  const [Staticdata, setStaticData] = useState<(string | boolean)[][]>([]);
+  const [data, setData] = useState<(string | boolean)[][]>([]);
   const handleMenu = () => {
     setMenu(!menu);
   };
@@ -336,122 +141,171 @@ export default function Bookings({route}) {
       </TouchableOpacity>
     );
   };
+  const getData = async () => {
+    let temp = await Booking.get_all_bookings();
+    if (variant === 'accepted') {
+      temp = temp.filter(item => item.isAccepted);
+    }
+    console.log('temp-', JSON.stringify(temp));
+    const tempy = [];
+    for (const item of temp) {
+      const fromDate = convertDate(String(item.fromDate));
+      const toDate = convertDate(String(item.toDate));
+      const action = item.isRejected
+        ? 'Rejected'
+        : item.isAccepted
+          ? 'Accepted'
+          : 'Action';
+      const user = await authApi.getUser(item.user?._id);
+      let commodities = '';
+      if (item.Commodity) {
+        item.Commodity.forEach(com => commodities += com.name);
+      }
+      const data = [
+        item._id,
+        item.warehouse?.warehouse_name,
+        user.firstName,
+        commodities,
+        fromDate,
+        toDate,
+        item.totalWeight + ' MT',
+        '₹ ' + item.total,
+        action,
+        item._id,
+      ];
+      tempy.push(variant === 'accepted' ? data.slice(0, 9) : data.slice(1));
+    }
+
+    const max = tempy.length >= 10 ? 10 : tempy.length;
+    const conditon = tempy.length >= 10;
+    // console.log(tempy, 100);
+    setFront(conditon);
+    setMax(max);
+    setStaticData(tempy);
+    setData(tempy.slice(min, max));
+    setReload(false);
+    console.log(reload, 1);
+  };
+  useEffect(() => {
+    getData();
+    setTimeout(getData, 500);
+  }, [route.params]);
 
   return (
     <View style={styles.container}>
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={{alignItems: 'center'}}>
-      <HomeHeader
-        menuCallBack={handleMenu}
-        notificationCallBack={handleNotification}
-      />
-      <Text style={styles.heading}>My bookings</Text>
-      <View style={styles.navigationButtonContainer}>
-        <TouchableOpacity
-          style={
-            variant === 'accepted' ? styles.idleButton : styles.focusButton
-          }
-          disabled={variant === 'accepted' ? false : true}
-          onPress={handleNavigation}>
-          <Text
-            style={
-              variant === 'accepted' ? styles.buttonTextIdle : styles.buttonText
-            }>
-            Booking requests
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={
-            variant !== 'accepted' ? styles.idleButton : styles.focusButton
-          }
-          disabled={variant !== 'accepted' ? false : true}
-          onPress={handleNavigation}>
-          <Text
-            style={
-              variant !== 'accepted' ? styles.buttonTextIdle : styles.buttonText
-            }>
-            Accepted bookings
-          </Text>
-        </TouchableOpacity>
-      </View>
-      <View style={styles.filterContainer}>
-        <View style={styles.searchContainer}>
-          <Searching />
-          <TextInput
-            style={styles.search}
-            placeholder="Search"
-            placeholderTextColor={'#707371'}
-            onChangeText={text => setSearch(text)}
-            onSubmitEditing={handleSearch}
-          />
-        </View>
-
-        <TouchableOpacity style={styles.sortby} onPress={handleToggleSort}>
-          <Text style={styles.sortText}>Sort by</Text>
-          <Sort />
-        </TouchableOpacity>
-        {toggleSort && (
-          <View style={styles.dropDownOptionsContainer}>
-            {rangeOptions.map(option => renderDropdownOptions(option))}
-          </View>
-        )}
-      </View>
-      <Table
-        height={height}
-        heading={heading}
-        data={data}
-        commodity={variant === 'accepted' ? 3 : 2}
-        weight={variant === 'accepted' ? 6 : 5}
-        action={variant === 'accepted' ? false : true}
-      />
-      <View style={styles.navigationContainer}>
-        <TouchableOpacity
-          style={[
-            {
-              backgroundColor: back ? '#0C447D' : '#E0E1E1',
-            },
-            styles.navButton,
-          ]}
-          disabled={!back}
-          onPress={handlePrev}>
-          <Prev color={back && 'white'} />
-        </TouchableOpacity>
-        <Text style={styles.navText}>
-          Showing {min + 1} to {max} of {Staticdata.length}
-        </Text>
-        <TouchableOpacity
-          style={[
-            {
-              backgroundColor: front ? '#0C447D' : '#E0E1E1',
-            },
-            styles.navButton,
-          ]}
-          disabled={!front}
-          onPress={handleNext}>
-          <Next color={!front && '#C1C4C2'} />
-        </TouchableOpacity>
-      </View>
-      <Modal visible={menu} transparent={true}>
-        <HomeMenu
-          variant="owner"
-          exitCallBack={handleMenu}
-          navigation={navigation}
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={{ alignItems: 'center' }}>
+        <HomeHeader
+          menuCallBack={handleMenu}
+          notificationCallBack={handleNotification}
         />
-      </Modal>
-      <Modal visible={notification} transparent={true}>
-        <HomeNotification exitCallBack={handleNotification} Notification={[]} />
-      </Modal>
-    </ScrollView>
-    <NavBar
-    variant="owner"
-    current="Bookings"
-    navigation={navigation}
-    height={height * 0.1}
-  />
-  </View>
+        <Text style={styles.heading}>My bookings</Text>
+        <View style={styles.navigationButtonContainer}>
+          <TouchableOpacity
+            style={
+              variant === 'accepted' ? styles.idleButton : styles.focusButton
+            }
+            disabled={variant === 'accepted' ? false : true}
+            onPress={handleNavigation}>
+            <Text
+              style={
+                variant === 'accepted'
+                  ? styles.buttonTextIdle
+                  : styles.buttonText
+              }>
+              Booking requests
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={
+              variant !== 'accepted' ? styles.idleButton : styles.focusButton
+            }
+            disabled={variant !== 'accepted' ? false : true}
+            onPress={handleNavigation}>
+            <Text
+              style={
+                variant !== 'accepted'
+                  ? styles.buttonTextIdle
+                  : styles.buttonText
+              }>
+              Accepted bookings
+            </Text>
+          </TouchableOpacity>
+        </View>
+        <View style={styles.filterContainer}>
+          <View style={styles.searchContainer}>
+            <Searching />
+            <TextInput
+              style={styles.search}
+              placeholder="Search"
+              placeholderTextColor={'#707371'}
+              onChangeText={text => setSearch(text)}
+              onSubmitEditing={handleSearch}
+            />
+          </View>
+
+          <TouchableOpacity style={styles.sortby} onPress={handleToggleSort}>
+            <Text style={styles.sortText}>Sort by</Text>
+            <Sort />
+          </TouchableOpacity>
+          {toggleSort && (
+            <View style={styles.dropDownOptionsContainer}>
+              {rangeOptions.map(option => renderDropdownOptions(option))}
+            </View>
+          )}
+        </View>
+        <Table
+          height={height}
+          heading={heading}
+          data={data}
+          commodity={variant === 'accepted' ? 3 : 2}
+          weight={variant === 'accepted' ? 6 : 5}
+          action={variant === 'accepted' ? false : true}
+        />
+        <View style={styles.navigationContainer}>
+          <TouchableOpacity
+            style={[
+              {
+                backgroundColor: back ? '#0C447D' : '#E0E1E1',
+              },
+              styles.navButton,
+            ]}
+            disabled={!back}
+            onPress={handlePrev}>
+            <Prev color={back && 'white'} />
+          </TouchableOpacity>
+          <Text style={styles.navText}>
+            Showing {min + 1} to {max} of {Staticdata.length}
+          </Text>
+          <TouchableOpacity
+            style={[
+              {
+                backgroundColor: front ? '#0C447D' : '#E0E1E1',
+              },
+              styles.navButton,
+            ]}
+            disabled={!front}
+            onPress={handleNext}>
+            <Next color={!front && '#C1C4C2'} />
+          </TouchableOpacity>
+        </View>
+        <Modal visible={menu} transparent={true}>
+          <HomeMenu exitCallBack={handleMenu} />
+        </Modal>
+        <Modal visible={notification} transparent={true}>
+          <HomeNotification
+            exitCallBack={handleNotification}
+            Notification={[]}
+          />
+        </Modal>
+      </ScrollView>
+      <NavBar current="Bookings" />
+    </View>
   );
-}
+};
+
+export default Bookings;
 
 const styles = StyleSheet.create({
   container: {

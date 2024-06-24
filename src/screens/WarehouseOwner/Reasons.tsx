@@ -9,16 +9,25 @@ import React, {useState} from 'react';
 import Back from '../../assets/Back';
 import CheckButton from '../../components/CheckButton';
 import {useNavigation, NavigationProp} from '@react-navigation/native';
+import { Booking } from '../../service/api';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../redux/store';
 
-export default function Reasons() {
+export default function Reasons({route}) {
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
-
+  const {id} = route.params;
+  const token = useSelector((state:RootState) => state.user.token)
   const [reason, setReason] = useState<string>();
   const [other, setOther] = useState<string>();
   const handleReason = (value: string) => {
     setReason(value);
   };
+  const handleReject = async() => {
+    const reasonToReject = reason === "other" ? other : reason
+    Booking.reject_booking(id,"6656040dac1a462e67827c39",reasonToReject)
+    navigation.navigate('Bookings', {variant: 'requests'})
 
+  }
   return (
     <View style={styles.container}>
       <View style={styles.header}>
@@ -64,9 +73,7 @@ export default function Reasons() {
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.Send}
-          onPress={() =>
-            navigation.navigate('Bookings', {variant: 'requests'})
-          }>
+          onPress={handleReject}>
           <Text style={styles.SendText}>Send</Text>
         </TouchableOpacity>
       </View>

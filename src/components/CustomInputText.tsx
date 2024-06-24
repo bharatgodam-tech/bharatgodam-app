@@ -17,6 +17,8 @@ interface PhoneInputProps {
   component?: React.FC;
   keyboard?: KeyboardTypeOptions;
   metric?: string;
+  triggerClear?:boolean;
+  readonly ?:boolean;
 }
 
 const CustomInputText: React.FC<PhoneInputProps> = ({
@@ -27,12 +29,18 @@ const CustomInputText: React.FC<PhoneInputProps> = ({
   txt,
   keyboard,
   metric,
+  readonly = false,
+  triggerClear,
 }) => {
   const metrics = metric ? metric : '';
   const [text, setText] = useState(txt == undefined ? '' : txt);
   const [isFocus, setIsFocused] = useState(false);
   const inputRef = useRef<TextInput>(null);
-
+  if (triggerClear) {
+    console.log(1)
+    setText('')
+    
+  }
   const handleTextChange = (input: string) => {
     setText(input);
     if (onTextChange) {
@@ -52,10 +60,11 @@ const CustomInputText: React.FC<PhoneInputProps> = ({
           <Text style={[textStyles.bodyB4, styles.text]}>{PlaceHolder}</Text>
         )}
         <TextInput
+        readOnly={readonly}
           ref={inputRef}
           style={[
             text === '' ? textStyles.bodyB3 : textStyles.headingH8,
-            {color: color},
+            {color: "black"},
           ]}
           placeholder={PlaceHolder}
           onFocus={() => setIsFocused(true)}
@@ -84,6 +93,7 @@ const styles = StyleSheet.create({
   },
   text: {
     fontSize: 12,
+    color:"#696969",
     lineHeight: 33,
     padding: 0,
     margin: 0,
@@ -91,7 +101,7 @@ const styles = StyleSheet.create({
   },
   metrics: {
     alignSelf: 'center',
-    color: 'black',
+    color: '#696969',
     fontWeight: 'bold',
   },
 });

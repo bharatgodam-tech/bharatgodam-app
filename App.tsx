@@ -3,12 +3,12 @@ import React, { useEffect, useState } from 'react';
 import { Provider, useDispatch, useSelector } from 'react-redux';
 import { NavigationContainer } from '@react-navigation/native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import AuthStack from './src/screens/navigation/AuthStack';
 import UserStack from './src/screens/navigation/UserStack';
 import { store, RootState } from './src/redux/store';
 import { updateLoggedIn } from './src/redux/slices/user';
 import { getToken } from './src/utils/auth';
+import Toast from 'react-native-toast-message';
 
 const AppContent: React.FC = () => {
   const dispatch = useDispatch();
@@ -18,7 +18,8 @@ const AppContent: React.FC = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const storedData = getToken();
+        const storedData = await getToken();
+        console.log(storedData,102)
         if (storedData !== null) {
           dispatch(updateLoggedIn(true));
         }
@@ -40,6 +41,7 @@ const AppContent: React.FC = () => {
     <SafeAreaProvider>
       <NavigationContainer>
         {loggedIn ? <UserStack /> : <AuthStack />}
+        <Toast />
       </NavigationContainer>
     </SafeAreaProvider>
   );

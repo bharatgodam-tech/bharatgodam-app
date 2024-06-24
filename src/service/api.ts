@@ -1,14 +1,39 @@
-import { BASE_URL } from '@env';
-import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios';
-import { Warehouse } from '../types/entities';
-import { getToken } from '../utils/auth';
+import {BASE_URL} from '@env';
+import axios, {AxiosInstance, AxiosRequestConfig, AxiosResponse} from 'axios';
+import {
+  ICreateBooking,
+  IUpdateUserRequest,
+  User,
+  Bookings,
+  Warehouse,
+  WeighbridgeDetails,
+  FarmerBooking,
+  WithdrawalDetails,
+  addShipping,
+  addShippingParams,
+  GradingDetails,
+  addDeposit,
+  AddCommodity,
+} from '../types/entities';
+import {getToken} from '../utils/auth';
 
 // an Axios instance
+
 const api: AxiosInstance = axios.create({
   baseURL: BASE_URL,
   headers: {
     'Content-Type': 'application/json',
   },
+});
+api.defaults.baseURL = BASE_URL;
+api.defaults.headers.common['Content-Type'] = 'application/json';
+
+api.interceptors.request.use(async config => {
+  const token = await getToken();
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
 });
 
 // Interface for the response
@@ -19,216 +44,296 @@ interface ApiResponse {
 interface ApiRes<T> {
   data: T;
   status: number;
-  message:string
+  message: string;
 }
 // Authentication API
 const authApi = {
   signupByPhone: (phone: string): Promise<AxiosResponse<ApiResponse>> => {
     const url = `/api/auth/signup/phone`;
-    return api.post<ApiResponse>(url,
-    {
-    "phone":("91"+phone)
-}
-    );
+    return api.post<ApiResponse>(url, {
+      phone: '91' + phone,
+    });
   },
 
   LOGIN_WITH_PHONE: (phone: string): Promise<AxiosResponse<ApiResponse>> => {
     const url = `/api/auth/login/phone`;
-    return api.post<ApiResponse>(url,
-    {
-    "phone":("91"+phone)
-}
-    );
+    return api.post<ApiResponse>(url, {
+      phone: '91' + phone,
+    });
   },
 
   signupByEmail: (email: string): Promise<AxiosResponse<ApiResponse>> => {
     const url = `/api/auth/signup/email`;
-    return api.post<ApiResponse>(url,
-        {
-            "email":email
-        }
-    );
+    return api.post<ApiResponse>(url, {
+      email: email,
+    });
   },
 
-   LOGIN_WITH_EMAIL: (email: string,password: string): Promise<AxiosResponse<ApiResponse>> => {
+  LOGIN_WITH_EMAIL: (
+    email: string,
+    password: string,
+  ): Promise<AxiosResponse<ApiResponse>> => {
     const url = `/api/auth/login/email`;
-    return api.post<ApiResponse>(url,
-    {
- "email":email,
- "password":password
-}
-    );
+    return api.post<ApiResponse>(url, {
+      email: email,
+      password: password,
+    });
   },
 
-  verifyOtpForPhone: (otp: string, token: string): Promise<AxiosResponse<ApiResponse>> => {
+  verifyOtpForPhone: (
+    otp: string,
+    token: string,
+  ): Promise<AxiosResponse<ApiResponse>> => {
     const url = `/api/auth/verify-otp/phone`;
     const config: AxiosRequestConfig = {
-      headers: { Authorization: `Bearer ${token}` },
+      headers: {Authorization: `Bearer ${token}`},
     };
-    return api.post<ApiResponse>(url,
+    return api.post<ApiResponse>(
+      url,
       {
-    "otp":otp
-}
-, config);
+        otp: otp,
+      },
+      config,
+    );
   },
 
-  VERIFY_OTP_LOGIN_PHONE: (otp: string, token: string): Promise<AxiosResponse<ApiResponse>> => {
+  VERIFY_OTP_LOGIN_PHONE: (
+    otp: string,
+    token: string,
+  ): Promise<AxiosResponse<ApiResponse>> => {
     const url = `/api/auth/login/verify-otp`;
     const config: AxiosRequestConfig = {
-      headers: { Authorization: `Bearer ${token}` },
+      headers: {Authorization: `Bearer ${token}`},
     };
-    return api.post<ApiResponse>(url,
+    return api.post<ApiResponse>(
+      url,
       {
-    "otp":otp
-}
-, config);
+        otp: otp,
+      },
+      config,
+    );
   },
 
-  verifyOtpByEmail: (otp: string, token: string): Promise<AxiosResponse<ApiResponse>> => {
+  verifyOtpByEmail: (
+    otp: string,
+    token: string,
+  ): Promise<AxiosResponse<ApiResponse>> => {
     const url = `/api/auth/verify-otp/email`;
     const config: AxiosRequestConfig = {
-      headers: { Authorization: `Bearer ${token}` },
+      headers: {Authorization: `Bearer ${token}`},
     };
-    return api.post<ApiResponse>(url,{
-    "otp":otp
-}, config);
+    return api.post<ApiResponse>(
+      url,
+      {
+        otp: otp,
+      },
+      config,
+    );
   },
 
-  CREATE_ACCOUNT_WITH_PHONE: (firstName: string,lastName: string,role: string, token: string): Promise<AxiosResponse<ApiResponse>> => {
+  CREATE_ACCOUNT_WITH_PHONE: (
+    firstName: string,
+    lastName: string,
+    role: string,
+    token: string,
+  ): Promise<AxiosResponse<ApiResponse>> => {
     const url = `/api/auth/create/phone`;
     const config: AxiosRequestConfig = {
-      headers: { Authorization: `Bearer ${token}` },
+      headers: {Authorization: `Bearer ${token}`},
     };
-    return api.post<ApiResponse>(url,
+    return api.post<ApiResponse>(
+      url,
       {
-        "firstName":firstName,
-        "lastName":lastName,
-        "role":role
-      }
-      , config);
+        firstName: firstName,
+        lastName: lastName,
+        role: role,
+      },
+      config,
+    );
   },
 
-  CREATE_FARMER_WITH_PHONE: (firstName: string,lastName: string, token: string): Promise<AxiosResponse<ApiResponse>> => {
+  CREATE_FARMER_WITH_PHONE: (
+    firstName: string,
+    lastName: string,
+    token: string,
+  ): Promise<AxiosResponse<ApiResponse>> => {
     const url = `/api/auth/createFarmer`;
     const config: AxiosRequestConfig = {
-      headers: { Authorization: `Bearer ${token}` },
+      headers: {Authorization: `Bearer ${token}`},
     };
-    return api.post<ApiResponse>(url,
+    return api.post<ApiResponse>(
+      url,
       {
-        "firstName":firstName,
-        "lastName":lastName,
-      }
-      , config);
+        firstName: firstName,
+        lastName: lastName,
+      },
+      config,
+    );
   },
 
-  SIGNUP_FARMER_PHONE: (role: string, token: string): Promise<AxiosResponse<ApiResponse>> => {
+  SIGNUP_FARMER_PHONE: (
+    role: string,
+    token: string,
+  ): Promise<AxiosResponse<ApiResponse>> => {
     const url = `/api/auth/signupFarmer`;
     const config: AxiosRequestConfig = {
-      headers: { Authorization: `Bearer ${token}` },
+      headers: {Authorization: `Bearer ${token}`},
     };
-    return api.post<ApiResponse>(url,
+    return api.post<ApiResponse>(
+      url,
       {
-        "role":role
-      }
-      , config);
+        role: role,
+      },
+      config,
+    );
   },
 
-  CREATE_ACCOUNT_WITH_EMAIL: (firstName: string,lastName: string,role: string,password:string, token: string): Promise<AxiosResponse<ApiResponse>> => {
+  CREATE_ACCOUNT_WITH_EMAIL: (
+    firstName: string,
+    lastName: string,
+    role: string,
+    password: string,
+    token: string,
+  ): Promise<AxiosResponse<ApiResponse>> => {
     const url = `/api/auth/create/email`;
     const config: AxiosRequestConfig = {
-      headers: { Authorization: `Bearer ${token}` },
+      headers: {Authorization: `Bearer ${token}`},
     };
-    return api.post<ApiResponse>(url,
+    return api.post<ApiResponse>(
+      url,
       {
-        "firstName":firstName,
-        "lastName":lastName,
-        "role":role,
-        "password":password
-      }
-      , config);
-  },
-  
-  SIGNUP_WITH_FARMER_WITH_EMAIL: (firstName: string,lastName: string,password:string, token: string): Promise<AxiosResponse<ApiResponse>> => {
-    const url = `/api/auth/createFarmer/email`;
-    const config: AxiosRequestConfig = {
-      headers: { Authorization: `Bearer ${token}` },
-    };
-    return api.post<ApiResponse>(url,
-      {
-        "firstName":firstName,
-        "lastName":lastName,
-        "password":password
-      }
-      , config);
+        firstName: firstName,
+        lastName: lastName,
+        role: role,
+        password: password,
+      },
+      config,
+    );
   },
 
-  CREATE_FARMER_WITHROLE_EMAIL: (role: string, token: string): Promise<AxiosResponse<ApiResponse>> => {
+  SIGNUP_WITH_FARMER_WITH_EMAIL: (
+    firstName: string,
+    lastName: string,
+    password: string,
+    token: string,
+  ): Promise<AxiosResponse<ApiResponse>> => {
+    const url = `/api/auth/createFarmer/email`;
+    const config: AxiosRequestConfig = {
+      headers: {Authorization: `Bearer ${token}`},
+    };
+    return api.post<ApiResponse>(
+      url,
+      {
+        firstName: firstName,
+        lastName: lastName,
+        password: password,
+      },
+      config,
+    );
+  },
+
+  CREATE_FARMER_WITHROLE_EMAIL: (
+    role: string,
+    token: string,
+  ): Promise<AxiosResponse<ApiResponse>> => {
     const url = `/api/auth/signupFarmer/email`;
     const config: AxiosRequestConfig = {
-      headers: { Authorization: `Bearer ${token}` },
+      headers: {Authorization: `Bearer ${token}`},
     };
-    return api.post<ApiResponse>(url,
+    return api.post<ApiResponse>(
+      url,
       {
-        "role":role
-      }
-      , config);
+        role: role,
+      },
+      config,
+    );
   },
 
   RESET_PASSWORD: (email: string): Promise<AxiosResponse<ApiResponse>> => {
     const url = `/api/auth/resetpassword`;
-    return api.post<ApiResponse>(url,
-        {
-            "email":email
-        }
-    );
+    return api.post<ApiResponse>(url, {
+      email: email,
+    });
   },
 
-  VERIFY_OTP_PASSWORD: (otp: string, token: string): Promise<AxiosResponse<ApiResponse>> => {
+  VERIFY_OTP_PASSWORD: (
+    otp: string,
+    token: string,
+  ): Promise<AxiosResponse<ApiResponse>> => {
     const url = `/api/auth/verifyResetPassword`;
     const config: AxiosRequestConfig = {
-      headers: { Authorization: `Bearer ${token}` },
+      headers: {Authorization: `Bearer ${token}`},
     };
-    return api.post<ApiResponse>(url,{
-    "otp":otp
-}, config);
+    return api.post<ApiResponse>(url, {
+      otp: otp,
+      config,
+    });
   },
 
- UPDATE_PASSWORD: (email: string,password: string): Promise<AxiosResponse<ApiResponse>> => {
+  UPDATE_PASSWORD: (
+    email: string,
+    password: string,
+  ): Promise<AxiosResponse<ApiResponse>> => {
     const url = `/api/auth/updatePassword`;
-    return api.post<ApiResponse>(url,
-    {
- "email":email,
- "newPassword":password
-}
-    );
+    return api.post<ApiResponse>(url, {
+      email: email,
+      newPassword: password,
+    });
   },
-  
-  updateUser: (id: string, data: any, token: string): Promise<AxiosResponse<ApiResponse>> => {
-    const url = `/api/auth/${id}`;
-    const config: AxiosRequestConfig = {
-      headers: { Authorization: `Bearer ${token}` },
-    };
-    return api.put<ApiResponse>(url, data, config);
+
+  updateUser: async (userData: IUpdateUserRequest): Promise<User> => {
+    const url = `/api/auth/update`;
+    try {
+      const response = await api.put<ApiRes<User>>(url, userData);
+      return response.data.data;
+    } catch (err) {
+      console.log('Error in useUser : ', err);
+      throw new Error('Error fetching user info');
+    }
+  },
+
+  getUser: async (user_id: string): Promise<User> => {
+    try {
+      const url = `api/auth/fetch/${user_id}`;
+      const response = await api.get<ApiRes<User>>(url);
+      return response.data.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+  getUserProfile: async (): Promise<User> => {
+    try {
+      const url = `api/auth/fetchUserInfo`;
+      const response = await api.get<ApiRes<User>>(url);
+      return response.data.data;
+    } catch (error) {
+      throw error;
+    }
   },
 };
-const token = getToken();
+
 // Warehouse API
 const warehouseApi = {
-  addWarehouse: (
-  data : any
-): Promise<AxiosResponse<ApiResponse>> => {
+  addWarehouse: async (data: any): Promise<AxiosResponse<ApiResponse>> => {
+    console.log("data in add warehouse : ",data);
+    
     const url = `/api/warehouse`;
-    const config: AxiosRequestConfig = {
-      headers: { Authorization: `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJkYXRhIjp7Il9pZCI6IjY2NTg3ODY5ODBlZGNjMDdjZGFjYWNkYyIsImVtYWlsIjoicml5YXpuODg2QGdtYWlsLmNvbSIsInJvbGUiOiJXYXJlaG91c2Ugb3duZXIiLCJmaXJzdE5hbWUiOiJSaXlheiIsImxhc3ROYW1lIjoiTmFkYWYifSwiaWF0IjoxNzE3NDg0MDQxLCJleHAiOjE3MTc1NzA0NDF9.QGLv15WBgqANbyBCSU_LBPPcw6MwOi3I7CShlrOAXzc` },
-    };
-    return api.post<ApiResponse>(url,
-      data, config);
+    return api.post<ApiResponse>(url, data);
+  },
+
+  addWarehouseManager: async (data: any,id:string): Promise<AxiosResponse<ApiResponse>> => {
+    console.log("data in add warehouse : ",data);
+    
+    const url = `/api/warehouse/${id}`;
+    return api.post<ApiResponse>(url, data);
   },
 
   getAllWarehouses: async (): Promise<Warehouse[] | null> => {
     const url = `/api/warehouse`;
     try {
-      const response: AxiosResponse<ApiRes<Warehouse[]>> = await api.get<ApiRes<Warehouse[]>>(url);
+      const response: AxiosResponse<ApiRes<Warehouse[]>> = await api.get<
+        ApiRes<Warehouse[]>
+      >(url);
       return response.data.data;
     } catch (error) {
       console.error('Error fetching all warehouses:', error);
@@ -236,13 +341,34 @@ const warehouseApi = {
     }
   },
 
-  getWarehouseByLatLong: async (lat: number, long: number): Promise<Warehouse[] | null> => {
-    const url = `/api/warehouse/fetchWarehouseBylatlongkm`;
+  getAllWarehousesForOwner: async (): Promise<Warehouse[] | null> => {
+    const url = `/api/warehouse/owner`;
     try {
-      const response: AxiosResponse<ApiRes<Warehouse[]>> = await api.get<ApiRes<Warehouse[]>>(url, { params: { lat, long } });
+      const response: AxiosResponse<ApiRes<Warehouse[]>> = await api.get<
+        ApiRes<Warehouse[]>
+      >(url);
       return response.data.data;
     } catch (error) {
-      console.error(`Error fetching warehouse at lat: ${lat}, long: ${long}`, error);
+      console.error('Error fetching all warehouses:', error);
+      return null;
+    }
+  },
+
+  getWarehouseByLatLong: async (
+    lat: number,
+    long: number,
+  ): Promise<Warehouse[] | null> => {
+    const url = `/api/warehouse/fetchWarehouseBylatlongkm`;
+    try {
+      const response: AxiosResponse<ApiRes<Warehouse[]>> = await api.get<
+        ApiRes<Warehouse[]>
+      >(url, {params: {lat, long}});
+      return response.data.data;
+    } catch (error) {
+      console.error(
+        `Error fetching warehouse at lat: ${lat}, long: ${long}`,
+        error,
+      );
       return null; // or handle error as needed
     }
   },
@@ -256,87 +382,50 @@ const warehouseApi = {
     mobile_number?: string;
     bags?: number;
     weight?: string;
+    commodity_name?: string;
   }): Promise<Warehouse[] | null> => {
     const url = `/api/warehouse/search`;
     const searchParams = new URLSearchParams(params as any).toString();
     console.log(`${url}?${searchParams}`);
-    
+
     try {
-      const response: AxiosResponse<ApiRes<Warehouse[]>> = await api.get<ApiRes<Warehouse[]>>(`${url}?${searchParams}`);
+      const response: AxiosResponse<ApiRes<Warehouse[]>> = await api.get<
+        ApiRes<Warehouse[]>
+      >(`${url}?${searchParams}`);
       return response.data.data;
     } catch (error) {
       console.error('Error searching warehouses:', error);
       return null;
     }
   },
-
-
-  addItemsToWarehouse: (data: any, token: string): Promise<AxiosResponse<ApiResponse>> => {
-    const url = `/api/auth/warehouse/addItems`;
-    const config: AxiosRequestConfig = {
-      headers: { Authorization: `Bearer ${token}` },
-    };
-    return api.post<ApiResponse>(url, data, config);
+  updateItemsInWarehouse: async (
+    data: AddCommodity,
+    id: string,
+  ): Promise<AxiosResponse<ApiResponse>> => {
+    try {
+      const url = `/api/warehouse/commodity/${id}`;
+      const response = await api.put<ApiResponse>(url, data);
+      return response.data.data;
+    } catch (error) {
+      throw error;
+    }
   },
 
-  updateItemsInWarehouse: (data: any, token: string): Promise<AxiosResponse<ApiResponse>> => {
-    const url = `/api/auth/warehouse/updateItems`;
-    const config: AxiosRequestConfig = {
-      headers: { Authorization: `Bearer ${token}` },
-    };
-    return api.put<ApiResponse>(url, data, config);
-  },
-
-  FETCH_ALL_WAREHOUSES_BY_WAREHOUSE_OWNER_ID: (id: string): Promise<AxiosResponse<ApiResponse>> => {
+  FETCH_ALL_WAREHOUSES_BY_WAREHOUSE_OWNER_ID: (
+    id: string,
+  ): Promise<AxiosResponse<ApiResponse>> => {
     const url = `/api/warehouse/owner/${id}`;
     return api.get<ApiResponse>(url);
-  },
-
-  updateWarehouse: (data: any, token: string): Promise<AxiosResponse<ApiResponse>> => {
-    const url = `/api/auth/warehouse/update`;
-    const config: AxiosRequestConfig = {
-      headers: { Authorization: `Bearer ${token}` },
-    };
-    return api.put<ApiResponse>(url, data, config);
-  },
-
-  updatePrice: (data: any, token: string): Promise<AxiosResponse<ApiResponse>> => {
-    const url = `/api/auth/warehouse/updatePrice`;
-    const config: AxiosRequestConfig = {
-      headers: { Authorization: `Bearer ${token}` },
-    };
-    return api.put<ApiResponse>(url, data, config);
-  },
-
-  addImagesToWarehouse: (data: any, token: string): Promise<AxiosResponse<ApiResponse>> => {
-    const url = `/api/auth/warehouse/updateImages`;
-    const config: AxiosRequestConfig = {
-      headers: { Authorization: `Bearer ${token}` },
-    };
-    return api.post<ApiResponse>(url, data, config);
-  },
-
-  deleteItemFromWarehouse: (warehouseId: string, itemId: string, token: string): Promise<AxiosResponse<ApiResponse>> => {
-    const url = `/api/auth/warehouse/${warehouseId}/items/${itemId}`;
-    const config: AxiosRequestConfig = {
-      headers: { Authorization: `Bearer ${token}` },
-    };
-    return api.delete<ApiResponse>(url, config);
-  },
-
-  deletePriceFromWarehouse: (data: any, token: string): Promise<AxiosResponse<ApiResponse>> => {
-    const url = `/api/auth/warehouse/deletePrice`;
-    const config: AxiosRequestConfig = {
-      headers: { Authorization: `Bearer ${token}` },
-      data,
-    };
-    return api.delete<ApiResponse>(url, config);
   },
 };
 
 // Shipping API
 const shippingApi = {
-  addShipping: (warehouseId: string, bookingId: string, data: any): Promise<AxiosResponse<ApiResponse>> => {
+  addShipping: (
+    warehouseId: string,
+    bookingId: string,
+    data: any,
+  ): Promise<AxiosResponse<ApiResponse>> => {
     const url = `/api/shipping/${warehouseId}/${bookingId}`;
     return api.post<ApiResponse>(url, data);
   },
@@ -351,69 +440,328 @@ const shippingApi = {
     return api.get<ApiResponse>(url);
   },
 
-  updateShipping: (id: string, data: any): Promise<AxiosResponse<ApiResponse>> => {
+  updateShipping: (
+    id: string,
+    data: any,
+  ): Promise<AxiosResponse<ApiResponse>> => {
     const url = `/api/shipping/update/${id}`;
     return api.put<ApiResponse>(url, data);
   },
 
-  getShippingDetailsByWithdrawlId: (withdrawlId: string): Promise<AxiosResponse<ApiResponse>> => {
+  getShippingDetailsByWithdrawlId: (
+    withdrawlId: string,
+  ): Promise<AxiosResponse<ApiResponse>> => {
     const url = `/api/shipping/${withdrawlId}`;
     return api.get<ApiResponse>(url);
   },
 };
 
 const GradeAndDeposit = {
-  addDeposit: (bookingId: string, depositDate: string,slotNumber:number,revalidationDate:string,expiraryDate:string,commodityType:string): Promise<AxiosResponse<ApiResponse>> => {
-    const url = `/api/deposit/add`;
-    return api.post<ApiResponse>(url, 
-      {
-        "bookingId":bookingId,
-        "depositDate": depositDate,
-        "slotNumber": slotNumber,
-        "revalidationDate": revalidationDate,
-        "expiraryDate": expiraryDate,
-        "commodityType": commodityType
-      }
-    );
+  addDeposit: async (payload: addDeposit) => {
+    try {
+      const url = `/api/deposit/add`;
+      const response = await api.post<ApiResponse>(url, payload);
+      console.log(response.data);
+    } catch (error) {
+      throw error;
+    }
   },
-  get_deposit_by_status: (status: string): Promise<AxiosResponse<ApiResponse>> => {
+  get_deposit_by_status: (
+    status: string,
+  ): Promise<AxiosResponse<ApiResponse>> => {
     const url = `/api/deposit/status/${status}`;
     return api.get<ApiResponse>(url);
   },
-  get_deposit_by_deposit_Id: (id: string): Promise<AxiosResponse<ApiResponse>> => {
+  get_deposit_by_deposit_Id: async (
+    id: string,
+  ): Promise<AxiosResponse<ApiResponse>> => {
     const url = `/api/deposit/${id}`;
     return api.get<ApiResponse>(url);
   },
-  add_grade: (id: string, assignerName:string,gradeDate:string,foreignMatter:number,otherFoodGrain:number,other:number,damagedGrain:number,immatureGrain:number,weevilledGrain:number,grade:string): Promise<AxiosResponse<ApiResponse>> => {
-    const url = `/api/grade/add-grade/${id}`;
-    return api.put<ApiResponse>(url, 
-      {
-    "assignerName": assignerName,
-    "gradeDate": gradeDate,
-    // "images": [
-        
+  add_grade: async (
+    id: string,
+    assignerName: string,
+    gradeDate: string,
+    foreignMatter: number,
+    otherFoodGrain: number,
+    other: number,
+    damagedGrain: number,
+    immatureGrain: number,
+    weevilledGrain: number,
+    grade: string,
+  ): Promise<AxiosResponse<ApiResponse>> => {
+    try {
+      const url = `/api/grade/add/${id}`;
+      const response = await api.put<ApiResponse>(url, {
+        assignerName: assignerName,
+        gradeDate: gradeDate,
+        // "images": [
 
-    // ],
-    "foreignMatter": foreignMatter,
-    "otherFoodGrain": otherFoodGrain,
-    "other": other,
-    "damagedGrain": damagedGrain,
-    "immatureGrain": immatureGrain,
-    "weevilledGrain": weevilledGrain,
-    "grade": grade
-}
-    );
+        // ],
+        foreignMatter: foreignMatter,
+        otherFoodGrain: otherFoodGrain,
+        other: other,
+        damagedGrain: damagedGrain,
+        immatureGrain: immatureGrain,
+        weevilledGrain: weevilledGrain,
+        grade: grade,
+      });
+      console.log(response.data.message);
+      return response.data.message;
+    } catch (error) {
+      throw error;
+    }
   },
-}
+  get_deposit: async (): Promise<addDeposit[]> => {
+    try {
+      const url = `/api/deposit/`;
+      const response = await api.get<ApiResponse>(url);
+      return response.data.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+  get_grading: async (): Promise<GradingDetails[]> => {
+    try {
+      const url = `/api/grade/fetch-all`;
+      const response = await api.get<ApiResponse>(url);
+      return response.data.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+};
 const Booking = {
-get_all_bookings:(): Promise<AxiosResponse<ApiResponse>> => {
-    const url = `/api/booking/`;
-    return api.get<ApiResponse>(url);
+  get_all_bookings: async (): Promise<FarmerBooking[]> => {
+    console.log(1);
+
+    try {
+      const url = `/api/booking/owner-warehouses/all-bookings`;
+      const response = await api.get<ApiRes<FarmerBooking[]>>(url);
+      console.log(response.data.data);
+      return response.data.data;
+    } catch (error) {
+      throw error;
+    }
   },
-get_bookings_by_booking_id:(id: string,): Promise<AxiosResponse<ApiResponse>> => {
-    const url = `/api/booking/booking/${id}`;
-    return api.get<ApiResponse>(url);
+  get_all_bookings_farmer: async (): Promise<FarmerBooking[]> => {
+    try {
+      const url = `/api/booking`;
+
+      const response = await api.get<ApiRes<FarmerBooking[]>>(url);
+      console.log(response.data.data.length);
+      return response.data.data;
+    } catch (error) {
+      throw error;
+    }
   },
+  get_bookings_by_booking_id: async (id: string): Promise<FarmerBooking[]> => {
+    try {
+      const url = `api/booking/booking/${id}`;
+      const response = await api.get<ApiRes<FarmerBooking[]>>(url);
+      return response.data.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+  accept_booking: async (id: string) => {
+    const token = await getToken();
+    try {
+      const url = `api/booking/${id}/accept`;
+      const response = api.put<ApiResponse>(url, {
+        acceptedBy: token,
+      });
+      console.log(response);
+    } catch (error) {
+      console.log(error, 1);
+      throw error;
+    }
+  },
+  reject_booking: async (id: string, reason: string) => {
+    const token = await getToken();
+    try {
+      const url = `api/booking/${id}/reject`;
+
+      const response = api.put<ApiResponse>(url, {
+        rejectedBy: token,
+        reasonOfRejected: reason,
+      });
+      console.log(response);
+    } catch (error) {
+      console.log(error, 1);
+      throw error;
+    }
+  },
+
+  cancel_booking: async (
+    id: string,
+    reason: string,
+  ): Promise<AxiosResponse<ApiResponse>> => {
+    const url = `/api/booking/cancel/${id}`;
+    try {
+      const res = await api.post<ApiResponse>(url, {
+        reason: reason,
+      });
+      return res.data.data;
+    } catch (err) {
+      throw err;
+    }
+  },
+  create_booking: async (
+    id: string,
+    data: ICreateBooking,
+  ): Promise<AxiosResponse<ApiResponse>> => {
+    console.log(data);
+    
+    const url = `/api/booking/farmer/${id}`;
+    try {
+      const res = await api.post<ApiResponse>(url, data);
+      return res.data.data;
+    } catch (err) {
+      throw err;
+    }
+  },
+};
+
+const Weighbridge = {
+  get_all_details: async (): Promise<WeighbridgeDetails[]> => {
+    try {
+      const url = `api/weighbridge`;
+      const response = await api.get<ApiResponse>(url);
+      return response.data.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+  add_details: async (
+    booking_id: string,
+    gross_weight: string,
+    gross_weight_unit: string,
+    tore_weight: string,
+    tore_weight_unit: string,
+    time: string,
+    truck_number?: string,
+    driver_name?: string,
+  ) => {
+    const today = new Date().toISOString().substring(0, 10).replaceAll('-', '');
+
+    try {
+      const url = `api/weighbridge/add`;
+
+      const response = api.post<ApiResponse>(url, {
+        booking_id: booking_id,
+        today_date: today,
+        time: time,
+        gross_weight: gross_weight,
+        gross_weight_unit: gross_weight_unit,
+        tore_weight: tore_weight,
+        tore_weight_unit: tore_weight_unit,
+        truck_number: 'MH 47A\n2345',
+        driver_name: 'Arjun',
+      });
+      console.log(response);
+    } catch (error) {
+      console.log(error, 1);
+      throw error;
+    }
+  },
+};
+
+const Withdrawalapi = {
+  get_all_withdrawal: async (): Promise<WithdrawalDetails[]> => {
+    try {
+      const url = `api/shipping/getWithdrawl`;
+      const response = await api.get<ApiResponse>(url);
+      return response.data.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+  add_shipping: async (payload: addShipping, params: addShippingParams) => {
+    try {
+      const url = `api/shipping/${params.warehouse_id}/${params.booking_id}`;
+      console.log(url);
+      const response = await api.post<ApiResponse>(url, payload);
+      console.log(response.data.message);
+    } catch (error) {
+      console.log(error, 1);
+      throw error;
+    }
+  },
+  sendOTP: async (phone: string) => {
+    try {
+      const url = `api/shipping/send-otp`;
+      console.log(url);
+      const response = await api.post<ApiResponse>(url, {phone: phone});
+    } catch (error) {
+      console.log(error, 1);
+      throw error;
+    }
+  },
+  verifyOTP: async (otp: string, phone: string) => {
+    try {
+      const url = `api/shipping/verify-otp`;
+      console.log(url);
+      const response = await api.post<ApiResponse>(url, {
+        phone: phone,
+        otp: otp,
+      });
+      if (response.status === 200) {
+        return true;
+      }
+      return false;
+    } catch (error) {
+      console.log(error, 1);
+      throw error;
+    }
+  },
+};
+const DashboardData = async (timeLine:string) => {
+  const base = 'api/booking/';
+  const filter = `?filter=${timeLine}`
+  try {
+    const url1 = base + `current-booking/count` + filter;
+    const url2 = base + 'total-booking/count'  + filter;
+    const url3 = base + 'totalGoods-count'  + filter;
+    const url4 = base + `pending-count`  + filter;
+    const url5 = base + `accepted-count`  + filter;
+    const url6 = base + 'rejected-count'  + filter;
+    const response1 = await api.get<ApiResponse>(url1);
+    const response2 = await api.get<ApiResponse>(url2);
+    const response3 = await api.get<ApiResponse>(url3);
+    const response4 = await api.get<ApiResponse>(url4);
+    const response5 = await api.get<ApiResponse>(url5);
+    const response6 = await api.get<ApiResponse>(url6);
+    return [
+      response1.data.data,
+      response2.data.data,
+      response3.data.data + ' MT',
+      response4.data.data,
+      response5.data.data,
+      response6.data.data,
+    ];
+  } catch (error) {
+    throw error;
+  }
+};
+const DashboardGraph = async(timeLine:string) => {
+  try {
+    const url = `current-booking/count?filter=${timeLine}`;
+    const response = await api.get<ApiResponse>(url);
+    return response.data.data;
+  } catch (error) {
+    throw error;
+  }
 }
 
-export { authApi, warehouseApi, shippingApi,Booking,GradeAndDeposit };
+export {
+  authApi,
+  warehouseApi,
+  shippingApi,
+  Booking,
+  GradeAndDeposit,
+  Weighbridge,
+  Withdrawalapi,
+  DashboardData,
+  DashboardGraph
+};

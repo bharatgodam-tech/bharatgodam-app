@@ -8,9 +8,9 @@ import PasswordInput from '../../components/PasswordInput';
 import textStyles from '../../components/textStyles';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
 import { useDispatch } from 'react-redux';
-import { updateLoggedIn, setRole } from '../../redux/slices/user';
 import { authApi } from '../../service/api';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import {storeName, storeRole, storeToken} from '../../utils/auth';
+import {updateLoggedIn, setRole, setToken,setName} from '../../redux/slices/user';
 import CustomModal from '../../components/LoadingModal';
 
 const FinishWithEmail = ({ route }) => {
@@ -38,11 +38,16 @@ const FinishWithEmail = ({ route }) => {
 
                 const response = await authApi.CREATE_ACCOUNT_WITH_EMAIL(fname, lname, checked, pass, token);
                 if (response.data) {
-
-                    await AsyncStorage.setItem('responseData', JSON.stringify(response.data));
-
+                    const token = response.data.token;
+                    const name = response.data.data.firstName;
+                    const role = "owner"
+                    await storeRole(role);
+                    await storeToken(token);
+                    await storeName(name);
                     dispatch(updateLoggedIn(true));
-                    dispatch(setRole(checked));
+                    dispatch(setRole(role));
+                    dispatch(setToken(token));
+                    dispatch(setName(name));
 
                     checked == 'Warehouse owner' ? navigation.navigate('Dashboard', { variant: 'owner' }) : null
                 }

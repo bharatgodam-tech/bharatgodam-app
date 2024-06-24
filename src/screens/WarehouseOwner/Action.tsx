@@ -2,11 +2,18 @@ import {StyleSheet, Text, View, TouchableOpacity, Modal} from 'react-native';
 import React, {useState} from 'react';
 import Back from '../../assets/Back';
 import Cross from '../../assets/Cross';
-import {useNavigation, NavigationProp} from '@react-navigation/native';
 
-export default function Action({route}) {
-  const navigation = useNavigation<NavigationProp<Record<string, object>>>();
+import {Booking} from '../../service/api';
+import {useSelector} from 'react-redux';
+import {RootState} from '../../redux/store';
+import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
+import {RootStackParamList} from '../../types/navigationTypes';
+
+type ActionProps = NativeStackScreenProps<RootStackParamList, 'Action'>;
+
+const Action: React.FC<ActionProps> = ({route, navigation}) => {
   const [toggleReject, setToggleReject] = useState<boolean>(false);
+  const token = useSelector((state: RootState) => state.user.token);
   const heading = [
     'Warehouse',
     'Customer name',
@@ -16,7 +23,7 @@ export default function Action({route}) {
     'Total weight',
     'Total amount',
   ];
-  
+
   const {data} = route.params;
   const renderText = (item: string, index: number) => {
     return (
@@ -27,6 +34,7 @@ export default function Action({route}) {
     );
   };
   const handleAccept = () => {
+    Booking.accept_booking(data.at(-1) || '');
     navigation.navigate('Bookings', {variant: 'requests'});
   };
   const handleReject = () => {
@@ -34,7 +42,7 @@ export default function Action({route}) {
   };
   const handleConfirmReject = () => {
     handleReject();
-    navigation.navigate('Reasons', {});
+    navigation.navigate('Reasons', {id: data.at(-1)});
   };
   return (
     <View style={styles.container}>
@@ -79,7 +87,9 @@ export default function Action({route}) {
       </Modal>
     </View>
   );
-}
+};
+
+export default Action;
 
 const styles = StyleSheet.create({
   container: {

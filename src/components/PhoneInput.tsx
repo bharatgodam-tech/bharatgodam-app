@@ -48,6 +48,7 @@ const styles = StyleSheet.create({
   },
   countryCode: {
     fontSize: 16,
+    color:"black",
     marginHorizontal: 8,
   },
   separator: {
@@ -59,6 +60,7 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     fontSize: 16,
+    color:"black",
     paddingVertical: 8,
   },
 });

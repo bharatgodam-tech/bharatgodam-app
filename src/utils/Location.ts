@@ -5,27 +5,31 @@ import { set } from './auth';
 
 const GOOGLE_MAPS_API_KEY = 'AIzaSyA45cVTPi8-ePUls0EQsv2q7nSAZIUux9Y';
 
-async function getAddressFromLocation() {
+async function getAddressFromLocation(cb) {
   const granted = await requestLocationPermission();
   if (!granted) {
     console.warn('Location permission not granted');
     return;
   }
-
   try {
-    const position = await Geolocation.getCurrentPosition((location) => {
+    const position = Geolocation.getCurrentPosition(async(location) => {
       const { latitude, longitude } = location.coords;
-      fetchGeocodeData(latitude, longitude);
+      console.log(latitude,longitude)
+      const temp = await fetchGeocodeData(latitude, longitude);
+      console.log(temp,111)
+      cb(temp, { latitude, longitude })
     });
+    console.log(position,102)
   } catch (error) {
     console.error('Error getting location:', error);
   }
 }
 
-async function fetchGeocodeData(latitude: number, longitude: number) {
+export async function fetchGeocodeData(latitude: number, longitude: number) {
   const url = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${GOOGLE_MAPS_API_KEY}`;
   const response = await fetch(url);
   const data = await response.json();
+  // console.log(data)
 
   if (data.status === 'OK') {
     const addressComponents = data.results[0].address_components;
@@ -58,13 +62,13 @@ async function fetchGeocodeData(latitude: number, longitude: number) {
       }
     }
 
-    set('address',address)
+    return address
   } else {
     console.error('Error fetching geocode data:', data.status);
   }
 }
 
-async function requestLocationPermission() {
+export async function requestLocationPermission() {
   if (Platform.OS === 'android') {
     const granted = await PermissionsAndroid.request(
       PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,

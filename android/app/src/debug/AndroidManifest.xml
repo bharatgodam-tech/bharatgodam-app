@@ -5,5 +5,11 @@
     <application
         android:usesCleartextTraffic="true"
         tools:targetApi="28"
-        tools:ignore="GoogleAppIndexingWarning"/>
+        tools:ignore="GoogleAppIndexingWarning">
+        <meta-data
+        android:name="com.google.android.geo.API_KEY"
+        android:value="AIzaSyA45cVTPi8-ePUls0EQsv2q7nSAZIUux9Y"/>
+    </application>
+
+    
 </manifest>
