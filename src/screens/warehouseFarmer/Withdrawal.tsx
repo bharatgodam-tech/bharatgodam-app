@@ -12,9 +12,9 @@ import Crop from '../../assets/Crop';
 import LeftArrow from '../../assets/LeftArrow';
 import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
 import {RootStackParamList} from '../../types/navigationTypes';
-import {Withdrawalapi} from '../../service/api';
+import {GradeAndDeposit, Withdrawalapi} from '../../service/api';
 import {WithdrawalDetails} from '../../types/entities';
-import { convertDate } from '../../utils/date';
+import {convertDate} from '../../utils/date';
 
 type WithdrawalProps = NativeStackScreenProps<RootStackParamList, 'Withdrawal'>;
 
@@ -68,22 +68,25 @@ const Withdrawal: React.FC<WithdrawalProps> = ({navigation}) => {
         data.bookingId.noOfBags,
         data.bookingId.bagSize,
       ],
-      payload:{
-        driverName:data.driverName,
-        truckNumber:data.truckNumber,
-        commodity:data.commodity.map((item) =>({itemName: item.itemName,quantity: item.quantity})),
-        totalBags:data.totalBags
+      payload: {
+        driverName: data.driverName,
+        truckNumber: data.truckNumber,
+        commodity: data.commodity.map(item => ({
+          itemName: item.itemName,
+          quantity: item.quantity,
+        })),
+        totalBags: data.totalBags,
       },
-      params:{
-        warehouse_id : data.warehouse._id,
-        booking_id : data.bookingId._id
-      }
+      params: {
+        warehouse_id: data.warehouse._id,
+        booking_id: data.bookingId._id,
+      },
     });
   };
 
   useEffect(() => {
     const getData = async () => {
-      const temp = await Withdrawalapi.get_all_withdrawal();
+      const temp = await GradeAndDeposit.get_deposit();
       setData(temp);
     };
     getData();
@@ -93,7 +96,7 @@ const Withdrawal: React.FC<WithdrawalProps> = ({navigation}) => {
     <View style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
-        <Back />
+          <Back />
         </TouchableOpacity>
         <Text style={styles.heading}>Withdrawal</Text>
       </View>
