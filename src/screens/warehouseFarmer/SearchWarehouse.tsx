@@ -44,8 +44,10 @@ export interface NavigationData {
   endDate: DateObject | null;
   startDate: DateObject | null;
   weight: string | null;
+  numberOfBags?:number
 }
 
+const today = new Date().toISOString().split('T')[0]; 
 
 
 const {width, height} = Dimensions.get('window');
@@ -98,6 +100,7 @@ const SearchWarehouse = () => {
       endDate,
       startDate,
       weight: weight || "", // Ensure weight is not null
+      numberOfBags:parseInt(GetNoOfBags(SelectedBagsize,weight))
     };
     navigation.navigate('SearchResult', {warehouses: warehouse, addr: `${addr.city}, ${addr.State}`,Bookingdata : data});
   };
@@ -287,6 +290,8 @@ const SearchWarehouse = () => {
             {showCalender ? (
               <View style={styles.calender}>
                 <Calendar
+                  hideArrows={false}
+                  minDate={today}
                   style={{borderRadius: 8, elevation: 4}}
                   onDayPress={handleChangeDate}
                   markedDates={{
@@ -294,9 +299,15 @@ const SearchWarehouse = () => {
                       ? startDate?.dateString || 'defaultStartDate'
                       : endDate?.dateString || 'defaultEndDate']: {
                       selected: true,
-                      selectedColor: '#0C447D',
-                      selectedTextColor: '#FFFFFF',
+                      // selectedColor: '#0C447D',
+                      // selectedTextColor: '#FFFFFF',
                     },
+                  }}
+
+                  theme={{
+                    todayTextColor: '#00adf5',
+                    arrowColor: 'blue',
+                    disabledArrowColor: '#d9e1e8',
                   }}
                   hideExtraDays={true}
                 />

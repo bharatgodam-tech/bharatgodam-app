@@ -114,7 +114,7 @@ const MyBooking = () => {
         filteredData = bookings.filter(item => item.status === 'Pending');
         break;
       case 'Rejected':
-        filteredData = bookings.filter(item => item.status === 'Rejected');
+        filteredData = bookings.filter(item => item.status === 'Cancelled');
         break;
       default:
         filteredData = bookings;

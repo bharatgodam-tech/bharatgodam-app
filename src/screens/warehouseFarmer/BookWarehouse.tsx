@@ -79,7 +79,7 @@ const BookWarehouse:React.FC<SearchScreenProps> = ({navigation,route}) => {
                 "commodity":Bookingdata.SelectedCommodity||'',
                 "weight":Bookingdata.weight||'',
                 "unit":Bookingdata.SelectedUnit||'',
-                "noOfBags" : numberOfBags,
+                "noOfBags" : Bookingdata.numberOfBags?.toLocaleString()||'',
                 "bagSize":convertBagSize(Bookingdata.SelectedBagsize||'')
         })
         console.log(booking, 100);
@@ -317,9 +317,7 @@ const BookWarehouse:React.FC<SearchScreenProps> = ({navigation,route}) => {
                             <View style={{ justifyContent: 'center', marginLeft: 14, }}>
                                 <Bag />
                             </View>
-                            <CustomInputText PlaceHolder="No. of bags" onTextChange={(value)=>{
-                                setnumberOfBags(value)
-                            }}/>
+                            <CustomInputText PlaceHolder="No. of bags" txt={Bookingdata.numberOfBags?.toLocaleString()} readonly={true}/>
                         </View>
                         <TouchableOpacity
                             style={{
@@ -367,7 +365,7 @@ const BookWarehouse:React.FC<SearchScreenProps> = ({navigation,route}) => {
                 </View>
                 <View style={{ width: 328 }}>
                     <Text style={[textStyles.headingH6_5, { marginTop: 24, color: 'black' }]}>Booking payment details</Text>
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 16 }}><Text style={[textStyles.bodyB3, { width: 206, color: 'black' }]}>{`${Totaldays} days ${formatDate(Bookingdata?.startDate?.dateString || "")} - ${formatDate(Bookingdata?.endDate?.dateString || "")} for ${Bookingdata?.weight} ${Bookingdata?.SelectedUnit}  / 400 (${Bookingdata.SelectedBagsize})`}</Text><Text style={[textStyles.bodyB2, { color: 'black' }]}>₹ {TotalCost}</Text></View>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 16 }}><Text style={[textStyles.bodyB3, { width: 206, color: 'black' }]}>{`${Totaldays} days ${formatDate(Bookingdata?.startDate?.dateString || "")} - ${formatDate(Bookingdata?.endDate?.dateString || "")} for ${Bookingdata?.weight} ${Bookingdata?.SelectedUnit}  / ${Bookingdata.numberOfBags} (${Bookingdata.SelectedBagsize})`}</Text><Text style={[textStyles.bodyB2, { color: 'black' }]}>₹ {TotalCost}</Text></View>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 14 }}><Text style={[textStyles.bodyB3, { width: 206, color: 'black' }]}>{'Transport charge for 20 km'}</Text><Text style={[textStyles.bodyB2, { color: 'black' }]}>+ ₹ 100</Text></View>
                     <View style={{ borderTopWidth: 1, borderColor: '#E0E1E1', marginVertical: 8 }}></View>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text style={[textStyles.headingH6_5, { width: 206, color: 'black' }]}>{'Total'}</Text><Text style={[textStyles.headingH6_5, { color: 'black' }]}>₹ {TotalCost+100}</Text></View>

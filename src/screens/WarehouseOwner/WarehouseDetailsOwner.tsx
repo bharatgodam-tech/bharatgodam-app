@@ -65,7 +65,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({navigation,route})
 
       const handleBulkAddCommodities = async (commodities:AddCommodity[]) => {
         console.log("Data in add commodity :",commodities);
-        if(commodities.length<=1){
+        if(commodities.length==1){
             console.log("Data in add commodity :",commodities);
             try {
               const response = await warehouseApi.updateItemsInWarehouse({
@@ -103,11 +103,6 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({navigation,route})
                 type:'success',
                 text1: 'Success',
                 text2: 'Commodities added successfully',
-                visibilityTime: 3000,
-                position: 'bottom',
-                autoHide: true,
-                topOffset: 40,
-                bottomOffset: 40,
             })
             navigation.goBack();
          }
@@ -288,7 +283,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({navigation,route})
                         <View style={{ gap: 4 }}>
                             <View style={{ borderBottomWidth: 1, borderColor: '#E0E1E1', flexDirection: 'row', height: 62 }}>
                                 <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 80, alignItems: 'center', justifyContent: 'center' }}>
-                                    <CheckBox />
+                                    {/* <CheckBox /> */}
                                 </View>
                                 <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center' }}>
                                     <Text style={[textStyles.headingH7, { color: '#000000', width: 92, height: 38, textAlign: 'center' }]}>Available options</Text>
@@ -336,6 +331,20 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({navigation,route})
                                     }}></TextInput>
                                 </View>
                             </View>
+
+                            <View style={{ borderBottomWidth: 1, borderColor: '#E0E1E1', flexDirection: 'row', height: 62 }}>
+                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 80, alignItems: 'center', justifyContent: 'center' }}>
+                                    <CheckBox onPress={()=>setSelectedWeight(100)} />
+                                </View>
+                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center' }}>
+                                    <Text style={[textStyles.bodyB3, { color: '#000000', width: 35, height: 21, textAlign: 'center' }]}>100 kg</Text>
+                                </View>
+                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center' }}>
+                                    <TextInput inputMode='numeric' maxLength={4} style={[textStyles.bodyB3, { borderWidth: 2, width: 56, height: 32, borderRadius: 4, borderColor: '#86A2BE', textAlign: 'center' }]} onChangeText={(text)=>{
+                                        setSelectedPriceperDay(parseInt(text))
+                                    }}></TextInput>
+                                </View>
+                            </View>
                         </View>
                         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
                             <TouchableOpacity onPress={()=>{
@@ -350,6 +359,10 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({navigation,route})
                                       "isArchived": false
                                     }
                                   ]);
+                                  Toast.show({
+                                    type:'info',
+                                    text1:'Add another commodity'
+                                  })
                                 setIsClickedCommodity(true)
                             }} style={{ width: 40, height: 40, backgroundColor: '#0C447D', alignItems: 'center', justifyContent: 'center', borderRadius: 24 }}><Plus props={undefined} color={'#fff'} /></TouchableOpacity>
                             <Text style={[textStyles.headingH6_5, { color: 'black' }]}>{'Add another commodity'}</Text>

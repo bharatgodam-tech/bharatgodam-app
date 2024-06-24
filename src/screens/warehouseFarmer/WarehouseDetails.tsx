@@ -24,6 +24,7 @@ import { useSelector } from 'react-redux';
 import { RootStackParamList } from '../../types/navigationTypes';
 import { formatDate } from '../../utils/date';
 import { Warehouse } from '../../types/entities';
+import { NavigationData } from './SearchWarehouse';
 
 type WarehouseDetailsRouteProp = RouteProp<RootStackParamList, 'WarehouseDetails'>;
 
@@ -31,10 +32,28 @@ type Props = {
     route: WarehouseDetailsRouteProp;
 };
 
+function calculateCostPerBagPerDay(warehouse: Warehouse , bookingdata: NavigationData): number | null {
+    const selectedCommodity = warehouse.Commodity.find(commodity => commodity.name === bookingdata.SelectedCommodity);
+    if (!selectedCommodity) {
+      console.error('Commodity not found in the warehouse');
+      return null;
+    }
+  
+    const bagWeight = parseFloat(bookingdata.SelectedBagsize.split(' ')[0]);
+    const pricePerDay = selectedCommodity.price_perday.find(price => parseFloat(price.weight) === bagWeight);
+    if (!pricePerDay) {
+      console.error('Price per day not found for the selected bag size');
+      return null;
+    }
+  
+    return pricePerDay.price;
+  }
+
 function calculateTotalCost(
     warehouse: Warehouse,
     commodityName: string,
-    totalWeight: number,
+    numberOfBags: number,
+    bagSize: number,
     totalDays: number
   ): number {
     // Find the commodity in the warehouse
@@ -43,6 +62,9 @@ function calculateTotalCost(
     if (!commodity) {
       throw new Error(`Commodity ${commodityName} not found in the warehouse.`);
     }
+  
+    // Calculate the total weight
+    const totalWeight = numberOfBags * bagSize;
   
     // Sort price_perday by weight in descending order
     const sortedPricePerDay = commodity.price_perday.sort((a, b) => parseInt(b.weight) - parseInt(a.weight));
@@ -53,21 +75,22 @@ function calculateTotalCost(
     // Calculate the total cost
     for (const pricePerDay of sortedPricePerDay) {
       const weight = parseInt(pricePerDay.weight);
-      
+  
       if (remainingWeight >= weight) {
         const count = Math.floor(remainingWeight / weight);
-        totalCost += count * pricePerDay.price * totalWeight/weight * totalDays;
+        totalCost += count * pricePerDay.price * weight * totalDays;
         remainingWeight -= count * weight;
       }
     }
   
     // Check if there is any remaining weight that could not be matched
     if (remainingWeight > 0) {
-      return totalCost+1;
+      throw new Error(`Remaining weight ${remainingWeight}kg could not be matched with available price tiers.`);
     }
-    
+  
     return totalCost;
   }
+  
 
   function calculateDaysBetweenDates(startDate: string|undefined, endDate: string|undefined): number {
     // Parse the start and end dates into Date objects
@@ -89,7 +112,10 @@ const WarehouseDetails = ({ route }: Props) => {
     console.log(Bookingdata);
 
    const  totalDays = calculateDaysBetweenDates(Bookingdata?.startDate?.dateString,Bookingdata?.endDate?.dateString);
-    const totalCost = calculateTotalCost(warehouse,Bookingdata?.SelectedCommodity,Bookingdata?.weight,totalDays);
+    const totalCost = calculateCostPerBagPerDay(warehouse,Bookingdata)*totalDays*Bookingdata?.numberOfBags;
+
+
+
     
 
     const token = useSelector((state)=>state.user.token);
@@ -143,7 +169,7 @@ const WarehouseDetails = ({ route }: Props) => {
                         <View ><Text style={[textStyles.headingH7, { color: 'black' }]}>Dates, commodity & weight</Text></View>
                         <View style={styles.DetailContainer}>
                             <View style={{ height: 40, width: 312, flexDirection: 'row' }}><TouchableOpacity style={{ borderColor: '#989E9A', borderWidth: 1, height: 40, width: 141, borderRadius: 4, alignItems: 'center', justifyContent: 'space-evenly', flexDirection: 'row' }}><Calender /><Text style={[textStyles.uiText, { color: '#0038FF', lineHeight: 19 }]}>{formatDate(Bookingdata?.startDate?.dateString || "")} - {formatDate(Bookingdata?.endDate?.dateString || "")}</Text></TouchableOpacity><TouchableOpacity style={{ borderColor: '#989E9A', borderWidth: 1, height: 40, width: 90, marginLeft: 8, borderRadius: 4, alignItems: 'center', justifyContent: 'space-evenly', flexDirection: 'row' }}><Commodity /><Text style={[textStyles.uiText, { color: '#0038FF', lineHeight: 19 }]}>{Bookingdata?.SelectedCommodity}</Text></TouchableOpacity></View>
-                            <View style={{ height: 40, width: 312, flexDirection: 'row' }}><TouchableOpacity style={{ borderColor: '#989E9A', borderWidth: 1, height: 40, width: 81, borderRadius: 4, alignItems: 'center', justifyContent: 'space-evenly', flexDirection: 'row' }}><Weight /><Text style={[textStyles.uiText, { color: '#0038FF', lineHeight: 19 }]}>{Bookingdata?.weight} {Bookingdata?.SelectedUnit}</Text></TouchableOpacity><TouchableOpacity style={{ borderColor: '#989E9A', borderWidth: 1, height: 40, width: 155, marginLeft: 8, borderRadius: 4, alignItems: 'center', justifyContent: 'space-evenly', flexDirection: 'row' }}><Bag /><Text style={[textStyles.uiText, { color: '#0038FF', lineHeight: 19 }]}>{`400 (${Bookingdata?.SelectedBagsize})`}</Text></TouchableOpacity></View>
+                            <View style={{ height: 40, width: 312, flexDirection: 'row' }}><TouchableOpacity style={{ borderColor: '#989E9A', borderWidth: 1, height: 40, width: 81, borderRadius: 4, alignItems: 'center', justifyContent: 'space-evenly', flexDirection: 'row' }}><Weight /><Text style={[textStyles.uiText, { color: '#0038FF', lineHeight: 19 }]}>{Bookingdata?.weight} {Bookingdata?.SelectedUnit}</Text></TouchableOpacity><TouchableOpacity style={{ borderColor: '#989E9A', borderWidth: 1, height: 40, width: 155, marginLeft: 8, borderRadius: 4, alignItems: 'center', justifyContent: 'space-evenly', flexDirection: 'row' }}><Bag /><Text style={[textStyles.uiText, { color: '#0038FF', lineHeight: 19 }]}>{`${Bookingdata?.numberOfBags} (${Bookingdata?.SelectedBagsize})`}</Text></TouchableOpacity></View>
                         </View>
                     </View>
                 </View>
@@ -346,7 +372,7 @@ const WarehouseDetails = ({ route }: Props) => {
             <View style={styles.paymentDetails}>
                 <View style={styles.bookInfoContainer}>
                     <View style={{ flexDirection: 'row' }}>
-                        <Text style={[textStyles.headingH7, { color: 'black' }]}>{totalCost}</Text><Text style={[textStyles.bodyB3, { color: '#1C1C1C' }]}> for{totalDays} days, {Bookingdata?.weight} {Bookingdata?.SelectedUnit} / 400 ({Bookingdata?.SelectedBagsize})</Text>
+                        <Text style={[textStyles.headingH7, { color: 'black' }]}>{totalCost}</Text><Text style={[textStyles.bodyB3, { color: '#1C1C1C' }]}> for{totalDays} days, {Bookingdata?.weight} {Bookingdata?.SelectedUnit} / {Bookingdata?.numberOfBags} ({Bookingdata?.SelectedBagsize})</Text>
                     </View>
                     <Text style={textStyles.bodyB4}>+₹ 100 for 20 km transport charge</Text>
                     <Text style={[textStyles.headingH6_5, { color: 'black' }]}>To pay : ₹ {totalCost+100}</Text>
