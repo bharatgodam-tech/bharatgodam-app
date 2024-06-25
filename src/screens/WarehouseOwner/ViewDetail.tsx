@@ -1,5 +1,5 @@
 import { FlatList, Image, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import HomeHeader from '../../components/HomeHeader'
 import HomeMenu from '../../components/HomeMenu'
 import HomeNotification from '../../components/HomeNotification'
@@ -15,6 +15,8 @@ import HeaderComponent from '../../components/Header'
 import Plus from '../../assets/Plus'
 import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types'
 import { RootStackParamList } from '../../types/navigationTypes'
+import { Manager } from '../../types/entities'
+import { warehouseApi } from '../../service/api'
 
 type DetailsScreenProps = NativeStackScreenProps<
     RootStackParamList,
@@ -30,7 +32,22 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({ navigation, route }) => {
     const [notification, setNotification] = useState<boolean>(false);
     const [isVisible, setIsVisible] = useState<boolean | undefined>(false);
     const [isClickedCommodity, setIsClickedCommodity] = useState<boolean | undefined>(false);
-    const [SelectedCommodity, setSelectedCommodity] = useState<string>('');
+    
+    const [Manager, setManager] = useState<Manager>();
+
+    const getManager = async()=>{
+        try {
+            const res = await warehouseApi.getWarehouseManager(warehouse?._id);
+            console.log(res, 100);
+            setManager(res)
+        } catch (error) {
+            console.error(error)
+        }
+    }
+
+    useEffect(() => {
+        getManager();
+    }, [warehouse])
 
     // const Main = [
     //     { img: 'https://s3-alpha-sig.figma.com/img/430b/3cae/485c51a9a1826dbaf8b9127757e2fcfd?Expires=1717372800&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=ghpx3YE1Otjrgmi4xiD3h84rl-CkUDqVsWmUvrlaArXTvD4jvu0u12MWC3l4LEtG1ugoooS8Cv5Td9m09KJVlW0MpnvGxykGN7MO57IBBjEJE~MginG6U1eFLiGd5BgbXxNuwqoFeccEYfK5uy0xPLvQ7TEZjXxmtL2rdd8cbV3SmwtLqSpikHmtwsVrwjiTc6MSDCIJOMGKm3zx5jOzdiUBpb7kSUY18xDSEVjzqvg~F21KejzE0hJfVwUpRuWHuwVNK5Ea1JRK1a-f~Xpu02fK3ST78iMMeSo1~uGMA9p-HckfFsZ6A-1dWVW~FeNtBp33-bqYZ8Co~UlEguNtlw__' },
@@ -86,7 +103,7 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({ navigation, route }) => {
                     </View>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 24 }}>
                         <Text style={[textStyles.headingH7, { color: 'black' }]}>{'Warehouse manager'}</Text>
-                        <Text style={[textStyles.bodyB2, { color: 'black' }]}>{warehouse?.manager?.toString()}</Text>
+                        <Text style={[textStyles.bodyB2, { color: 'black' }]}>{Manager?.name||'neel'}</Text>
 
                     </View>
                     <View style={{ gap: 24, flexDirection: 'row', marginTop: 24 }}>

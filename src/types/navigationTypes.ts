@@ -72,6 +72,10 @@ export type RootStackParamList = {
     payload?: addShipping;
     params: addShippingParams;
   };
+
+  editManager:{
+    warehouse?:Warehouse;
+  }
   'Weighbridge details': {
     variant: string;
   };

@@ -67,7 +67,7 @@ export interface Manager extends MongoDocument {
   isArchived: boolean;
   isVerified: boolean;
   isRejected: boolean;
-  warehouse: string;
+  warehouse: string[];
 }
 
 // Define type for Warehouse

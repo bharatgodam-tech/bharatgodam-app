@@ -14,6 +14,7 @@ import {
   GradingDetails,
   addDeposit,
   AddCommodity,
+  Manager,
 } from '../types/entities';
 import {getToken} from '../utils/auth';
 
@@ -322,10 +323,20 @@ const warehouseApi = {
   },
 
   addWarehouseManager: async (data: any,id:string): Promise<AxiosResponse<ApiResponse>> => {
-    console.log("data in add warehouse : ",data);
+
+    const url = `/api/warehouse/manager/${id}`;
+    return api.put<ApiResponse>(url, data);
+  },
+
+  getWarehouseManager: async (id:string|undefined): Promise<Manager> => {
+    const url = `/api/warehouse/manager/${id}`;
+    try {
+      const res =  api.get<ApiRes<Manager>>(url);
+      return (await res).data.data
+    } catch (error) {
+      throw error;
+    }
     
-    const url = `/api/warehouse/${id}`;
-    return api.post<ApiResponse>(url, data);
   },
 
   getAllWarehouses: async (): Promise<Warehouse[] | null> => {
