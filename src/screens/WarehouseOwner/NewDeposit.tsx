@@ -77,6 +77,7 @@ return `${year}-${monthNumber}-${day}`;
 
   useEffect(() => {
     const getData = async () => {
+
       let temp = await Booking.get_all_bookings();
       temp = temp.filter(item => item.isAccepted);
       console.log(temp[0],103)
@@ -175,7 +176,7 @@ return `${year}-${monthNumber}-${day}`;
       userDetails.firstName,
       userDetails.email,
       temp.warehouse.warehouse_name,
-      temp.productname,
+      temp.Commodity[0].name,
       convertDate(temp.fromDate),
       convertDate(temp.toDate),
       temp.totalWeight + 'MT',
@@ -195,7 +196,7 @@ return `${year}-${monthNumber}-${day}`;
       expiraryDate: formatDate(ExpiryDate),
       commodityType: checked,
     };
-    await GradeAndDeposit.addDeposit(payload)
+    
     navigation.navigate("Pending transactions",{})
   };
 
@@ -249,7 +250,7 @@ return `${year}-${monthNumber}-${day}`;
                       onPress={() => {
                         handleSelected(item);
                       }}>
-                      <Text style={{fontWeight: 'bold', paddingLeft: 20}}>
+                      <Text style={{fontWeight: 'bold', paddingLeft: 20,color:"black"}}>
                         {item}
                       </Text>
                     </TouchableOpacity>

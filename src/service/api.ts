@@ -458,6 +458,7 @@ const shippingApi = {
 
 const GradeAndDeposit = {
   addDeposit: async (payload: addDeposit) => {
+    console.log(payload)
     try {
       const url = `/api/deposit/add`;
       const response = await api.post<ApiResponse>(url, payload);
@@ -530,6 +531,15 @@ const GradeAndDeposit = {
       throw error;
     }
   },
+  get_deposit_farmer: async (): Promise<addDeposit[]> => {
+    try {
+      const url = `/api/deposit/farmer`;
+      const response = await api.get<ApiResponse>(url);
+      return response.data.data;
+    } catch (error) {
+      throw error;
+    }
+  }
 };
 const Booking = {
   get_all_bookings: async (): Promise<FarmerBooking[]> => {

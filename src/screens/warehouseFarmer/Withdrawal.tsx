@@ -36,16 +36,16 @@ const Withdrawal: React.FC<WithdrawalProps> = ({navigation}) => {
             {}
           </Text>
           <Text style={styles.warehouseValues}>
-            {data.warehouse.warehouse_name}
+            {data.warehouseName}
           </Text>
           <View style={styles.commodityContainer}>
             <Text style={styles.warehouseValues}>
-              {data.commodity[0].itemName}{' '}
+              {data.bookingId.Commodity[0].name}{' '}
             </Text>
             <View style={styles.dot}></View>
             <Text style={styles.warehouseValues}>
               {' '}
-              {data.commodity[0].quantity} MT
+              {data.totalWeight} MT
             </Text>
           </View>
         </View>
@@ -59,26 +59,26 @@ const Withdrawal: React.FC<WithdrawalProps> = ({navigation}) => {
   const handleNavigation = (data: WithdrawalDetails) => {
     navigation.navigate('WithdrawalData', {
       data: [
-        data.warehouse.warehouse_name,
-        data.commodity[0].itemName,
+        data.warehouseName,
+        data.bookingId.Commodity[0].name,
         convertDate(data.bookingId.fromDate),
         convertDate(data.bookingId.toDate),
-        data.commodity[0].quantity + 'MT',
-        data.commodity[0].quantity + 'MT',
+        data.totalWeight + 'MT',
+        data.totalWeight + 'MT',
         data.bookingId.noOfBags,
         data.bookingId.bagSize,
       ],
       payload: {
         driverName: data.driverName,
         truckNumber: data.truckNumber,
-        commodity: data.commodity.map(item => ({
+        commodity: data.bookingId.Commodity.map(item => ({
           itemName: item.itemName,
           quantity: item.quantity,
         })),
         totalBags: data.totalBags,
       },
       params: {
-        warehouse_id: data.warehouse._id,
+        warehouse_id: data.bookingId.warehouse,
         booking_id: data.bookingId._id,
       },
     });
@@ -86,7 +86,8 @@ const Withdrawal: React.FC<WithdrawalProps> = ({navigation}) => {
 
   useEffect(() => {
     const getData = async () => {
-      const temp = await GradeAndDeposit.get_deposit();
+      const temp = await GradeAndDeposit.get_deposit_farmer();
+      console.log(temp[0],19)
       setData(temp);
     };
     getData();

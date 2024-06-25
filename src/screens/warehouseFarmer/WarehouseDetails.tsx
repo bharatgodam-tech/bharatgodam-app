@@ -72,7 +72,7 @@ function calculateTotalCost(
   
     let remainingWeight = totalWeight;
     let totalCost = 0;
-  
+    console.log(sortedPricePerDay)
     // Calculate the total cost
     for (const pricePerDay of sortedPricePerDay) {
       const weight = parseInt(pricePerDay.weight);
@@ -83,7 +83,7 @@ function calculateTotalCost(
         remainingWeight -= count * weight;
       }
     }
-  
+
     // Check if there is any remaining weight that could not be matched
     if (remainingWeight > 0) {
       throw new Error(`Remaining weight ${remainingWeight}kg could not be matched with available price tiers.`);
@@ -376,7 +376,7 @@ const WarehouseDetails = ({ route }: Props) => {
                         <Text style={[textStyles.headingH7, { color: 'black' }]}>{totalCost}</Text><Text style={[textStyles.bodyB3, { color: '#1C1C1C' }]}> for{totalDays} days, {Bookingdata?.weight} {Bookingdata?.SelectedUnit} / {Bookingdata?.numberOfBags} ({Bookingdata?.SelectedBagsize})</Text>
                     </View>
                     <Text style={textStyles.bodyB4}>+₹ 100 for 20 km transport charge</Text>
-                    <Text style={[textStyles.headingH6_5, { color: 'black' }]}>To pay : ₹ {totalCost+100}</Text>
+                    <Text style={[textStyles.headingH6_5, { color: 'black' }]}>To pay : ₹ {calculateTotalCost(warehouse,Bookingdata?.SelectedCommodity,Bookingdata?.numberOfBags,Bookingdata?.SelectedBagsize,5)}</Text>
                 </View>
                 <View style={styles.bookButtonContainer}>
                     <ButtonWithAutoWidth
