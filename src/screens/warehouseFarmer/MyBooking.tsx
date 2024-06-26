@@ -206,7 +206,7 @@ const MyBooking = () => {
             </View>
             <View style={{flexDirection: 'row', marginVertical: 16}}>
               <Text>To pay</Text>
-              <Text>₹ 36550</Text>
+              <Text>₹ {item.total_price}</Text>
             </View>
             <View
               style={{flexDirection: 'row', justifyContent: 'space-between'}}>

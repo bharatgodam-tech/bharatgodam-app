@@ -8,10 +8,10 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, {useEffect, useState} from 'react';
+import React, { useEffect, useState } from 'react';
 import HeaderComponent from '../../components/Header';
 import CustomButton from '../../components/CustomButton';
-import {NavigationProp, useNavigation} from '@react-navigation/native';
+import { NavigationProp, useNavigation } from '@react-navigation/native';
 import CustomInputText from '../../components/CustomInputText';
 import EmailInput from '../../components/EmailInput';
 import PhoneInput from '../../components/PhoneInput';
@@ -25,11 +25,11 @@ import PasswordInput from '../../components/PasswordInput';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Dissmiss from '../../assets/Dissmiss';
 import DocumentPicker from 'react-native-document-picker';
-import {warehouseApi} from '../../service/api';
+import { warehouseApi } from '../../service/api';
 import MapComponent, { Address } from '../../components/MapComponent';
 import { Warehouse } from '../../types/entities';
 
-const {width, height} = Dimensions.get('window');
+const { width, height } = Dimensions.get('window');
 
 interface Document {
   fileCopyUri: string | null;
@@ -39,7 +39,7 @@ interface Document {
   uri: string;
 }
 
-const AddWarehouse = ({route}) => {
+const AddWarehouse = ({ route }) => {
   const data = route.params ? route.params.data : [];
   console.log(data, 44);
 
@@ -52,11 +52,11 @@ const AddWarehouse = ({route}) => {
   const [menu, setMenu] = useState<number>(0);
   const [doc3, setDoc3] = useState<Document | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [Address, setAddress] = useState<Address | null|undefined>(null);
+  const [Address, setAddress] = useState<Address | null | undefined>(null);
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
-  const [warehouseId,setWarehouseId] = useState<string>("")
-  const mappingFunction = (item: {name: any; id: any}) => `${item.name}`;
-  const [inputs, setInputs] = useState<{[key: string]: string | number}>({
+  const [warehouseId, setWarehouseId] = useState<string>("")
+  const mappingFunction = (item: { name: any; id: any }) => `${item.name}`;
+  const [inputs, setInputs] = useState<{ [key: string]: string | number }>({
     warehouse_name: '',
     warehouse_id: '',
     locality_area: '',
@@ -66,13 +66,13 @@ const AddWarehouse = ({route}) => {
     total_capacity: '',
     filled_capacity: '',
   });
-  const [inputs1, setInputs1] = useState<{[key: string]: string}>({
-  managerName:"",
-  email:"",
-  password:""
+  const [inputs1, setInputs1] = useState<{ [key: string]: string }>({
+    managerName: "",
+    email: "",
+    password: ""
   })
 
-  const Unit = [{unit: 'MT'}, {unit: 'QT'}];
+  const Unit = [{ unit: 'MT' }, { unit: 'QT' }];
 
   const selectDoc = async (
     setDoc: React.Dispatch<React.SetStateAction<Document | null>>,
@@ -130,7 +130,7 @@ const AddWarehouse = ({route}) => {
       const response = await warehouseApi.addWarehouse(inputs);
       console.log(response, 100);
       if (response.data) {
-        console.log("Added_Warehouse : ",response.data.data);
+        console.log("Added_Warehouse : ", response.data.data);
         setWarehouseId((response.data.data as Warehouse)._id)
       }
     } catch (error: any) {
@@ -142,10 +142,10 @@ const AddWarehouse = ({route}) => {
   const handleAddManager = async () => {
     try {
       console.log(inputs1, 100);
-      const response = await warehouseApi.addWarehouseManager(inputs1,warehouseId);
+      const response = await warehouseApi.addWarehouseManager(inputs1, warehouseId);
       console.log(response, 100);
       if (response.data) {
-        console.log(response.data.data);
+        console.log("Manager data : ", response.data);
       }
     } catch (error: any) {
       console.error(error);
@@ -155,7 +155,7 @@ const AddWarehouse = ({route}) => {
   const handleNavigation = () => {
     const temp = data;
     temp.push(inputs);
-    navigation.navigate('Warehouse', {data: data});
+    navigation.navigate('Warehouse', { data: data });
   };
   useEffect(() => {
     console.log('Items list updated:', inputs);
@@ -172,13 +172,13 @@ const AddWarehouse = ({route}) => {
   const allFieldsFilled2 = doc3 !== null;
 
   return (
-    <View style={{flex: 1, backgroundColor: '#ffffff'}}>
+    <View style={{ flex: 1, backgroundColor: '#ffffff' }}>
       <HeaderComponent title={'Add warehouse'} />
-      <View style={{marginHorizontal: 16, flex: 1}}>
+      <View style={{ marginHorizontal: 16, flex: 1 }}>
         {menu == 0 ? (
           <>
             <View
-              style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+              style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
               <View
                 style={{
                   width: 100,
@@ -204,7 +204,7 @@ const AddWarehouse = ({route}) => {
             <Text
               style={[
                 textStyles.headingH6_5,
-                {color: '#1c1c1c', marginTop: 24, marginBottom: 6},
+                { color: '#1c1c1c', marginTop: 24, marginBottom: 6 },
               ]}>
               Warehouse details
             </Text>
@@ -236,20 +236,20 @@ const AddWarehouse = ({route}) => {
                 <View
                   style={{
                     marginVertical: '2%',
-                    height:250,
-                    zIndex:1,
+                    height: 250,
+                    zIndex: 1,
                     borderWidth: 1,
                     borderRadius: 7,
                   }}>
-                  <MapComponent onAddressSelected={(address)=>{
-                  setAddress(address)
-                  
-                  console.log(address);
-                }}/>
+                  <MapComponent onAddressSelected={(address) => {
+                    setAddress(address)
+
+                    console.log(address);
+                  }} />
                 </View>
-                
-                   
-               
+
+
+
                 <View
                   style={{
                     marginVertical: '2%',
@@ -258,7 +258,7 @@ const AddWarehouse = ({route}) => {
                   }}>
                   <CustomInputText
                     PlaceHolder="Locality / Area / Street "
-                    txt={Address?.locality_area||""}
+                    txt={Address?.locality_area || ""}
                     onTextChange={handleTextChange('locality_area')}
                   />
                 </View>
@@ -279,7 +279,7 @@ const AddWarehouse = ({route}) => {
                   }}>
                   <CustomInputText
                     PlaceHolder="Pin code"
-                    txt={Address?.pincode||""}
+                    txt={Address?.pincode || ""}
                     onTextChange={handleTextChange('pincode')}
                     keyboard="numeric"
                   />
@@ -292,7 +292,7 @@ const AddWarehouse = ({route}) => {
                   }}>
                   <CustomInputText
                     PlaceHolder="City"
-                    txt={Address?.city||""}
+                    txt={Address?.city || ""}
                     onTextChange={handleTextChange('city')}
                   />
                 </View>
@@ -314,7 +314,7 @@ const AddWarehouse = ({route}) => {
                             setSelectedItem(item);
                             setIsClicked(false);
                           }}>
-                          <Text style={{fontWeight: 'bold', paddingLeft: 20}}>
+                          <Text style={{ fontWeight: 'bold', paddingLeft: 20 }}>
                             {mappingFunction(item)}
                           </Text>
                         </TouchableOpacity>
@@ -348,7 +348,7 @@ const AddWarehouse = ({route}) => {
                       style={
                         selectedItem == null
                           ? textStyles.bodyB3
-                          : [textStyles.headingH8, {color: 'black'}]
+                          : [textStyles.headingH8, { color: 'black' }]
                       }>
                       {selectedItem == null
                         ? 'State'
@@ -377,7 +377,7 @@ const AddWarehouse = ({route}) => {
                     flexDirection: 'row',
                     justifyContent: 'space-between',
                   }}>
-                  <View style={{width: 200, borderWidth: 1, borderRadius: 7}}>
+                  <View style={{ width: 200, borderWidth: 1, borderRadius: 7 }}>
                     <CustomInputText
                       PlaceHolder="Total capacity"
                       onTextChange={handleTextChange('total_capacity', true)}
@@ -400,7 +400,7 @@ const AddWarehouse = ({route}) => {
                       style={
                         SelectedUnit == ''
                           ? textStyles.bodyB3
-                          : [textStyles.headingH8, {color: 'black'}]
+                          : [textStyles.headingH8, { color: 'black' }]
                       }>
                       {SelectedUnit == '' ? 'Unit' : SelectedUnit}
                     </Text>
@@ -412,7 +412,7 @@ const AddWarehouse = ({route}) => {
                     flexDirection: 'row',
                     justifyContent: 'space-between',
                   }}>
-                  <View style={{width: 200, borderWidth: 1, borderRadius: 7}}>
+                  <View style={{ width: 200, borderWidth: 1, borderRadius: 7 }}>
                     <CustomInputText
                       PlaceHolder="Filled capacity"
                       onTextChange={handleTextChange('filled_capacity', true)}
@@ -435,7 +435,7 @@ const AddWarehouse = ({route}) => {
                       style={
                         SelectedUnit == ''
                           ? textStyles.bodyB3
-                          : [textStyles.headingH8, {color: 'black'}]
+                          : [textStyles.headingH8, { color: 'black' }]
                       }>
                       {SelectedUnit == '' ? 'Unit' : SelectedUnit}
                     </Text>
@@ -459,7 +459,7 @@ const AddWarehouse = ({route}) => {
                           setSelectedUnit(item.unit);
                           setIsClickedUnit(!isClickedUnit);
                         }}>
-                        <Text style={{fontWeight: 'bold', paddingLeft: 20}}>
+                        <Text style={{ fontWeight: 'bold', paddingLeft: 20 }}>
                           {item.unit}
                         </Text>
                       </TouchableOpacity>
@@ -487,7 +487,7 @@ const AddWarehouse = ({route}) => {
         {menu == 1 ? (
           <>
             <View
-              style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+              style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
               <View
                 style={{
                   width: 100,
@@ -513,12 +513,12 @@ const AddWarehouse = ({route}) => {
             <Text
               style={[
                 textStyles.headingH6_5,
-                {color: '#1c1c1c', marginTop: 24, marginBottom: 16},
+                { color: '#1c1c1c', marginTop: 24, marginBottom: 16 },
               ]}>
               WDRA and warehouse facilities
             </Text>
-            <View style={{flexDirection: 'row', marginBottom: 17}}>
-              <Text style={[textStyles.headingH7, {color: '#1c1c1c'}]}>
+            <View style={{ flexDirection: 'row', marginBottom: 17 }}>
+              <Text style={[textStyles.headingH7, { color: '#1c1c1c' }]}>
                 Are you WDRA registered?
               </Text>
             </View>
@@ -553,7 +553,7 @@ const AddWarehouse = ({route}) => {
                 ]}>
                 File format : Pdf
               </Text>
-              <View style={{width: '42%'}}>
+              <View style={{ width: '42%' }}>
                 <ButtonWithAutoWidth
                   text="  Upload"
                   role="iButton"
@@ -564,67 +564,67 @@ const AddWarehouse = ({route}) => {
                 />
               </View>
             </View>
-            <View style={{gap: 8, marginVertical: 16}}>
-              <Text style={[textStyles.headingH7, {color: '#1c1c1c'}]}>
+            <View style={{ gap: 8, marginVertical: 16 }}>
+              <Text style={[textStyles.headingH7, { color: '#1c1c1c' }]}>
                 Facilities
               </Text>
-              <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
+              <Text style={[textStyles.bodyB3, { color: '#1c1c1c' }]}>
                 Add the facilities that your warehouse has
               </Text>
-              <View style={{gap: 10}}>
+              <View style={{ gap: 10 }}>
                 <View
-                  style={{flexDirection: 'row', alignItems: 'center', gap: 8}}>
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   <CheckBox />
-                  <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
+                  <Text style={[textStyles.bodyB3, { color: '#1c1c1c' }]}>
                     24 x 7 security
                   </Text>
                 </View>
                 <View
-                  style={{flexDirection: 'row', alignItems: 'center', gap: 8}}>
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   <CheckBox />
-                  <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
+                  <Text style={[textStyles.bodyB3, { color: '#1c1c1c' }]}>
                     Cold storage
                   </Text>
                 </View>
                 <View
-                  style={{flexDirection: 'row', alignItems: 'center', gap: 8}}>
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   <CheckBox />
-                  <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
+                  <Text style={[textStyles.bodyB3, { color: '#1c1c1c' }]}>
                     Dry storage
                   </Text>
                 </View>
                 <View
-                  style={{flexDirection: 'row', alignItems: 'center', gap: 8}}>
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   <CheckBox />
-                  <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
+                  <Text style={[textStyles.bodyB3, { color: '#1c1c1c' }]}>
                     Bank loan
                   </Text>
                 </View>
                 <View
-                  style={{flexDirection: 'row', alignItems: 'center', gap: 8}}>
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   <CheckBox />
-                  <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
+                  <Text style={[textStyles.bodyB3, { color: '#1c1c1c' }]}>
                     license
                   </Text>
                 </View>
                 <View
-                  style={{flexDirection: 'row', alignItems: 'center', gap: 8}}>
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   <CheckBox />
-                  <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
+                  <Text style={[textStyles.bodyB3, { color: '#1c1c1c' }]}>
                     Logistics
                   </Text>
                 </View>
                 <View
-                  style={{flexDirection: 'row', alignItems: 'center', gap: 8}}>
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   <CheckBox />
-                  <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
+                  <Text style={[textStyles.bodyB3, { color: '#1c1c1c' }]}>
                     Climate control
                   </Text>
                 </View>
                 <View
-                  style={{flexDirection: 'row', alignItems: 'center', gap: 8}}>
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   <CheckBox />
-                  <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
+                  <Text style={[textStyles.bodyB3, { color: '#1c1c1c' }]}>
                     Fire safety
                   </Text>
                 </View>
@@ -645,7 +645,7 @@ const AddWarehouse = ({route}) => {
         {menu == 2 ? (
           <>
             <View
-              style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+              style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
               <View
                 style={{
                   width: 100,
@@ -671,32 +671,32 @@ const AddWarehouse = ({route}) => {
             <Text
               style={[
                 textStyles.headingH6_5,
-                {color: '#1c1c1c', marginTop: 24, marginBottom: 14},
+                { color: '#1c1c1c', marginTop: 24, marginBottom: 14 },
               ]}>
               Manager details
             </Text>
             <View
-              style={{marginVertical: '2%', borderWidth: 1, borderRadius: 7}}>
+              style={{ marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
               <CustomInputText
                 PlaceHolder="Manager name"
                 onTextChange={handleTextChange1('managerName')}
               />
             </View>
             <View
-              style={{marginVertical: '2%', borderWidth: 1, borderRadius: 7}}>
+              style={{ marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
               <CustomInputText
                 PlaceHolder="Manager email id"
                 onTextChange={handleTextChange1('email')}
               />
             </View>
-            <View style={{marginVertical: '2%', borderRadius: 7}}>
+            <View style={{ marginVertical: '2%', borderRadius: 7 }}>
               <PasswordInput
                 onTextChange={handleTextChange1('password')}
                 PlaceHolder="Create password"
               />
             </View>
             <Text
-              style={[textStyles.bodyB4, {color: '#707371', marginBottom: 16}]}>
+              style={[textStyles.bodyB4, { color: '#707371', marginBottom: 16 }]}>
               Use 6 or more characters
             </Text>
             <CustomButton
@@ -735,7 +735,7 @@ const styles = StyleSheet.create({
     borderWidth: 0.5,
     borderRadius: 8,
     shadowColor: '#000',
-    shadowOffset: {width: 5, height: 2},
+    shadowOffset: { width: 5, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 5,
@@ -751,7 +751,7 @@ const styles = StyleSheet.create({
     borderWidth: 0.5,
     borderRadius: 8,
     shadowColor: '#000',
-    shadowOffset: {width: 5, height: 2},
+    shadowOffset: { width: 5, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 5,

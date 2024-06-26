@@ -1,13 +1,14 @@
 import axios, { AxiosInstance } from 'axios';
 import { BASE_URL } from '@env';
 import { getToken } from '../utils/auth';
-import { useSelector } from 'react-redux';
-import { AuthState } from '../redux/slices/user';
 
-interface FileType {
+
+export interface FileType {
   uri: string;
   type: string;
   name: string;
+  height?: number;
+  width?: number;
 }
 const token = getToken();
 
@@ -47,6 +48,40 @@ export const UploadKycFiles = async (files: { [key: string]: FileType | null }) 
 
   try {
     const response = await api.post('/api/auth/upload/kyc', formData); 
+    console.log('Upload Success', response.data);
+  } catch (error) {
+    console.error('Upload Error', error);
+  }
+};
+
+export const UploadMultipleFiles = async (id: string, files: { [key: string]: FileType[] | null }) => {
+  if (!token) {
+    return null;
+  }
+   console.log("Multiple files",files);
+   
+  const formData = new FormData();
+  const fields = ["main_photos", "other_photos", "wdra_certificate"];
+
+  fields.forEach(field => {
+    const fileArray = files[field];
+    if (fileArray) {
+      fileArray.forEach(file => {
+        formData.append(field, {
+          uri: file.uri,
+          type: file.type,
+          name: file.name,
+          height:file.height,
+          width:file.width
+        });
+      });
+    }
+    
+    
+  });
+  console.log(formData);
+  try {
+    const response = await api.post(`/api/upload/${id}`, formData);
     console.log('Upload Success', response.data);
   } catch (error) {
     console.error('Upload Error', error);

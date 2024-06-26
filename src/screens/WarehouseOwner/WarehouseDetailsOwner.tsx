@@ -1,141 +1,166 @@
-import { Image, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import React, { useEffect, useState } from 'react';
-import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth';
-import Dissmiss from '../../assets/Dissmiss';
-import { NavigationProp, RouteProp, useNavigation } from '@react-navigation/native';
-import HeaderComponent from '../../components/Header';
-import Search from '../../assets/Search';
-import Like from '../../assets/Like';
-import Share from '../../assets/Share';
-import textStyles from '../../components/textStyles';
-import Location from '../../assets/Location';
-import Commodity from '../../assets/Commodity';
-//import { Calendar } from 'react-native-calendars';
-import Calender from '../../assets/Calender';
-import Weight from '../../assets/Weight';
-import Bag from '../../assets/Bag';
-import Security from '../../assets/Security';
-import BankLoan from '../../assets/BankLoan';
-import Logistic from '../../assets/Logistic';
-import WDRA from '../../assets/WDRA';
-import Tick from '../../assets/Tick';
-// import { RootStackParamList } from '../../../App'
-import { RootStackParamList } from '../../types/navigationTypes';
-import { formatDate } from '../../utils/date';
-import { Warehouse } from '../../types/entities';
-import { authApi } from '../../service/api';
-import { NavigationData } from './SearchWarehouse';
-
-type WarehouseDetailsRouteProp = RouteProp<RootStackParamList, 'WarehouseDetails'>;
-
-type Props = {
-    route: WarehouseDetailsRouteProp;
-};
-
-function calculateCostPerBagPerDay(warehouse: Warehouse , bookingdata: NavigationData): number | null {
-    const selectedCommodity = warehouse.Commodity.find(commodity => commodity.name === bookingdata.SelectedCommodity);
-    if (!selectedCommodity) {
-      console.error('Commodity not found in the warehouse');
-      return null;
-    }
-  
-    const bagWeight = parseFloat(bookingdata.SelectedBagsize.split(' ')[0]);
-    const pricePerDay = selectedCommodity.price_perday.find(price => parseFloat(price.weight) === bagWeight);
-    if (!pricePerDay) {
-      console.error('Price per day not found for the selected bag size');
-      return null;
-    }
-  
-    return pricePerDay.price;
-  }
-
-// function calculateTotalCost(
-//     warehouse: Warehouse,
-//     commodityName: string,
-//     numberOfBags: number,
-//     bagSize: number,
-//     totalDays: number
-//   ): number {
-//     // Find the commodity in the warehouse
-//     const commodity = warehouse.Commodity.find(c => c.name === commodityName);
-  
-//     if (!commodity) {
-//       throw new Error(`Commodity ${commodityName} not found in the warehouse.`);
-//     }
-  
-//     // Calculate the total weight
-//     const totalWeight = numberOfBags * bagSize;
-  
-//     // Sort price_perday by weight in descending order
-//     const sortedPricePerDay = commodity.price_perday.sort((a, b) => parseInt(b.weight) - parseInt(a.weight));
-  
-//     let remainingWeight = totalWeight;
-//     let totalCost = 0;
-  
-//     // Calculate the total cost
-//     for (const pricePerDay of sortedPricePerDay) {
-//       const weight = parseInt(pricePerDay.weight);
-  
-//       if (remainingWeight >= weight) {
-//         const count = Math.floor(remainingWeight / weight);
-//         totalCost += count * pricePerDay.price * weight * totalDays;
-//         remainingWeight -= count * weight;
-//       }
-//     }
-  
-//     // Check if there is any remaining weight that could not be matched
-//     if (remainingWeight > 0) {
-//       throw new Error(`Remaining weight ${remainingWeight}kg could not be matched with available price tiers.`);
-//     }
-  
-//     return totalCost;
-//   }
-  
-
-  function calculateDaysBetweenDates(startDate: string|undefined, endDate: string|undefined): number {
-    // Parse the start and end dates into Date objects
-    const start = new Date(startDate||"");
-    const end = new Date(endDate||"");
-  
-    // Calculate the difference in time (milliseconds)
-    const differenceInTime = end.getTime() - start.getTime();
-  
-    // Convert the time difference from milliseconds to days
-    const differenceInDays = differenceInTime / (1000 * 3600 * 24);
-  
-    // Return the absolute value of the difference in days to avoid negative results
-    return Math.abs(differenceInDays);
-  }
-
-const WarehouseDetails = ({ route }: Props) => {
-    const {warehouse,Bookingdata } = route.params;
-    console.log(Bookingdata);
-
-   const  totalDays = calculateDaysBetweenDates(Bookingdata?.startDate?.dateString,Bookingdata?.endDate?.dateString);
-    const totalCost = calculateCostPerBagPerDay(warehouse,Bookingdata)*totalDays*Bookingdata?.numberOfBags;
-
-
-
-    
-
-    //const token = useSelector((state)=>state.user.token);
+import { Image, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
+import React, { useEffect, useState } from 'react'
+import * as Imagepicker from 'react-native-image-picker'
+import HomeHeader from '../../components/HomeHeader'
+import HomeMenu from '../../components/HomeMenu'
+import HomeNotification from '../../components/HomeNotification'
+import { NavigationProp, useNavigation } from '@react-navigation/native'
+import textStyles from '../../components/textStyles'
+import Location from '../../assets/Location'
+import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth'
+import ArrowUpload from '../../assets/ArrowUpload'
+import Dissmiss from '../../assets/Dissmiss'
+import Commodity from '../../assets/Commodity'
+import CheckBox from '../../components/CheckBox'
+import HeaderComponent from '../../components/Header'
+import Plus from '../../assets/Plus'
+import { warehouseApi } from '../../service/api'
+import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types'
+import { RootStackParamList } from '../../types/navigationTypes'
+import { AddCommodity, Manager } from '../../types/entities'
+import Toast from 'react-native-toast-message'
+import Edit from '../../assets/Edit'
+import { FileType, UploadMultipleFiles } from '../../service/fileupload'
+type DetailsScreenProps = NativeStackScreenProps<
+    RootStackParamList,
+    'WarehouseDetailOwner'
+>;
+const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route }) => {
+    const { warehouse } = route.params;
+    console.log(warehouse?._id);
+    const [menu, setMenu] = useState<boolean>(false);
+    const [notification, setNotification] = useState<boolean>(false);
     const [isVisible, setIsVisible] = useState<boolean | undefined>(false);
-    const navigation = useNavigation<NavigationProp<Record<string, object>>>();
-    const [kycStatus, setKycStatus] = useState<boolean>(false);
+    const [isClickedCommodity, setIsClickedCommodity] = useState<boolean | undefined>(false);
+    const [SelectedCommodity, setSelectedCommodity] = useState<string>('');
+    const [SelectedWeight, setSelectedWeight] = useState<number>(0);
+    const [SelectedPriceperDay, setSelectedPriceperDay] = useState<number>(0);
+    const [Manager, setManager] = useState<Manager>();
+    const [commodities, setCommodities] = useState<AddCommodity[] | []>([])
+    const [mainPhotos, setMainPhotos] = useState<FileType[]>([]);
+    const [otherPhotos, setOtherPhotos] = useState<FileType[]>([]);
+    const [wdraCertificate, setWdraCertificate] = useState<FileType[]>([]);
+
+    const pickImage = async (setImages: React.Dispatch<React.SetStateAction<FileType[]>>) => {
+        let result = await Imagepicker.launchImageLibrary({
+            mediaType: 'photo',
+            selectionLimit: 5
+        });
+
+        if (!result.didCancel && result.assets) {
+            const files = result.assets.map(asset => ({
+                uri: asset.uri || "",
+                type: asset.type || "",
+                name: asset.fileName || "",
+                height:720,
+                width:720
+            }));
+            console.log(files);
+            setImages(files);
+        }
+    };
+
+    const handleUpload = async() => {
+        const files = {
+            main_photos: mainPhotos,
+            other_photos: otherPhotos,
+            wdra_certificate: wdraCertificate,
+        };
+
+        await UploadMultipleFiles(warehouse?._id || "", files);
+    };
+
+    const getManager = async () => {
+        try {
+            const res = await warehouseApi.getWarehouseManager(warehouse?._id);
+            console.log(res, 100);
+            setManager(res)
+        } catch (error) {
+            console.error(error)
+        }
+    }
 
     useEffect(() => {
-        const fetchKycStatus = async () => {
+        getManager();
+    }, [warehouse?._id])
+
+    const Commodities = [
+        { commodity: 'Bajra', code: 'BJ1', iso: 'BJF1' },
+        { commodity: 'Wheat', code: 'WH1', iso: 'WHF1' },
+        { commodity: 'Ajwain', code: 'AJ1', iso: 'AJF1' },
+        { commodity: 'Rice', code: 'RC1', iso: 'RCF1' },
+        { commodity: 'Jowar', code: 'JW1', iso: 'JWF1' },
+        { commodity: 'Bajra', code: 'BJ1', iso: 'BJF1' },
+        { commodity: 'Wheat', code: 'WH1', iso: 'WHF1' },
+        { commodity: 'Ajwain', code: 'AJ1', iso: 'AJF1' },
+        { commodity: 'Rice', code: 'RC1', iso: 'RCF1' },
+        { commodity: 'Jowar', code: 'JW1', iso: 'JWF1' },
+    ];
+
+    const handleMenu = () => {
+        setMenu(!menu);
+    };
+
+    const handleBulkAddCommodities = async (commodities: AddCommodity[]) => {
+        console.log("Data in add commodity :", commodities);
+        if (commodities.length == 1) {
+            console.log("Data in add commodity :", commodities);
             try {
-                const response = await authApi.getUserProfile();
-                setKycStatus(response.isKycDone);
-            } catch (e) {
-                // handle error
-                console.error(e);
+                const response = await warehouseApi.updateItemsInWarehouse({
+                    "name": SelectedCommodity,
+                    "weight": SelectedWeight.toString(),
+                    "price_perday": SelectedPriceperDay,
+                    "isActive": true,
+                    "isArchived": false
+                }, warehouse?._id || '');
+                console.log(response, 100);
+                if (response.data) {
+                    console.log(response.data);
+                    Toast.show({
+                        type: 'success',
+                        text1: 'Success',
+                        text2: 'Commodities added successfully',
+                    })
+                    navigation.goBack();
+                }
+            } catch (error: any) {
+                console.error(error);
             }
-        };
-        fetchKycStatus()
-        // setKycStatus(true);
-    }, []);
+        }
+        try {
+            const promises = commodities.map((commodity) =>
+                warehouseApi.updateItemsInWarehouse(commodity, warehouse?._id || '')
+            );
+            const responses = await Promise.all(promises);
+            responses.forEach((response, index) => {
+                console.log(`Response for commodity ${index}:`, response.data);
+            });
+            if (responses.length > 0) {
+                console.log(responses);
+                Toast.show({
+                    type: 'success',
+                    text1: 'Success',
+                    text2: 'Commodities added successfully',
+                })
+                navigation.goBack();
+            }
+        } catch (error: any) {
+            console.error(error);
+        }
+    };
+
+    useEffect(() => {
+        console.log("otherPhotos updated:", otherPhotos);
+      }, [otherPhotos]);
+
+      useEffect(() => {
+        console.log("MainPhotos updated:", mainPhotos);
+      }, [otherPhotos]);
+
+    const handleNotification = () => {
+        setNotification(!notification);
+    };
+    //const navigation = useNavigation<NavigationProp<Record<string, object>>>();
 
     return (
         <View style={styles.container}>
@@ -172,41 +197,152 @@ const WarehouseDetails = ({ route }: Props) => {
                             <View style={{ height: 40, width: 312, flexDirection: 'row' }}><TouchableOpacity style={{ borderColor: '#989E9A', borderWidth: 1, height: 40, width: 81, borderRadius: 4, alignItems: 'center', justifyContent: 'space-evenly', flexDirection: 'row' }}><Weight /><Text style={[textStyles.uiText, { color: '#0038FF', lineHeight: 19 }]}>{Bookingdata?.weight} {Bookingdata?.SelectedUnit}</Text></TouchableOpacity><TouchableOpacity style={{ borderColor: '#989E9A', borderWidth: 1, height: 40, width: 155, marginLeft: 8, borderRadius: 4, alignItems: 'center', justifyContent: 'space-evenly', flexDirection: 'row' }}><Bag /><Text style={[textStyles.uiText, { color: '#0038FF', lineHeight: 19 }]}>{`${Bookingdata?.numberOfBags} (${Bookingdata?.SelectedBagsize})`}</Text></TouchableOpacity></View>
                         </View>
                     </View>
-                </View>
-                <View style={styles.emptyView}><Text style={textStyles.headingH7}>Other price details</Text></View>
-                <View style={styles.largeEmptyView}>
-                    <View style={{ height: 19 }}>
-                        <Text style={[textStyles.headingH7, { color: 'black' }]}>Services Offered</Text>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 24 }}>
+                        <Text style={[textStyles.headingH7, { color: 'black' }]}>{'Warehouse manager'}</Text>
+                        <Text style={[textStyles.bodyB2, { color: 'black' }]}>{Manager?.name || ''}</Text>
+                        <TouchableOpacity style={{
+                            //marginRight:20
+                        }} onPress={() => {
+                            navigation.navigate('editManager', {
+                                warehouse: warehouse
+                            })
+                        }}>
+                            <Edit />
+                        </TouchableOpacity>
+
                     </View>
-                    <View style={{ height: 168, width: 312, justifyContent: 'space-between' }}>
-                        <View style={{ flexDirection: 'row' }}>
-                            <View style={{ justifyContent: 'space-evenly', alignItems: 'center', width: 96, height: 80 }}>
-                                <View>
-                                    <Security />
-                                </View>
-                                <View style={{ width: 79, height: 34 }}><Text style={[textStyles.bodyTable, { color: 'black' }]}>24x7 security</Text></View>
+                    <View style={{ gap: 24, flexDirection: 'row', marginTop: 24 }}>
+                        <View style={{ borderRadius: 8, gap: 8, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: '#FFE4F2', alignItems: 'center' }}>
+                            <Text style={[textStyles.bodyTable, { color: '#1C1C1C', width: 70 }]}>Total capacity</Text>
+                            <Text style={[textStyles.headingH7, { color: '#1C1C1C' }]}>{warehouse?.total_capacity}</Text>
+                        </View>
+                        <View style={{ borderRadius: 8, gap: 8, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: '#C8FFF5', alignItems: 'center' }}>
+                            <Text style={[textStyles.bodyTable, { color: '#1C1C1C', width: 65 }]}>Filled capacity</Text>
+                            <Text style={[textStyles.headingH7, { color: '#1C1C1C' }]}>{warehouse?.filled_capacity}</Text>
+                        </View>
+                        <View style={{ borderRadius: 8, gap: 8, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: '#FFE3AC', alignItems: 'center' }}>
+                            <Text style={[textStyles.bodyTable, { color: '#1C1C1C', width: 78 }]}>Remaining capacity</Text>
+                            <Text style={[textStyles.headingH7, { color: '#1C1C1C' }]}>{warehouse?.remainingCapacity}</Text>
+                        </View>
+                    </View>
+                    <View style={{ gap: 16, marginTop: 24 }}>
+                        <Text style={[textStyles.headingH6_5, { color: '#1C1C1C' }]}>warehouse photos</Text>
+                        <View
+                            style={{
+                                alignItems: 'center',
+                                height: 137,
+                                gap: 8,
+                                paddingHorizontal: 12,
+                                paddingVertical: 16,
+                                borderStyle: 'dashed',
+                                borderWidth: 1,
+                                borderColor: '#86A2BE',
+                                borderRadius: 8,
+                                backgroundColor: 'UI',
+                            }}>
+                            <Text
+                                style={[textStyles.headingH7, {
+                                    color: 'black',
+                                }]}>
+                                Main photos
+                            </Text>
+                            <Text
+                                style={[textStyles.bodyB3, {
+                                    color: '#707371',
+                                }]}>
+                                File format : JPG, PNG
+                            </Text>
+                            <View style={{ width: '42%' }}>
+                                <ButtonWithAutoWidth
+                                    text="  Upload"
+                                    role="iButton"
+                                    component={() => <ArrowUpload />}
+                                    txtcolor="#FFFFFF"
+                                    bgcolor="#0C447D"
+                                    borderColor="#0C447D"
+                                    onPress={() => pickImage(setMainPhotos)}
+                                />
                             </View>
-                            <View style={{ justifyContent: 'space-evenly', alignItems: 'center', width: 96, height: 80 }}>
-                                <View>
-                                    <BankLoan />
-                                </View>
-                                <View style={{ width: 59, height: 34 }}><Text style={[textStyles.bodyTable, { color: 'black' }]}>Bank loan</Text></View>
+                            <View style={{
+                                display:'flex',
+                                padding:10,
+                                flexDirection:'row'
+                            }}>
+                            {/* {mainPhotos.map((photo, index) => (
+                                <Image key={index} source={{ uri: photo.uri }} style={{ width: 100, height: 100 }} />
+                            ))} */}
                             </View>
-                            <View style={{ justifyContent: 'space-evenly', alignItems: 'center', width: 96, height: 80 }}>
-                                <View>
-                                    <Logistic />
-                                </View>
-                                <View style={{ width: 79, height: 34 }}><Text style={[textStyles.bodyTable, { color: 'black' }]}>Logistics</Text></View>
+                            
+                            {/* {otherPhotos.map((photo, index) => (
+                                <Image key={index} source={{ uri: photo.uri }} style={{ width: 100, height: 100 }} />
+                            ))}
+                            {wdraCertificate.map((photo, index) => (
+                                <Image key={index} source={{ uri: photo.uri }} style={{ width: 100, height: 100 }} />
+                            ))} */}
+                        </View>
+                        <View
+                            style={{
+                                alignItems: 'center',
+                                height: 137,
+                                gap: 8,
+                                paddingHorizontal: 12,
+                                paddingVertical: 16,
+                                borderStyle: 'dashed',
+                                borderWidth: 1,
+                                borderColor: '#86A2BE',
+                                borderRadius: 8,
+                                backgroundColor: 'UI',
+                            }}>
+                            <Text
+                                style={[textStyles.headingH7, {
+                                    color: 'black',
+                                }]}>
+                                Other photos
+                            </Text>
+                            <Text
+                                style={[textStyles.bodyB3, {
+                                    color: '#707371',
+                                }]}>
+                                File format : JPG, PNG
+                            </Text>
+                            <View style={{ width: '42%' }}>
+                                <ButtonWithAutoWidth
+                                    text="  Upload"
+                                    role="iButton"
+                                    component={() => <ArrowUpload />}
+                                    txtcolor="#FFFFFF"
+                                    bgcolor="#0C447D"
+                                    borderColor="#0C447D"
+                                    onPress={() => {
+                                        pickImage(setOtherPhotos);
+                                        //console.log("otherPhotos:",otherPhotos);
+                                    }}
+                                />
+                            </View>
+
+                            <View style={{
+                                display:'flex',
+                                padding:10,
+                                flexDirection:'row'
+                            }}>
+                            {/* {otherPhotos.map((photo, index) => (
+                                <Image key={index} source={{ uri: photo.uri }} style={{ width: '50%', height: '50%' }} />
+                            ))} */}
                             </View>
                         </View>
-                        <View style={{ flexDirection: 'row' }}>
-                            <View style={{ justifyContent: 'space-evenly', alignItems: 'center', width: 96, height: 80 }}>
-                                <View>
-                                    <WDRA />
-                                </View>
-                                <View style={{ width: 79, height: 34 }}><Text style={[textStyles.bodyTable, { color: 'black' }]}>WDRA registered</Text></View>
+
+                        <View style={{ width: '42%' }}>
+                                <ButtonWithAutoWidth
+                                    text="  Upload"
+                                    role="iButton"
+                                    component={() => <ArrowUpload />}
+                                    txtcolor="#FFFFFF"
+                                    bgcolor="#0C447D"
+                                    borderColor="#0C447D"
+                                    onPress={() => 
+                                        handleUpload()}
+                                />
                             </View>
-                        </View>
                     </View>
                     <View style={{ height: 246, width: 312, paddingHorizontal: 8, justifyContent: 'space-evenly' }}>
                         <View style={{ height: 19 }}>
@@ -248,68 +384,49 @@ const WarehouseDetails = ({ route }: Props) => {
                                 </View>
 
                             </View>
-                            <View style={{ flexDirection: 'row' }}>
-                                <View style={{ flexDirection: 'row', alignItems: 'center', width: 89, height: 40, justifyContent: 'space-evenly' }}>
-                                    <View style={{ width: 24, height: 24 }}>
-                                        <Image style={{ width: 24, height: 24 }} source={{ uri: 'https://s3-alpha-sig.figma.com/img/0cce/8e27/a3e86a83b5ede192264adb1e4d1a82cf?Expires=1717372800&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=FI7zt7dEZ22y7tE0fgfmKh~E9U8fKS06wo0FcehFmlPYFbUk4~Q4rOL6rFRMZx49tuBptvJ9wA2~p9PxXy0o11CJdj3d7LFK7THUYewJdpcR39JIUvUkzlWM7xEF7IN1gkEhDpVmCEABMCRck1rGCqZYtsnJGiqRwQCErNEW0Sjsxs36tb6eQ0WW9gU6s3W64LPuJv-quYNu8qAhqAi6kolLTt7wgWuRyAexdJA~laTHRILU14qA3ArCl9nDr2R-qNrwlxbRXqWCmzPZLCp3z-CbfNkdzi14l9GUip6YZzZ2UFYRZ~HsmFLOU4KzTAF0AplYUDR3V9YRq9vOvJMl-w__' }}></Image>
-                                    </View>
-                                    <Text style={[textStyles.bodyB3, { color: 'black' }]}>Paddy</Text>
+                            <View style={{ borderBottomWidth: 1, borderColor: '#E0E1E1', flexDirection: 'row', height: 62 }}>
+                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 80, alignItems: 'center', justifyContent: 'center' }}>
+                                    <CheckBox onPress={() => setSelectedWeight(25)} />
                                 </View>
-                                <View style={{ marginLeft: 16, flexDirection: 'row', alignItems: 'center', width: 112, height: 40, justifyContent: 'space-evenly' }}>
-                                    <View style={{ width: 24, height: 24 }}>
-                                        <Image style={{ width: 24, height: 24 }} source={{ uri: 'https://s3-alpha-sig.figma.com/img/93b8/5568/b3ef1756af8939cf0437b844e0c8973e?Expires=1717372800&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=g5NDM~uAnmYbKy9MnbUr-V7JTusi4U9sD~J5gKzuHEprE4bHXP6ItEJ-pTkq8h8NPya2Y8AHvq32ZBOTr93SJrHRtDtDvPFgIwFze89DyQSLgy3f3Y7RCQwSRjQQcBiCUXgEGF25LH7mIiWVHiW4Z~-YjUW7rtEbKAXxMbxmUf4jKmcSv5f~89HLrOIENu57WIuaDRYeXiw26mLAp4AcIofETRQ8~CrFryOQ6~VFRgwjAdRY1ckWGLNK43GTBE4NiCktI55Fcy7SJ3evD0ApHy8lvf6erzWtwlXkH08piv4Tc-Xc-zessauOhrQMwfoPNF6S2KRyxd2btCIJKwB-Lg__' }}></Image>
-                                    </View>
-                                    <Text style={[textStyles.bodyB3, { color: 'black' }]}>Soyabean</Text>
+                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center' }}>
+                                    <Text style={[textStyles.bodyB3, { color: '#000000', width: 35, height: 21, textAlign: 'center' }]}>25 kg</Text>
+                                </View>
+                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center' }}>
+                                    <TextInput inputMode='numeric' onChangeText={(text) => {
+                                        setSelectedPriceperDay(parseInt(text))
+                                    }} maxLength={4} style={[textStyles.bodyB3, { borderWidth: 2, width: 56, height: 32, borderRadius: 4, borderColor: '#86A2BE', textAlign: 'center' }]}></TextInput>
                                 </View>
                             </View>
-                            <View style={{ flexDirection: 'row' }}>
-                                <View style={{ flexDirection: 'row', alignItems: 'center', width: 92, height: 40, justifyContent: 'space-evenly' }}>
-                                    <View style={{ width: 24, height: 24 }}>
-                                        <Image style={{ width: 24, height: 24 }} source={{ uri: 'https://s3-alpha-sig.figma.com/img/c2bf/bb0c/3f1392f8c025981818800f30422215ed?Expires=1716768000&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=F03vHALr51PbGY3gjYLq-MG-bXbQy-TxB7A4Hj9zWRPvjZHbnZ1Clp4JvKSzO2b05Fk8KoL83dtq8V1NmjIM7yVl1k2ja0Li9BOECHPUs0leVeuIUJXOEPjA-8fgl83N-YJIkzgII-qUB6SZ-AEDlGyvF9WORguDC8geN1pzYJgLFrNhlNJZv~GVxRiiVekLoEf-MCmWJwp8rsmdpXReDAGpNzkZrRzt1x5bcTGedjr9-gNWonYi2xmpmlQFudP1FJIunv3glBBnS7zdMIU8SNYa4otw7kpbqbbO7Uu-MjkgUU2FNqf4HfqD6s6lmmKcsGis0cZmGbVXt3HUiWSXng__' }}></Image>
-                                    </View>
-                                    <Text style={[textStyles.bodyB3, { color: 'black' }]}>Wheat</Text>
+                            <View style={{ borderBottomWidth: 1, borderColor: '#E0E1E1', flexDirection: 'row', height: 62 }}>
+                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 80, alignItems: 'center', justifyContent: 'center' }}>
+                                    <CheckBox onPress={() => setSelectedWeight(50)} />
                                 </View>
                                 <View style={{ marginLeft: 16, flexDirection: 'row', alignItems: 'center', width: 87, height: 43, justifyContent: 'space-evenly' }}>
                                     <Text style={[textStyles.headingH7, { color: '#0C447D' }]}>+15 more</Text>
                                 </View>
+                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center' }}>
+                                    <TextInput inputMode='numeric' maxLength={4} style={[textStyles.bodyB3, { borderWidth: 2, width: 56, height: 32, borderRadius: 4, borderColor: '#86A2BE', textAlign: 'center' }]} onChangeText={(text) => {
+                                        setSelectedPriceperDay(parseInt(text))
+                                    }}></TextInput>
+                                </View>
+                            </View>
+                            <View style={{ borderBottomWidth: 1, borderColor: '#E0E1E1', flexDirection: 'row', height: 62 }}>
+                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 80, alignItems: 'center', justifyContent: 'center' }}>
+                                    <CheckBox onPress={() => setSelectedWeight(75)} />
+                                </View>
+                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center' }}>
+                                    <Text style={[textStyles.bodyB3, { color: '#000000', width: 35, height: 21, textAlign: 'center' }]}>75 kg</Text>
+                                </View>
+                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center' }}>
+                                    <TextInput inputMode='numeric' maxLength={4} style={[textStyles.bodyB3, { borderWidth: 2, width: 56, height: 32, borderRadius: 4, borderColor: '#86A2BE', textAlign: 'center' }]} onChangeText={(text) => {
+                                        setSelectedPriceperDay(parseInt(text))
+                                    }}></TextInput>
+                                </View>
                             </View>
 
-
-                        </View>
-                    </View>
-                    <View style={{ height: 244, width: 312, paddingHorizontal: 8, justifyContent: 'space-evenly' }}>
-                        <View style={{ height: 19 }}>
-                            <Text style={[textStyles.headingH7, { color: 'black' }]}>Can Store</Text>
-                        </View>
-                        <View style={{ width: 312, height: 185, justifyContent: 'space-between' }}>
-                            <View style={{ flexDirection: 'row' }}>
-                                <View style={{ flexDirection: 'row', alignItems: 'center', padding: 8, gap: 8, justifyContent: 'space-evenly' }}>
-                                    <View style={{ width: 24, height: 24, alignItems: 'center', justifyContent: 'center' }}>
-                                        <Tick />
-                                    </View>
-                                    <Text style={[textStyles.bodyB3, { color: 'black' }]}>Warehouse management</Text>
-                                </View>
-                            </View>
-                            <View style={{ flexDirection: 'row' }}>
-                                <View style={{ flexDirection: 'row', alignItems: 'center', padding: 8, gap: 8, justifyContent: 'space-evenly' }}>
-                                    <View style={{ width: 24, height: 24, alignItems: 'center', justifyContent: 'center' }}>
-                                        <Tick />
-                                    </View>
-                                    <Text style={[textStyles.bodyB3, { color: 'black' }]}>Fumigation</Text>
-                                </View>
-                                <View style={{ flexDirection: 'row', marginLeft: 16, alignItems: 'center', padding: 8, gap: 8, justifyContent: 'space-evenly' }}>
-                                    <View style={{ width: 24, height: 24, alignItems: 'center', justifyContent: 'center' }}>
-                                        <Tick />
-                                    </View>
-                                    <Text style={[textStyles.bodyB3, { color: 'black' }]}>Logistics</Text>
-                                </View>
-                            </View>
-                            <View style={{ flexDirection: 'row' }}>
-                                <View style={{ flexDirection: 'row', alignItems: 'center', padding: 8, gap: 8, justifyContent: 'space-evenly' }}>
-                                    <View style={{ width: 24, height: 24, alignItems: 'center', justifyContent: 'center' }}>
-                                        <Tick />
-                                    </View>
-                                    <Text style={[textStyles.bodyB3, { color: 'black' }]}>Insurance</Text>
+                            <View style={{ borderBottomWidth: 1, borderColor: '#E0E1E1', flexDirection: 'row', height: 62 }}>
+                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 80, alignItems: 'center', justifyContent: 'center' }}>
+                                    <CheckBox onPress={() => setSelectedWeight(100)} />
                                 </View>
                                 <View style={{ flexDirection: 'row', marginLeft: 16, alignItems: 'center', padding: 8, gap: 8, justifyContent: 'space-evenly' }}>
                                     <View style={{ width: 24, height: 24, alignItems: 'center', justifyContent: 'center' }}>
@@ -317,53 +434,41 @@ const WarehouseDetails = ({ route }: Props) => {
                                     </View>
                                     <Text style={[textStyles.bodyB3, { color: 'black' }]}>Monitoring</Text>
                                 </View>
-                            </View>
-                            <View style={{ flexDirection: 'row' }}>
-                                <View style={{ flexDirection: 'row', alignItems: 'center', padding: 8, gap: 8, justifyContent: 'space-evenly' }}>
-                                    <View style={{ width: 24, height: 24, alignItems: 'center', justifyContent: 'center' }}>
-                                        <Tick />
-                                    </View>
-                                    <Text style={[textStyles.bodyB3, { color: 'black' }]}>Finance</Text>
+                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center' }}>
+                                    <TextInput inputMode='numeric' maxLength={4} style={[textStyles.bodyB3, { borderWidth: 2, width: 56, height: 32, borderRadius: 4, borderColor: '#86A2BE', textAlign: 'center' }]} onChangeText={(text) => {
+                                        setSelectedPriceperDay(parseInt(text))
+                                    }}></TextInput>
                                 </View>
                             </View>
                         </View>
-                    </View>
-                </View>
-                <View style={styles.bottomEmptyView}>
-                    <View style={{ top: 12, left: 8 }}>
-                        <Text style={[textStyles.headingH7, { color: 'black' }]}>Similar warehouses</Text>
-                    </View>
-                    <View style={{ top: 47, position: 'absolute' }}>
-                        <ScrollView horizontal>
-                            <View style={{ marginHorizontal: 8, borderRadius: 8, borderWidth: 1 }}>
-                                <View style={{ width: 263, height: 126, borderTopLeftRadius: 8, borderTopRightRadius: 8, backgroundColor: 'brown' }}>
-                                    <Image source={{ uri: 'https://s3-alpha-sig.figma.com/img/eda3/a744/06b063ca426f3e1483290b1c01ebba1d?Expires=1717372800&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=SeCb2zn23HyRPqCyiXG10b3PuCPoMWE0zCCr2Vz1Wo-GQ5gkNtBX1wlFJ9wEIdDsRifbcuu9ofJW9ujmOYilnrMAVN2iWdPsKVZM7q1TCGY~2iYuFHqszpzXFik7WkokC1m83JEjH5oHjKcBTZDsP6Cv0StFRZkzI1LjyH1U1AUXiz27C~6rUMhA8BK5LiZcwjIk2YNuiFG-IqTfiKlORrStMwdOTHkyowQZx7VsLDOmFNMjGf6ZUAjWgCFV1Nk3xUPcz5iP1ZfrxoHH-UAL4PMfaOa7vbK3ZvsNclx4zQlALZLg0HfrYBU5lu6XSFCSWpMo4zF4Vky36mTRhctGOg__' }} style={{ width: '100%', height: '100%', borderTopRightRadius: 8, borderTopLeftRadius: 8 }}></Image>
-                                </View>
-                                <View style={{ paddingVertical: 12, paddingHorizontal: 8, justifyContent: 'space-between', alignItems: 'flex-end', flexDirection: 'row' }}>
-                                    <View style={{ gap: 4 }}>
-                                        <View ><Text style={[textStyles.headingH6_5, { color: 'black' }]}>{warehouse.warehouse_name}</Text></View>
-                                        <View style={{ flexDirection: 'row', alignItems: 'center' }} ><View style={{ padding: 5 }}><Location /></View><View style={{ flexDirection: 'column' }}><Text style={[textStyles.bodyB3, { width: 'auto', color: 'black' }]}>Alipur, Delhi</Text></View></View>
-                                    </View>
-                                    <View style={{ gap: 4, height: 38, width: 39 }}>
-                                        <View ><Text style={{ fontFamily: 'Poppins-Regular', fontSize: 16, fontWeight: '500', lineHeight: 18, color: 'black' }}>₹ 0.3</Text></View>
-                                        <View><Text style={textStyles.bodyB4}>₹ 5/km</Text></View>
-                                    </View>
-                                </View>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+                            <TouchableOpacity onPress={() => {
+                                console.log(commodities);
+                                setCommodities((prev) => [
+                                    ...prev,
+                                    {
+                                        "name": SelectedCommodity,
+                                        "weight": SelectedWeight.toString(),
+                                        "price_perday": SelectedPriceperDay,
+                                        "isActive": true,
+                                        "isArchived": false
+                                    }
+                                ]);
+                                Toast.show({
+                                    type: 'info',
+                                    text1: 'Add another commodity'
+                                })
+                                setIsClickedCommodity(true)
+                            }} style={{ width: 40, height: 40, backgroundColor: '#0C447D', alignItems: 'center', justifyContent: 'center', borderRadius: 24 }}><Plus props={undefined} color={'#fff'} /></TouchableOpacity>
+                            <Text style={[textStyles.headingH6_5, { color: 'black' }]}>{'Add another commodity'}</Text>
+                        </View>
+                        <View style={{ flexDirection: 'row', justifyContent: 'space-between', }}>
+
+                            <View style={{ width: '48%' }}>
+                                <ButtonWithAutoWidth role='iButton' text='Cancel' borderColor='#07294B' txtcolor='#07294B' onPress={() => navigation.goBack()} />
                             </View>
-                            <View style={{ marginHorizontal: 8, borderRadius: 8, borderWidth: 1 }}>
-                                <View style={{ width: 263, height: 126, borderTopLeftRadius: 8, borderTopRightRadius: 8, backgroundColor: 'brown' }}>
-                                    <Image source={{ uri: 'https://s3-alpha-sig.figma.com/img/eda3/a744/06b063ca426f3e1483290b1c01ebba1d?Expires=1717372800&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=SeCb2zn23HyRPqCyiXG10b3PuCPoMWE0zCCr2Vz1Wo-GQ5gkNtBX1wlFJ9wEIdDsRifbcuu9ofJW9ujmOYilnrMAVN2iWdPsKVZM7q1TCGY~2iYuFHqszpzXFik7WkokC1m83JEjH5oHjKcBTZDsP6Cv0StFRZkzI1LjyH1U1AUXiz27C~6rUMhA8BK5LiZcwjIk2YNuiFG-IqTfiKlORrStMwdOTHkyowQZx7VsLDOmFNMjGf6ZUAjWgCFV1Nk3xUPcz5iP1ZfrxoHH-UAL4PMfaOa7vbK3ZvsNclx4zQlALZLg0HfrYBU5lu6XSFCSWpMo4zF4Vky36mTRhctGOg__' }} style={{ width: '100%', height: '100%', borderTopRightRadius: 8, borderTopLeftRadius: 8 }}></Image>
-                                </View>
-                                <View style={{ paddingVertical: 12, paddingHorizontal: 8, justifyContent: 'space-between', alignItems: 'flex-end', flexDirection: 'row' }}>
-                                    <View style={{ gap: 4 }}>
-                                        <View ><Text style={[textStyles.headingH6_5, { color: 'black' }]}>{warehouse.warehouse_name}</Text></View>
-                                        <View style={{ flexDirection: 'row', alignItems: 'center' }} ><View style={{ padding: 5 }}><Location /></View><View style={{ flexDirection: 'column' }}><Text style={[textStyles.bodyB3, { width: 'auto', color: 'black' }]}>Alipur, Delhi</Text></View></View>
-                                    </View>
-                                    <View style={{ gap: 4, height: 38, width: 39 }}>
-                                        <View ><Text style={{ fontFamily: 'Poppins-Regular', fontSize: 16, fontWeight: '500', lineHeight: 18, color: 'black' }}>₹ 0.3</Text></View>
-                                        <View><Text style={textStyles.bodyB4}>₹ 5/km</Text></View>
-                                    </View>
-                                </View>
+                            <View style={{ width: '48%' }}>
+                                <ButtonWithAutoWidth role='iButton' text='Save' bgcolor='#0C447D' borderColor='#0C447D' txtcolor='#FFFFFF' onPress={() => handleBulkAddCommodities(commodities)} />
                             </View>
                         </ScrollView>
                     </View>
