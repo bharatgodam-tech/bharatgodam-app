@@ -174,7 +174,7 @@ const SearchWarehouse = () => {
     if (addr) {
       const searchWarehouses = async () => {
         const temp = await warehouseApi.searchWarehouses({
-          city: addr.city,
+          //city: addr.city,
           commodity_name:SelectedCommodity
         });
         setWarehouse(temp);

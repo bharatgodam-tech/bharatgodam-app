@@ -27,10 +27,10 @@ interface DateObject {
     year: number;
 }
 type SearchScreenProps = NativeStackScreenProps<RootStackParamList, 'BookWarehouse'>
-const BookWarehouse:React.FC<SearchScreenProps> = ({navigation,route}) => {
-    const {warehouse,Bookingdata,TotalCost,Totaldays} = route.params
+const BookWarehouse: React.FC<SearchScreenProps> = ({ navigation, route }) => {
+    const { warehouse, Bookingdata, TotalCost, Totaldays } = route.params
     console.log(route.params);
-    
+
     const [isClickedCommodity, setIsClickedCommodity] = useState<
         boolean | undefined
     >(false);
@@ -68,36 +68,37 @@ const BookWarehouse:React.FC<SearchScreenProps> = ({navigation,route}) => {
     function convertBagSize(bagSize: string): string {
         const result = bagSize.match(/^(\d+)\s*kg\s*bag$/i);
         return result ? `${result[1]} kg` : bagSize;
-      }
+    }
 
-    const handleBooking = async() => {
+    const handleBooking = async () => {
         try {
-            const booking = await Booking.create_booking(warehouse._id,{
-                
-                "fromDate":convertDateStringToFormattedString(Bookingdata.startDate?.dateString||'20240720'),
-                "toDate":convertDateStringToFormattedString(Bookingdata.endDate?.dateString||"20240820"),
-                "commodity":Bookingdata.SelectedCommodity||'',
-                "weight":Bookingdata.weight||'',
-                "unit":Bookingdata.SelectedUnit||'',
-                "noOfBags" : Bookingdata.numberOfBags?.toLocaleString()||'',
-                "bagSize":convertBagSize(Bookingdata.SelectedBagsize||'')
-        })
-        console.log(booking, 100);
-        Toast.show({
-            type:'success',
-            text1: 'Success',
-            text2: 'Warehouse Booked Successfully',
-        })
-        navigation.goBack();
-        } catch (error) {
-            console.log("Error in booking : ",error);
+            const booking = await Booking.create_booking(warehouse._id, {
+
+                fromDate: convertDateStringToFormattedString(Bookingdata.startDate?.dateString || '20240720'),
+                toDate: convertDateStringToFormattedString(Bookingdata.endDate?.dateString || "20240820"),
+                commodity: Bookingdata.SelectedCommodity || '',
+                weight: Bookingdata.weight || '',
+                unit: Bookingdata.SelectedUnit || '',
+                noOfBags: Bookingdata.numberOfBags?.toLocaleString() || '',
+                bagSize: convertBagSize(Bookingdata.SelectedBagsize || ''),
+                total_price: TotalCost
+            })
+            console.log(booking, 100);
             Toast.show({
-                type:'error',
+                type: 'success',
+                text1: 'Success',
+                text2: 'Warehouse Booked Successfully',
+            })
+            navigation.goBack();
+        } catch (error) {
+            console.log("Error in booking : ", error);
+            Toast.show({
+                type: 'error',
                 text1: 'Error',
                 text2: 'An Error occured',
             })
         }
-       
+
     };
     const Unit = [{ unit: 'kg' }];
     const BagSize = [
@@ -112,9 +113,6 @@ const BookWarehouse:React.FC<SearchScreenProps> = ({navigation,route}) => {
         ModalType === 'START_DATE' ? setStartDate(date) : setEndDate(date);
         setModalType('');
     };
-
-    
-
 
     return (
         <View style={{ backgroundColor: '#FFFFFF', flex: 1 }}>
@@ -131,7 +129,7 @@ const BookWarehouse:React.FC<SearchScreenProps> = ({navigation,route}) => {
                             flexDirection: 'row',
                         }}>
                         <TouchableOpacity
-                            onPress={()=>{}}
+                            onPress={() => { }}
                             style={{
                                 width: '48%',
                                 borderWidth: 0.5,
@@ -145,12 +143,12 @@ const BookWarehouse:React.FC<SearchScreenProps> = ({navigation,route}) => {
                             </View>
                             <View>
                                 <Text style={startDate == null ? textStyles.bodyB3 : [textStyles.headingH8, { color: 'black' }]}>
-                                    {Bookingdata?.startDate?.dateString|| ""}
+                                    {Bookingdata?.startDate?.dateString || ""}
                                 </Text>
                             </View>
                         </TouchableOpacity>
                         <TouchableOpacity
-                            onPress={()=>{}}
+                            onPress={() => { }}
                             style={{
                                 width: '48%',
                                 borderWidth: 0.5,
@@ -198,7 +196,7 @@ const BookWarehouse:React.FC<SearchScreenProps> = ({navigation,route}) => {
                             flexDirection: 'row',
                             alignItems: 'center'
                         }}
-                        onPress={() => {}}>
+                        onPress={() => { }}>
                         <View style={{ justifyContent: 'center', marginLeft: 14, marginRight: 7.5 }}>
                             <Commodity />
                         </View>
@@ -254,7 +252,7 @@ const BookWarehouse:React.FC<SearchScreenProps> = ({navigation,route}) => {
                             <View style={{ justifyContent: 'center', marginLeft: 14, }}>
                                 <Weight />
                             </View>
-                            <CustomInputText PlaceHolder="Weight" txt={Bookingdata.weight||""} readonly={true}/>
+                            <CustomInputText PlaceHolder="Weight" txt={Bookingdata.weight || ""} readonly={true} />
                         </View>
                         <TouchableOpacity
                             style={{
@@ -265,7 +263,7 @@ const BookWarehouse:React.FC<SearchScreenProps> = ({navigation,route}) => {
                                 paddingLeft: 12,
                                 justifyContent: 'center',
                             }}
-                            onPress={() => {}}>
+                            onPress={() => { }}>
 
                             {SelectedUnit == '' ? null : <Text style={textStyles.bodyB4}>Unit</Text>}
                             <Text style={SelectedUnit == '' ? textStyles.bodyB3 : [textStyles.headingH8, { color: 'black' }]}>{Bookingdata.SelectedUnit}</Text>
@@ -317,7 +315,7 @@ const BookWarehouse:React.FC<SearchScreenProps> = ({navigation,route}) => {
                             <View style={{ justifyContent: 'center', marginLeft: 14, }}>
                                 <Bag />
                             </View>
-                            <CustomInputText PlaceHolder="No. of bags" txt={Bookingdata.numberOfBags?.toLocaleString()} readonly={true}/>
+                            <CustomInputText PlaceHolder="No. of bags" txt={Bookingdata.numberOfBags?.toLocaleString()} readonly={true} />
                         </View>
                         <TouchableOpacity
                             style={{
@@ -328,7 +326,7 @@ const BookWarehouse:React.FC<SearchScreenProps> = ({navigation,route}) => {
                                 paddingLeft: 12,
                                 justifyContent: 'center',
                             }}
-                            onPress={() => {}}>
+                            onPress={() => { }}>
                             {SelectedBagsize == '' ? null : <Text style={textStyles.bodyB4}>Bag size</Text>}
                             <Text style={SelectedBagsize == '' ? textStyles.bodyB3 : [textStyles.headingH8, { color: 'black' }]}>
                                 {Bookingdata.SelectedBagsize}
@@ -368,7 +366,7 @@ const BookWarehouse:React.FC<SearchScreenProps> = ({navigation,route}) => {
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 16 }}><Text style={[textStyles.bodyB3, { width: 206, color: 'black' }]}>{`${Totaldays} days ${formatDate(Bookingdata?.startDate?.dateString || "")} - ${formatDate(Bookingdata?.endDate?.dateString || "")} for ${Bookingdata?.weight} ${Bookingdata?.SelectedUnit}  / ${Bookingdata.numberOfBags} (${Bookingdata.SelectedBagsize})`}</Text><Text style={[textStyles.bodyB2, { color: 'black' }]}>₹ {TotalCost}</Text></View>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 14 }}><Text style={[textStyles.bodyB3, { width: 206, color: 'black' }]}>{'Transport charge for 20 km'}</Text><Text style={[textStyles.bodyB2, { color: 'black' }]}>+ ₹ 100</Text></View>
                     <View style={{ borderTopWidth: 1, borderColor: '#E0E1E1', marginVertical: 8 }}></View>
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text style={[textStyles.headingH6_5, { width: 206, color: 'black' }]}>{'Total'}</Text><Text style={[textStyles.headingH6_5, { color: 'black' }]}>₹ {TotalCost+100}</Text></View>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text style={[textStyles.headingH6_5, { width: 206, color: 'black' }]}>{'Total'}</Text><Text style={[textStyles.headingH6_5, { color: 'black' }]}>₹ {TotalCost + 100}</Text></View>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 24, marginBottom: 16 }}><Text style={[textStyles.bodyB3, { color: '#545554' }]}>{'Request will be accepted or rejected within 24 hours by the warehouse owner'}</Text></View>
                     <CustomButton
                         role="iButton"

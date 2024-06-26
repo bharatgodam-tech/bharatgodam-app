@@ -143,6 +143,7 @@ export interface ICreateBooking {
   unit: string,
   noOfBags: string,
   bagSize: string,
+  total_price?:number
 }
 
 interface ShippingDetails {
