@@ -1,5 +1,5 @@
 import { Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import HomeHeader from '../../components/HomeHeader'
 import HomeMenu from '../../components/HomeMenu'
 import HomeNotification from '../../components/HomeNotification'
@@ -16,9 +16,9 @@ import Plus from '../../assets/Plus'
 import { warehouseApi } from '../../service/api'
 import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types'
 import { RootStackParamList } from '../../types/navigationTypes'
-import { AddCommodity } from '../../types/entities'
+import { AddCommodity, Manager } from '../../types/entities'
 import Toast from 'react-native-toast-message'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import Edit from '../../assets/Edit'
 type DetailsScreenProps = NativeStackScreenProps<
     RootStackParamList,
     'WarehouseDetailOwner'
@@ -33,7 +33,22 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({navigation,route})
     const [SelectedCommodity, setSelectedCommodity] = useState<string>('');
     const [SelectedWeight, setSelectedWeight] = useState<number>(0);
     const [SelectedPriceperDay, setSelectedPriceperDay] = useState<number>(0);
+    const [Manager, setManager] = useState<Manager>();
     const [commodities,setCommodities] = useState<AddCommodity[]|[]>([])
+
+    const getManager = async()=>{
+        try {
+            const res = await warehouseApi.getWarehouseManager(warehouse?._id);
+            console.log(res, 100);
+            setManager(res)
+        } catch (error) {
+            console.error(error)
+        }
+    }
+
+    useEffect(() => {
+        getManager();
+    }, [warehouse])
 
     const Commodities = [
         { commodity: 'Bajra', code: 'BJ1', iso: 'BJF1' },
@@ -135,7 +150,17 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({navigation,route})
                     </View>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 24 }}>
                         <Text style={[textStyles.headingH7, { color: 'black' }]}>{'Warehouse manager'}</Text>
-                        <Text style={[textStyles.bodyB2, { color: 'black' }]}>{'Neel admin'}</Text>
+                        <Text style={[textStyles.bodyB2, { color: 'black' }]}>{Manager?.name||'Neel Admin'}</Text>
+                        <TouchableOpacity style={{
+                            marginRight:20
+                        }} onPress={()=>{
+                            navigation.navigate('editManager',{
+                                warehouse:warehouse
+                            })
+                        }}>
+                            <Edit/>
+                        </TouchableOpacity>
+
                     </View>
                     <View style={{ gap: 24, flexDirection: 'row', marginTop: 24 }}>
                         <View style={{ borderRadius: 8, gap: 8, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: '#FFE4F2', alignItems: 'center' }}>

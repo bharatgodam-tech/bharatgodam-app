@@ -10,7 +10,7 @@ import Share from '../../assets/Share';
 import textStyles from '../../components/textStyles';
 import Location from '../../assets/Location';
 import Commodity from '../../assets/Commodity';
-import { Calendar } from 'react-native-calendars';
+//import { Calendar } from 'react-native-calendars';
 import Calender from '../../assets/Calender';
 import Weight from '../../assets/Weight';
 import Bag from '../../assets/Bag';
@@ -20,7 +20,6 @@ import Logistic from '../../assets/Logistic';
 import WDRA from '../../assets/WDRA';
 import Tick from '../../assets/Tick';
 // import { RootStackParamList } from '../../../App'
-import { useSelector } from 'react-redux';
 import { RootStackParamList } from '../../types/navigationTypes';
 import { formatDate } from '../../utils/date';
 import { Warehouse } from '../../types/entities';
@@ -50,47 +49,47 @@ function calculateCostPerBagPerDay(warehouse: Warehouse , bookingdata: Navigatio
     return pricePerDay.price;
   }
 
-function calculateTotalCost(
-    warehouse: Warehouse,
-    commodityName: string,
-    numberOfBags: number,
-    bagSize: number,
-    totalDays: number
-  ): number {
-    // Find the commodity in the warehouse
-    const commodity = warehouse.Commodity.find(c => c.name === commodityName);
+// function calculateTotalCost(
+//     warehouse: Warehouse,
+//     commodityName: string,
+//     numberOfBags: number,
+//     bagSize: number,
+//     totalDays: number
+//   ): number {
+//     // Find the commodity in the warehouse
+//     const commodity = warehouse.Commodity.find(c => c.name === commodityName);
   
-    if (!commodity) {
-      throw new Error(`Commodity ${commodityName} not found in the warehouse.`);
-    }
+//     if (!commodity) {
+//       throw new Error(`Commodity ${commodityName} not found in the warehouse.`);
+//     }
   
-    // Calculate the total weight
-    const totalWeight = numberOfBags * bagSize;
+//     // Calculate the total weight
+//     const totalWeight = numberOfBags * bagSize;
   
-    // Sort price_perday by weight in descending order
-    const sortedPricePerDay = commodity.price_perday.sort((a, b) => parseInt(b.weight) - parseInt(a.weight));
+//     // Sort price_perday by weight in descending order
+//     const sortedPricePerDay = commodity.price_perday.sort((a, b) => parseInt(b.weight) - parseInt(a.weight));
   
-    let remainingWeight = totalWeight;
-    let totalCost = 0;
-    console.log(sortedPricePerDay)
-    // Calculate the total cost
-    for (const pricePerDay of sortedPricePerDay) {
-      const weight = parseInt(pricePerDay.weight);
+//     let remainingWeight = totalWeight;
+//     let totalCost = 0;
   
-      if (remainingWeight >= weight) {
-        const count = Math.floor(remainingWeight / weight);
-        totalCost += count * pricePerDay.price * weight * totalDays;
-        remainingWeight -= count * weight;
-      }
-    }
-
-    // Check if there is any remaining weight that could not be matched
-    if (remainingWeight > 0) {
-      throw new Error(`Remaining weight ${remainingWeight}kg could not be matched with available price tiers.`);
-    }
+//     // Calculate the total cost
+//     for (const pricePerDay of sortedPricePerDay) {
+//       const weight = parseInt(pricePerDay.weight);
   
-    return totalCost;
-  }
+//       if (remainingWeight >= weight) {
+//         const count = Math.floor(remainingWeight / weight);
+//         totalCost += count * pricePerDay.price * weight * totalDays;
+//         remainingWeight -= count * weight;
+//       }
+//     }
+  
+//     // Check if there is any remaining weight that could not be matched
+//     if (remainingWeight > 0) {
+//       throw new Error(`Remaining weight ${remainingWeight}kg could not be matched with available price tiers.`);
+//     }
+  
+//     return totalCost;
+//   }
   
 
   function calculateDaysBetweenDates(startDate: string|undefined, endDate: string|undefined): number {
@@ -119,7 +118,7 @@ const WarehouseDetails = ({ route }: Props) => {
 
     
 
-    const token = useSelector((state)=>state.user.token);
+    //const token = useSelector((state)=>state.user.token);
     const [isVisible, setIsVisible] = useState<boolean | undefined>(false);
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
     const [kycStatus, setKycStatus] = useState<boolean>(false);
