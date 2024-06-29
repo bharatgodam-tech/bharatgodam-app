@@ -24,7 +24,6 @@ function calculateCostPerBagPerDay(warehouse: Warehouse , bookingdata: Navigatio
       console.error('Commodity not found in the warehouse');
       return null;
     }
-  
     const bagWeight = parseFloat(bookingdata.SelectedBagsize.split(' ')[0]);
     const pricePerDay = selectedCommodity.price_perday.find(price => parseFloat(price.weight) === bagWeight);
     if (!pricePerDay) {
@@ -35,6 +34,14 @@ function calculateCostPerBagPerDay(warehouse: Warehouse , bookingdata: Navigatio
     return pricePerDay.price;
   }
   
+  const filterWarehousesByBagSize = (warehouses: Warehouse[], commodityName: string, desiredBagSize: string): Warehouse[] => {
+    return warehouses.filter(warehouse => 
+      warehouse.Commodity.some(commodity => 
+        commodity.name === commodityName && 
+        commodity.price_perday.some(price => price.weight === desiredBagSize.split(' ')[0])
+      )
+    );
+  };
 
 const SearchResult: React.FC<SearchScreenProps> = ({ route, navigation }) => {
     const { warehouses,addr,Bookingdata } = route?.params
@@ -49,6 +56,7 @@ const SearchResult: React.FC<SearchScreenProps> = ({ route, navigation }) => {
     }
     
     const today = new Date;
+    const filteredWarehouses = filterWarehousesByBagSize(warehouses,Bookingdata?.SelectedCommodity,Bookingdata?.SelectedBagsize)
     return (
         <View style={styles.container}>
             <View style={{ borderWidth: 1, borderRadius: 8, borderColor: '#707371', justifyContent: 'space-between', width: '90%', marginHorizontal: '5%', margin: 16, height: 56, flexDirection: 'row', alignItems: 'center' }}>
@@ -91,7 +99,7 @@ const SearchResult: React.FC<SearchScreenProps> = ({ route, navigation }) => {
             </View>
             <View style={{ padding: 16, height: '76.5%' }}>
                 <ScrollView>
-                    {warehouses && warehouses.length > 0 && warehouses.map((item, index) => {
+                    {warehouses && warehouses.length > 0 && filteredWarehouses.map((item, index) => {
                         console.log("Warehouses :", warehouses);
 
                         const firstCommodity = item.Commodity[0];
@@ -106,7 +114,7 @@ const SearchResult: React.FC<SearchScreenProps> = ({ route, navigation }) => {
                                     Bookingdata:Bookingdata
                                 })} style={{ width: 328, height: 160, borderBottomLeftRadius: 8, borderBottomRightRadius: 8, paddingHorizontal: 8, paddingVertical: 12, flexDirection: 'column', justifyContent: 'space-evenly' }}>
                                     <View><Text style={[textStyles.headingH6_5, { color: 'black' }]}>{item.warehouse_name}</Text></View>
-                                    <View style={{ flexDirection: 'row', alignItems: 'center' }}><View style={{ padding: 5 }}><Location /></View><Text style={[textStyles.bodyB3, { width: 58, color: 'black' }]}>{`${item.landmark}, ${item.locality_area}`}</Text></View>
+                                    <View style={{ flexDirection: 'row', alignItems: 'center' }}><View style={{ padding: 5 }}><Location /></View><Text style={[textStyles.bodyB3, { width: 58, color: 'black' }]}>{`${item.locality_area},${item.city},`}</Text></View>
                                     <View><Text style={textStyles.bodyB4}>{item.remainingCapacity}MT Available capacity</Text></View>
                                     <View style={{ alignItems: 'flex-end' }}>
                                         <View style={{ flexDirection: 'row', marginBottom: 4 }}><Text style={[textStyles.headingH7, { color: 'black' }]}>₹{calculateCostPerBagPerDay(item,Bookingdata)}</Text><Text style={[textStyles.bodyB4, { color: 'black' }]}>/{firstCommodity ? firstCommodity.weight : '15'} bag/day</Text></View>

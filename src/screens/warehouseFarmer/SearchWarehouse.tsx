@@ -73,6 +73,7 @@ const SearchWarehouse = () => {
   const [weight, setweight] = useState<string>("");
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
+  const [allFieldsFilled, setAllFieldsFilled] = useState<boolean>(false);
   const handleMenu = () => {
     setMenu(!menu);
   };
@@ -91,7 +92,6 @@ const SearchWarehouse = () => {
       return (Bags*100).toString();
     }
 }
-
   const handleSearchWarehouses = async () => {
     const data= {
       SelectedBagsize,
@@ -171,10 +171,21 @@ const SearchWarehouse = () => {
   }, []);
 
   useEffect(() => {
+    setAllFieldsFilled(
+      SelectedCommodity !== '' &&
+      SelectedUnit !== '' &&
+      SelectedBagsize !== '' &&
+      startDate !== null &&
+      endDate !== null &&
+      weight !== ''
+    );
+  }, [SelectedCommodity, SelectedUnit, SelectedBagsize, startDate, endDate, weight]);
+
+  useEffect(() => {
     if (addr) {
       const searchWarehouses = async () => {
         const temp = await warehouseApi.searchWarehouses({
-          //city: addr.city,
+          city: addr.city,
           commodity_name:SelectedCommodity
         });
         setWarehouse(temp);
@@ -523,6 +534,7 @@ const SearchWarehouse = () => {
             )}
             <CustomButton
               role="iButton"
+              disabled={!allFieldsFilled}
               text="Search"
               txtcolor="#FFFFFF"
               bgcolor="#0C447D"

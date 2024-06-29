@@ -172,7 +172,7 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({ navigation, route }) => {
                                     {commodity.price_perday.map((item) => (
                                         <View key={item._id} style={{ borderBottomWidth: 1, borderColor: '#E0E1E1', flexDirection: 'row', height: 62 }}>
                                             <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 164, alignItems: 'center', justifyContent: 'center' }}>
-                                                <Text style={[textStyles.bodyB3, { color: '#000000', width: 40, height: 21, textAlign: 'center' }]}>{`${item.weight}KG`}</Text>
+                                                <Text style={[textStyles.bodyB3, { color: '#000000', width: 56, height: 21, textAlign: 'center' }]}>{`${item.weight}KG`}</Text>
                                             </View>
                                             <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 164, alignItems: 'center', justifyContent: 'center' }}>
                                                 <Text style={[textStyles.bodyB3, { backgroundColor: '#B6C7D8', width: 56, height: 32, borderRadius: 4, borderColor: '#86A2BE', textAlign: 'center', color: '#000000', textAlignVertical: 'center' }]}>₹{item.price}</Text>
