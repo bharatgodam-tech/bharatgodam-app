@@ -360,7 +360,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
                         <></>
                     )}
                 </View>
-                <View style={{ width: 328, marginTop: 16 }}>
+                <View style={{  marginTop: 16, paddingHorizontal: 20 }}>
                     <CustomButton
                         role="iButton"
                         text="Book warehouse"

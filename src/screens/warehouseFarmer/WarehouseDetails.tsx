@@ -48,6 +48,7 @@ function calculateCostPerBagPerDay(warehouse: Warehouse , bookingdata: Navigatio
   
     return pricePerDay.price;
   }
+  
 
 
   
