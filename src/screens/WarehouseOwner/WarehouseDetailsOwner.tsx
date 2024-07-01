@@ -21,6 +21,7 @@ import { AddCommodity, Manager } from '../../types/entities'
 import Toast from 'react-native-toast-message'
 import Edit from '../../assets/Edit'
 import { FileType, UploadMultipleFiles } from '../../service/fileupload'
+import { SafeAreaView } from 'react-native-safe-area-context'
 type DetailsScreenProps = NativeStackScreenProps<
     RootStackParamList,
     'WarehouseDetailOwner'
@@ -163,7 +164,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
     //const navigation = useNavigation<NavigationProp<Record<string, object>>>();
 
     return (
-        <View style={{ flex: 1 }}>
+        <SafeAreaView style={{ flex: 1 }}>
             <HeaderComponent title={'Add warehouse details'} />
             <ScrollView scrollEnabled={!isClickedCommodity}>
                 <View style={{ marginHorizontal: 16, height: 1133 }}>
@@ -443,6 +444,20 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                                     }}></TextInput>
                                 </View>
                             </View>
+
+                            <View style={{ borderBottomWidth: 1, borderColor: '#E0E1E1', flexDirection: 'row', height: 62 }}>
+                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 80, alignItems: 'center', justifyContent: 'center' }}>
+                                    <CheckBox onPress={()=>setSelectedWeight(100)} />
+                                </View>
+                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center' }}>
+                                    <Text style={[textStyles.bodyB3, { color: '#000000', width: 35, height: 21, textAlign: 'center' }]}>100 kg</Text>
+                                </View>
+                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center' }}>
+                                    <TextInput inputMode='numeric' maxLength={4} style={[textStyles.bodyB3, { borderWidth: 2, width: 56, height: 32, borderRadius: 4, borderColor: '#86A2BE', textAlign: 'center' }]} onChangeText={(text)=>{
+                                        setSelectedPriceperDay(parseInt(text))
+                                    }}></TextInput>
+                                </View>
+                            </View>
                         </View>
                         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
                             <TouchableOpacity onPress={() => {
@@ -515,7 +530,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                 </View>
             </Modal>
 
-        </View>
+        </SafeAreaView>
     )
 }
 
