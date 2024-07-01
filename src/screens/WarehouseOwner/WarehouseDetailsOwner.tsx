@@ -445,7 +445,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                                 </View>
                             </View>
 
-                            <View style={{ borderBottomWidth: 1, borderColor: '#E0E1E1', flexDirection: 'row', height: 62 }}>
+                            {/* <View style={{ borderBottomWidth: 1, borderColor: '#E0E1E1', flexDirection: 'row', height: 62 }}>
                                 <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 80, alignItems: 'center', justifyContent: 'center' }}>
                                     <CheckBox onPress={()=>setSelectedWeight(100)} />
                                 </View>
@@ -457,7 +457,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                                         setSelectedPriceperDay(parseInt(text))
                                     }}></TextInput>
                                 </View>
-                            </View>
+                            </View> */}
                         </View>
                         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
                             <TouchableOpacity onPress={() => {
