@@ -99,7 +99,7 @@ const SearchResult: React.FC<SearchScreenProps> = ({ route, navigation }) => {
             </View>
             <View style={{ padding: 16, height: '76.5%' }}>
                 <ScrollView>
-                    {warehouses && warehouses.length > 0 && filteredWarehouses.map((item, index) => {
+                    {warehouses && filteredWarehouses.length > 0 && filteredWarehouses.map((item, index) => {
                         console.log("Warehouses :", warehouses);
 
                         const firstCommodity = item.Commodity[0];
