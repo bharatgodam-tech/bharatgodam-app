@@ -91,7 +91,7 @@ const Warehouse = ({route}) => {
           menuCallBack={handleMenu}
           notificationCallBack={handleNotification}
         />
-        {booking==null && booking.length === 0 ? (
+        {booking==null && booking?.length === 0 ? (
           <View style={{marginHorizontal: 16}}>
             <View
               style={{
