@@ -21,6 +21,7 @@ import { AddCommodity, Manager } from '../../types/entities'
 import Toast from 'react-native-toast-message'
 import Edit from '../../assets/Edit'
 import { FileType, UploadMultipleFiles } from '../../service/fileupload'
+import { SafeAreaView } from 'react-native-safe-area-context'
 type DetailsScreenProps = NativeStackScreenProps<
     RootStackParamList,
     'WarehouseDetailOwner'
@@ -82,7 +83,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
 
     useEffect(() => {
         getManager();
-    }, [warehouse?._id])
+    }, [])
 
     const Commodities = [
         { commodity: 'Bajra', code: 'BJ1', iso: 'BJF1' },
@@ -180,7 +181,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                     </View>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 24 }}>
                         <Text style={[textStyles.headingH7, { color: 'black' }]}>{'Warehouse manager'}</Text>
-                        <Text style={[textStyles.bodyB2, { color: 'black' }]}>{Manager?.name || ''}</Text>
+                        <Text style={[textStyles.bodyB2, { color: 'black' }]}>{Manager?.name || '+'}</Text>
                         <TouchableOpacity style={{
                             //marginRight:20
                         }} onPress={() => {
@@ -206,7 +207,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                             <Text style={[textStyles.headingH7, { color: '#1C1C1C' }]}>{warehouse?.remainingCapacity}</Text>
                         </View>
                     </View>
-                    <View style={{ gap: 16, marginTop: 24 }}>
+                    <ScrollView style={{ gap: 16, marginTop: 24 }}>
                         <Text style={[textStyles.headingH6_5, { color: '#1C1C1C' }]}>warehouse photos</Text>
                         <View
                             style={{
@@ -324,7 +325,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                                         handleUpload()}
                                 />
                             </View>
-                    </View>
+                    </ScrollView>
                     <View style={{ gap: 16, marginTop: 24 }}>
                         <Text style={[textStyles.headingH6, { color: '#1C1C1C' }]}>Add new commodity</Text>
                         <View >
@@ -443,6 +444,20 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                                     }}></TextInput>
                                 </View>
                             </View>
+
+                            <View style={{ borderBottomWidth: 1, borderColor: '#E0E1E1', flexDirection: 'row', height: 62 }}>
+                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 80, alignItems: 'center', justifyContent: 'center' }}>
+                                    <CheckBox onPress={()=>setSelectedWeight(100)} />
+                                </View>
+                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center' }}>
+                                    <Text style={[textStyles.bodyB3, { color: '#000000', width: 35, height: 21, textAlign: 'center' }]}>100 kg</Text>
+                                </View>
+                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center' }}>
+                                    <TextInput inputMode='numeric' maxLength={4} style={[textStyles.bodyB3, { borderWidth: 2, width: 56, height: 32, borderRadius: 4, borderColor: '#86A2BE', textAlign: 'center' }]} onChangeText={(text)=>{
+                                        setSelectedPriceperDay(parseInt(text))
+                                    }}></TextInput>
+                                </View>
+                            </View>
                         </View>
                         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
                             <TouchableOpacity onPress={() => {
@@ -465,6 +480,8 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                             }} style={{ width: 40, height: 40, backgroundColor: '#0C447D', alignItems: 'center', justifyContent: 'center', borderRadius: 24 }}><Plus props={undefined} color={'#fff'} /></TouchableOpacity>
                             <Text style={[textStyles.headingH6_5, { color: 'black' }]}>{'Add another commodity'}</Text>
                         </View>
+
+
                         <View style={{ flexDirection: 'row', justifyContent: 'space-between', }}>
 
                             <View style={{ width: '48%' }}>

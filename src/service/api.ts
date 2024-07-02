@@ -473,7 +473,7 @@ const GradeAndDeposit = {
     try {
       const url = `/api/deposit/add`;
       const response = await api.post<ApiResponse>(url, payload);
-      console.log(response.data);
+      console.log(response.data,"hoohoo");
     } catch (error) {
       throw error;
     }
@@ -528,6 +528,7 @@ const GradeAndDeposit = {
     try {
       const url = `/api/deposit/`;
       const response = await api.get<ApiResponse>(url);
+      console.log(response.data.data,100)
       return response.data.data;
     } catch (error) {
       throw error;
