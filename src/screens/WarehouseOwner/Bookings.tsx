@@ -161,6 +161,7 @@ const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
       if (item.Commodity) {
         item.Commodity.forEach(com => commodities += com.name);
       }
+      let price = item.total_price ? item.total_price : 0
       const data = [
         item._id,
         item.warehouse?.warehouse_name,
@@ -169,7 +170,7 @@ const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
         fromDate,
         toDate,
         item.totalWeight + ' MT',
-        '₹ ' + item.total,
+        '₹ ' + price,
         action,
         item._id,
       ];
