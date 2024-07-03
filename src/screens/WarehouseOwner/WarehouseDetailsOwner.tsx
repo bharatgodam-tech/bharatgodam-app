@@ -26,6 +26,16 @@ type DetailsScreenProps = NativeStackScreenProps<
     RootStackParamList,
     'WarehouseDetailOwner'
 >;
+
+interface WeightPrice {
+    weight: number;
+    price_perday: number;
+  }
+  
+  interface Commodity {
+    name: string;
+    weightsAndPrices: WeightPrice[];
+  }
 const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route }) => {
     const { warehouse } = route.params;
     console.log(warehouse?._id);
@@ -37,7 +47,8 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
     const [SelectedWeight, setSelectedWeight] = useState<number>(0);
     const [SelectedPriceperDay, setSelectedPriceperDay] = useState<number>(0);
     const [Manager, setManager] = useState<Manager>();
-    const [commodities, setCommodities] = useState<AddCommodity[] | []>([])
+    const [weightsAndPrices, setWeightsAndPrices] = useState<WeightPrice[]>([]);
+  const [commodities, setCommodities] = useState<Commodity[]>([]);
     const [mainPhotos, setMainPhotos] = useState<FileType[]>([]);
     const [otherPhotos, setOtherPhotos] = useState<FileType[]>([]);
     const [wdraCertificate, setWdraCertificate] = useState<FileType[]>([]);
@@ -53,15 +64,15 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                 uri: asset.uri || "",
                 type: asset.type || "",
                 name: asset.fileName || "",
-                height:720,
-                width:720
+                height: 720,
+                width: 720
             }));
             console.log(files);
             setImages(files);
         }
     };
 
-    const handleUpload = async() => {
+    const handleUpload = async () => {
         const files = {
             main_photos: mainPhotos,
             other_photos: otherPhotos,
@@ -101,62 +112,98 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
     const handleMenu = () => {
         setMenu(!menu);
     };
+    
+    const handleWeightChange = (weight: number, checked: boolean) => {
+        if (checked) {
+          setWeightsAndPrices(prev => [...prev, { weight, price_perday: 0 }]);
+          console.log(weightsAndPrices);
+          
+        } else {
+          setWeightsAndPrices(prev => prev.filter(wp => wp.weight !== weight));
+        }
+      };
+    
+      const handlePriceChange = (weight: number, price: string) => {
+        setWeightsAndPrices(prev => prev.map(wp => wp.weight === weight ? { ...wp, price_perday: parseInt(price) } : wp));
+        console.log(weightsAndPrices);
+        
+      };
 
-    const handleBulkAddCommodities = async (commodities: AddCommodity[]) => {
+      const addCommodity = () => {
+        setCommodities((prev) => [
+          ...prev,
+          {
+            name: SelectedCommodity,
+            weightsAndPrices
+          }
+        ]);
+        console.log(commodities);
+        
+        setSelectedCommodity('');
+        setWeightsAndPrices([]);
+      };
+    const handleBulkAddCommodities = async () => {
         console.log("Data in add commodity :", commodities);
-        if (commodities.length == 1) {
+        if (commodities.length < 1) {
             console.log("Data in add commodity :", commodities);
             try {
-                const response = await warehouseApi.updateItemsInWarehouse({
-                    "name": SelectedCommodity,
-                    "weight": SelectedWeight.toString(),
-                    "price_perday": SelectedPriceperDay,
-                    "isActive": true,
-                    "isArchived": false
-                }, warehouse?._id || '');
-                console.log(response, 100);
-                if (response.data) {
-                    console.log(response.data);
+                for (const wp of weightsAndPrices) {
+                    const payload = {
+                        name: SelectedCommodity,
+                        weight: wp.weight.toString(),
+                        price_perday: wp.price_perday,
+                        isActive: true,
+                        isArchived: false
+                    };
+                    const response = await warehouseApi.updateItemsInWarehouse(payload, warehouse?._id || '');
+                    if (response) {
+                        console.log(`Added ${SelectedCommodity} with weight ${wp.weight} and price ${wp.price_perday}`);
+                    }
+                }
                     Toast.show({
                         type: 'success',
                         text1: 'Success',
                         text2: 'Commodities added successfully',
                     })
-                    navigation.goBack();
-                }
+                    //navigation.goBack();
             } catch (error: any) {
                 console.error(error);
             }
         }
         try {
-            const promises = commodities.map((commodity) =>
-                warehouseApi.updateItemsInWarehouse(commodity, warehouse?._id || '')
-            );
-            const responses = await Promise.all(promises);
-            responses.forEach((response, index) => {
-                console.log(`Response for commodity ${index}:`, response.data);
-            });
-            if (responses.length > 0) {
-                console.log(responses);
-                Toast.show({
-                    type: 'success',
-                    text1: 'Success',
-                    text2: 'Commodities added successfully',
-                })
-                navigation.goBack();
+            for (const commodity of commodities) {
+                for (const wp of commodity.weightsAndPrices) {
+                    const payload = {
+                        name: commodity.name,
+                        weight: wp.weight.toString(),
+                        price_perday: wp.price_perday,
+                        isActive: true,
+                        isArchived: false
+                    };
+                    const response = await warehouseApi.updateItemsInWarehouse(payload, warehouse?._id || '');
+                    if (response) {
+                        console.log(`Added ${commodity.name} with weight ${wp.weight} and price ${wp.price_perday}`);
+                    }
+                }
             }
-        } catch (error: any) {
+            Toast.show({
+                type: 'success',
+                text1: 'Success',
+                text2: 'Commodities added successfully',
+            });
+            navigation.goBack();
+        }  catch (error: any) {
             console.error(error);
         }
     };
 
     useEffect(() => {
         console.log("otherPhotos updated:", otherPhotos);
-      }, [otherPhotos]);
+    }, [otherPhotos]);
 
-      useEffect(() => {
+    useEffect(() => {
         console.log("MainPhotos updated:", mainPhotos);
-      }, [otherPhotos]);
+    }, [otherPhotos]);
 
     const handleNotification = () => {
         setNotification(!notification);
@@ -164,7 +211,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
     //const navigation = useNavigation<NavigationProp<Record<string, object>>>();
 
     return (
-        <SafeAreaView style={{ flex: 1 }}>
+        <View style={{ flex: 1 }}>
             <HeaderComponent title={'Add warehouse details'} />
             <ScrollView scrollEnabled={!isClickedCommodity}>
                 <View style={{ marginHorizontal: 16, height: 1133 }}>
@@ -246,15 +293,15 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                                 />
                             </View>
                             <View style={{
-                                display:'flex',
-                                padding:10,
-                                flexDirection:'row'
+                                display: 'flex',
+                                padding: 10,
+                                flexDirection: 'row'
                             }}>
-                            {/* {mainPhotos.map((photo, index) => (
+                                {/* {mainPhotos.map((photo, index) => (
                                 <Image key={index} source={{ uri: photo.uri }} style={{ width: 100, height: 100 }} />
                             ))} */}
                             </View>
-                            
+
                             {/* {otherPhotos.map((photo, index) => (
                                 <Image key={index} source={{ uri: photo.uri }} style={{ width: 100, height: 100 }} />
                             ))}
@@ -303,28 +350,28 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                             </View>
 
                             <View style={{
-                                display:'flex',
-                                padding:10,
-                                flexDirection:'row'
+                                display: 'flex',
+                                padding: 10,
+                                flexDirection: 'row'
                             }}>
-                            {/* {otherPhotos.map((photo, index) => (
+                                {/* {otherPhotos.map((photo, index) => (
                                 <Image key={index} source={{ uri: photo.uri }} style={{ width: '50%', height: '50%' }} />
                             ))} */}
                             </View>
                         </View>
 
                         <View style={{ width: '42%' }}>
-                                <ButtonWithAutoWidth
-                                    text="  Upload"
-                                    role="iButton"
-                                    component={() => <ArrowUpload />}
-                                    txtcolor="#FFFFFF"
-                                    bgcolor="#0C447D"
-                                    borderColor="#0C447D"
-                                    onPress={() => 
-                                        handleUpload()}
-                                />
-                            </View>
+                            <ButtonWithAutoWidth
+                                text="  Upload"
+                                role="iButton"
+                                component={() => <ArrowUpload />}
+                                txtcolor="#FFFFFF"
+                                bgcolor="#0C447D"
+                                borderColor="#0C447D"
+                                onPress={() =>
+                                    handleUpload()}
+                            />
+                        </View>
                     </ScrollView>
                     <View style={{ gap: 16, marginTop: 24 }}>
                         <Text style={[textStyles.headingH6, { color: '#1C1C1C' }]}>Add new commodity</Text>
@@ -380,98 +427,40 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                             )}
                         </View>
                         <View style={{ gap: 4 }}>
-                            <View style={{ borderBottomWidth: 1, borderColor: '#E0E1E1', flexDirection: 'row', height: 62 }}>
-                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 80, alignItems: 'center', justifyContent: 'center' }}>
-                                    {/* <CheckBox /> */}
+                            {[25, 50, 75, 100].map((weight) => (
+                                <View key={weight} style={{ flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderColor: '#E0E1E1', height: 62 }}>
+                                    <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 80, alignItems: 'center', justifyContent: 'center' }}>
+                                        <CheckBox
+                                            // value={weightsAndPrices.some(wp => wp.weight === weight)}
+                                            onPress={()=>{
+                                                setSelectedWeight(weight)
+                                                handleWeightChange(weight, true)
+                                            }}
+                                        />
+                                    </View>
+                                    <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center' }}>
+                                        <Text style={{ color: '#000000', width: 35, height: 21, textAlign: 'center' }}>{weight} kg</Text>
+                                    </View>
+                                    <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center' }}>
+                                        <TextInput
+                                            inputMode='numeric'
+                                            maxLength={4}
+                                            value={weightsAndPrices.find(wp => wp.weight === weight)?.price_perday.toString() || ''}
+                                            onChangeText={(text) => {handlePriceChange(weight, text)
+                                                setSelectedPriceperDay(parseInt(text))
+                                            }}
+                                            style={{ borderWidth: 2, width: 56, height: 32, borderRadius: 4, borderColor: '#86A2BE', textAlign: 'center' }}
+                                        />
+                                    </View>
                                 </View>
-                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center' }}>
-                                    <Text style={[textStyles.headingH7, { color: '#000000', width: 92, height: 38, textAlign: 'center' }]}>Available options</Text>
-                                </View>
-                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center' }}>
-                                    <Text style={[textStyles.headingH7, { color: '#000000', width: 90, height: 41, textAlign: 'center' }]}>Set price per day</Text>
-                                </View>
-                            </View>
-                            <View style={{ borderBottomWidth: 1, borderColor: '#E0E1E1', flexDirection: 'row', height: 62 }}>
-                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 80, alignItems: 'center', justifyContent: 'center' }}>
-                                    <CheckBox onPress={() => setSelectedWeight(25)} />
-                                </View>
-                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center' }}>
-                                    <Text style={[textStyles.bodyB3, { color: '#000000', width: 35, height: 21, textAlign: 'center' }]}>25 kg</Text>
-                                </View>
-                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center' }}>
-                                    <TextInput inputMode='numeric' onChangeText={(text) => {
-                                        setSelectedPriceperDay(parseInt(text))
-                                    }} maxLength={4} style={[textStyles.bodyB3, { borderWidth: 2, width: 56, height: 32, borderRadius: 4, borderColor: '#86A2BE', textAlign: 'center' }]}></TextInput>
-                                </View>
-                            </View>
-                            <View style={{ borderBottomWidth: 1, borderColor: '#E0E1E1', flexDirection: 'row', height: 62 }}>
-                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 80, alignItems: 'center', justifyContent: 'center' }}>
-                                    <CheckBox onPress={() => setSelectedWeight(50)} />
-                                </View>
-                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center' }}>
-                                    <Text style={[textStyles.bodyB3, { color: '#000000', width: 35, height: 21, textAlign: 'center' }]}>50 kg</Text>
-                                </View>
-                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center' }}>
-                                    <TextInput inputMode='numeric' maxLength={4} style={[textStyles.bodyB3, { borderWidth: 2, width: 56, height: 32, borderRadius: 4, borderColor: '#86A2BE', textAlign: 'center' }]} onChangeText={(text) => {
-                                        setSelectedPriceperDay(parseInt(text))
-                                    }}></TextInput>
-                                </View>
-                            </View>
-                            <View style={{ borderBottomWidth: 1, borderColor: '#E0E1E1', flexDirection: 'row', height: 62 }}>
-                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 80, alignItems: 'center', justifyContent: 'center' }}>
-                                    <CheckBox onPress={() => setSelectedWeight(75)} />
-                                </View>
-                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center' }}>
-                                    <Text style={[textStyles.bodyB3, { color: '#000000', width: 35, height: 21, textAlign: 'center' }]}>75 kg</Text>
-                                </View>
-                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center' }}>
-                                    <TextInput inputMode='numeric' maxLength={4} style={[textStyles.bodyB3, { borderWidth: 2, width: 56, height: 32, borderRadius: 4, borderColor: '#86A2BE', textAlign: 'center' }]} onChangeText={(text) => {
-                                        setSelectedPriceperDay(parseInt(text))
-                                    }}></TextInput>
-                                </View>
-                            </View>
+                            ))}
 
-                            <View style={{ borderBottomWidth: 1, borderColor: '#E0E1E1', flexDirection: 'row', height: 62 }}>
-                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 80, alignItems: 'center', justifyContent: 'center' }}>
-                                    <CheckBox onPress={() => setSelectedWeight(100)} />
-                                </View>
-                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center' }}>
-                                    <Text style={[textStyles.bodyB3, { color: '#000000', width: 35, height: 21, textAlign: 'center' }]}>100 kg</Text>
-                                </View>
-                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center' }}>
-                                    <TextInput inputMode='numeric' maxLength={4} style={[textStyles.bodyB3, { borderWidth: 2, width: 56, height: 32, borderRadius: 4, borderColor: '#86A2BE', textAlign: 'center' }]} onChangeText={(text) => {
-                                        setSelectedPriceperDay(parseInt(text))
-                                    }}></TextInput>
-                                </View>
-                            </View>
 
-                            {/* <View style={{ borderBottomWidth: 1, borderColor: '#E0E1E1', flexDirection: 'row', height: 62 }}>
-                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 80, alignItems: 'center', justifyContent: 'center' }}>
-                                    <CheckBox onPress={()=>setSelectedWeight(100)} />
-                                </View>
-                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center' }}>
-                                    <Text style={[textStyles.bodyB3, { color: '#000000', width: 35, height: 21, textAlign: 'center' }]}>100 kg</Text>
-                                </View>
-                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center' }}>
-                                    <TextInput inputMode='numeric' maxLength={4} style={[textStyles.bodyB3, { borderWidth: 2, width: 56, height: 32, borderRadius: 4, borderColor: '#86A2BE', textAlign: 'center' }]} onChangeText={(text)=>{
-                                        setSelectedPriceperDay(parseInt(text))
-                                    }}></TextInput>
-                                </View>
-                            </View> */}
                         </View>
                         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
                             <TouchableOpacity onPress={() => {
                                 console.log(commodities);
-                                setCommodities((prev) => [
-                                    ...prev,
-                                    {
-                                        "name": SelectedCommodity,
-                                        "weight": SelectedWeight.toString(),
-                                        "price_perday": SelectedPriceperDay,
-                                        "isActive": true,
-                                        "isArchived": false
-                                    }
-                                ]);
+                                addCommodity();
                                 Toast.show({
                                     type: 'info',
                                     text1: 'Add another commodity'
@@ -488,7 +477,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                                 <ButtonWithAutoWidth role='iButton' text='Cancel' borderColor='#07294B' txtcolor='#07294B' onPress={() => navigation.goBack()} />
                             </View>
                             <View style={{ width: '48%' }}>
-                                <ButtonWithAutoWidth role='iButton' text='Save' bgcolor='#0C447D' borderColor='#0C447D' txtcolor='#FFFFFF' onPress={() => handleBulkAddCommodities(commodities)} />
+                                <ButtonWithAutoWidth role='iButton' text='Save' bgcolor='#0C447D' borderColor='#0C447D' txtcolor='#FFFFFF' onPress={handleBulkAddCommodities} />
                             </View>
                         </View>
                     </View>
@@ -532,7 +521,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                 </View>
             </Modal>
 
-        </SafeAreaView>
+        </View>
     )
 }
 

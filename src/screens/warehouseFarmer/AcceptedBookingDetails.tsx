@@ -3,18 +3,22 @@ import React from 'react'
 import HeaderComponent from '../../components/Header'
 import textStyles from '../../components/textStyles'
 import Location from '../../assets/Location'
-
-const AcceptedBookingDetails = () => {
+import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types'
+import { RootStackParamList } from '../../types/navigationTypes'
+import { formatDate } from '../../utils/date'
+type AcceptedScreenProps = NativeStackScreenProps<RootStackParamList, "AcceptedBookingDetails">
+const AcceptedBookingDetails: React.FC<AcceptedScreenProps> = ({route}) => {
+    const {booking,warehouse} = route.params;
     return (
         <View>
             <HeaderComponent title={'Booking accepted'} />
             <View style={{ alignItems: 'center' }}>
                 <View>
-                    <Text style={[textStyles.headingH6_5, { color: 'black' }]}>{'Janko warehouse'}</Text>
+                    <Text style={[textStyles.headingH6_5, { color: 'black' }]}>{warehouse?.warehouse_name}</Text>
                 </View>
                 <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                     <View style={{ padding: 5 }}><Location /></View>
-                    <Text style={[textStyles.bodyB3, { color: 'black' }]}>{'Alipur, Delhi'}</Text>
+                    <Text style={[textStyles.bodyB3, { color: 'black' }]}>{warehouse?.locality_area},{warehouse?.city}</Text>
                 </View>
                 <View style={{ alignItems: 'center', marginTop: 16, marginBottom: 24 }}>
                     <Image source={{ uri: 'https://s3-alpha-sig.figma.com/img/eda3/a744/06b063ca426f3e1483290b1c01ebba1d?Expires=1717372800&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=SeCb2zn23HyRPqCyiXG10b3PuCPoMWE0zCCr2Vz1Wo-GQ5gkNtBX1wlFJ9wEIdDsRifbcuu9ofJW9ujmOYilnrMAVN2iWdPsKVZM7q1TCGY~2iYuFHqszpzXFik7WkokC1m83JEjH5oHjKcBTZDsP6Cv0StFRZkzI1LjyH1U1AUXiz27C~6rUMhA8BK5LiZcwjIk2YNuiFG-IqTfiKlORrStMwdOTHkyowQZx7VsLDOmFNMjGf6ZUAjWgCFV1Nk3xUPcz5iP1ZfrxoHH-UAL4PMfaOa7vbK3ZvsNclx4zQlALZLg0HfrYBU5lu6XSFCSWpMo4zF4Vky36mTRhctGOg__' }} style={{ width: 327, height: 130, borderRadius: 8 }} />
@@ -27,7 +31,7 @@ const AcceptedBookingDetails = () => {
                     </View>
                     <View style={{ flexDirection: 'row', gap: 24 }}>
                         <View style={{ width: 144, height: 24, paddingVertical: 4 }}><Text style={[textStyles.bodyTable, { color: '#1C1C1C', textAlign: 'left' }]}>Commodity</Text></View>
-                        <View style={{ width: 144, height: 24, paddingVertical: 4 }}><Text style={[textStyles.headingH8, { color: '#1C1C1C' }]}>Wheat</Text></View>
+                        <View style={{ width: 144, height: 24, paddingVertical: 4 }}><Text style={[textStyles.headingH8, { color: '#1C1C1C' }]}>{warehouse?.Commodity[0].name||""}</Text></View>
                     </View>
                     <View style={{ flexDirection: 'row', gap: 24 }}>
                         <View style={{ width: 144, height: 24, paddingVertical: 4 }}><Text style={[textStyles.bodyTable, { color: '#1C1C1C', textAlign: 'left' }]}>Requested capacity</Text></View>
@@ -35,11 +39,11 @@ const AcceptedBookingDetails = () => {
                     </View>
                     <View style={{ flexDirection: 'row', gap: 24 }}>
                         <View style={{ width: 144, height: 24, paddingVertical: 4 }}><Text style={[textStyles.bodyTable, { color: '#1C1C1C', textAlign: 'left' }]}>Start date</Text></View>
-                        <View style={{ width: 144, height: 24, paddingVertical: 4 }}><Text style={[textStyles.headingH8, { color: '#1C1C1C' }]}>21 Mar, Mon</Text></View>
+                        <View style={{ width: 144, height: 24, paddingVertical: 4 }}><Text style={[textStyles.headingH8, { color: '#1C1C1C' }]}>{formatDate(booking?.fromDate)}</Text></View>
                     </View>
                     <View style={{ flexDirection: 'row', gap: 24 }}>
                         <View style={{ width: 144, height: 24, paddingVertical: 4 }}><Text style={[textStyles.bodyTable, { color: '#1C1C1C', textAlign: 'left' }]}>End date</Text></View>
-                        <View style={{ width: 144, height: 24, paddingVertical: 4 }}><Text style={[textStyles.headingH8, { color: '#1C1C1C' }]}>21 Apr, Mon</Text></View>
+                        <View style={{ width: 144, height: 24, paddingVertical: 4 }}><Text style={[textStyles.headingH8, { color: '#1C1C1C' }]}>{booking?.toDate}</Text></View>
                     </View>
                     <View style={{ flexDirection: 'row', gap: 24 }}>
                         <View style={{ width: 144, height: 24, paddingVertical: 4 }}><Text style={[textStyles.bodyTable, { color: '#1C1C1C', textAlign: 'left' }]}>Truck type</Text></View>

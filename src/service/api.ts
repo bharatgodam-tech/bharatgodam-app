@@ -413,6 +413,8 @@ const warehouseApi = {
     data: AddCommodity,
     id: string,
   ): Promise<AxiosResponse<ApiResponse>> => {
+    console.log(data);
+    
     try {
       const url = `/api/warehouse/commodity/${id}`;
       const response = await api.put<ApiResponse>(url, data);
