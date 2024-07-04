@@ -81,7 +81,8 @@ const BookWarehouse: React.FC<SearchScreenProps> = ({ navigation, route }) => {
                 unit: Bookingdata.SelectedUnit || '',
                 noOfBags: Bookingdata.numberOfBags?.toLocaleString() || '',
                 bagSize: convertBagSize(Bookingdata.SelectedBagsize || ''),
-                total_price: TotalCost
+                total_price: TotalCost,
+                requestcapacity:Bookingdata.weight || ''
             })
             console.log(booking, 100);
             Toast.show({

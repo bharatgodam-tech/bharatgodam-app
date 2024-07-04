@@ -46,7 +46,7 @@ const Home = () => {
         try {
             const response = await authApi.LOGIN_WITH_EMAIL(Email, Pass);
             if (response.data) {
-                const role = response.data.data.role === "Warehouse owner" ? "owner" : "user";
+                const role = response.data.data.role === "Farmer" ? "user" : "owner";
                 const name = response.data.data.firstName
                 const token = response.data.token
                 console.log("Token in login screen",token);

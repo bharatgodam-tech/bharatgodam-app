@@ -100,17 +100,19 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
     setToggleDeposite(!toggleDeposite);
     setSearchID(option);
     const tempy:WithdrawalDetails = StaticData[depositId.indexOf(option)]
-    console.log(tempy)
-    const temp:WithdrawalDetails = await Booking.get_bookings_by_booking_id(tempy.bookingId)
+    console.log(tempy,22)
+    const temp:WithdrawalDetails = await Booking.get_bookings_by_booking_id(tempy.bookingId._id)
     console.log(temp)
     const user_id = tempy.User
+    console.log(user_id,102)
     const userDetails = await authApi.getUser(user_id)
-    console.log(userDetails.phone)
+    console.log(userDetails)
+    setPhone(userDetails.phone)
     setData([
       userDetails.firstName,
       userDetails.email,
       temp.warehouse.warehouse_name,
-      temp.warehouse.Commodity[0].name,
+      temp.Commodity[0].name,
       convertDate(temp.fromDate),
       convertDate(temp.toDate),
       temp.totalWeight + 'MT',
@@ -118,17 +120,25 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
       temp.noOfBags,
       temp.bagSize + "KG",
     ])
+    console.log({
+      driverName:"TN-12-9955",
+      truckNumber:"Riyaz Khan",
+      commodity:tempy.bookingId.Commodity.map((item) =>({itemName: item.name,quantity: item.totalWeight})),
+      totalBags:temp.bookingId.noOfBags
+    })
     setPayload({
       driverName:"TN-12-9955",
       truckNumber:"Riyaz Khan",
-      commodity:tempy.commodity.map((item) =>({itemName: item.itemName,quantity: item.quantity})),
-      totalBags:tempy.totalBags
+      commodity:tempy.bookingId.Commodity.map((item) =>({itemName: item.name,quantity: item.totalWeight})),
+      totalBags:temp.bookingId.noOfBags
     })
-    // setParams({
-    //   warehouse_id : temp.warehouse._id,
-    //   booking_id : temp.bookingId._id
-    // })
-    // setPhone(userDetails.phone)
+    
+    setParams({
+      warehouse_id : temp.warehouse._id,
+      booking_id : temp._id
+    })
+    
+    console.log(100)
   };
   const handleWithdrawal = (option: string) => {
     setToggleWithdrawal(!toggleWithdrawal);

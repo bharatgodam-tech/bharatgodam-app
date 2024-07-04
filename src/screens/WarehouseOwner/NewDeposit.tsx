@@ -196,7 +196,7 @@ return `${year}-${monthNumber}-${day}`;
       expiraryDate: formatDate(ExpiryDate),
       commodityType: checked,
     };
-    GradeAndDeposit.addDeposit(payload)
+    await GradeAndDeposit.addDeposit(payload)
     navigation.navigate("Pending transactions",{})
   };
 

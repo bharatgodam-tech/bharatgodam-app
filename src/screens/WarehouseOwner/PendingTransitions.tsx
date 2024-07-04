@@ -16,7 +16,7 @@ const PendingTransitions = () => {
     useEffect(() => {
         const getData = async () => {
           const temp = await GradeAndDeposit.get_deposit();
-          console.log(temp[0],11)
+          console.log(temp[1],11)
           setpendingTransition(temp)
         };
         getData();
@@ -51,7 +51,7 @@ const PendingTransitions = () => {
                                     <Text style={styles.labelText}>{'Deposit id'}</Text>
                                 </View>
                                 <View style={styles.valueContainer}>
-                                    <Text style={styles.valueText}>{item._id}</Text>
+                                    <Text style={[styles.valueText,{fontSize:9.25}]}>{item._id}</Text>
                                 </View>
                             </View>
                             <View style={styles.row}>
@@ -91,7 +91,7 @@ const PendingTransitions = () => {
                                     <Text style={styles.labelText}>{'Total amount'}</Text>
                                 </View>
                                 <View style={styles.valueContainer}>
-                                    <Text style={styles.valueText}>{item.totalAmt}</Text>
+                                    <Text style={styles.valueText}>{item.bookingId.total_price}</Text>
                                 </View>
                             </View>
                             {/* ))} */}

@@ -336,7 +336,7 @@ const WarehouseDetails = ({ route }: Props) => {
                         <Text style={[textStyles.headingH7, { color: 'black' }]}>{totalCost}</Text><Text style={[textStyles.bodyB3, { color: '#1C1C1C' }]}> for{totalDays} days, {Bookingdata?.weight} {Bookingdata?.SelectedUnit} / {Bookingdata?.numberOfBags} ({Bookingdata?.SelectedBagsize})</Text>
                     </View>
                     <Text style={textStyles.bodyB4}>+₹ 100 for 20 km transport charge</Text>
-                    <Text style={[textStyles.headingH6_5, { color: 'black' }]}>To pay : ₹ {calculateTotalCost(warehouse,Bookingdata?.SelectedCommodity,Bookingdata?.numberOfBags,Bookingdata?.SelectedBagsize,5)}</Text>
+                    <Text style={[textStyles.headingH6_5, { color: 'black' }]}>To pay : ₹ {totalCost+100}</Text>
                 </View>
                 <View style={styles.bookButtonContainer}>
                     <ButtonWithAutoWidth

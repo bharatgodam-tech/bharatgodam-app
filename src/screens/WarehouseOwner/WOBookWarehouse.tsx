@@ -223,7 +223,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
                                         setSelectedCommodity(item.commodity);
                                         setIsClickedCommodity(!isClickedCommodity);
                                     }}>
-                                    <Text style={{ fontWeight: 'bold', paddingLeft: 20 }}>
+                                    <Text style={{ fontWeight: 'bold', paddingLeft: 20 ,color:"black"}}>
                                         {item.commodity}
                                     </Text>
                                 </TouchableOpacity>
@@ -286,7 +286,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
                                         setSelectedUnit(item.unit);
                                         setIsClickedUnit(!isClickedUnit);
                                     }}>
-                                    <Text style={{ fontWeight: 'bold', paddingLeft: 20 }}>
+                                    <Text style={{ fontWeight: 'bold', paddingLeft: 20,color:"black" }}>
                                         {item.unit}
                                     </Text>
                                 </TouchableOpacity>
@@ -350,7 +350,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
                                         setSelectedBagsize(item.BagSize);
                                         setIsClickedBagsize(!isClickedBagsize);
                                     }}>
-                                    <Text style={{ fontWeight: 'bold', paddingLeft: 20 }}>
+                                    <Text style={{ fontWeight: 'bold', paddingLeft: 20,color:"black" }}>
                                         {item.BagSize}
                                     </Text>
                                 </TouchableOpacity>

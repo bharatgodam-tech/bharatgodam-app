@@ -45,6 +45,7 @@ export type RootStackParamList = {
   };
   AcceptedBookingDetails: {
     booking?: Partial<FarmerBooking>;
+    warehouse?: Partial<Warehouse>
   };
   RejectedBookingDetails: {
     booking?: Partial<FarmerBooking>;

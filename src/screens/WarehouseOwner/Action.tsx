@@ -33,8 +33,9 @@ const Action: React.FC<ActionProps> = ({route, navigation}) => {
       </View>
     );
   };
-  const handleAccept = () => {
-    Booking.accept_booking(data.at(-1) || '');
+  const handleAccept = async() => {
+    console.log(data.at(-1),100)
+    await Booking.accept_booking(data.at(-1));
     navigation.navigate('Bookings', {variant: 'requests'});
   };
   const handleReject = () => {

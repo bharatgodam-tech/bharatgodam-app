@@ -236,6 +236,7 @@ const MyBooking = () => {
                       case 'Accepted':
                         navigation.navigate('AcceptedBookingDetails', {
                           booking: item,
+                          warehouse:item.warehouse
                         });
                         break;
                       // case 'Pending':

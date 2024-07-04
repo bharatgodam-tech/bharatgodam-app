@@ -413,6 +413,8 @@ const warehouseApi = {
     data: AddCommodity,
     id: string,
   ): Promise<AxiosResponse<ApiResponse>> => {
+    console.log(data);
+    
     try {
       const url = `/api/warehouse/commodity/${id}`;
       const response = await api.put<ApiResponse>(url, data);
@@ -590,7 +592,7 @@ const Booking = {
     const token = await getToken();
     try {
       const url = `api/booking/${id}/accept`;
-      const response = api.put<ApiResponse>(url, {
+      const response = await api.put<ApiResponse>(url, {
         acceptedBy: token,
       });
       console.log(response);
@@ -636,6 +638,7 @@ const Booking = {
     console.log(data);
     
     const url = `/api/booking/farmer/${id}`;
+    console.log(data)
     try {
       const res = await api.post<ApiResponse>(url, data);
       return res.data.data;
@@ -713,7 +716,7 @@ const Withdrawalapi = {
   sendOTP: async (phone: string) => {
     try {
       const url = `api/shipping/send-otp`;
-      console.log(url);
+      console.log(url,phone,11);
       const response = await api.post<ApiResponse>(url, {phone: phone});
     } catch (error) {
       console.log(error, 1);
