@@ -365,6 +365,19 @@ const warehouseApi = {
     }
   },
 
+  getAllWarehousesForManager: async (): Promise<Warehouse[] | null> => {
+    const url = `/api/warehouse/manager-wh`;
+    try {
+      const response: AxiosResponse<ApiRes<Warehouse[]>> = await api.get<
+        ApiRes<Warehouse[]>
+      >(url);
+      return response.data.data;
+    } catch (error) {
+      console.error('Error fetching all warehouses:', error);
+      return null;
+    }
+  },
+
   getWarehouseByLatLong: async (
     lat: number,
     long: number,
@@ -413,10 +426,11 @@ const warehouseApi = {
     data: AddCommodity,
     id: string,
   ): Promise<AxiosResponse<ApiResponse>> => {
-    console.log(data);
+    console.log("data in add commodity api :",data);
     
     try {
       const url = `/api/warehouse/commodity/${id}`;
+      console.log(url);
       const response = await api.put<ApiResponse>(url, data);
       return response.data.data;
     } catch (error) {

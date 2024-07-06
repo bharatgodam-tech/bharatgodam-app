@@ -21,7 +21,7 @@ import Layout from '../../layouts/layout';
 import {useSelector} from 'react-redux';
 import {RootState} from '../../redux/store';
 import {Booking, authApi, warehouseApi} from '../../service/api';
-import { User, Warehouse as warehouse } from '../../types/entities';
+import {  Warehouse as warehouse } from '../../types/entities';
 
 const Warehouse = ({route}) => {
   const data = route.params && route.params.data ? route.params.data : [];
@@ -30,52 +30,25 @@ const Warehouse = ({route}) => {
   const [notification, setNotification] = useState<boolean>(false);
   const [isVisible, setIsVisible] = useState<boolean | undefined>(false);
   const [kycStatus, setKycStatus] = useState(null);
-  const [booking, setBooking] = useState([]);
+  const [booking, setBooking] = useState<warehouse[]|null>(null);
  
 
-  // const fetchKycStatus = async () => {
-  //   try {
-  //     const value = await AsyncStorage.getItem('@kyc_status');
-  //     if (value !== null) {
-  //       setKycStatus(JSON.parse(value));
-  //     }
-  //   } catch (e) {
-  //     console.error(e);
-  //   }
-  // };
+  const role = useSelector((state: RootState) => state.user.role);
+  //console.log(role);
+  
   useEffect(() => {
     const getData = async () => {
-      const temp = await warehouseApi.getAllWarehousesForOwner();
-      //console.log("Bookings : ",booking);
-      
+      let temp = null
+      if(role==='manager'){
+        temp = await warehouseApi.getAllWarehousesForManager();
+      }else{
+      temp = await warehouseApi.getAllWarehousesForOwner();
+      }
       setBooking(temp);
     };
     getData();
   },[booking]);
-  // useEffect(() => {
-  //   const getbooking = async () => {
-  //     try {
-  //       const storedData = await AsyncStorage.getItem('responseData');
-  //       const responseData = JSON.parse(storedData||"")
-  //       console.log(responseData.token, 96);
-  //       const response = await warehouseApi.FETCH_ALL_WAREHOUSES_BY_WAREHOUSE_OWNER_ID(responseData.data._id);
-  //       console.log(response.data, 99);
-  //       if (response.data) {
-  //         console.log(response.data.data, 11);
-  //         setBooking(response.data)
-  //       }
-  //     } catch (error : any) {
-  //       console.error(error.response.data);
-  //     }
-  //   }
-  //   getbooking()
-  // }, [])
-
-  // useFocusEffect(
-  //   useCallback(() => {
-  //     fetchKycStatus();
-  //   }, [])
-  // );
+  
 
   const handleMenu = () => {
     setMenu(!menu);
@@ -108,6 +81,7 @@ const Warehouse = ({route}) => {
                 find and book with you.
               </Text>
               <View style={{width: 194, height: 48}}>
+                
                 <ButtonWithAutoWidth
                   role="iButton"
                   text="  Add warehouse"
@@ -137,7 +111,7 @@ const Warehouse = ({route}) => {
                 ]}>
                 Warehouses
               </Text>
-              <TouchableOpacity
+              {role==='manager'?null:<TouchableOpacity
                 style={{
                   gap: 4,
                   padding: 4,
@@ -153,6 +127,7 @@ const Warehouse = ({route}) => {
                   Add warehouse
                 </Text>
               </TouchableOpacity>
+}
             </View>
             <FlatList
               scrollEnabled

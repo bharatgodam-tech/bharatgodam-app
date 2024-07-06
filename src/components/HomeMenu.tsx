@@ -143,7 +143,7 @@ export default function HomeMenu(props: HomeMenuProps) {
             </View>
           </>
         )}
-        {variant === 'owner' && (
+        {variant === 'owner'||'manager' && (
           <>
             <View style={styles.menuHeaderOwner}>
               <TouchableOpacity onPress={props.exitCallBack}>

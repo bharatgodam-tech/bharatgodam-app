@@ -99,7 +99,7 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
   return (
     <View style={styles.container}>
       <ScrollView style={styles.container}>
-        {variant === 'owner' && (
+        {variant === 'owner'&& (
           <LinearGradient
             colors={['rgba(226, 255, 212, 1)', 'rgba(255, 250, 210, 1)']}
             style={styles.ownerHeadContainer}>
@@ -109,6 +109,7 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
               occupy={true}
             />
             <View style={styles.addWarehouseContainer}>
+              
               <Text
                 style={[
                   {

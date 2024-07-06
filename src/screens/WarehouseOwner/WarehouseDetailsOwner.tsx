@@ -22,6 +22,8 @@ import Toast from 'react-native-toast-message'
 import Edit from '../../assets/Edit'
 import { FileType, UploadMultipleFiles } from '../../service/fileupload'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { useSelector } from 'react-redux'
+import { RootState } from '../../redux/store'
 type DetailsScreenProps = NativeStackScreenProps<
     RootStackParamList,
     'WarehouseDetailOwner'
@@ -30,12 +32,12 @@ type DetailsScreenProps = NativeStackScreenProps<
 interface WeightPrice {
     weight: number;
     price_perday: number;
-  }
-  
-  interface Commodity {
+}
+
+interface Commodity {
     name: string;
     weightsAndPrices: WeightPrice[];
-  }
+}
 const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route }) => {
     const { warehouse } = route.params;
     console.log(warehouse?._id);
@@ -48,7 +50,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
     const [SelectedPriceperDay, setSelectedPriceperDay] = useState<number>(0);
     const [Manager, setManager] = useState<Manager>();
     const [weightsAndPrices, setWeightsAndPrices] = useState<WeightPrice[]>([]);
-  const [commodities, setCommodities] = useState<Commodity[]>([]);
+    const [commodities, setCommodities] = useState<Commodity[]>([]);
     const [mainPhotos, setMainPhotos] = useState<FileType[]>([]);
     const [otherPhotos, setOtherPhotos] = useState<FileType[]>([]);
     const [wdraCertificate, setWdraCertificate] = useState<FileType[]>([]);
@@ -112,39 +114,39 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
     const handleMenu = () => {
         setMenu(!menu);
     };
-    
+
     const handleWeightChange = (weight: number, checked: boolean) => {
         if (checked) {
-          setWeightsAndPrices(prev => [...prev, { weight, price_perday: 0 }]);
-          console.log(weightsAndPrices);
-          
+            setWeightsAndPrices(prev => [...prev, { weight, price_perday: 0 }]);
+            console.log(weightsAndPrices);
+
         } else {
-          setWeightsAndPrices(prev => prev.filter(wp => wp.weight !== weight));
+            setWeightsAndPrices(prev => prev.filter(wp => wp.weight !== weight));
         }
-      };
-    
-      const handlePriceChange = (weight: number, price: string) => {
-        if (price === ""){
+    };
+
+    const handlePriceChange = (weight: number, price: string) => {
+        if (price === "") {
             return
         }
         setWeightsAndPrices(prev => prev.map(wp => wp.weight === weight ? { ...wp, price_perday: parseInt(price) } : wp));
         console.log(weightsAndPrices);
-        
-      };
 
-      const addCommodity = () => {
+    };
+
+    const addCommodity = () => {
         setCommodities((prev) => [
-          ...prev,
-          {
-            name: SelectedCommodity,
-            weightsAndPrices
-          }
+            ...prev,
+            {
+                name: SelectedCommodity,
+                weightsAndPrices
+            }
         ]);
         console.log(commodities);
-        
+
         setSelectedCommodity('');
         setWeightsAndPrices([]);
-      };
+    };
     const handleBulkAddCommodities = async () => {
         console.log("Data in add commodity :", commodities);
         if (commodities.length < 1) {
@@ -163,12 +165,12 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                         console.log(`Added ${SelectedCommodity} with weight ${wp.weight} and price ${wp.price_perday}`);
                     }
                 }
-                    Toast.show({
-                        type: 'success',
-                        text1: 'Success',
-                        text2: 'Commodities added successfully',
-                    })
-                    //navigation.goBack();
+                Toast.show({
+                    type: 'success',
+                    text1: 'Success',
+                    text2: 'Commodities added successfully',
+                })
+                //navigation.goBack();
             } catch (error: any) {
                 console.error(error);
             }
@@ -195,7 +197,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                 text2: 'Commodities added successfully',
             });
             navigation.goBack();
-        }  catch (error: any) {
+        } catch (error: any) {
             console.error(error);
         }
     };
@@ -212,6 +214,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
         setNotification(!notification);
     };
     //const navigation = useNavigation<NavigationProp<Record<string, object>>>();
+    const role = useSelector((state: RootState) => state.user.role);
 
     return (
         <View style={{ flex: 1 }}>
@@ -232,15 +235,16 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 24 }}>
                         <Text style={[textStyles.headingH7, { color: 'black' }]}>{'Warehouse manager'}</Text>
                         <Text style={[textStyles.bodyB2, { color: 'black' }]}>{Manager?.name || '+'}</Text>
-                        <TouchableOpacity style={{
-                            //marginRight:20
-                        }} onPress={() => {
-                            navigation.navigate('editManager', {
-                                warehouse: warehouse
-                            })
-                        }}>
-                            <Edit />
-                        </TouchableOpacity>
+                        {role === 'manager' ? null :
+                            <TouchableOpacity style={{
+                                //marginRight:20
+                            }} onPress={() => {
+                                navigation.navigate('editManager', {
+                                    warehouse: warehouse
+                                })
+                            }}>
+                                <Edit />
+                            </TouchableOpacity>}
 
                     </View>
                     <View style={{ gap: 24, flexDirection: 'row', marginTop: 24 }}>
@@ -352,17 +356,36 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                                 />
                             </View>
 
-                            <View style={{
-                                display: 'flex',
-                                padding: 10,
-                                flexDirection: 'row'
-                            }}>
-                                {/* {otherPhotos.map((photo, index) => (
-                                <Image key={index} source={{ uri: photo.uri }} style={{ width: '50%', height: '50%' }} />
-                            ))} */}
-                            </View>
+                            {/* <View style={{ width: '42%' }}>
+                                <ButtonWithAutoWidth
+                                    text="  Upload"
+                                    role="iButton"
+                                    component={() => <ArrowUpload />}
+                                    txtcolor="#FFFFFF"
+                                    bgcolor="#0C447D"
+                                    borderColor="#0C447D"
+                                    onPress={() => {
+                                        pickImage(setOtherPhotos);
+                                        //console.log("otherPhotos:",otherPhotos);
+                                    }}
+                                />
+                            </View> */}
                         </View>
                     </ScrollView>
+                    <View style={{ width:'95%',marginBottom:16 }}>
+                                <ButtonWithAutoWidth
+                                    text="  Upload"
+                                    role="iButton"
+                                    component={() => <ArrowUpload />}
+                                    txtcolor="#FFFFFF"
+                                    bgcolor="#0C447D"
+                                    borderColor="#0C447D"
+                                    onPress={() => {
+                                        pickImage(setOtherPhotos);
+                                        //console.log("otherPhotos:",otherPhotos);
+                                    }}
+                                />
+                            </View>
                     <View style={{ gap: 16 }}>
                         <Text style={[textStyles.headingH6, { color: '#1C1C1C' }]}>Add new commodity</Text>
                         <View >
@@ -406,7 +429,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                                                 setSelectedCommodity(item.commodity);
                                                 setIsClickedCommodity(!isClickedCommodity);
                                             }}>
-                                            <Text style={{ fontWeight: 'bold', paddingLeft: 20,color:"black" }}>
+                                            <Text style={{ fontWeight: 'bold', paddingLeft: 20, color: "black" }}>
                                                 {item.commodity}
                                             </Text>
                                         </TouchableOpacity>
@@ -423,7 +446,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                                         <CheckBox
                                             // value={weightsAndPrices.some(wp => wp.weight === weight)}
                                             disabled={!SelectedCommodity}
-                                            onPress={()=>{
+                                            onPress={() => {
                                                 setSelectedWeight(weight)
                                                 handleWeightChange(weight, true)
                                             }}
@@ -437,10 +460,11 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                                             inputMode='numeric'
                                             maxLength={4}
                                             value={weightsAndPrices.find(wp => wp.weight === weight)?.price_perday.toString() || ''}
-                                            onChangeText={(text) => {handlePriceChange(weight, text)
+                                            onChangeText={(text) => {
+                                                handlePriceChange(weight, text)
                                                 setSelectedPriceperDay(parseInt(text))
                                             }}
-                                            style={{ borderWidth: 2, width: 56, height: 40, borderRadius: 4, borderColor: '#86A2BE', textAlign: 'center',color:"black" }}
+                                            style={{ borderWidth: 2, width: 56, height: 40, borderRadius: 4, borderColor: '#86A2BE', textAlign: 'center', color: "black" }}
                                         />
                                     </View>
                                 </View>
