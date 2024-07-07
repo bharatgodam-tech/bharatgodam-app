@@ -5,7 +5,7 @@ import {
   TouchableOpacity,
   ViewStyle,
 } from 'react-native';
-import React, {ReactNode, useState} from 'react';
+import React, { ReactNode, useState } from 'react';
 import User from '../assets/User';
 import Cross from '../assets/Cross';
 import MyBookings from '../assets/MyBookings';
@@ -22,12 +22,12 @@ import Deposite from '../assets/Deposite';
 import Comodities from '../assets/Commodities';
 import Dropdown from '../assets/Dropdown';
 import Withdrawal from '../assets/Withdrawal';
-import {removeToken} from '../utils/auth';
-import {useDispatch, useSelector} from 'react-redux';
-import {setToken, setRole} from '../redux/slices/user';
-import {updateLoggedIn} from '../redux/slices/user';
-import {RootState} from '../redux/store';
-import {useNavigation, NavigationProp} from '@react-navigation/native';
+import { removeToken } from '../utils/auth';
+import { useDispatch, useSelector } from 'react-redux';
+import { setToken, setRole } from '../redux/slices/user';
+import { updateLoggedIn } from '../redux/slices/user';
+import { RootState } from '../redux/store';
+import { useNavigation, NavigationProp } from '@react-navigation/native';
 
 interface HomeMenuProps {
   exitCallBack: () => void;
@@ -88,7 +88,7 @@ export default function HomeMenu(props: HomeMenuProps) {
       'Weighbridge data',
       <WeightBridge />,
       {},
-      {fontFamily: '', color: ''},
+      { fontFamily: '', color: '' },
       true,
       ['New weighbridge data', 'Weighbridge details'],
     ],
@@ -96,7 +96,35 @@ export default function HomeMenu(props: HomeMenuProps) {
       'Deposit',
       <Deposite />,
       styles.shift2,
-      {fontFamily: '', color: ''},
+      { fontFamily: '', color: '' },
+      true,
+      ['New deposit', 'Pending transactions', 'Grading and expiry details'],
+    ],
+    ['Owner Dashboard'],
+    ['Weight Verification'],
+    ['Withdrawal', <Withdrawal />, styles.shift2],
+    ['Invoices', <Invoices />, styles.shift2],
+    ['Documents', <Documents />, styles.shift2],
+    ['Log out', <Logout />, {}, styles.menuLogout],
+  ];
+
+  const MenuManagerOptions: MenuOption[] = [
+    // ['Add warehouse', <Add />, {}],
+    ['Book warehouse', <BookWarehouse />, {}],
+    ['Commodities', <Comodities />, {}],
+    [
+      'Weighbridge data',
+      <WeightBridge />,
+      {},
+      { fontFamily: '', color: '' },
+      true,
+      ['New weighbridge data', 'Weighbridge details'],
+    ],
+    [
+      'Deposit',
+      <Deposite />,
+      styles.shift2,
+      { fontFamily: '', color: '' },
       true,
       ['New deposit', 'Pending transactions', 'Grading and expiry details'],
     ],
@@ -143,7 +171,7 @@ export default function HomeMenu(props: HomeMenuProps) {
             </View>
           </>
         )}
-        {variant === 'owner'||'manager' && (
+        {variant === 'owner' && (
           <>
             <View style={styles.menuHeaderOwner}>
               <TouchableOpacity onPress={props.exitCallBack}>
@@ -181,7 +209,58 @@ export default function HomeMenu(props: HomeMenuProps) {
                         <TouchableOpacity
                           style={styles.dropDownOption}
                           onPress={() => handleNavigation(item)}>
-                          <Text style={[styles.menuOptionText, {flexGrow: 0}]}>
+                          <Text style={[styles.menuOptionText, { flexGrow: 0 }]}>
+                            {item}
+                          </Text>
+                        </TouchableOpacity>
+                      ))}
+                  </>
+                );
+              })}
+            </View>
+          </>
+        )}
+
+        {variant === 'manager' && (
+          <>
+            <View style={styles.menuHeaderOwner}>
+              <TouchableOpacity onPress={props.exitCallBack}>
+                <Cross width={32} height={32} />
+              </TouchableOpacity>
+            </View>
+            
+
+            <View style={styles.ownerNamePhotoContainer}>
+              <View style={styles.ownerPhotoContainer}></View>
+              <Text style={styles.ownerName}>{name}</Text>
+            </View>
+            <View style={styles.menus}>
+              {MenuManagerOptions.map(item => {
+                const logout =
+                  item[3] == styles.menuLogout ? styles.menuLogout : {};
+                const [visible, setVisible] = useState<boolean>(false);
+
+                return (
+                  <>
+                    <TouchableOpacity
+                      style={[styles.menuOptions, item[2]]}
+                      onPress={() => {
+                        setVisible(!visible);
+                        !item[4] && handleNavigation(item[0]);
+                      }}>
+                      {item[1]}
+                      <Text style={[styles.menuOptionText, logout]}>
+                        {item[0]}
+                      </Text>
+                      {item[4] && <Dropdown />}
+                    </TouchableOpacity>
+                    {visible &&
+                      item[4] &&
+                      item[5]?.map(item => (
+                        <TouchableOpacity
+                          style={styles.dropDownOption}
+                          onPress={() => handleNavigation(item)}>
+                          <Text style={[styles.menuOptionText, { flexGrow: 0 }]}>
                             {item}
                           </Text>
                         </TouchableOpacity>

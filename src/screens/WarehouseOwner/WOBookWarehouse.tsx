@@ -15,6 +15,10 @@ import CustomButton from '../../components/CustomButton'
 import Dissmiss from '../../assets/Dissmiss'
 import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types'
 import { RootStackParamList } from '../../types/navigationTypes'
+import Toast from 'react-native-toast-message'
+import { Booking } from '../../service/api'
+import { Warehouse } from '../../types/entities'
+import { NavigationData } from '../warehouseFarmer/SearchWarehouse'
 
 interface DateObject {
     dateString: string;
@@ -44,9 +48,11 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
     const [SelectedCommodity, setSelectedCommodity] = useState<string>('');
     const [SelectedUnit, setSelectedUnit] = useState<string>('');
     const [SelectedBagsize, setSelectedBagsize] = useState<string>('');
+    const [weight, setweight] = useState<string>("");
     const [startDate, setStartDate] = useState<DateObject | null>(null);
     const [endDate, setEndDate] = useState<DateObject | null>(null);
     const [isVisible, setIsVisible] = useState<boolean | undefined>(false);
+
     const [menu, setMenu] = useState<boolean>(false);
     const [notification, setNotification] = useState<boolean>(false);
     const handleMenu = () => {
@@ -55,8 +61,113 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
     const handleNotification = () => {
         setNotification(!notification);
     };
+    
+    const GetNoOfBags = (bagsize:string,weight:string)=>{
+        const Bag = parseInt(bagsize.split(" ")[0]);
+        const Weight = parseInt(weight);
+        const Bags = Weight/Bag
+    
+        if(SelectedUnit=='MT'){
+          return (Bags*1000).toString();
+        }else{
+          return (Bags*100).toString();
+        }
+    }
+    const Bookingdata= {
+        SelectedBagsize,
+        SelectedCommodity,
+        SelectedUnit,
+        endDate,
+        startDate,
+        weight: weight || "", // Ensure weight is not null
+        numberOfBags:parseInt(GetNoOfBags(SelectedBagsize,weight))
+      };
+
+    function convertDateStringToFormattedString(dateString: string): string {
+        const [year, month, day] = dateString.split('-');
+        const formattedDateString = `${year}${month}${day}`;
+        return formattedDateString;
+    }
+
+    function convertBagSize(bagSize: string): string {
+        const result = bagSize.match(/^(\d+)\s*kg\s*bag$/i);
+        return result ? `${result[1]} kg` : bagSize;
+    }
+
+    function calculateCostPerBagPerDay(warehouse: Warehouse , bookingdata: NavigationData): number | null {
+        const selectedCommodity = warehouse.Commodity.find(commodity => commodity.name === bookingdata.SelectedCommodity);
+        if (!selectedCommodity) {
+          console.error('Commodity not found in the warehouse');
+          return null;
+        }
+      
+        const bagWeight = parseFloat(bookingdata.SelectedBagsize.split(' ')[0]);
+        const pricePerDay = selectedCommodity.price_perday.find(price => parseFloat(price.weight) === bagWeight);
+        if (!pricePerDay) {
+          console.error('Price per day not found for the selected bag size');
+          return null;
+        }
+      
+        return pricePerDay.price;
+      }
+
+      function calculateDaysBetweenDates(startDate: string|undefined, endDate: string|undefined): number {
+        // Parse the start and end dates into Date objects
+        const start = new Date(startDate||"");
+        const end = new Date(endDate||"");
+      
+        // Calculate the difference in time (milliseconds)
+        const differenceInTime = end.getTime() - start.getTime();
+      
+        // Convert the time difference from milliseconds to days
+        const differenceInDays = differenceInTime / (1000 * 3600 * 24);
+      
+        // Return the absolute value of the difference in days to avoid negative results
+        return Math.abs(differenceInDays);
+      }
+
+      const {warehouse} = route.params
+      console.log(warehouse);
+      
+
+      
+
+    const handleBooking = async () => {
+        const  totalDays = calculateDaysBetweenDates(Bookingdata?.startDate?.dateString,Bookingdata?.endDate?.dateString);
+      const totalCost = calculateCostPerBagPerDay(warehouse,Bookingdata)*totalDays*Bookingdata?.numberOfBags;
+        try {
+            const booking = await Booking.create_booking(warehouse._id||'', {
+
+                fromDate: convertDateStringToFormattedString(Bookingdata.startDate?.dateString || '20240720'),
+                toDate: convertDateStringToFormattedString(Bookingdata.endDate?.dateString || "20240820"),
+                commodity: Bookingdata.SelectedCommodity || '',
+                weight: Bookingdata.weight || '',
+                unit: Bookingdata.SelectedUnit || '',
+                noOfBags: Bookingdata.numberOfBags?.toLocaleString() || '',
+                bagSize: convertBagSize(Bookingdata.SelectedBagsize || ''),
+                total_price: totalCost,
+                requestcapacity:Bookingdata.weight || ''
+            })
+            console.log(booking, 100);
+            // Toast.show({
+            //     type: 'success',
+            //     text1: 'Success',
+            //     text2: 'Warehouse Booked Successfully',
+            // })
+            setIsVisible(true);
+            //navigation.goBack();
+        } catch (error) {
+            console.log("Error in booking : ", error);
+            Toast.show({
+                type: 'error',
+                text1: 'Error',
+                text2: 'An Error occured',
+            })
+        }
+
+    };
     //const navigation = useNavigation<NavigationProp<Record<string, object>>>();
-    const {warehouse} = route.params
+    
     const explore = [
         { id: 1, color: '#C8FFF5' },
         { id: 2, color: '#FFE4F2' },
@@ -251,7 +362,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
                             <View style={{ justifyContent: 'center', marginLeft: 14, }}>
                                 <Weight />
                             </View>
-                            <CustomInputText PlaceHolder="Weight" />
+                            <CustomInputText PlaceHolder="Weight" onTextChange={setweight}/>
                         </View>
                         <TouchableOpacity
                             style={{
@@ -367,7 +478,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
                         txtcolor="#FFFFFF"
                         bgcolor="#0C447D"
                         borderColor="#0C447D"
-                        onPress={() => setIsVisible(true)}
+                        onPress={ handleBooking}
                     />
                 </View>
             </View>

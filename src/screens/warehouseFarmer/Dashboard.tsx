@@ -99,6 +99,19 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
   return (
     <View style={styles.container}>
       <ScrollView style={styles.container}>
+      {variant === 'manager'&& (
+          <View
+            
+            style={styles.managerHeadContainer}>
+            <HomeHeader
+              menuCallBack={handleMenu}
+              notificationCallBack={handleNotification}
+              occupy={true}
+            />
+           
+          </View>
+        )}
+
         {variant === 'owner'&& (
           <LinearGradient
             colors={['rgba(226, 255, 212, 1)', 'rgba(255, 250, 210, 1)']}
@@ -224,6 +237,13 @@ const styles = StyleSheet.create({
     height: height * 0.2,
     alignItems: 'center',
     marginBottom: height * 0.16,
+  },
+
+  managerHeadContainer:{
+    width: '100%',
+    height: height * 0.2,
+    alignItems: 'center',
+    marginBottom: height * 0.01,
   },
   addWarehouseContainer: {
     borderWidth: 1,
