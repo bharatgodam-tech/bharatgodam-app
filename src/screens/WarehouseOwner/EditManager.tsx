@@ -54,7 +54,7 @@ const EditManager: React.FC<EditmanagerScreenProps> = ({navigation,route}) => {
       
   return (
     <View style={{marginHorizontal: 16, flex: 1}}>
-            <HeaderComponent title={'Add warehouse'} />
+            <HeaderComponent title={'Add manager'} />
             <Text
               style={[
                 textStyles.headingH6_5,

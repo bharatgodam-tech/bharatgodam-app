@@ -40,6 +40,7 @@ import WeightBridgeData from '../WarehouseOwner/WeightBridgeData';
 import Search from '../../assets/Search';
 import Withdrawal from '../warehouseFarmer/Withdrawal';
 import EditManager from '../WarehouseOwner/EditManager';
+import ListManager from '../WarehouseOwner/ListManager';
 
 const Stack = createStackNavigator<RootStackParamList>();
 
@@ -121,6 +122,7 @@ const UserStack = () => {
       <Stack.Screen name="Owner Dashboard" component={WarehouseOwner} />
       <Stack.Screen name="Weight Verification" component={WeightVerification} />
       <Stack.Screen name="editManager" component={EditManager} />
+      <Stack.Screen name="ListManager" component={ListManager} />
     </Stack.Navigator>
   );
 };

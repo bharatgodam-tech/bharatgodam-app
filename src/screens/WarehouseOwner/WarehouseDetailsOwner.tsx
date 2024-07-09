@@ -148,9 +148,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
         setWeightsAndPrices([]);
     };
     const handleBulkAddCommodities = async () => {
-        console.log("Data in add commodity :", commodities);
         if (commodities.length < 1) {
-            console.log("Data in add commodity :", commodities);
             try {
                 for (const wp of weightsAndPrices) {
                     const payload = {
@@ -213,7 +211,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
     const handleNotification = () => {
         setNotification(!notification);
     };
-    //const navigation = useNavigation<NavigationProp<Record<string, object>>>();
+    
     const role = useSelector((state: RootState) => state.user.role);
 
     return (
@@ -239,7 +237,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                             <TouchableOpacity style={{
                                 //marginRight:20
                             }} onPress={() => {
-                                navigation.navigate('editManager', {
+                                navigation.navigate('ListManager', {
                                     warehouse: warehouse
                                 })
                             }}>
@@ -309,12 +307,6 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                             ))} */}
                             </View>
 
-                            {/* {otherPhotos.map((photo, index) => (
-                                <Image key={index} source={{ uri: photo.uri }} style={{ width: 100, height: 100 }} />
-                            ))}
-                            {wdraCertificate.map((photo, index) => (
-                                <Image key={index} source={{ uri: photo.uri }} style={{ width: 100, height: 100 }} />
-                            ))} */}
                         </View>
                         <View
                             style={{

@@ -139,23 +139,11 @@ const AddWarehouse = ({ route }) => {
     setMenu(1);
   };
 
-  const handleAddManager = async () => {
-    try {
-      console.log(inputs1, 100);
-      const response = await warehouseApi.addWarehouseManager(inputs1, warehouseId);
-      console.log(response, 100);
-      if (response.data) {
-        console.log("Manager data : ", response.data);
-      }
-    } catch (error: any) {
-      console.error(error);
-    }
-    setMenu(1);
-  };
+ 
   const handleNavigation = () => {
     const temp = data;
     temp.push(inputs);
-    navigation.navigate('Warehouse', { data: data });
+    navigation.navigate('Warehouse',{});
   };
   useEffect(() => {
     console.log('Items list updated:', inputs);
@@ -168,8 +156,7 @@ const AddWarehouse = ({ route }) => {
     // Object.values(inputs).every(input => input !== '') &&
     selectedItem !== null &&
     SelectedUnit !== '';
-  const allFieldsFilled1 = Object.values(inputs1).every(input => input !== '');
-  const allFieldsFilled2 = doc3 !== null;
+  
 
   return (
     <View style={{ flex: 1, backgroundColor: '#ffffff' }}>
@@ -193,13 +180,13 @@ const AddWarehouse = ({ route }) => {
                   borderRadius: 4,
                   backgroundColor: '#CEDAE5',
                 }}></View>
-              <View
+              {/* <View
                 style={{
                   width: 100,
                   height: 6,
                   borderRadius: 4,
                   backgroundColor: '#CEDAE5',
-                }}></View>
+                }}></View> */}
             </View>
             <Text
               style={[
@@ -502,13 +489,13 @@ const AddWarehouse = ({ route }) => {
                   borderRadius: 4,
                   backgroundColor: '#0038FF',
                 }}></View>
-              <View
+              {/* <View
                 style={{
                   width: 100,
                   height: 6,
                   borderRadius: 4,
                   backgroundColor: '#CEDAE5',
-                }}></View>
+                }}></View> */}
             </View>
             <Text
               style={[
@@ -636,13 +623,16 @@ const AddWarehouse = ({ route }) => {
               bgcolor="#0C447D"
               borderColor="#0C447D"
               role="iButton"
-              onPress={() => setMenu(2)}
+              onPress={() =>{
+                setMenu(0);
+                handleNavigation();
+              }}
             />
           </>
         ) : (
           <></>
         )}
-        {menu == 2 ? (
+        {/* {menu == 2 ? (
           <>
             <View
               style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
@@ -715,7 +705,7 @@ const AddWarehouse = ({ route }) => {
           </>
         ) : (
           <></>
-        )}
+        )} */}
       </View>
     </View>
   );

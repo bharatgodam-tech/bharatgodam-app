@@ -179,11 +179,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
         { commodity: 'Ajwain', code: 'AJ1', iso: 'AJF1' },
         { commodity: 'Rice', code: 'RC1', iso: 'RCF1' },
         { commodity: 'Jowar', code: 'JW1', iso: 'JWF1' },
-        { commodity: 'Bajra', code: 'BJ1', iso: 'BJF1' },
-        { commodity: 'Wheat', code: 'WH1', iso: 'WHF1' },
-        { commodity: 'Ajwain', code: 'AJ1', iso: 'AJF1' },
-        { commodity: 'Rice', code: 'RC1', iso: 'RCF1' },
-        { commodity: 'Jowar', code: 'JW1', iso: 'JWF1' },
+        
     ];
     const Unit = [{ unit: 'MT' }, { unit: 'QT' }];
     const BagSize = [
@@ -321,7 +317,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
                         <ScrollView
                             showsVerticalScrollIndicator={false}
                             style={styles.commodityScrollView}>
-                            {Commodities.map((item, index) => (
+                            {warehouse?.Commodity.map((item, index) => (
                                 <TouchableOpacity
                                     key={index}
                                     style={{
@@ -331,11 +327,11 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
                                         justifyContent: 'center',
                                     }}
                                     onPress={() => {
-                                        setSelectedCommodity(item.commodity);
+                                        setSelectedCommodity(item.name);
                                         setIsClickedCommodity(!isClickedCommodity);
                                     }}>
                                     <Text style={{ fontWeight: 'bold', paddingLeft: 20 ,color:"black"}}>
-                                        {item.commodity}
+                                        {item.name}
                                     </Text>
                                 </TouchableOpacity>
                             ))}
@@ -425,7 +421,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
                             <View style={{ justifyContent: 'center', marginLeft: 14, }}>
                                 <Bag />
                             </View>
-                            <CustomInputText PlaceHolder="No. of bags" />
+                            <CustomInputText PlaceHolder="No. of bags" txt={weight&&SelectedUnit&&SelectedBagsize?GetNoOfBags(SelectedBagsize,weight):''}/>
                         </View>
                         <TouchableOpacity
                             style={{
@@ -538,7 +534,7 @@ const styles = StyleSheet.create({
         position: 'absolute',
         top: '50%',
         // left: '5%',
-        height: 443,
+        // height: 443,
         borderWidth: 0.5,
         borderRadius: 8,
         shadowColor: '#000',

@@ -77,6 +77,10 @@ export type RootStackParamList = {
   editManager:{
     warehouse?:Warehouse;
   }
+
+  ListManager:{
+    warehouse?:Warehouse;
+  }
   'Weighbridge details': {
     variant: string;
   };
