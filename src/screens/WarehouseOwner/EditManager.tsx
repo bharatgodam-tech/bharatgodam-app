@@ -36,7 +36,7 @@ const EditManager: React.FC<EditmanagerScreenProps> = ({navigation,route}) => {
           const handleAddManager = async () => {
             try {
               console.log(inputs1, 100);
-              const response = await warehouseApi.addWarehouseManager(inputs1,warehouse?._id||"");
+              const response = await warehouseApi.addWarehouseManager(inputs1);
               console.log(response, 100);
               if (response.data) {
                 console.log("Manager data : ",response.data);

@@ -327,16 +327,33 @@ const warehouseApi = {
     return api.post<ApiResponse>(url, data);
   },
 
-  addWarehouseManager: async (data: any,id:string): Promise<AxiosResponse<ApiResponse>> => {
+  addWarehouseManager: async (data: any): Promise<AxiosResponse<ApiResponse>> => {
 
-    const url = `/api/warehouse/manager/${id}`;
+    const url = `/api/warehouse/add-manager`;
     return api.put<ApiResponse>(url, data);
+  },
+
+  assignWarehouseManager: async (warehouseId:string,managerId:string): Promise<AxiosResponse<ApiResponse>> => {
+
+    const url = `/api/warehouse/${warehouseId}/assign-manager/${managerId}`;
+    return api.put<ApiResponse>(url);
   },
 
   getWarehouseManager: async (id:string|undefined): Promise<Manager> => {
     const url = `/api/warehouse/manager/${id}`;
     try {
       const res =  api.get<ApiRes<Manager>>(url);
+      return (await res).data.data
+    } catch (error) {
+      throw error;
+    }
+    
+  },
+
+  getWarehouseManagerbyOwner: async (): Promise<Manager[]> => {
+    const url = `/api/warehouse/managers/owner-all-managers`;
+    try {
+      const res =  api.get<ApiRes<Manager[]>>(url);
       return (await res).data.data
     } catch (error) {
       throw error;
