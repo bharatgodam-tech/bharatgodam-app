@@ -17,6 +17,7 @@ import ChevronRight from '../../assets/ChevronRight';
 import CalendarModal from '../../components/Calendar';
 import CustomInputText from '../../components/CustomInputText';
 import Cross from '../../assets/Cross';
+import Layout from '../../layouts/layout';
 import {
   CodeField,
   Cursor,
@@ -31,6 +32,8 @@ import { Withdrawalapi, authApi,GradeAndDeposit,Booking } from '../../service/ap
 import Deposite from '../../assets/Deposite';
 import { WithdrawalDetails, addShipping, addShippingParams } from '../../types/entities';
 import { convertDate } from '../../utils/date';
+import { set } from '../../utils/auth';
+import Toast from 'react-native-toast-message';
 
 type WithdrawalDataProps = NativeStackScreenProps<
   RootStackParamList,
@@ -63,6 +66,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
   const [otp, setOtp] = useState(false);
   const [verifyOtp, setVerifyOtp] = useState(false);
   const [error, setError] = useState(false);
+  const [condition,setCondition] = useState(false)
   const heading = [
     'Name',
     'Email id',
@@ -82,6 +86,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
     setValue: setCode,
   });
   const renderText = (item: string, index: number) => {
+    console.log(index)
     return (
       <View style={styles.requestTextContainer}>
         <Text style={styles.desc}>{item}</Text>
@@ -100,13 +105,15 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
     setToggleDeposite(!toggleDeposite);
     setSearchID(option);
     const tempy:WithdrawalDetails = StaticData[depositId.indexOf(option)]
-    console.log(tempy,22)
+    // console.log(tempy,22)
     const temp:WithdrawalDetails = await Booking.get_bookings_by_booking_id(tempy.bookingId._id)
-    console.log(temp)
-    const user_id = tempy.User
-    console.log(user_id,102)
+    // console.log(temp)
+    const user_id = tempy.bookingId.user
+    console.log(user_id === tempy.User)
+    setCondition(user_id === tempy.User)
+    // console.log(user_id,102)
     const userDetails = await authApi.getUser(user_id)
-    console.log(userDetails)
+    // console.log(userDetails)
     setPhone(userDetails.phone)
     setData([
       userDetails.firstName,
@@ -118,24 +125,19 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
       temp.totalWeight + 'MT',
       temp.totalWeight + 'MT',
       temp.noOfBags,
-      temp.bagSize + "KG",
+      temp.bagSize ,
     ])
-    console.log({
-      driverName:"TN-12-9955",
-      truckNumber:"Riyaz Khan",
-      commodity:tempy.bookingId.Commodity.map((item) =>({itemName: item.name,quantity: item.totalWeight})),
-      totalBags:temp.bookingId.noOfBags
-    })
+
     setPayload({
       driverName:"TN-12-9955",
       truckNumber:"Riyaz Khan",
       commodity:tempy.bookingId.Commodity.map((item) =>({itemName: item.name,quantity: item.totalWeight})),
-      totalBags:temp.bookingId.noOfBags
+      totalBags:tempy.noOfBags
     })
-    
+    console.log(202)
     setParams({
-      warehouse_id : temp.warehouse._id,
-      booking_id : temp._id
+      warehouse_id : tempy.bookingId.warehouse,
+      booking_id : tempy.bookingId._id
     })
     
     console.log(100)
@@ -154,10 +156,15 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
   const handleWithdrawalRequest = async() => {
     await Withdrawalapi.add_shipping(payload,params)
     navigation.goBack()
+    Toast.show({
+      type: 'success',
+      text1: 'Withdrawal is done',
+    });
   }
   const handleotp = async() => {
     setOtp(!otp);
     await Withdrawalapi.sendOTP(phone)
+
   };
   const handleverifyotp = async() => {
     console.log(code,1110)
@@ -168,6 +175,10 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
     }
     setVerifyOtp(!verifyOtp);
     navigation.goBack()
+    Toast.show({
+      type: 'success',
+      text1: 'Withdrawal is done',
+    });
   };
   const withdrawalOptions = ['Partial withdrawal', 'Full withdrawal'];
   const renderDropdownOptions = (option: string, deposite?: boolean) => {
@@ -187,17 +198,24 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
 
   useEffect(() => {
     const getData = async () => {
+
+      if (data.length > 0) {
+        return
+      }
       const temp = await GradeAndDeposit.get_deposit();
       setDepositId(temp.map((item) => item._id))
       setStaticData(temp)
+      // console.log(temp[0],222)
     };
     getData()
   },[])
 
   
   return (
+    <Layout>
     <ScrollView
-      style={styles.container}
+      // style={styles.container}
+      scrollEnabled={!toggleDeposite}
       contentContainerStyle={{alignItems: 'center'}}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
@@ -205,7 +223,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
         </TouchableOpacity>
         <Text style={styles.heading}>Withdrawal data</Text>
       </View>
-      {variant === "owner" &&
+      {variant  === "owner"  &&
       <TouchableOpacity style={styles.sortby} onPress={handleToggleDeposite}>
       <View
         style={{
@@ -236,7 +254,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
       {(searchID || data.length > 0) && (
         <View style={styles.requestContainer}>
           {variant === "owner" && heading.map((item, index) => renderText(item, index))}
-          {variant === "user" && heading.slice(2).map((item, index) => renderText(item, index))}
+          {(variant === "user" || condition) && heading.slice(2).map((item, index) => renderText(item, index))}
         </View>
       )}
       <View style={styles.inputContainer}>
@@ -314,7 +332,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
       {(searchID || data) &&
       (withdrawal === 'Full withdrawal' || withdrawalValue) &&
       tentative ? (
-        <TouchableOpacity style={styles.withdrawButton} onPress={variant === "owner" ? handleotp : handleWithdrawalRequest}>
+        <TouchableOpacity style={styles.withdrawButton} onPress={(variant === "owner" || condition) ? handleotp : handleWithdrawalRequest}>
           <Text style={[styles.selectedText, {color: 'white'}]}>Withdraw</Text>
         </TouchableOpacity>
       ) : (
@@ -324,18 +342,18 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
       )}
       <CalendarModal toggleCalendar={toggleCalendar} handleToggleCalendar={handleToggleCalendar} setDate={setTentative}/>
       <Modal transparent={true} visible={otp}>
-        <TouchableOpacity style={styles.modalContainer} onPress={handleotp}>
+        <TouchableOpacity style={styles.modalContainer} onPress={() => setOtp(!otp)}>
           <View style={styles.modalInnerContainer}>
             <TouchableOpacity
               style={{alignItems: 'flex-end'}}
-              onPress={handleotp}>
+              onPress={() => setOtp(!otp)}>
               <Cross />
             </TouchableOpacity>
             <Text style={[styles.selectedText, {textAlign: 'center'}]}>
               Verify the OTP sent to the farmer/{'\n'}trader/FPOs
             </Text>
             <View style={styles.buttonModalContainer}>
-              <TouchableOpacity style={styles.reject} onPress={handleotp}>
+              <TouchableOpacity style={styles.reject} onPress={() => setOtp(!otp)}>
                 <Text style={styles.rejectText}>Back</Text>
               </TouchableOpacity>
               <TouchableOpacity style={styles.accept}>
@@ -355,11 +373,11 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
       <Modal transparent={true} visible={verifyOtp}>
         <TouchableOpacity
           style={styles.modalContainer}
-          onPress={handleverifyotp}>
+          onPress={() => setVerifyOtp(!verifyOtp)}>
           <View style={[styles.modalInnerContainer, {height: '40%'}]}>
             <TouchableOpacity
               style={{alignItems: 'flex-end'}}
-              onPress={handleverifyotp}>
+              onPress={() => setVerifyOtp(!verifyOtp)}>
               <Cross />
             </TouchableOpacity>
             <Text style={[styles.selectedText, {textAlign: 'center'}]}>
@@ -406,6 +424,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
         </TouchableOpacity>
       </Modal>
     </ScrollView>
+    </Layout>
   );
 };
 
