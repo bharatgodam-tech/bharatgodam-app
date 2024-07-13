@@ -41,6 +41,7 @@ import Search from '../../assets/Search';
 import Withdrawal from '../warehouseFarmer/Withdrawal';
 import EditManager from '../WarehouseOwner/EditManager';
 import ListManager from '../WarehouseOwner/ListManager';
+import TransitionScreen from '../warehouseFarmer/TransitionScreen';
 
 const Stack = createStackNavigator<RootStackParamList>();
 
@@ -123,6 +124,7 @@ const UserStack = () => {
       <Stack.Screen name="Weight Verification" component={WeightVerification} />
       <Stack.Screen name="editManager" component={EditManager} />
       <Stack.Screen name="ListManager" component={ListManager} />
+      <Stack.Screen name="Transition" component={TransitionScreen} />
     </Stack.Navigator>
   );
 };

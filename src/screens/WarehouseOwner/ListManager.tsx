@@ -8,7 +8,9 @@ import { Text } from "react-native";
 import textStyles from "../../components/textStyles";
 import { RadioButton } from "react-native-paper";
 import CustomButton from "../../components/CustomButton";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { warehouseApi } from "../../service/api";
+import { Manager } from "../../types/entities";
 
 type ListScreenProps = NativeStackScreenProps<
     RootStackParamList,
@@ -29,9 +31,46 @@ const managers = [
 ];
 
 
+
+  
+
 const ListManager: React.FC<ListScreenProps> = ({ navigation, route }) => {
     const [checked, setChecked] = useState('');
+    const [managers,setmanagers] = useState<Manager[]>([])
     const { warehouse } = route.params
+
+    const getmanagers = async () => {
+        try {
+          
+          const response = await warehouseApi.getWarehouseManagerbyOwner();
+          console.log(response, 100);
+          if (response) {
+            console.log("Manager data : ",response);
+            setmanagers(response)
+          }
+        } catch (error: any) {
+          console.error(error);
+        }
+      };
+      
+      const assignManager = async () => {
+        try {
+          console.log(checked);
+          
+          const response = await warehouseApi.assignWarehouseManager(warehouse?._id||'',checked);
+          if (response) {
+            console.log("Manager data : ",response.data);
+          }
+          navigation.navigate('Warehouse');
+        } catch (error: any) {
+          console.error(error);
+        }
+      };
+
+
+    useEffect(() => {
+        getmanagers();
+      }, []);
     return (
         <View style={{ flex: 1, backgroundColor: '#ffffff', gap: 4 }}>
             <View style={{
@@ -53,8 +92,8 @@ const ListManager: React.FC<ListScreenProps> = ({ navigation, route }) => {
                     <View style={styles.radioButton}>
                         <RadioButton
                             value={manager.name}
-                            status={checked === manager.name ? 'checked' : 'unchecked'}
-                            onPress={() => setChecked(manager.name)}
+                            status={checked === manager._id ? 'checked' : 'unchecked'}
+                            onPress={() => setChecked(manager._id)}
                         />
                         <Text style={styles.radioButtonText}>{manager.name}</Text>
                     </View>
@@ -88,9 +127,7 @@ const ListManager: React.FC<ListScreenProps> = ({ navigation, route }) => {
                     txtcolor='#FFFFFF'
                     bgcolor='#0C447D'
                     borderColor='#0C447D'
-                    onPress={() => {
-                        navigation.navigate('Warehouse');
-                    }}
+                    onPress={assignManager}
                     disabled={checked === ""}
                 />
             </View>

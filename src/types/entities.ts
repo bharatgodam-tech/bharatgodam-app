@@ -158,7 +158,7 @@ export interface FarmerBooking extends MongoDocument {
   productname: string;
   requestcapacity: string;
   reason_of_rejected: string;
-  total: number;
+  total_price: number;
   totalWeight: number;
   distance: number;
   distancePrice: number;
@@ -180,6 +180,9 @@ export interface FarmerBooking extends MongoDocument {
   toTimestamp: number;
   isBookingWithdrawn: boolean;
   Commodity: any[];
+  isBookingDeposited: boolean;
+  isBookingGraded: boolean;
+  isBookingWeighbridgeAdded: boolean;
 }
 
 export interface AddCommodity {
