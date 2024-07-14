@@ -74,15 +74,13 @@ export type RootStackParamList = {
     params: addShippingParams;
   };
 
-  editManager:{
-    warehouse?:Warehouse;
-  }
+  "Add Manager": undefined;
 
   ListManager:{
     warehouse?:Warehouse;
   }
 
-  Transition: undefined;
+  "Transition history": undefined;
   'Weighbridge details': {
     variant: string;
   };

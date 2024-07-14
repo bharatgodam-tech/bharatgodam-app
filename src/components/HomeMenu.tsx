@@ -4,6 +4,8 @@ import {
   View,
   TouchableOpacity,
   ViewStyle,
+  ScrollView,
+  Dimensions
 } from 'react-native';
 import React, { ReactNode, useState } from 'react';
 import User from '../assets/User';
@@ -22,6 +24,10 @@ import Deposite from '../assets/Deposite';
 import Comodities from '../assets/Commodities';
 import Dropdown from '../assets/Dropdown';
 import Withdrawal from '../assets/Withdrawal';
+import TransactionHistory from '../assets/TransactionHistory';
+import WeightVerification from '../assets/WeigthVerification';
+import AddManager from '../assets/AddManager';
+import DashBoard from '../assets/DashBoard';
 import { removeToken } from '../utils/auth';
 import { useDispatch, useSelector } from 'react-redux';
 import { setToken, setRole } from '../redux/slices/user';
@@ -47,6 +53,7 @@ type MenuOption = [
   string[]?,
   voidFunction[]?,
 ];
+const {height} = Dimensions.get("window")
 export default function HomeMenu(props: HomeMenuProps) {
   const dispatch = useDispatch();
   const variant = useSelector((state: RootState) => state.user.role);
@@ -75,13 +82,14 @@ export default function HomeMenu(props: HomeMenuProps) {
     ['My Bookings', <MyBookings />, styles.shift1],
     ['Loan', <Loan />, styles.shift1],
     ['Wishlist', <WishList />, styles.shift1],
-    ['Withdrawal', <Withdrawal />, styles.shift2],
+    ['Withdrawal', <Withdrawal />, styles.shift1],
     ['Invoices', <Invoices />, styles.shift2],
     ['Language', <Language />, styles.shift2],
     ['Log out', <Logout />, {}, styles.menuLogout],
   ];
   const MenuOwnerOptions: MenuOption[] = [
-    ['Add warehouse', <Add />, {}],
+    ['Add warehouse', <Add />],
+    ['Add Manager', <AddManager />,  styles.shift2],
     ['Book warehouse', <BookWarehouse />, {}],
     ['Commodities', <Comodities />, {}],
     [
@@ -100,9 +108,10 @@ export default function HomeMenu(props: HomeMenuProps) {
       true,
       ['New deposit', 'Pending transactions', 'Grading and expiry details'],
     ],
-    ['Owner Dashboard'],
-    ['Weight Verification'],
-    ['Withdrawal', <Withdrawal />, styles.shift2],
+    ['Owner Dashboard',<DashBoard/>,styles.shift1],
+    ['Weight Verification',<WeightVerification/>,styles.shift1],
+    ["Transition history",<TransactionHistory/>,styles.shift2],
+    ['Withdrawal', <Withdrawal />, styles.shift1],
     ['Invoices', <Invoices />, styles.shift2],
     ['Documents', <Documents />, styles.shift2],
     ['Log out', <Logout />, {}, styles.menuLogout],
@@ -128,9 +137,9 @@ export default function HomeMenu(props: HomeMenuProps) {
       true,
       ['New deposit', 'Pending transactions', 'Grading and expiry details'],
     ],
-    ['Owner Dashboard'],
-    ['Weight Verification'],
-    ['Withdrawal', <Withdrawal />, styles.shift2],
+    ['Owner Dashboard',<DashBoard/>,styles.shift1],
+    ['Weight Verification',<WeightVerification/>,styles.shift1],
+    ['Withdrawal', <Withdrawal />, styles.shift1],
     ['Invoices', <Invoices />, styles.shift2],
     ['Documents', <Documents />, styles.shift2],
     ['Log out', <Logout />, {}, styles.menuLogout],
@@ -183,7 +192,7 @@ export default function HomeMenu(props: HomeMenuProps) {
               <View style={styles.ownerPhotoContainer}></View>
               <Text style={styles.ownerName}>{name}</Text>
             </View>
-            <View style={styles.menus}>
+            <ScrollView contentContainerStyle={styles.menus}>
               {MenuOwnerOptions.map(item => {
                 const logout =
                   item[3] == styles.menuLogout ? styles.menuLogout : {};
@@ -217,7 +226,7 @@ export default function HomeMenu(props: HomeMenuProps) {
                   </>
                 );
               })}
-            </View>
+            </ScrollView>
           </>
         )}
 
@@ -234,7 +243,7 @@ export default function HomeMenu(props: HomeMenuProps) {
               <View style={styles.ownerPhotoContainer}></View>
               <Text style={styles.ownerName}>{name}</Text>
             </View>
-            <View style={styles.menus}>
+            <ScrollView contentContainerStyle={styles.menus}>
               {MenuManagerOptions.map(item => {
                 const logout =
                   item[3] == styles.menuLogout ? styles.menuLogout : {};
@@ -268,7 +277,7 @@ export default function HomeMenu(props: HomeMenuProps) {
                   </>
                 );
               })}
-            </View>
+            </ScrollView>
           </>
         )}
       </View>
@@ -314,14 +323,12 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   menus: {
-    width: '100%',
-    height: '90%',
     alignItems: 'center',
     paddingTop: '8%',
   },
   menuOptions: {
     width: '80%',
-    height: '5%',
+    height: height*.05,
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: '3%',
@@ -370,9 +377,12 @@ const styles = StyleSheet.create({
   },
   dropDownOption: {
     width: '78%',
-    height: '5%',
+    height: height*.05,
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: '3%',
+    borderLeftWidth:1,
+    borderColor:"grey",
+    marginLeft:"10%"
   },
 });

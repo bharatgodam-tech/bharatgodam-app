@@ -120,11 +120,11 @@ const UserStack = () => {
       <Stack.Screen name="WithdrawalData" component={WithdrawalData} />
       <Stack.Screen name="Weighbridge details" component={WeighbridgeDetails} />
       <Stack.Screen name="New weighbridge data" component={WeightBridgeData} />
-      <Stack.Screen name="Owner Dashboard" component={WarehouseOwner} />
+      {/* <Stack.Screen name="Owner Dashboard" component={WarehouseOwner} /> */}
       <Stack.Screen name="Weight Verification" component={WeightVerification} />
-      <Stack.Screen name="editManager" component={EditManager} />
+      <Stack.Screen name="Add Manager" component={EditManager} />
       <Stack.Screen name="ListManager" component={ListManager} />
-      <Stack.Screen name="Transition" component={TransitionScreen} />
+      <Stack.Screen name="Transition history" component={TransitionScreen} />
     </Stack.Navigator>
   );
 };

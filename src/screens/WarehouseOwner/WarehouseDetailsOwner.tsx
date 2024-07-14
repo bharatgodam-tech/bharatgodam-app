@@ -129,7 +129,12 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
         if (price === "") {
             return
         }
-        setWeightsAndPrices(prev => prev.map(wp => wp.weight === weight ? { ...wp, price_perday: parseInt(price) } : wp));
+        if(price.charAt(price.length-1) === "."){
+            setWeightsAndPrices(prev => prev.map(wp => wp.weight === weight ? { ...wp, price_perday: price } : wp));
+            console.log(weightsAndPrices);
+            return
+        }
+        setWeightsAndPrices(prev => prev.map(wp => wp.weight === weight ? { ...wp, price_perday: parseFloat(price) } : wp));
         console.log(weightsAndPrices);
 
     };
@@ -450,7 +455,6 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                                     <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center' }}>
                                         <TextInput
                                             inputMode='numeric'
-                                            maxLength={4}
                                             value={weightsAndPrices.find(wp => wp.weight === weight)?.price_perday.toString() || ''}
                                             onChangeText={(text) => {
                                                 handlePriceChange(weight, text)
