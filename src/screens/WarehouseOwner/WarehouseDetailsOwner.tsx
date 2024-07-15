@@ -31,7 +31,7 @@ type DetailsScreenProps = NativeStackScreenProps<
 
 interface WeightPrice {
     weight: number;
-    price_perday: number;
+    price_perday: string;
 }
 
 interface Commodity {
@@ -117,7 +117,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
 
     const handleWeightChange = (weight: number, checked: boolean) => {
         if (checked) {
-            setWeightsAndPrices(prev => [...prev, { weight, price_perday: 0 }]);
+            setWeightsAndPrices(prev => [...prev, { weight, price_perday: '' }]);
             console.log(weightsAndPrices);
 
         } else {
@@ -126,12 +126,8 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
     };
 
     const handlePriceChange = (weight: number, price: string) => {
-        if (price === "") {
-            return
-        }
-        setWeightsAndPrices(prev => prev.map(wp => wp.weight === weight ? { ...wp, price_perday: parseInt(price) } : wp));
-        console.log(weightsAndPrices);
-
+        setWeightsAndPrices(prev => prev.map(wp => wp.weight === weight ? { ...wp, price_perday: price } : wp));
+        console.log(weightsAndPrices)
     };
 
     const addCommodity = () => {
@@ -154,7 +150,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                     const payload = {
                         name: SelectedCommodity,
                         weight: wp.weight.toString(),
-                        price_perday: wp.price_perday,
+                        price_perday: parseFloat(wp.price_perday),
                         isActive: true,
                         isArchived: false
                     };
@@ -179,7 +175,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                     const payload = {
                         name: commodity.name,
                         weight: wp.weight.toString(),
-                        price_perday: wp.price_perday,
+                        price_perday: parseFloat(wp.price_perday),
                         isActive: true,
                         isArchived: false
                     };
@@ -436,11 +432,13 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                                 <View key={weight} style={{ flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderColor: '#E0E1E1', height: 62 }}>
                                     <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 80, alignItems: 'center', justifyContent: 'center' }}>
                                         <CheckBox
-                                            // value={weightsAndPrices.some(wp => wp.weight === weight)}
+                                            value={weightsAndPrices.some(wp => wp.weight === weight)}
                                             disabled={!SelectedCommodity}
                                             onPress={() => {
+                                                const isChecked = weightsAndPrices.some(wp => wp.weight === weight);
+                                                
                                                 setSelectedWeight(weight)
-                                                handleWeightChange(weight, true)
+                                                handleWeightChange(weight, !isChecked)
                                             }}
                                         />
                                     </View>
@@ -449,12 +447,11 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                                     </View>
                                     <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center' }}>
                                         <TextInput
-                                            inputMode='numeric'
-                                            maxLength={4}
+                                            keyboardType='decimal-pad'
                                             value={weightsAndPrices.find(wp => wp.weight === weight)?.price_perday.toString() || ''}
                                             onChangeText={(text) => {
                                                 handlePriceChange(weight, text)
-                                                setSelectedPriceperDay(parseInt(text))
+                                                //setSelectedPriceperDay(parseFloat(text))
                                             }}
                                             style={{ borderWidth: 2, width: 56, height: 40, borderRadius: 4, borderColor: '#86A2BE', textAlign: 'center', color: "black" }}
                                         />

@@ -13,12 +13,13 @@ type CheckBoxProps = {
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
   onPress?: () => void;
+  value?:boolean
 };
 
-const CheckBox: React.FC<CheckBoxProps> = ({disabled, style, onPress}) => {
+const CheckBox: React.FC<CheckBoxProps> = ({disabled, style,value = false, onPress}) => {
   let width: DimensionValue | undefined = undefined;
   let height: DimensionValue | undefined = undefined;
-  let [selected, setSelected] = useState<boolean>(false);
+  let [selected, setSelected] = useState<boolean>(value);
   if (style) {
     const {width: w, height: h} = StyleSheet.flatten(style);
     width = w;
@@ -40,7 +41,7 @@ const CheckBox: React.FC<CheckBoxProps> = ({disabled, style, onPress}) => {
           onPress();
         }
       }}>
-      {selected ? (
+      {value ? (
         <View
           style={{
             width: '100%',
