@@ -109,9 +109,7 @@ const ListManager: React.FC<ListScreenProps> = ({ navigation, route }) => {
                     alignItems: 'center',
                 }}
                 onPress={() => {
-                    navigation.navigate('editManager', {
-                        warehouse: warehouse
-                    });
+                    navigation.navigate('Add Manager');
                 }}>
                 <Plus color={'#0C447D'} props={undefined} />
                 <Text

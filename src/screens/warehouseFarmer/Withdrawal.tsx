@@ -60,22 +60,19 @@ const Withdrawal: React.FC<WithdrawalProps> = ({navigation}) => {
     navigation.navigate('WithdrawalData', {
       data: [
         data.warehouseName,
-        data.bookingId.Commodity[0].name,
-        convertDate(data.bookingId.fromDate),
-        convertDate(data.bookingId.toDate),
-        data.totalWeight + 'MT',
-        data.totalWeight + 'MT',
-        data.bookingId.noOfBags,
-        data.bookingId.bagSize,
+      data.bookingId.Commodity[0].name,
+      convertDate(data.bookingId.fromDate),
+      convertDate(data.bookingId.toDate),
+      data.bookingId.totalWeight + 'MT',
+      data.bookingId.totalWeight + 'MT',
+      data.bookingId.noOfBags,
+      data.bookingId.bagSize ,
       ],
       payload: {
-        driverName: data.driverName,
-        truckNumber: data.truckNumber,
-        commodity: data.bookingId.Commodity.map(item => ({
-          itemName: item.itemName,
-          quantity: item.quantity,
-        })),
-        totalBags: data.totalBags,
+        driverName:"TN-12-9955",
+      truckNumber:"Riyaz Khan",
+      commodity:data.bookingId.Commodity.map((item) =>({itemName: item.name,quantity: item.totalWeight})),
+      totalBags:data.noOfBags
       },
       params: {
         warehouse_id: data.bookingId.warehouse,

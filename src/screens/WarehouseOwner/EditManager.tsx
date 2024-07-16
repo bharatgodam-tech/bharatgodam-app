@@ -12,11 +12,11 @@ import HeaderComponent from "../../components/Header";
 
 type EditmanagerScreenProps = NativeStackScreenProps<
     RootStackParamList,
-    'editManager'
+    'Add Manager'
 >;
 
-const EditManager: React.FC<EditmanagerScreenProps> = ({navigation,route}) => {
-    const {warehouse} = route.params
+const EditManager: React.FC<EditmanagerScreenProps> = ({navigation}) => {
+
 
     const [inputs1, setInputs1] = useState<{[key: string]: string}>({
         managerName:"",
@@ -47,9 +47,7 @@ const EditManager: React.FC<EditmanagerScreenProps> = ({navigation,route}) => {
           };
 
           const handleNavigation =() => {
-            navigation.navigate('WarehouseDetailOwner',{
-                warehouse:warehouse
-            });
+            navigation.navigate('Warehouse');
           };
       
   return (

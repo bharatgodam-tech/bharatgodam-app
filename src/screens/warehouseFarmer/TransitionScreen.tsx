@@ -13,7 +13,7 @@ import textStyles from "../../components/textStyles";
 
 type TransitionScreenProps = NativeStackScreenProps<
     RootStackParamList,
-    'Transition'
+    'Transition history'
 >;
 
 const TransitionScreen: React.FC<TransitionScreenProps> = () => {

@@ -109,6 +109,9 @@ const KycFarmer:React.FC<SearchScreenProps> = ({route,navigation}) => {
   };
 
   const handleTextChange = (field: keyof IUpdateUserRequest, nestedField?: keyof IUpdateUserRequest['Address']) => (text: string) => {
+    if (field === "phone"){
+      text = Number("91"+text)
+    }
     setUserData(prevUserData => ({
       ...prevUserData,
       [field]: nestedField ? {
@@ -122,7 +125,7 @@ const KycFarmer:React.FC<SearchScreenProps> = ({route,navigation}) => {
     try {
       console.log("Update called with User Data :",userData);
       
-      const updatedUser = await authApi.updateUser(userData,token);
+      const updatedUser = await authApi.updateUser(userData);
       console.log('Updated user:', updatedUser);
       setIsClickedContinue(true)
     } catch (error) {
@@ -228,7 +231,13 @@ const KycFarmer:React.FC<SearchScreenProps> = ({route,navigation}) => {
                     style={{ width: '100%', borderRadius: 8, height: 50, justifyContent: 'center' }}
                     onPress={() => {
                       setSelectedItem(item);
-                      
+                      setUserData(prevUserData => ({
+                        ...prevUserData,
+                        ["Address"]: {
+                          ...prevUserData['Address'],
+                          ["state"]: String(mappingFunction(item)),
+                        } 
+                      }));
                       setIsClicked(false);
                     }}>
                     <Text style={{ fontWeight: 'bold', paddingLeft: 20 ,color:"#696969"}}>{mappingFunction(item)}</Text>
