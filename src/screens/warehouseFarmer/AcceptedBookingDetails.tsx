@@ -5,14 +5,14 @@ import textStyles from '../../components/textStyles';
 import Location from '../../assets/Location';
 import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
 import {RootStackParamList} from '../../types/navigationTypes';
-import {formatDate} from '../../utils/date';
+import {convertDate} from '../../utils/date';
 type AcceptedScreenProps = NativeStackScreenProps<
   RootStackParamList,
   'AcceptedBookingDetails'
 >;
 const AcceptedBookingDetails: React.FC<AcceptedScreenProps> = ({route}) => {
   const {booking, warehouse} = route.params;
-  console.log(booking)
+  console.log(booking?.fromDate,booking?.toDate,100)
   return (
     <View>
       <HeaderComponent title={'Booking accepted'} />
@@ -111,7 +111,7 @@ const AcceptedBookingDetails: React.FC<AcceptedScreenProps> = ({route}) => {
             </View>
             <View style={{width: 144, height: 24, paddingVertical: 4}}>
               <Text style={[textStyles.headingH8, {color: '#1C1C1C'}]}>
-                {formatDate(booking?.fromDate)}
+                {convertDate(booking?.fromDate)}
               </Text>
             </View>
           </View>
@@ -127,7 +127,7 @@ const AcceptedBookingDetails: React.FC<AcceptedScreenProps> = ({route}) => {
             </View>
             <View style={{width: 144, height: 24, paddingVertical: 4}}>
               <Text style={[textStyles.headingH8, {color: '#1C1C1C'}]}>
-                {formatDate(booking?.toDate)}
+                {convertDate(booking?.toDate)}
               </Text>
             </View>
           </View>

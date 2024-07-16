@@ -126,9 +126,9 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation}) => {
   const getData = async () => {
     let temp = await Booking.get_all_bookings();
     temp = temp.filter(item => item.isAccepted);
-    console.log(temp, 100);
+    console.log(temp[0], 100);
     const tempy: [string, string[]][] = temp.map(item => {
-      return [item._id, [item.productname, item.fromDate, item.toDate]];
+      return [item._id, [item.Commodity[0].name, item.fromDate, item.toDate]];
     });
     const temp1 = tempy.map(item => item[0]);
     const temp2 = tempy.map(item => item[1]);
@@ -202,7 +202,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation}) => {
                     setBookingDetails(temp);
                     setIsClickedCommodity(!isClickedCommodity);
                   }}>
-                  <Text style={{fontWeight: 'bold', paddingLeft: 20}}>
+                  <Text style={{fontWeight: 'bold', paddingLeft: 20,color:"black"}}>
                     {item}
                   </Text>
                 </TouchableOpacity>
@@ -393,7 +393,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation}) => {
                     setSelectedUnit(item.unit);
                     setIsClickedUnit(!isClickedUnit);
                   }}>
-                  <Text style={{fontWeight: 'bold', paddingLeft: 20}}>
+                  <Text style={{fontWeight: 'bold', paddingLeft: 20,color:"black"}}>
                     {item.unit}
                   </Text>
                 </TouchableOpacity>
@@ -496,7 +496,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation}) => {
                     setSelectedUnit1(item.unit);
                     setIsClickedUnit1(!isClickedUnit1);
                   }}>
-                  <Text style={{fontWeight: 'bold', paddingLeft: 20}}>
+                  <Text style={{fontWeight: 'bold', paddingLeft: 20,color:"black"}}>
                     {item.unit}
                   </Text>
                 </TouchableOpacity>

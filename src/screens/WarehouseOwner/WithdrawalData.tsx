@@ -325,7 +325,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
               width: '100%',
             }}>
             <Text style={styles.sortText1}>Weight to be withdrawn</Text>
-            <Text style={styles.selectedText}>{data[7]}</Text>
+            <Text style={styles.selectedText}>{(variant !== "owner" || condition) ? data[4] : data[7]}</Text>
           </View>
         </View>
       )}
