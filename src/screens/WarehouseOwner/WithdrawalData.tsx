@@ -253,7 +253,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
       )}
       {(searchID || data.length > 0) && (
         <View style={styles.requestContainer}>
-          {variant === "owner" && heading.map((item, index) => renderText(item, index))}
+          {(variant === "owner" && !condition) && heading.map((item, index) => renderText(item, index))}
           {(variant === "user" || condition) && heading.slice(2).map((item, index) => renderText(item, index))}
         </View>
       )}
@@ -332,7 +332,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
       {(searchID || data) &&
       (withdrawal === 'Full withdrawal' || withdrawalValue) &&
       tentative ? (
-        <TouchableOpacity style={styles.withdrawButton} onPress={(variant === "owner" || condition) ? handleotp : handleWithdrawalRequest}>
+        <TouchableOpacity style={styles.withdrawButton} onPress={(variant === "owner" && !condition) ? handleotp : handleWithdrawalRequest}>
           <Text style={[styles.selectedText, {color: 'white'}]}>Withdraw</Text>
         </TouchableOpacity>
       ) : (

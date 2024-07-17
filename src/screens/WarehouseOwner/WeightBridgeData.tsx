@@ -11,6 +11,7 @@ import HeaderComponent from '../../components/Header';
 import textStyles from '../../components/textStyles';
 import {Booking, Weighbridge} from '../../service/api';
 import {Calendar} from 'react-native-calendars';
+import CalendarModal from '../../components/Calendar';
 import CustomInputText from '../../components/CustomInputText';
 import Calender from '../../assets/Calender';
 import TimeIMG from '../../assets/Time';
@@ -21,7 +22,7 @@ import Cross from '../../assets/Cross';
 import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
 import {RootStackParamList} from '../../types/navigationTypes';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
-import { convertDate } from '../../utils/date';
+import { convertDate, formatDate } from '../../utils/date';
 
 interface DateObject {
   dateString: string;
@@ -44,7 +45,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation}) => {
   const [Time, setTime] = useState<string>('');
   const [Txt, setTxt] = useState<string>('');
   const [Txt1, setTxt1] = useState<string>('');
-  const [DepositDate, setDepositDate] = useState<string | null>(null);
+  const [DepositDate, setDepositDate] = useState<string>("");
   const [showCalender, setshowCalender] = useState<boolean>(false);
   const [booking, setBooking] = useState<string[]>([]);
   const [bookingDetails, setBookingDetails] = useState<string[]>([]);
@@ -104,7 +105,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation}) => {
     setSelectedCommodity('');
     setBookingDetails([]);
     setTime('');
-    setDepositDate(null);
+    setDepositDate("");
     setTxt('');
     setTxt1('');
     setSelectedUnit('');
@@ -243,18 +244,18 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation}) => {
               <Calender />
             </View>
             <View>
-              {DepositDate == null ? null : (
+              {DepositDate === "" ? null : (
                 <Text style={textStyles.bodyB4}>Deposit date</Text>
               )}
               <Text
                 style={
-                  DepositDate == null
+                  DepositDate === ""
                     ? textStyles.bodyB3
                     : [textStyles.headingH8, {color: 'black'}]
                 }>
-                {DepositDate == null
+                {DepositDate === ""
                   ? 'Deposit date'
-                  : convertDate(DepositDate)}
+                  : DepositDate}
               </Text>
             </View>
           </TouchableOpacity>
@@ -289,17 +290,6 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation}) => {
             </View>
           </TouchableOpacity>
         </View>
-        {showCalender ? (
-          <TouchableOpacity style={styles.calender}>
-            <Calendar
-              style={{borderRadius: 8, elevation: 4}}
-              onDayPress={handleChangeDate}
-              hideExtraDays={true}
-            />
-          </TouchableOpacity>
-        ) : (
-          <></>
-        )}
         <View
           style={{
             width: '100%',
@@ -589,6 +579,11 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation}) => {
         onConfirm={handleTime}
         onCancel={handleTimeToggle}
       />
+       <CalendarModal
+              toggleCalendar={showCalender}
+              setDate={setDepositDate}
+              handleToggleCalendar={handlePressedDepositDate}
+            />
     </View>
   );
 };
