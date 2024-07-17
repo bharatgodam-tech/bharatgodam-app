@@ -63,7 +63,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
     };
     
     const GetNoOfBags = (bagsize:string,weight:string)=>{
-        const Bag = parseInt(bagsize.split(" ")[0]);
+        const Bag = parseInt(bagsize);
         const Weight = parseInt(weight);
         const Bags = Weight/Bag
     
@@ -101,7 +101,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
           return null;
         }
       
-        const bagWeight = parseFloat(bookingdata.SelectedBagsize.split(' ')[0]);
+        const bagWeight = parseFloat(bookingdata.SelectedBagsize);
         const pricePerDay = selectedCommodity.price_perday.find(price => parseFloat(price.weight) === bagWeight);
         if (!pricePerDay) {
           console.error('Price per day not found for the selected bag size');
@@ -127,7 +127,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
       }
 
       const {warehouse} = route.params
-      console.log(warehouse);
+      //console.log(warehouse?.Commodity[0].price_perday);
       
 
       
@@ -144,7 +144,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
                 weight: Bookingdata.weight || '',
                 unit: Bookingdata.SelectedUnit || '',
                 noOfBags: Bookingdata.numberOfBags?.toLocaleString() || '',
-                bagSize: convertBagSize(Bookingdata.SelectedBagsize || ''),
+                bagSize: `${BagSize} kg`,
                 total_price: totalCost,
                 requestcapacity:Bookingdata.weight || ''
             })
@@ -173,14 +173,11 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
         { id: 2, color: '#FFE4F2' },
         { id: 3, color: '#C8FFF5' },
     ];
-    const Commodities = [
-        { commodity: 'Bajra', code: 'BJ1', iso: 'BJF1' },
-        { commodity: 'Wheat', code: 'WH1', iso: 'WHF1' },
-        { commodity: 'Ajwain', code: 'AJ1', iso: 'AJF1' },
-        { commodity: 'Rice', code: 'RC1', iso: 'RCF1' },
-        { commodity: 'Jowar', code: 'JW1', iso: 'JWF1' },
-        
-    ];
+
+    
+
+    console.log("sele :",selected_commodity);
+    
     const Unit = [{ unit: 'MT' }, { unit: 'QT' }];
     const BagSize = [
         { BagSize: '25 kg bag' },
@@ -213,8 +210,10 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
                 showCalender == false ? setshowCalender(true) : setshowCalender(true))
             : (setshowCalender(!showCalender), setModalType('END_DATE'));
     };
-
-
+    const today = new Date().toISOString().split('T')[0];
+    const selected_commodity = warehouse?.Commodity?.find((item) => {
+        return item.name === SelectedCommodity;
+    });
     return (
         <View style={{ backgroundColor: '#FFFFFF', flex: 1 }}>
             <HeaderComponent title={'Book warehouse'} />
@@ -272,6 +271,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
                     {showCalender ? (
                         <View style={styles.calender}>
                             <Calendar
+                                 minDate={today}
                                 style={{ borderRadius: 8, elevation: 4 }}
                                 onDayPress={handleChangeDate}
                                 markedDates={{
@@ -283,7 +283,13 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
                                         selectedTextColor: '#FFFFFF',
                                     },
                                 }}
-                                hideExtraDays={true}
+
+                                theme={{
+                                    todayTextColor: '#00adf5',
+                                    arrowColor: 'blue',
+                                    disabledArrowColor: '#d9e1e8',
+                                  }}
+                               hideExtraDays={true}
                             />
                         </View>
                     ) : (
@@ -317,7 +323,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
                         <ScrollView
                             showsVerticalScrollIndicator={false}
                             style={styles.commodityScrollView}>
-                            {warehouse?.Commodity.map((item, index) => (
+                            {warehouse&&warehouse?.Commodity.map((item, index) => (
                                 <TouchableOpacity
                                     key={index}
                                     style={{
@@ -443,7 +449,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
                         <ScrollView
                             showsVerticalScrollIndicator={false}
                             style={styles.BagSizeScrollView}>
-                            {BagSize.map((item, index) => (
+                            {selected_commodity&&selected_commodity.price_perday.map((item, index) => (
                                 <TouchableOpacity
                                     key={index}
                                     style={{
@@ -454,11 +460,13 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
                                         justifyContent: 'center',
                                     }}
                                     onPress={() => {
-                                        setSelectedBagsize(item.BagSize);
+
+                                        
+                                        setSelectedBagsize(item.weight);
                                         setIsClickedBagsize(!isClickedBagsize);
                                     }}>
                                     <Text style={{ fontWeight: 'bold', paddingLeft: 20,color:"black" }}>
-                                        {item.BagSize}
+                                        {item.weight} kg bag
                                     </Text>
                                 </TouchableOpacity>
                             ))}
