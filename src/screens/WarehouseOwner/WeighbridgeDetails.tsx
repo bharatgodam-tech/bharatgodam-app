@@ -351,16 +351,16 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     fontFamily: 'Poppins-Regular',
-    color: 'white',
+    color: 'black',
     fontSize: 16,
   },
   buttonTextIdle: {
     fontFamily: 'Poppins-Regular',
-    color: '#989E9A',
+    color: 'black',
     fontSize: 16,
   },
   sortText: {
-    color: '#707371',
+    color: 'black',
     fontFamily: 'NotoSerif-Regular',
     fontSize: 14,
     marginRight: 5,
