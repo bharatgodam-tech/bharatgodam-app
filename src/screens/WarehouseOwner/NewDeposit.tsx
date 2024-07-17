@@ -3,6 +3,7 @@ import React, {useEffect, useState} from 'react';
 import HeaderComponent from '../../components/Header';
 import {TouchableOpacity} from 'react-native';
 import Calender from '../../assets/Calender';
+import CalendarModal from '../../components/Calendar';
 import textStyles from '../../components/textStyles';
 import {Calendar} from 'react-native-calendars';
 import CustomInputText from '../../components/CustomInputText';
@@ -436,17 +437,6 @@ return `${year}-${monthNumber}-${day}`;
                 </View>
               </TouchableOpacity>
             </View>
-            {showCalender ? (
-              <View style={styles.calender}>
-                <Calendar
-                  style={{borderRadius: 8, elevation: 4}}
-                  onDayPress={handleChangeDate}
-                  hideExtraDays={true}
-                />
-              </View>
-            ) : (
-              <></>
-            )}
             <View style={{gap: -5}}>
               <View style={styles.radioButton}>
                 <RadioButton
@@ -485,6 +475,11 @@ return `${year}-${monthNumber}-${day}`;
           </View>
         </ScrollView>
       </View>
+      <CalendarModal
+              toggleCalendar={showCalender}
+              setDate={ModalType === 'Deposit date' ? setDepositDate : ModalType === 'Revalidation date' ? setRevalidationDate : setExpiryDate}
+              handleToggleCalendar={handlePressedDepositDate}
+            />
     </Layout>
   );
 };
