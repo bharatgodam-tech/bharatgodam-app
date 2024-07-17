@@ -128,7 +128,7 @@ const AddWarehouse = ({ route }) => {
     try {
       console.log(inputs, 100);
       const response = await warehouseApi.addWarehouse(inputs);
-      console.log(response, 100);
+      console.log(response.data, 100);
       if (response.data) {
         console.log("Added_Warehouse : ", response.data.data);
         setWarehouseId((response.data.data as Warehouse)._id)
@@ -301,7 +301,7 @@ const AddWarehouse = ({ route }) => {
                             setSelectedItem(item);
                             setIsClicked(false);
                           }}>
-                          <Text style={{ fontWeight: 'bold', paddingLeft: 20 }}>
+                          <Text style={{ fontWeight: 'bold', paddingLeft: 20,color:'black' }}>
                             {mappingFunction(item)}
                           </Text>
                         </TouchableOpacity>
@@ -446,7 +446,7 @@ const AddWarehouse = ({ route }) => {
                           setSelectedUnit(item.unit);
                           setIsClickedUnit(!isClickedUnit);
                         }}>
-                        <Text style={{ fontWeight: 'bold', paddingLeft: 20 }}>
+                        <Text style={{ fontWeight: 'bold', paddingLeft: 20,color:'black' }}>
                           {item.unit}
                         </Text>
                       </TouchableOpacity>
