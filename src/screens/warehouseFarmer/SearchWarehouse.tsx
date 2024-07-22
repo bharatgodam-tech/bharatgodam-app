@@ -216,7 +216,7 @@ const SearchWarehouse = () => {
                 padding: -9,
               }}>
               <CustomInput
-                PlaceHolder="Location"
+                PlaceHolder={addr ? `${addr.city}, ${addr.State} `:"Fetching data"}
                 readonly = {true}
                 component={() => (
                   <View style={{justifyContent: 'center', marginLeft: 15}}>

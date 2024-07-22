@@ -125,7 +125,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation}) => {
     navigation.goBack();
   };
   const getData = async () => {
-    let temp = await Booking.get_all_bookings();
+    let temp = await Booking.get_all_bookings_farmer();
     temp = temp.filter(item => item.isAccepted);
     console.log(temp[0], 100);
     const tempy: [string, string[]][] = temp.map(item => {

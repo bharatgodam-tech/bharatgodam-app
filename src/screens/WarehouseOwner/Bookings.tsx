@@ -142,7 +142,7 @@ const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
     );
   };
   const getData = async () => {
-    let temp = await Booking.get_all_bookings();
+    let temp = await Booking.get_all_bookings_farmer();
     if (variant === 'accepted') {
       temp = temp.filter(item => item.isAccepted);
     }
@@ -156,7 +156,7 @@ const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
         : item.isAccepted
           ? 'Accepted'
           : 'Action';
-      const user = await authApi.getUser(item.user?._id);
+      const user = await authApi.getUser(item.user);
       let commodities = '';
       if (item.Commodity) {
         item.Commodity.forEach(com => commodities += com.name);

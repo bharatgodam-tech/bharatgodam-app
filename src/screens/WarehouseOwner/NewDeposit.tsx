@@ -79,7 +79,7 @@ return `${year}-${monthNumber}-${day}`;
   useEffect(() => {
     const getData = async () => {
 
-      let temp = await Booking.get_all_bookings();
+      let temp = await Booking.get_all_bookings_farmer();
       temp = temp.filter(item => item.isAccepted);
       console.log(temp[0],103)
       setBooking(temp.map(item => item._id));
@@ -136,7 +136,7 @@ return `${year}-${monthNumber}-${day}`;
   };
 
   useEffect(() => {
-    checked == 'non-exchangeCommodity' ? setRevalidationDate("") : null;
+    checked == 'exchangeCommodity' ? setRevalidationDate("") : null;
   }, [checked]);
 
   const allFieldsFilled =
@@ -144,7 +144,7 @@ return `${year}-${monthNumber}-${day}`;
     SelectedCommodity !== '' &&
     DepositDate !== '' &&
     ExpiryDate !== '' &&
-    (checked !== 'non-exchangeCommodity' ? RevalidationDate !== '' : true);
+    (checked === 'non-exchangeCommodity' ? RevalidationDate !== '' : true);
 
   console.log(bookingDetails, 868);
   const heading = [
@@ -171,7 +171,7 @@ return `${year}-${monthNumber}-${day}`;
     setSelectedCommodity(item);
     const temp: WithdrawalDetails = StaticData[booking.indexOf(item)];
     console.log(temp,990)
-    const user_id = temp.user._id;
+    const user_id = temp.user;
     const userDetails = await authApi.getUser(user_id);
     setBookingDetails([
       userDetails.firstName,
@@ -328,7 +328,7 @@ return `${year}-${monthNumber}-${day}`;
                 justifyContent: 'space-between',
                 flexDirection: 'row',
               }}>
-              {checked !== 'non-exchangeCommodity' ? (
+              {checked !== 'exchangeCommodity' ? (
                 <TouchableOpacity
                   onPress={handlePressedRevalidationDate}
                   style={{

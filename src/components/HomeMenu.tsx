@@ -69,7 +69,7 @@ export default function HomeMenu(props: HomeMenuProps) {
       navigation.navigate('LoginAs', {});
       return;
     }
-    if (route === 'Withdrawal' && variant === 'owner') {
+    if (route === 'Withdrawal' && variant !== 'user') {
       console.log(1001);
       navigation.navigate('WithdrawalData', {});
       return;

@@ -17,6 +17,7 @@ import {
   Manager,
 } from '../types/entities';
 import {getToken} from '../utils/auth';
+import Toast from 'react-native-toast-message';
 
 // an Axios instance
 
@@ -569,6 +570,7 @@ const GradeAndDeposit = {
       console.log(response.data.data,100)
       return response.data.data;
     } catch (error) {
+      console.log(11)
       throw error;
     }
   },
@@ -671,7 +673,7 @@ const Booking = {
     id: string,
     data: ICreateBooking,
   ): Promise<AxiosResponse<ApiResponse>> => {
-    console.log(data);
+    console.log(data.bagSize);
     
     const url = `/api/booking/farmer/${id}`;
     console.log(data)
@@ -679,6 +681,11 @@ const Booking = {
       const res = await api.post<ApiResponse>(url, data);
       return res.data.data;
     } catch (err) {
+      Toast.show({
+        type:"error",
+        text1:"Oops",
+        text2:err.response.data.error
+      })
       throw err;
     }
   },

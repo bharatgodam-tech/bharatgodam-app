@@ -107,7 +107,6 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
     const tempy:WithdrawalDetails = StaticData[depositId.indexOf(option)]
     // console.log(tempy,22)
     const temp:WithdrawalDetails = await Booking.get_bookings_by_booking_id(tempy.bookingId._id)
-    // console.log(temp)
     const user_id = tempy.bookingId.user
     console.log(user_id === tempy.User)
     setCondition(user_id === tempy.User)
@@ -203,8 +202,10 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
         return
       }
       const temp = await GradeAndDeposit.get_deposit();
+      console.log(temp.map((item) => item._id))
       setDepositId(temp.map((item) => item._id))
       setStaticData(temp)
+
       // console.log(temp[0],222)
     };
     getData()
@@ -223,7 +224,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
         </TouchableOpacity>
         <Text style={styles.heading}>Withdrawal data</Text>
       </View>
-      {variant  === "owner"  &&
+      {variant  !== "user"  &&
       <TouchableOpacity style={styles.sortby} onPress={handleToggleDeposite}>
       <View
         style={{
@@ -253,7 +254,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
       )}
       {(searchID || data.length > 0) && (
         <View style={styles.requestContainer}>
-          {(variant === "owner" && !condition) && heading.map((item, index) => renderText(item, index))}
+          {(variant !== "user" && !condition) && heading.map((item, index) => renderText(item, index))}
           {(variant === "user" || condition) && heading.slice(2).map((item, index) => renderText(item, index))}
         </View>
       )}

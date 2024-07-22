@@ -136,6 +136,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
         const  totalDays = calculateDaysBetweenDates(Bookingdata?.startDate?.dateString,Bookingdata?.endDate?.dateString);
       const totalCost = calculateCostPerBagPerDay(warehouse,Bookingdata)*totalDays*Bookingdata?.numberOfBags;
         try {
+           
             const booking = await Booking.create_booking(warehouse._id||'', {
 
                 fromDate: convertDateStringToFormattedString(Bookingdata.startDate?.dateString || '20240720'),
@@ -144,7 +145,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
                 weight: Bookingdata.weight || '',
                 unit: Bookingdata.SelectedUnit || '',
                 noOfBags: Bookingdata.numberOfBags?.toLocaleString() || '',
-                bagSize: `${BagSize} kg`,
+                bagSize: `${SelectedBagsize} kg`,
                 total_price: totalCost,
                 requestcapacity:Bookingdata.weight || ''
             })
@@ -158,11 +159,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
             //navigation.goBack();
         } catch (error) {
             console.log("Error in booking : ", error);
-            Toast.show({
-                type: 'error',
-                text1: 'Error',
-                text2: 'An Error occured',
-            })
+            navigation.goBack()
         }
 
     };
@@ -179,12 +176,12 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
     console.log("sele :",selected_commodity);
     
     const Unit = [{ unit: 'MT' }, { unit: 'QT' }];
-    const BagSize = [
-        { BagSize: '25 kg bag' },
-        { BagSize: '50 kg bag' },
-        { BagSize: '75 kg bag' },
-        { BagSize: '100 kg bag' },
-    ];
+    // const BagSize = [
+    //     { BagSize: '25 kg bag' },
+    //     { BagSize: '50 kg bag' },
+    //     { BagSize: '75 kg bag' },
+    //     { BagSize: '100 kg bag' },
+    // ];
 
     const handleChangeDate = (date: DateObject) => {
         setshowCalender(false);
