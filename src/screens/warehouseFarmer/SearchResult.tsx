@@ -100,7 +100,7 @@ const SearchResult: React.FC<SearchScreenProps> = ({ route, navigation }) => {
             <View style={{ padding: 16, height: '76.5%' }}>
                 <ScrollView>
                     {warehouses && filteredWarehouses.length > 0 && filteredWarehouses.map((item, index) => {
-                        console.log("Warehouses :", warehouses);
+                        //console.log("Warehouses :", warehouses);
 
                         const firstCommodity = item.Commodity[0];
 

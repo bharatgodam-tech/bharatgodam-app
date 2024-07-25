@@ -1,6 +1,7 @@
 import axios, { AxiosInstance } from 'axios';
 import { BASE_URL } from '@env';
 import { getToken } from '../utils/auth';
+import Toast from 'react-native-toast-message';
 
 
 export interface FileType {
@@ -61,7 +62,7 @@ export const UploadMultipleFiles = async (id: string, files: { [key: string]: Fi
    console.log("Multiple files",files);
    
   const formData = new FormData();
-  const fields = ["main_photos", "other_photos", "wdra_certificate"];
+  const fields = ["main_photo", "other_photo"];
 
   fields.forEach(field => {
     const fileArray = files[field];
@@ -82,8 +83,18 @@ export const UploadMultipleFiles = async (id: string, files: { [key: string]: Fi
   console.log(formData);
   try {
     const response = await api.post(`/api/upload/${id}`, formData);
-    console.log('Upload Success', response.data);
-  } catch (error) {
-    console.error('Upload Error', error);
+    console.log('Upload Success', response.data.data);
+    Toast.show({
+      text1:"success!",
+      text2:"File uploaded successfully",
+      
+    })
+  } catch (error : any) {
+    Toast.show({
+      type:"error",
+      text1:"Oops!",
+      text2:"An error occurred while uploading the files",
+    })
+    console.error('Upload Error', error.response);
   }
 };

@@ -24,6 +24,7 @@ import { FileType, UploadMultipleFiles } from '../../service/fileupload'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useSelector } from 'react-redux'
 import { RootState } from '../../redux/store'
+import CustomCheckBox from '../../components/customCheckBox'
 type DetailsScreenProps = NativeStackScreenProps<
     RootStackParamList,
     'WarehouseDetailOwner'
@@ -76,8 +77,8 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
 
     const handleUpload = async () => {
         const files = {
-            main_photos: mainPhotos,
-            other_photos: otherPhotos,
+            main_photo: mainPhotos,
+            other_photo: otherPhotos,
             wdra_certificate: wdraCertificate,
         };
 
@@ -372,7 +373,8 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                             bgcolor="#0C447D"
                             borderColor="#0C447D"
                             onPress={() => {
-                                pickImage(setOtherPhotos);
+                                handleUpload();
+                                //pickImage(setOtherPhotos);
                                 //console.log("otherPhotos:",otherPhotos);
                             }}
                         />
@@ -436,7 +438,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                                 return (
                                     <View key={weight} style={{ flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderColor: '#E0E1E1', height: 62 }}>
                                         <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 80, alignItems: 'center', justifyContent: 'center' }}>
-                                            <CheckBox
+                                            <CustomCheckBox
                                                 value={(isChecked)}
                                                 disabled={!SelectedCommodity}
                                                 onPress={() => {

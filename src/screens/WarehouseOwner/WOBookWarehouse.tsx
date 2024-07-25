@@ -172,8 +172,6 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
     ];
 
     
-
-    console.log("sele :",selected_commodity);
     
     const Unit = [{ unit: 'MT' }, { unit: 'QT' }];
     // const BagSize = [
@@ -320,7 +318,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
                         <ScrollView
                             showsVerticalScrollIndicator={false}
                             style={styles.commodityScrollView}>
-                            {warehouse&&warehouse?.Commodity.map((item, index) => (
+                            {warehouse&&warehouse?.Commodity?.map((item, index) => (
                                 <TouchableOpacity
                                     key={index}
                                     style={{

@@ -105,7 +105,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
     setToggleDeposite(!toggleDeposite);
     setSearchID(option);
     const tempy:WithdrawalDetails = StaticData[depositId.indexOf(option)]
-    // console.log(tempy,22)
+    //console.log(tempy,22)
     const temp:WithdrawalDetails = await Booking.get_bookings_by_booking_id(tempy.bookingId._id)
     const user_id = tempy.bookingId.user
     console.log(user_id === tempy.User)
@@ -133,7 +133,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
       commodity:tempy.bookingId.Commodity.map((item) =>({itemName: item.name,quantity: item.totalWeight})),
       totalBags:tempy.noOfBags
     })
-    console.log(202)
+    
     setParams({
       warehouse_id : tempy.bookingId.warehouse,
       booking_id : tempy.bookingId._id
@@ -153,7 +153,16 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
     setWithdrawalValue(value);
   };
   const handleWithdrawalRequest = async() => {
-    await Withdrawalapi.add_shipping(payload,params)
+    console.log("Payload :",payload)
+    const payloadWithWithdrawalStatus = {
+      ...payload,
+      commodity: payload.commodity.map(item => ({
+        ...item,
+        quantity: withdrawal === 'Partial withdrawal' ? withdrawalValue : payload.commodity[0].quantity  
+      })),
+      withdrawlStatus: withdrawal === 'Partial withdrawal' ? 'partial' : 'full'
+    };
+    await Withdrawalapi.add_shipping(payloadWithWithdrawalStatus,params)
     navigation.goBack()
     Toast.show({
       type: 'success',
@@ -170,7 +179,15 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
     const response = await Withdrawalapi.verifyOTP(code,phone)
     setCode("")
     if (response){
-      await Withdrawalapi.add_shipping(payload,params)
+      const payloadWithWithdrawalStatus = {
+        ...payload,
+        commodity: payload.commodity.map(item => ({
+          ...item,
+          quantity: withdrawal === 'Partial withdrawal' ? withdrawalValue : payload.commodity[0].quantity  
+        })),
+        withdrawlStatus: withdrawal === 'Partial withdrawal' ? 'partial' : 'full'
+      };
+      await Withdrawalapi.add_shipping(payloadWithWithdrawalStatus,params)
     }
     setVerifyOtp(!verifyOtp);
     navigation.goBack()
@@ -201,15 +218,21 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
       if (data.length > 0) {
         return
       }
-      const temp = await GradeAndDeposit.get_deposit();
+      let temp = await GradeAndDeposit.get_deposit();
+      temp = temp.filter(
+        item=> !item.bookingId.isBookingWithdrawn
+      )
       console.log(temp.map((item) => item._id))
       setDepositId(temp.map((item) => item._id))
       setStaticData(temp)
 
       // console.log(temp[0],222)
+
+
     };
     getData()
   },[])
+  
 
   
   return (

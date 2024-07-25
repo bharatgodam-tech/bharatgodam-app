@@ -57,6 +57,8 @@ const Withdrawal: React.FC<WithdrawalProps> = ({navigation}) => {
   };
 
   const handleNavigation = (data: WithdrawalDetails) => {
+    console.log(data.bookingId);
+    
     navigation.navigate('WithdrawalData', {
       data: [
         data.warehouseName,
@@ -69,9 +71,9 @@ const Withdrawal: React.FC<WithdrawalProps> = ({navigation}) => {
       data.bookingId.bagSize ,
       ],
       payload: {
-        driverName:"TN-12-9955",
+      driverName:"TN-12-9955",
       truckNumber:"Riyaz Khan",
-      commodity:data.bookingId.Commodity.map((item) =>({itemName: item.name,quantity: item.totalWeight})),
+      commodity:data.bookingId.Commodity.map((item) =>({itemName: item.name,quantity: data.bookingId.totalWeight})),
       totalBags:data.noOfBags
       },
       params: {
@@ -83,7 +85,10 @@ const Withdrawal: React.FC<WithdrawalProps> = ({navigation}) => {
 
   useEffect(() => {
     const getData = async () => {
-      const temp = await GradeAndDeposit.get_deposit_farmer();
+      let temp = await GradeAndDeposit.get_deposit_farmer();
+      temp = temp.filter(
+        item=> !item.bookingId.isBookingWithdrawn&&item.bookingId._id!=="668afdf206968386e060dbe2"
+      )
       console.log(temp[0],19)
       setData(temp);
     };

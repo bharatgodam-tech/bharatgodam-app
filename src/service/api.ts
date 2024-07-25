@@ -1,5 +1,5 @@
 import {BASE_URL} from '@env';
-import axios, {AxiosInstance, AxiosRequestConfig, AxiosResponse} from 'axios';
+import axios, {AxiosError, AxiosInstance, AxiosRequestConfig, AxiosResponse} from 'axios';
 import {
   ICreateBooking,
   IUpdateUserRequest,
@@ -53,6 +53,11 @@ interface ApiRes<T> {
   status: number;
   message: string;
 }
+
+interface ErrorResponse {
+  error: string;
+}
+
 // Authentication API
 const authApi = {
   signupByPhone: (phone: string): Promise<AxiosResponse<ApiResponse>> => {
@@ -684,7 +689,7 @@ const Booking = {
       Toast.show({
         type:"error",
         text1:"Oops",
-        text2:err.response.data.error
+        text2:(err as AxiosError<ErrorResponse>).response?.data?.error
       })
       throw err;
     }
@@ -746,6 +751,8 @@ const Withdrawalapi = {
     }
   },
   add_shipping: async (payload: addShipping, params: addShippingParams) => {
+    console.log(payload);
+    
     try {
       const url = `api/shipping/${params.warehouse_id}/${params.booking_id}`;
       console.log(url);
