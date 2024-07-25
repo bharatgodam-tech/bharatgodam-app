@@ -77,8 +77,6 @@ export const UploadMultipleFiles = async (id: string, files: { [key: string]: Fi
         });
       });
     }
-    
-    
   });
   console.log(formData);
   try {
