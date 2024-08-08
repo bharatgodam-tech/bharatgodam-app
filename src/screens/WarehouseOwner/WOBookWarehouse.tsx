@@ -19,6 +19,7 @@ import Toast from 'react-native-toast-message'
 import { Booking } from '../../service/api'
 import { Warehouse } from '../../types/entities'
 import { NavigationData } from '../warehouseFarmer/SearchWarehouse'
+import { SafeAreaView } from 'react-native-safe-area-context'
 
 interface DateObject {
     dateString: string;
@@ -137,8 +138,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
       const totalCost = calculateCostPerBagPerDay(warehouse,Bookingdata)*totalDays*Bookingdata?.numberOfBags;
         try {
            
-            const booking = await Booking.create_booking(warehouse._id||'', {
-
+            const booking = await Booking.create_booking(warehouse?._id||'', {
                 fromDate: convertDateStringToFormattedString(Bookingdata.startDate?.dateString || '20240720'),
                 toDate: convertDateStringToFormattedString(Bookingdata.endDate?.dateString || "20240820"),
                 commodity: Bookingdata.SelectedCommodity || '',
@@ -210,7 +210,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
         return item.name === SelectedCommodity;
     });
     return (
-        <View style={{ backgroundColor: '#FFFFFF', flex: 1 }}>
+        <SafeAreaView style={{ backgroundColor: '#FFFFFF', flex: 1 }}>
             <HeaderComponent title={'Book warehouse'} />
             <View style={{ alignItems: 'center', justifyContent: 'space-between' }}>
                 <View ><Text style={[textStyles.headingH6_5, { color: 'black' }]}>{warehouse?.warehouse_name}</Text></View>
@@ -500,7 +500,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
                     </View>
                 </View>
             </Modal>
-        </View>
+        </SafeAreaView>
     )
 }
 

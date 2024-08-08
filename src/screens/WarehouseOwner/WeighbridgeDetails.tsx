@@ -20,6 +20,8 @@ import Back from '../../assets/Back';
 import {Weighbridge} from '../../service/api';
 import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
 import {RootStackParamList} from '../../types/navigationTypes';
+import CustomModal from '../../components/LoadingModal';
+import { convertDate, convertToReadableTime } from '../../utils/date';
 
 type WeighbridgeDetailsProps = NativeStackScreenProps<
   RootStackParamList,
@@ -42,6 +44,8 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
   const [min, setMin] = useState(0);
   const [max, setMax] = useState(10);
   const [reload, setReload] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string| null>(null);
   const rangeOptions = [
     'Start date',
     'End date',
@@ -145,41 +149,61 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
     );
   };
   const getData = async () => {
-    let temp = await Weighbridge.get_all_details();
-    console.log(temp,101)
-    if (variant === 'inbound') {
-      temp = temp.filter(item => item.booking_id.isItemInWarehouse);
-    } else {
-      temp = temp.filter(item => !item.booking_id.isItemInWarehouse);
-    }
-    const tempy = temp.map(item => {
-      return [
-        item._id,
-        item.booking_id.name,
-        item.booking_id.productname,
-        item.booking_id.fromDate,
-        item.booking_id.fromTime,
-        item.gross_weight,
-        item.tore_weight,
-        item.booking_id.totalWeight,
-        item.truck_number,
-        item.driver_name,
-        '',
-      ];
-    });
-    const max = tempy.length >= 10 ? 10 : tempy.length;
-    const conditon = tempy.length >= 10;
-    console.log(tempy, 100);
-    setFront(conditon);
-    setMax(max);
-    setStaticData(tempy);
-    setData(tempy.slice(min, max));
-    setReload(false);
-    console.log(reload, 1);
+    setLoading(true);
+    setError(null);
+    try {
+      let temp = await Weighbridge.get_all_details();
+      console.log('Initial data:', temp);
+  
+      temp = temp.filter(item => item && item.booking_id);
+      console.log('After filtering null and missing booking IDs:', temp);
+  
+      if (variant === 'inbound') { 
+          temp = temp.filter(item => item.booking_id.isItemInWarehouse);
+      } else {
+          temp = temp.filter(item => !item.booking_id.isItemInWarehouse);
+      }
+      console.log('After filtering based on variant:', temp);
+  
+      const tempy = temp.map(item => {
+        console.log(item.booking_id.Commodity[0]);
+        
+          return [
+              item._id,
+              item.booking_id.name,
+              item.booking_id.Commodity[0].name,
+              convertDate(item.booking_id.fromDate),
+              convertToReadableTime(parseInt(item.booking_id.fromTime)),
+              item.gross_weight,
+              item.tore_weight,
+              item.booking_id.totalWeight,
+              item.truck_number,
+              item.driver_name,
+              '',
+          ];
+      });
+      console.log('Mapped data (tempy):', tempy);
+  
+      const max = tempy.length >= 10 ? 10 : tempy.length;
+      const condition = tempy.length >= 10;
+  
+      setFront(condition);
+      setMax(max);
+      setStaticData(tempy);
+      setData(tempy.slice(min, max));
+  } catch (error) {
+      console.error(error);
+      setError('Failed to fetch data');
+  } finally {
+      setLoading(false);
+      setReload(false);
+      console.log(reload, 1);
+  }
   };
+
   useEffect(() => {
     getData();
-    setTimeout(getData, 500);
+    //setTimeout(getData, 500);
   }, [route.params]);
 
   return (
@@ -251,6 +275,7 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
           Here's the weighbridge data for commodities{'\n'}entering the
           warehouse.
         </Text>
+        <CustomModal isVisible={loading} setIsVisible={setLoading}/>
         <Table
           height={height}
           heading={heading}

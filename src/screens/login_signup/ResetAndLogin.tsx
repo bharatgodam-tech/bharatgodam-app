@@ -10,9 +10,12 @@ import textStyles from '../../components/textStyles'
 import CustomInputText from '../../components/CustomInputText'
 import { authApi } from '../../service/api'
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import { setRole, updateLoggedIn } from '../../redux/slices/user'
+import { setName, setRole, setToken, updateLoggedIn } from '../../redux/slices/user'
 import { useDispatch } from 'react-redux'
 import CustomModal from '../../components/LoadingModal'
+import { storeName, storeRole, storeToken } from '../../utils/auth'
+import Toast from 'react-native-toast-message'
+import { AxiosError } from 'axios'
 
 const ResetAndLogin = ({ route }) => {
     // const { email } = route?.params
@@ -42,29 +45,49 @@ const ResetAndLogin = ({ route }) => {
         }
     };
 
-    const handleUpdatePassword = async () => {
+    const handleUpdatePassword = async () =>{
         setisVisible(true)
-        // navigation.navigate('VerifyMob', { mobile: mobile })
-        await authApi.UPDATE_PASSWORD(Email, Pass)
-            .then(async response => {
-                console.log(response, 99)
-                if (response.data) {
-
-                    await AsyncStorage.setItem('responseData', JSON.stringify(response.data));
-
-                    dispatch(updateLoggedIn(true));
-
-                    console.log(response.data, 11)
-                    const role = response.data.data.role
-                    // navigation.navigate('Home', {})
-                    role == 'Farmer/FPO/Trader' ? navigation.navigate('Home', {}) : role == 'Warehouse owner' ? navigation.navigate('Dashboard', { variant: 'owner' }) : null
-                    // navigation.navigate('VerifyMob', { token: response.data.token, mobile: mobile })
-                }
-            })
-            .catch(error => {
-                console.error(error);
-            });
-        setisVisible(false)
+        try {
+            const response1 = await authApi.UPDATE_PASSWORD(Email, Pass);
+            const response = await authApi.LOGIN_WITH_EMAIL(Email,Pass)
+            console.log("data in forgot pass :",response.data);
+            
+            if (response.data) {
+                const role = response.data.data.role === "Farmer" ? "user" :response.data.data.role === "manager"?"manager": "owner";
+                const name = response.data.data.role === "manager"?response.data.data.name:response.data.data.firstName
+                const token = response.data.token
+                console.log("Token in login screen",token);
+               
+                console.log(role);
+                
+                await storeRole(role)
+                await storeToken(token)
+                await storeName(name)
+                dispatch(updateLoggedIn(true));
+                dispatch(setRole(role));
+                dispatch(setToken(token))
+                dispatch(setName(name))
+            }
+        } catch (error) {
+            if (error instanceof AxiosError) {
+                console.error("Axios error: ", error.message);
+                console.error("Response data: ", error.response?.data);
+                console.error("Status: ", error.response?.status);
+                Toast.show({
+                  type:'error',
+                  text1:"An error occured !",
+                  text2:error.response?.data?.error
+                })
+              } else {
+                console.error("Unknown error: ", error);
+                Toast.show({
+                  type:'error',
+                  text1:"An error occured !",
+                  //text2:error.response?.data?.error
+                })
+              }
+        }
+        finally { setisVisible(false) }
     };
 
     return (

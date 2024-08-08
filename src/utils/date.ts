@@ -17,3 +17,11 @@ export const convertDate = (dateString: string) => {
   
     return `${day} ${month}`;
   }
+
+  export function convertToReadableTime(time: number): string {
+    const timeString = time.toString().padStart(6, '0'); // Ensure the string is 6 digits
+    const hours = timeString.slice(0, 2);
+    const minutes = timeString.slice(2, 4);
+
+    return `${parseInt(hours, 10)}:${minutes}`;
+}

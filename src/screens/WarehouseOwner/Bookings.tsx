@@ -14,7 +14,7 @@ import HomeMenu from '../../components/HomeMenu';
 import HomeNotification from '../../components/HomeNotification';
 import Sort from '../../assets/Sort';
 import Searching from '../../assets/Searching';
-import {ScrollView} from 'react-native-gesture-handler';
+import { ScrollView } from 'react-native-gesture-handler';
 import NavBar from '../../components/NavBar';
 import Next from '../../assets/Next';
 import Prev from '../../assets/Prev';
@@ -22,13 +22,15 @@ import { convertDate } from '../../utils/date';
 import { Booking, authApi } from '../../service/api';
 import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types';
 import { RootStackParamList } from '../../types/navigationTypes';
+import { ActivityIndicator } from 'react-native-paper';
+import CustomModal from '../../components/LoadingModal';
 
 type BookingsProps = NativeStackScreenProps<RootStackParamList, 'Bookings'>;
 
 const height = Dimensions.get('window').height;
 
-const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
-  const {variant = 'accepted'} = route.params;
+const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
+  const { variant} = route.params;
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
   const [search, setSearch] = useState('');
@@ -38,6 +40,7 @@ const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
   const [min, setMin] = useState(0);
   const [max, setMax] = useState(10);
   const [reload, setReload] = useState(true);
+  const [loading, setLoading] = useState(true);
   const rangeOptions = [
     'Start date',
     'End date',
@@ -73,9 +76,57 @@ const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
     setNotification(!notification);
   };
   // handle search logic here
-  const handleSearch = () => {};
+  const handleSearch = () => {
+    if (!search||search==='') {
+      setData(Staticdata.slice(min, max));
+      return;
+    }
+    const filteredData = Staticdata.filter(item =>
+      item.some(val =>
+        String(val).toLowerCase().includes(search.toLowerCase())
+      )
+    );
+    setData(filteredData.slice(min, max));
+  };
+
   // handle sort logic here
-  const handleSort = (option: string) => {};
+  const handleSort = (option: string) => {
+    // let sortedData = [...Staticdata];
+    // switch (option) {
+    //   case 'Customer name : A to Z':
+    //     sortedData.sort((a, b) =>
+    //       String(a[2]).localeCompare(String(b[2]))
+    //     );
+    //     break;
+    //   case 'Customer name : Z to A':
+    //     sortedData.sort((a, b) =>
+    //       String(b[2]).localeCompare(String(a[2]))
+    //     );
+    //     break;
+    //   case 'Total weight : Low to high':
+    //     sortedData.sort((a, b) =>
+    //       parseFloat(String(a[6]).replace(' MT', '')) - parseFloat(String(b[6]).replace(' MT', ''))
+    //     );
+    //     break;
+    //   case 'Total weight : High to low':
+    //     sortedData.sort((a, b) =>
+    //       parseFloat(String(b[6]).replace(' MT', '')) - parseFloat(String(a[6]).replace(' MT', ''))
+    //     );
+    //     break;
+    //   case 'Accepted':
+    //     
+    //     sortedData = Staticdata.filter(item => item[8] === 'Accepted');
+    //     break;
+    //   case 'Rejected':
+    //     sortedData = Staticdata.filter(item => item[8] === 'Rejected');
+    //     break;
+    //   default:
+    //     sortedData = Staticdata
+    // }
+    // setStaticData(sortedData);
+    // setData(sortedData.slice(min, max));
+    // setToggleSort(false);
+  };
   const handleToggleSort = () => {
     setToggleSort(!toggleSort);
   };
@@ -106,11 +157,13 @@ const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
     setData(Staticdata.slice(max, max + 10));
   };
   const handlePrev = () => {
+    
+    
     if (max % 10 > 1) {
       setMax(max - (max % 10));
       setMin(min - 10);
       setData(Staticdata.slice(min - 10, max - (max % 10)));
-      setBack(false);
+      setBack(true);
       setFront(true);
       return;
     }
@@ -141,55 +194,72 @@ const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
       </TouchableOpacity>
     );
   };
-  const getData = async () => {
-    let temp = await Booking.get_all_bookings_farmer();
-    if (variant === 'accepted') {
-      temp = temp.filter(item => item.isAccepted);
-    }
-    console.log('temp-', JSON.stringify(temp));
-    const tempy = [];
-    for (const item of temp) {
-      const fromDate = convertDate(String(item.fromDate));
-      const toDate = convertDate(String(item.toDate));
-      const action = item.isRejected
-        ? 'Rejected'
-        : item.isAccepted
-          ? 'Accepted'
-          : 'Action';
-      const user = await authApi.getUser(item.user);
-      let commodities = '';
-      if (item.Commodity) {
-        item.Commodity.forEach(com => commodities += com.name);
-      }
-      let price = item.total_price ? item.total_price : 0
-      const data = [
-        item._id,
-        item.warehouse?.warehouse_name,
-        user.firstName,
-        commodities,
-        fromDate,
-        toDate,
-        item.totalWeight + ' MT',
-        '₹ ' + price,
-        action,
-        item._id,
-      ];
-      tempy.push(variant === 'accepted' ? data.slice(0, 9) : data.slice(1));
-    }
+  const getData = async (variant: string) => {
+    try {
+      setLoading(true);
+      let temp = await Booking.get_all_bookings_farmer();
+      if (variant === 'accepted') {
+        temp = temp.filter(item => item.isAccepted);
+      } 
+      const tempy = [];
+      for (const item of temp) {
+        const fromDate = convertDate(String(item.fromDate));
+        const toDate = convertDate(String(item.toDate));
+        const action = item.isRejected
+          ? 'Rejected'
+          : item.isAccepted
+            ? 'Accepted'
+            : 'Action';
 
-    const max = tempy.length >= 10 ? 10 : tempy.length;
-    const conditon = tempy.length >= 10;
-    // console.log(tempy, 100);
-    setFront(conditon);
-    setMax(max);
-    setStaticData(tempy);
-    setData(tempy.slice(min, max));
-    setReload(false);
-    console.log(reload, 1);
+        // Fetch user data with error handling
+        let user;
+        try {
+          user = await authApi.getUser(item.user);
+          if(user.role==="manager"){
+            user.firstName=user.name
+          }
+        } catch (userError :any) {
+          console.error(`Error fetching user: ${item.user}`, userError.response);
+          user = { firstName: 'Unknown User' }; // Default value for missing user
+        }
+
+        let commodities = '';
+        if (item.Commodity) {
+          item.Commodity.forEach(com => (commodities += com.name + ', '));
+          commodities = commodities.slice(0, -2); // Remove trailing comma and space
+        }
+        let price = item.total_price ? item.total_price : 0;
+        const data = [
+          item._id,
+          item.warehouse?.warehouse_name,
+          user.firstName,
+          commodities,
+          fromDate,
+          toDate,
+          item.totalWeight + ' MT',
+          '₹ ' + price,
+          action,
+          item._id,
+        ];
+        tempy.push(variant === 'accepted' ? data.slice(0, 9) : data.slice(1));
+      }
+      const max = tempy.length >= 10 ? 10 : tempy.length;
+      const condition = tempy.length >= 10;
+      setFront(condition);
+      setMax(max);
+      setStaticData(tempy);
+      setData(tempy.slice(0, max));
+      setReload(false);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
   };
+
   useEffect(() => {
-    getData();
-    setTimeout(getData, 500);
+    getData(variant);
+    //setTimeout(getData(variant), 500);
   }, [route.params]);
 
   return (
@@ -256,14 +326,24 @@ const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
             </View>
           )}
         </View>
-        <Table
+        {/* <Table
           height={height}
           heading={heading}
           data={data}
           commodity={variant === 'accepted' ? 3 : 2}
           weight={variant === 'accepted' ? 6 : 5}
           action={variant === 'accepted' ? false : true}
-        />
+        /> */}
+        <CustomModal isVisible={loading} setIsVisible={setLoading}/>
+          <Table
+            height={height}
+            heading={heading}
+            data={data}
+            commodity={variant === 'accepted' ? 3 : 2}
+            weight={variant === 'accepted' ? 6 : 5}
+            action={variant === 'accepted' ? false : true}
+          />
+        
         <View style={styles.navigationContainer}>
           <TouchableOpacity
             style={[
@@ -357,7 +437,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     marginRight: 5,
   },
-  dropDownOptions: {height: '10%', width: '80%', justifyContent: 'center'},
+  dropDownOptions: { height: '10%', width: '80%', justifyContent: 'center' },
   dropDownText: {
     fontFamily: 'NotoSerif-Regular',
     color: 'black',
@@ -378,7 +458,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 8,
     shadowColor: '#000',
-    shadowOffset: {width: 5, height: 2},
+    shadowOffset: { width: 5, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 5,

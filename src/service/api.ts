@@ -278,8 +278,7 @@ const authApi = {
     };
     return api.post<ApiResponse>(url, {
       otp: otp,
-      config,
-    });
+    },config);
   },
 
   UPDATE_PASSWORD: (
@@ -513,12 +512,14 @@ const shippingApi = {
 
 const GradeAndDeposit = {
   addDeposit: async (payload: addDeposit) => {
-    console.log(payload)
+    console.log("add deposit",payload)
     try {
       const url = `/api/deposit/add`;
       const response = await api.post<ApiResponse>(url, payload);
       console.log(response.data,"hoohoo");
-    } catch (error) {
+    } catch (error : any) {
+      console.log(error.response.data);
+      
       throw error;
     }
   },
@@ -640,7 +641,23 @@ const Booking = {
       });
       console.log(response);
     } catch (error) {
-      console.log(error, 1);
+      if (error instanceof AxiosError) {
+        console.error("Axios error: ", error.message);
+        console.error("Response data: ", error.response?.data);
+        console.error("Status: ", error.response?.status);
+        Toast.show({
+          type:'error',
+          text1:"An error occured !",
+          text2:error.response?.data?.error
+        })
+      } else {
+        console.error("Unknown error: ", error);
+        Toast.show({
+          type:'error',
+          text1:"An error occured !",
+          //text2:error.response?.data?.error
+        })
+      }
       throw error;
     }
   },
@@ -655,7 +672,24 @@ const Booking = {
       });
       console.log(response);
     } catch (error) {
-      console.log(error, 1);
+      if (error instanceof AxiosError) {
+        console.error("Axios error: ", error.message);
+        console.error("Response data: ", error.response?.data);
+        console.error("Status: ", error.response?.status);
+        Toast.show({
+          type:'error',
+          text1:"An error occured !",
+          text2:error.response?.data?.error
+        })
+      } else {
+        console.error("Unknown error: ", error);
+        Toast.show({
+          type:'error',
+          text1:"An error occured !",
+          //text2:error.response?.data?.error
+        })
+      }
+     // console.log(error, 1);
       throw error;
     }
   },
@@ -717,11 +751,13 @@ const Weighbridge = {
     driver_name?: string,
   ) => {
     const today = new Date().toISOString().substring(0, 10).replaceAll('-', '');
+    console.log(today);
+    
 
     try {
       const url = `api/weighbridge/add`;
 
-      const response = api.post<ApiResponse>(url, {
+      const response = await api.post<ApiResponse>(url, {
         booking_id: booking_id,
         today_date: today,
         time: time,
@@ -732,8 +768,27 @@ const Weighbridge = {
         truck_number: 'MH 47A\n2345',
         driver_name: 'Arjun',
       });
-      console.log(response);
+      console.log(response.data);
     } catch (error) {
+      if (error instanceof AxiosError) {
+        console.error("Axios error: ", error.message);
+        console.error("Response data: ", error.response?.data);
+        console.error("Status: ", error.response?.status);
+        Toast.show({
+          type:'error',
+          text1:"An error occured !",
+          text2:error.response?.data?.error,
+          visibilityTime:4000
+          
+        })
+      } else {
+        console.error("Unknown error: ", error);
+        Toast.show({
+          type:'error',
+          text1:"An error occured !",
+          //text2:error.response?.data?.error
+        })
+      }
       console.log(error, 1);
       throw error;
     }
@@ -759,6 +814,25 @@ const Withdrawalapi = {
       const response = await api.post<ApiResponse>(url, payload);
       console.log(response.data.message);
     } catch (error) {
+      if (error instanceof AxiosError) {
+        console.error("Axios error: ", error.message);
+        console.error("Response data: ", error.response?.data);
+        console.error("Status: ", error.response?.status);
+        Toast.show({
+          type:'error',
+          text1:"An error occured !",
+          text2:error.response?.data?.error,
+          visibilityTime:4000
+          
+        })
+      } else {
+        console.error("Unknown error: ", error);
+        Toast.show({
+          type:'error',
+          text1:"An error occured !",
+          //text2:error.response?.data?.error
+        })
+      }
       console.log(error, 1);
       throw error;
     }

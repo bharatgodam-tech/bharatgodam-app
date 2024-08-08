@@ -56,7 +56,7 @@ export default function CalendarModal({
               setError(true);
               return;
             }
-            if (days.month === cmonth + 1 && days.day <= cday) {
+            if (days.month === cmonth + 1 && days.day < cday) {
               setError(true);
               return;
             }

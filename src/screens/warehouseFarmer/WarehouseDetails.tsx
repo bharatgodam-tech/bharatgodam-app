@@ -70,7 +70,9 @@ function calculateCostPerBagPerDay(warehouse: Warehouse , bookingdata: Navigatio
 
 const WarehouseDetails = ({ route }: Props) => {
     const {warehouse,Bookingdata } = route.params;
-    console.log(Bookingdata);
+    //console.log(Bookingdata);
+    
+    
 
    const  totalDays = calculateDaysBetweenDates(Bookingdata?.startDate?.dateString,Bookingdata?.endDate?.dateString);
    const totalCost = calculateCostPerBagPerDay(warehouse,Bookingdata)*totalDays*Bookingdata?.numberOfBags;
@@ -117,13 +119,15 @@ const WarehouseDetails = ({ route }: Props) => {
                 )}
             />
             <ScrollView style={styles.scrollView}>
-                <View style={styles.banner}></View>
+                <View style={styles.banner}>
+                    {warehouse.main_photo&&<Image source={{uri:warehouse.main_photo[0]}} style={{ width: '100%', height: '100%', borderTopLeftRadius: 8, borderTopRightRadius: 8 }}/>}
+                </View>
                 <View style={styles.customView1}>
                     <View style={styles.customView3}>
                         <View ><Text style={[textStyles.headingH6_5, { color: 'black' }]}>{warehouse.warehouse_name}</Text></View>
                         <View style={{ flexDirection: 'row', alignItems: 'center' }} ><View style={{ padding: 5 }}><Location /></View><View style={{ flexDirection: 'column' }}><Text style={[textStyles.bodyB3, { width: 'auto', color: 'black' }]}>{warehouse.locality_area}</Text><Text style={[textStyles.bodyB4, { color: '#0038FF' }]}>View on map</Text></View></View>
-                        <View style={{ flexDirection: 'row' }} ><Text style={[textStyles.bodyB3, { color: 'black' }]}>Available capacity :</Text><Text style={[textStyles.bodyBoldB3, { color: 'black' }]}> {warehouse.remainingCapacity}</Text></View>
-                        <View style={{ flexDirection: 'row' }} ><Text style={[textStyles.bodyB3, { color: 'black' }]}>Total capacity :</Text><Text style={[textStyles.bodyBoldB3, { color: 'black' }]}> {warehouse.total_capacity}</Text></View>
+                        <View style={{ flexDirection: 'row' }} ><Text style={[textStyles.bodyB3, { color: 'black' }]}>Available capacity :</Text><Text style={[textStyles.bodyBoldB3, { color: 'black' }]}> {warehouse.remainingCapacity} MT</Text></View>
+                        <View style={{ flexDirection: 'row' }} ><Text style={[textStyles.bodyB3, { color: 'black' }]}>Total capacity :</Text><Text style={[textStyles.bodyBoldB3, { color: 'black' }]}> {warehouse.total_capacity} MT</Text></View>
                     </View>
                     <View style={styles.line} />
                     <View style={styles.customView4}>
@@ -313,7 +317,7 @@ const WarehouseDetails = ({ route }: Props) => {
                             </View>
                             <View style={{ marginHorizontal: 8, borderRadius: 8, borderWidth: 1 }}>
                                 <View style={{ width: 263, height: 126, borderTopLeftRadius: 8, borderTopRightRadius: 8, backgroundColor: 'brown' }}>
-                                    <Image source={{ uri: 'https://s3-alpha-sig.figma.com/img/eda3/a744/06b063ca426f3e1483290b1c01ebba1d?Expires=1717372800&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=SeCb2zn23HyRPqCyiXG10b3PuCPoMWE0zCCr2Vz1Wo-GQ5gkNtBX1wlFJ9wEIdDsRifbcuu9ofJW9ujmOYilnrMAVN2iWdPsKVZM7q1TCGY~2iYuFHqszpzXFik7WkokC1m83JEjH5oHjKcBTZDsP6Cv0StFRZkzI1LjyH1U1AUXiz27C~6rUMhA8BK5LiZcwjIk2YNuiFG-IqTfiKlORrStMwdOTHkyowQZx7VsLDOmFNMjGf6ZUAjWgCFV1Nk3xUPcz5iP1ZfrxoHH-UAL4PMfaOa7vbK3ZvsNclx4zQlALZLg0HfrYBU5lu6XSFCSWpMo4zF4Vky36mTRhctGOg__' }} style={{ width: '100%', height: '100%', borderTopRightRadius: 8, borderTopLeftRadius: 8 }}></Image>
+                                    
                                 </View>
                                 <View style={{ paddingVertical: 12, paddingHorizontal: 8, justifyContent: 'space-between', alignItems: 'flex-end', flexDirection: 'row' }}>
                                     <View style={{ gap: 4 }}>

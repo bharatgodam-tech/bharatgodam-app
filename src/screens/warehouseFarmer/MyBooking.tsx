@@ -25,6 +25,7 @@ import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth';
 import { useSelector } from 'react-redux';
 import { Booking, authApi } from '../../service/api';
 import { Bookings, FarmerBooking} from '../../types/entities';
+import { formatDate } from '../../utils/date';
 
 const {width, height} = Dimensions.get('window');
 
@@ -181,7 +182,7 @@ const MyBooking = () => {
                     <Weight />
                   </View>
                   <Text style={[textStyles.bodyB3, {color: 'black'}]}>
-                    {item.totalWeight} kg
+                    {item.totalWeight} MT
                   </Text>
                 </View>
               </View>
@@ -199,14 +200,22 @@ const MyBooking = () => {
                     <TimeTruck />
                   </View>
                   <Text style={[textStyles.bodyB3, {color: 'black'}]}>
-                    {item.createdAt.toString()}
+                    {formatDate(item.updatedAt.toString())}
                   </Text>
                 </View>
               </View>
             </View>
-            <View style={{flexDirection: 'row', marginVertical: 16}}>
-              <Text>To pay</Text>
-              <Text>₹ {item.total_price}</Text>
+            <View style={{flexDirection: 'row', marginVertical: 10}}>
+              <Text style={{
+                marginLeft:6,
+                fontSize:14,
+                color:'black'
+              }}>To pay {' '}</Text>
+              <Text style={{
+                fontWeight:'500',
+                fontSize:17,
+                color:'black'
+              }}>₹{item.total_price}</Text>
             </View>
             <View
               style={{flexDirection: 'row', justifyContent: 'space-between'}}>

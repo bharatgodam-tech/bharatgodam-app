@@ -144,6 +144,7 @@ export interface ICreateBooking {
   noOfBags: string,
   bagSize: string,
   total_price?:number
+  requestcapacity?: string
 }
 
 interface ShippingDetails {
@@ -246,8 +247,8 @@ export interface GradingDetails {
 export interface addDeposit{
   bookingId: string,
     depositDate: string,
-    slotNumber: number,
-    revalidationDate: string,
+    slotNumber: string,
+    revalidationDate?: string,
     expiraryDate: string,
     commodityType: string,
 }

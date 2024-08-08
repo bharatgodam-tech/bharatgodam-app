@@ -8,6 +8,8 @@ import {useSelector} from 'react-redux';
 import {RootState} from '../../redux/store';
 import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
 import {RootStackParamList} from '../../types/navigationTypes';
+import Toast from 'react-native-toast-message';
+import { AxiosError } from 'axios';
 
 type ActionProps = NativeStackScreenProps<RootStackParamList, 'Action'>;
 
@@ -35,8 +37,30 @@ const Action: React.FC<ActionProps> = ({route, navigation}) => {
   };
   const handleAccept = async() => {
     console.log(data.at(-1),100)
-    await Booking.accept_booking(data.at(-1));
+    try {
+      await Booking.accept_booking(data.at(-1));
     navigation.navigate('Bookings', {variant: 'requests'});
+    Toast.show({
+      type:'success',
+      text1: 'Success',
+      text2: 'Booking Accepted Successfully',
+    })
+    } catch (error) {
+      if(error instanceof  AxiosError){
+        Toast.show({
+          type:'error',
+          text1: 'An error occurred!',
+          text2: error.response?.data.error,
+        })
+      }else{
+        Toast.show({
+          type:'error',
+          text1: 'An error occurred!',
+          //text2: error.response?.data.error,
+        })
+      }
+    }
+    
   };
   const handleReject = () => {
     setToggleReject(!toggleReject);
@@ -48,7 +72,10 @@ const Action: React.FC<ActionProps> = ({route, navigation}) => {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Back />
+        <TouchableOpacity onPress={()=>navigation.goBack()}>
+          <Back />
+        </TouchableOpacity>
+        
         <Text style={styles.heading}>Request to book warehouse </Text>
       </View>
       <View style={styles.requestContainer}>

@@ -18,6 +18,7 @@ import { NavigationProp, useNavigation } from '@react-navigation/native'
 import { ScrollView } from 'react-native'
 import Dropdown from '../../assets/Dropdown'
 import { GradeAndDeposit } from '../../service/api'
+import Toast from 'react-native-toast-message'
 
 interface DateObject {
     dateString: string;
@@ -93,7 +94,13 @@ const Grading = ({ route }) => {
             navigation.navigate('Dashboard',{})
             
         } catch (error) {
-            console.error(error.response.data);
+            console.error(error.response?.data.error);
+            Toast.show({
+                text1:"AN errror occured",
+                text2:error.response?.data?.error,
+                type:'error',
+                visibilityTime:4000
+            })
         }
     }
     useEffect(() => {
@@ -329,7 +336,7 @@ const Grading = ({ route }) => {
                                         setSelectedGrade(item.backend);
                                         setIsClickedCommodity(!isClickedCommodity);
                                     }}>
-                                    <Text style={{ fontWeight: 'bold', paddingLeft: 20 }}>
+                                    <Text style={{ fontWeight: 'bold', paddingLeft: 20,color:'black' }}>
                                         {item.Grade}
                                     </Text>
                                 </TouchableOpacity>

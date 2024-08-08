@@ -112,21 +112,23 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation}) => {
     setSelectedUnit1('');
     setTrigger(!trigger);
   };
-  const saveData = () => {
-    Weighbridge.add_details(
+  const saveData = async () => {
+    const res = await Weighbridge.add_details(
       SelectedCommodity,
       Txt,
       SelectedUnit,
       Txt1,
       SelectedUnit1,
-      Time,
+      Time
     );
-    console.log('success');
+    console.log('success :',res);
     navigation.goBack();
   };
   const getData = async () => {
+    try {
     let temp = await Booking.get_all_bookings_farmer();
     temp = temp.filter(item => item.isAccepted);
+    temp = temp.filter(item=>!item.isBookingWeighbridgeAdded)
     console.log(temp[0], 100);
     const tempy: [string, string[]][] = temp.map(item => {
       return [item._id, [item.Commodity[0].name, item.fromDate, item.toDate]];
@@ -135,6 +137,10 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation}) => {
     const temp2 = tempy.map(item => item[1]);
     setBooking(temp1);
     setStaticBookingDetails(temp2);
+    } catch (error) {
+      console.log(error);
+    }
+    
   };
   const renderText = (item: string, index: number) => {
     const value =
@@ -151,6 +157,16 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation}) => {
     getData();
     setTimeout(getData, 500);
   }, []);
+
+  useEffect(()=>{
+    const selectedDate = new Date();
+            const month = selectedDate.toLocaleString('default', {
+              month: 'short',
+            });
+            const day = selectedDate.getDate();
+            const year = selectedDate.getFullYear();
+            setDepositDate(`${day} ${month} ${year}`);
+  })
   return (
     <View style={{backgroundColor: '#FFFFFF', flex: 1}}>
       <HeaderComponent title={'Enter weighbridge data'} />
@@ -226,7 +242,6 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation}) => {
             flexDirection: 'row',
           }}>
           <TouchableOpacity
-            onPress={handlePressedDepositDate}
             style={{
               width: '48%',
               borderWidth: 0.5,
@@ -245,7 +260,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation}) => {
             </View>
             <View>
               {DepositDate === "" ? null : (
-                <Text style={textStyles.bodyB4}>Deposit date</Text>
+                <Text style={textStyles.bodyB4}>Today's date</Text>
               )}
               <Text
                 style={
@@ -254,7 +269,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation}) => {
                     : [textStyles.headingH8, {color: 'black'}]
                 }>
                 {DepositDate === ""
-                  ? 'Deposit date'
+                  ? "Today's date"
                   : DepositDate}
               </Text>
             </View>
@@ -510,7 +525,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation}) => {
               justifyContent: 'center',
             }}>
             <Text style={textStyles.headingH8}>
-              {Txt != '' && Txt1 != '' ? parseInt(Txt) - parseInt(Txt1) : null}
+            {Txt !== '' && Txt1 !== '' ? (parseFloat(Txt) - parseFloat(Txt1)).toFixed(2) : null}
             </Text>
           </View>
         </View>

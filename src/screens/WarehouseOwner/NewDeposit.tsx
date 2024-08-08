@@ -15,6 +15,8 @@ import Layout from '../../layouts/layout';
 import {GradeAndDeposit, Booking, authApi} from '../../service/api';
 import {WithdrawalDetails, addDeposit} from '../../types/entities';
 import { convertDate } from '../../utils/date';
+import { AxiosError } from 'axios';
+import Toast from 'react-native-toast-message';
 
 interface DateObject {
   dateString: string;
@@ -46,7 +48,7 @@ const NewDeposit = () => {
         return ""
     }
 const parts = date.split(" ");
-const day = parts[0];
+const day = parts[0].padStart(2,"0");
 const month = parts[1];
 const year = parts[2];
 const months:{[key:string]:string} = {
@@ -81,6 +83,7 @@ return `${year}-${monthNumber}-${day}`;
 
       let temp = await Booking.get_all_bookings_farmer();
       temp = temp.filter(item => item.isAccepted);
+      temp = temp.filter(item=>!item.isBookingDeposited)
       console.log(temp[0],103)
       setBooking(temp.map(item => item._id));
       setStaticData(temp);
@@ -192,13 +195,38 @@ return `${year}-${monthNumber}-${day}`;
     const payload: addDeposit = {
       bookingId: SelectedCommodity,
       depositDate: formatDate(DepositDate),
-      slotNumber:Number(SlotNo),
-      revalidationDate: formatDate(RevalidationDate),
+      slotNumber:SlotNo,
       expiraryDate: formatDate(ExpiryDate),
       commodityType: checked,
     };
-    await GradeAndDeposit.addDeposit(payload)
-    navigation.navigate("Pending transactions",{})
+
+    if (checked != 'exchangeCommodity') {
+      console.log(checked);
+      payload.revalidationDate = formatDate(RevalidationDate);
+    }
+    
+    try {
+      await GradeAndDeposit.addDeposit(payload);
+      navigation.navigate("Pending transactions", {});
+    } catch (error) {
+      if (error instanceof AxiosError) {
+        console.error("Axios error: ", error.message);
+        console.error("Response data: ", error.response?.data);
+        console.error("Status: ", error.response?.status);
+        Toast.show({
+          type:'error',
+          text1:"An error occured !",
+          text2:error.response?.data?.error
+        })
+      } else {
+        console.error("Unknown error: ", error);
+        Toast.show({
+          type:'error',
+          text1:"An error occured !",
+          //text2:error.response?.data?.error
+        })
+      }
+    }
   };
 
   return (
@@ -317,7 +345,7 @@ return `${year}-${monthNumber}-${day}`;
                 <CustomInputText
                   PlaceHolder="Slot number"
                   onTextChange={text => setSlotNo(text)}
-                  keyboard="numeric"
+                  //keyboard="numeric"
                 />
               </View>
             </View>

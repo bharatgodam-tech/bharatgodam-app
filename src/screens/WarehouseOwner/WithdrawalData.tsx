@@ -108,8 +108,10 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
     //console.log(tempy,22)
     const temp:WithdrawalDetails = await Booking.get_bookings_by_booking_id(tempy.bookingId._id)
     const user_id = tempy.bookingId.user
-    console.log(user_id === tempy.User)
+    console.log("condition : ",user_id === tempy.User)
     setCondition(user_id === tempy.User)
+    console.log("variant : ",variant!=="user");
+    
     // console.log(user_id,102)
     const userDetails = await authApi.getUser(user_id)
     // console.log(userDetails)
@@ -121,8 +123,8 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
       temp.Commodity[0].name,
       convertDate(temp.fromDate),
       convertDate(temp.toDate),
-      temp.totalWeight + 'MT',
-      temp.totalWeight + 'MT',
+      temp.totalWeight + ' MT',
+      temp.totalWeight + ' MT',
       temp.noOfBags,
       temp.bagSize ,
     ])
@@ -158,7 +160,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
       ...payload,
       commodity: payload.commodity.map(item => ({
         ...item,
-        quantity: withdrawal === 'Partial withdrawal' ? withdrawalValue : payload.commodity[0].quantity  
+        quantity: withdrawal === 'Partial withdrawal' ? withdrawalValue : (variant !== "user" || condition) ? data[7].split(" ")[0] : data[4].split(" ")[0]  
       })),
       withdrawlStatus: withdrawal === 'Partial withdrawal' ? 'partial' : 'full'
     };
@@ -183,7 +185,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
         ...payload,
         commodity: payload.commodity.map(item => ({
           ...item,
-          quantity: withdrawal === 'Partial withdrawal' ? withdrawalValue : payload.commodity[0].quantity  
+          quantity: withdrawal === 'Partial withdrawal' ? withdrawalValue : (variant !== "user") ? data[7].split(" ")[0] : data[4].split(" ")[0]  
         })),
         withdrawlStatus: withdrawal === 'Partial withdrawal' ? 'partial' : 'full'
       };
@@ -227,8 +229,6 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
       setStaticData(temp)
 
       // console.log(temp[0],222)
-
-
     };
     getData()
   },[])
@@ -277,8 +277,8 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
       )}
       {(searchID || data.length > 0) && (
         <View style={styles.requestContainer}>
-          {(variant !== "user" && !condition) && heading.map((item, index) => renderText(item, index))}
-          {(variant === "user" || condition) && heading.slice(2).map((item, index) => renderText(item, index))}
+          {(variant !== "user") && heading.map((item, index) => renderText(item, index))}
+          {(variant === "user") && heading.slice(2).map((item, index) => renderText(item, index))}
         </View>
       )}
       <View style={styles.inputContainer}>
@@ -326,7 +326,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
         <Dropdown />
       </TouchableOpacity>
       {toggleWithdrawal && (
-        <View style={[styles.dropDownOptionsContainerWithdrawal,{top: variant === "owner" ?'88%' : "62%",}]}>
+        <View style={[styles.dropDownOptionsContainerWithdrawal,{top: variant !== "user" ?'88%' : "62%",}]}>
           {withdrawalOptions.map(option => renderDropdownOptions(option))}
         </View>
       )}
@@ -336,7 +336,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
             PlaceHolder="Weight to be withdrawn"
             onTextChange={handleValue}
             keyboard="numeric"
-            metric={data[7].split(" ")[1]}
+            metric = {(variant !== "user") ? data[7].split(" ")[1] : data[4].split(" ")[1]}
           />
         </View>
       )}
@@ -349,14 +349,14 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
               width: '100%',
             }}>
             <Text style={styles.sortText1}>Weight to be withdrawn</Text>
-            <Text style={styles.selectedText}>{(variant !== "owner" || condition) ? data[4] : data[7]}</Text>
+            <Text style={styles.selectedText}>{(variant === "user") ? data[4] : data[7]}</Text>
           </View>
         </View>
       )}
       {(searchID || data) &&
       (withdrawal === 'Full withdrawal' || withdrawalValue) &&
       tentative ? (
-        <TouchableOpacity style={styles.withdrawButton} onPress={(variant === "owner" && !condition) ? handleotp : handleWithdrawalRequest}>
+        <TouchableOpacity style={styles.withdrawButton} onPress={(variant !== "user" && !condition) ? handleotp : handleWithdrawalRequest}>
           <Text style={[styles.selectedText, {color: 'white'}]}>Withdraw</Text>
         </TouchableOpacity>
       ) : (

@@ -34,6 +34,8 @@ const GradingDetails: React.FC<GradingDetailsProps> = ({navigation}) => {
   const [front, setFront] = useState(true);
   const [min, setMin] = useState(0);
   const [max, setMax] = useState(10);
+  const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(false);
   const rangeOptions = [
     'Start date',
     'End date',
@@ -130,31 +132,47 @@ const GradingDetails: React.FC<GradingDetailsProps> = ({navigation}) => {
 
   useEffect(() => {
     const getData = async () => {
-      const temp = await GradeAndDeposit.get_grading();
-      const tempy = temp.map(item => [
-          item._id,
-          item.commodityName,
-          convertDate(item.depositDate.replaceAll("-","").slice(0,8)),
-          item.slotNumber,
-          convertDate(item.revalidationDate.replaceAll("-","").slice(0,8)),
-          convertDate(item.expiraryDate.replaceAll("-","").slice(0,8)),
-          item.foreignMatter,
-          item.otherFoodGrain,
-          item.other,
-          item.damagedGrain,
-          item.immatureGrain,
-          item.weevilledGrain,
-          item.grade,
-          ""
-        ])
-        const max = temp.length >= 10 ? 10 : tempy.length;
-        const conditon = temp.length >= 10;
-        // console.log(tempy, 100);
-        setFront(conditon);
-        setMax(max);
-        setData(tempy.slice(min, max));
-        setStaticData(tempy)
-    };
+      setLoading(true);  // Set loading to true when fetching starts
+      setError(false);   // Reset error state before fetching
+
+      try {
+          let temp = await GradeAndDeposit.get_grading();
+          console.log(temp);
+          
+          temp = temp.filter(item => item && item.bookingId && item.depositDate && item.revalidationDate && item.expiraryDate);
+          console.log(temp);
+          
+          const tempy = temp.map(item => [
+              item._id,
+              item.commodityName,
+              convertDate(item.depositDate.replaceAll("-", "").slice(0, 8)),
+              item.slotNumber,
+              convertDate(item.revalidationDate.replaceAll("-", "").slice(0, 8)),
+              convertDate(item.expiraryDate.replaceAll("-", "").slice(0, 8)),
+              item.foreignMatter,
+              item.otherFoodGrain,
+              item.other,
+              item.damagedGrain,
+              item.immatureGrain,
+              item.weevilledGrain,
+              item.grade,
+              ""
+          ]);
+
+          const max = temp.length >= 10 ? 10 : tempy.length;
+          const condition = temp.length >= 10;
+
+          setFront(condition);
+          setMax(max);
+          setData(tempy.slice(min, max));
+          setStaticData(tempy);
+      } catch (error) {
+          console.error("Error fetching grading data:", error);
+          setError(true);  // Set error state if there's an error
+      } finally {
+          setLoading(false);  // Set loading to false when fetching ends
+      }
+  };
     getData();
   }, []);
   return (
@@ -190,6 +208,7 @@ const GradingDetails: React.FC<GradingDetailsProps> = ({navigation}) => {
             </View>
           )}
         </View>
+
         <Table
           height={height}
           heading={heading}

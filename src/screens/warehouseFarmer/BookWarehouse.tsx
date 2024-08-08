@@ -18,6 +18,8 @@ import { Booking } from '../../service/api'
 import { value } from 'react-native-extended-stylesheet'
 import { formatDate } from '../../utils/date'
 import Toast from 'react-native-toast-message'
+import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth'
+import { AxiosError } from 'axios'
 
 interface DateObject {
     dateString: string;
@@ -73,7 +75,6 @@ const BookWarehouse: React.FC<SearchScreenProps> = ({ navigation, route }) => {
     const handleBooking = async () => {
         try {
             const booking = await Booking.create_booking(warehouse._id, {
-
                 fromDate: convertDateStringToFormattedString(Bookingdata.startDate?.dateString || '20240720'),
                 toDate: convertDateStringToFormattedString(Bookingdata.endDate?.dateString || "20240820"),
                 commodity: Bookingdata.SelectedCommodity || '',
@@ -82,7 +83,7 @@ const BookWarehouse: React.FC<SearchScreenProps> = ({ navigation, route }) => {
                 noOfBags: Bookingdata.numberOfBags?.toLocaleString() || '',
                 bagSize: convertBagSize(Bookingdata.SelectedBagsize || ''),
                 total_price: TotalCost,
-                requestcapacity:Bookingdata.weight || ''
+                requestcapacity: Bookingdata.weight || ''
             })
             console.log(booking, 100);
             Toast.show({
@@ -90,14 +91,22 @@ const BookWarehouse: React.FC<SearchScreenProps> = ({ navigation, route }) => {
                 text1: 'Success',
                 text2: 'Warehouse Booked Successfully',
             })
-            navigation.goBack();
+            navigation.navigate('Dashboard');
         } catch (error) {
             console.log("Error in booking : ", error);
-            Toast.show({
-                type: 'error',
-                text1: 'Error',
-                text2: 'An Error occured',
-            })
+            if(error instanceof AxiosError){
+                Toast.show({
+                    type: 'error',
+                    text1: 'Error',
+                    text2: error.response?.data.error,
+                })
+            }else{
+                Toast.show({
+                    type: 'error',
+                    text1: 'An Error occurred',
+                    //text2: error.response?.data.error,
+                })
+            } 
         }
 
     };
@@ -369,14 +378,15 @@ const BookWarehouse: React.FC<SearchScreenProps> = ({ navigation, route }) => {
                     <View style={{ borderTopWidth: 1, borderColor: '#E0E1E1', marginVertical: 8 }}></View>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text style={[textStyles.headingH6_5, { width: 206, color: 'black' }]}>{'Total'}</Text><Text style={[textStyles.headingH6_5, { color: 'black' }]}>₹ {TotalCost + 100}</Text></View>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 24, marginBottom: 16 }}><Text style={[textStyles.bodyB3, { color: '#545554' }]}>{'Request will be accepted or rejected within 24 hours by the warehouse owner'}</Text></View>
-                    <CustomButton
-                        role="iButton"
-                        text="Submit request"
-                        txtcolor="#FFFFFF"
-                        bgcolor="#0C447D"
-                        borderColor="#0C447D"
-                        onPress={handleBooking}
-                    />
+                    
+                        <ButtonWithAutoWidth
+                            role="iButton"
+                            text="Submit request"
+                            txtcolor="#FFFFFF"
+                            bgcolor="#0C447D"
+                            borderColor="#0C447D"
+                            onPress={handleBooking}
+                        />
                 </View>
             </View>
         </View>

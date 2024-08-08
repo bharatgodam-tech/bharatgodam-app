@@ -10,6 +10,7 @@ import { NavigationProp, useNavigation } from '@react-navigation/native'
 import { RootStackParamList } from '../../types/navigationTypes'
 import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types'
 import { Booking } from '../../service/api'
+import { SafeAreaView } from 'react-native-safe-area-context'
 type CancelScreenProps = NativeStackScreenProps<RootStackParamList, 'CancelBooking'>
 const CancelBooking:React.FC<CancelScreenProps> = ({navigation,route}) => {
     const {bookingId,warehouse} = route.params
@@ -28,8 +29,9 @@ const CancelBooking:React.FC<CancelScreenProps> = ({navigation,route}) => {
        
     };
     return (
-        <View style={{ flex: 1, backgroundColor: '#F7F7F7' }}>
-            <HeaderComponent title={'Booking accepted'} />
+        <SafeAreaView style={{ flex: 1, backgroundColor: '#F7F7F7' }}>
+
+            <HeaderComponent title={'Cancel booking'} />
             <ScrollView>
                 <View style={{ alignItems: 'center' }}>
                     <View>
@@ -37,7 +39,7 @@ const CancelBooking:React.FC<CancelScreenProps> = ({navigation,route}) => {
                     </View>
                     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                         <View style={{ padding: 5 }}><Location /></View>
-                        <Text style={[textStyles.bodyB3, { color: 'black' }]}>{`${warehouse?.city} ${warehouse?.State}`}</Text>
+                        <Text style={[textStyles.bodyB3, { color: 'black' }]}>{warehouse?.locality_area},{warehouse?.city}</Text>
                     </View>
                     <Text style={[textStyles.headingH8, { color: '#1C1C1C', width: 328, marginVertical: 16 }]}>Are you sure you want to cancel your warehouse booking?</Text>
                     <View style={{ gap: 8, marginHorizontal: 16 }}>
@@ -132,7 +134,8 @@ const CancelBooking:React.FC<CancelScreenProps> = ({navigation,route}) => {
                     </View>
                 </View>
             </ScrollView>
-        </View>
+        </SafeAreaView>
+
     )
 }
 

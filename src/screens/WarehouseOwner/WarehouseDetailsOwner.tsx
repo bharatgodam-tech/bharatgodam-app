@@ -70,7 +70,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                 height: 720,
                 width: 720
             }));
-            console.log(files);
+            //console.log(files);
             setImages(files);
         }
     };
@@ -144,6 +144,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
         setSelectedCommodity('');
         setWeightsAndPrices([]);
     };
+    
     const handleBulkAddCommodities = async () => {
         try {
             for (const wp of weightsAndPrices) {
@@ -215,7 +216,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
     const role = useSelector((state: RootState) => state.user.role);
 
     return (
-        <View style={{ flex: 1 }}>
+        <SafeAreaView style={{ flex: 1 }}>
             <HeaderComponent title={'Add warehouse details'} />
             <ScrollView scrollEnabled={!isClickedCommodity}>
                 <View style={{ marginHorizontal: 16, height: 1133 }}>
@@ -532,7 +533,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                 </View>
             </Modal>
 
-        </View>
+        </SafeAreaView>
     )
 }
 

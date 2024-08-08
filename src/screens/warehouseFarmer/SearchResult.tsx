@@ -102,8 +102,8 @@ const SearchResult: React.FC<SearchScreenProps> = ({ route, navigation }) => {
                     {warehouses && filteredWarehouses.length > 0 && filteredWarehouses.map((item, index) => {
                         //console.log("Warehouses :", warehouses);
 
-                        const firstCommodity = item.Commodity[0];
-
+                        
+                        
                         return (
                             <View key={index} style={{ width: 328, height: 'auto', borderRadius: 8, backgroundColor: '#FFFFFF', marginBottom: 16 }}>
                                 <View style={{ width: 328, height: 172, backgroundColor: 'brown', borderTopLeftRadius: 8, borderTopRightRadius: 8 }}>
@@ -114,11 +114,11 @@ const SearchResult: React.FC<SearchScreenProps> = ({ route, navigation }) => {
                                     Bookingdata:Bookingdata
                                 })} style={{ width: 328, height: 160, borderBottomLeftRadius: 8, borderBottomRightRadius: 8, paddingHorizontal: 8, paddingVertical: 12, flexDirection: 'column', justifyContent: 'space-evenly' }}>
                                     <View><Text style={[textStyles.headingH6_5, { color: 'black' }]}>{item.warehouse_name}</Text></View>
-                                    <View style={{ flexDirection: 'row', alignItems: 'center' }}><View style={{ padding: 5 }}><Location /></View><Text style={[textStyles.bodyB3, { width: 58, color: 'black' }]}>{`${item.locality_area},${item.city},`}</Text></View>
+                                    <View style={{ flexDirection: 'row', alignItems: 'center' }}><View style={{ padding: 5,marginRight:5 }}><Location /></View><Text style={[textStyles.bodyB3, { width: '100%', color: 'black',marginVertical:10 }]}>{item.city},{'\n'}{item.State||item.locality_area}</Text></View>
                                     <View><Text style={textStyles.bodyB4}>{item.remainingCapacity}MT Available capacity</Text></View>
                                     <View style={{ alignItems: 'flex-end' }}>
-                                        <View style={{ flexDirection: 'row', marginBottom: 4 }}><Text style={[textStyles.headingH7, { color: 'black' }]}>₹{calculateCostPerBagPerDay(item,Bookingdata)}</Text><Text style={[textStyles.bodyB4, { color: 'black' }]}>/{firstCommodity ? firstCommodity.weight : '15'} bag/day</Text></View>
-                                        <View><Text style={textStyles.bodyB4}>₹{calculateCostPerBagPerDay(item,Bookingdata)}</Text></View>
+                                        <View style={{ flexDirection: 'row', marginBottom: 4 }}><Text style={[textStyles.headingH7, { color: 'black' }]}>₹{Bookingdata&&calculateCostPerBagPerDay(item,Bookingdata)}</Text><Text style={[textStyles.bodyB4, { color: 'black' }]}>/{Bookingdata?.SelectedBagsize}/day</Text></View>
+                                        <View><Text style={textStyles.bodyB4}>₹{Bookingdata&&calculateCostPerBagPerDay(item,Bookingdata)}</Text></View>
                                     </View>
                                 </TouchableOpacity>
                             </View>
