@@ -28,6 +28,8 @@ import DocumentPicker from 'react-native-document-picker';
 import { warehouseApi } from '../../service/api';
 import MapComponent, { Address } from '../../components/MapComponent';
 import { Warehouse } from '../../types/entities';
+import Toast from 'react-native-toast-message';
+import { AxiosError } from 'axios';
 
 const { width, height } = Dimensions.get('window');
 
@@ -128,15 +130,35 @@ const AddWarehouse = ({ route }) => {
     try {
       console.log(inputs, 100);
       const response = await warehouseApi.addWarehouse(inputs);
-      console.log(response.data, 100);
+      //console.log(response.data, 100);
       if (response.data) {
+        Toast.show({
+          text1:"Success!",
+          text2: "Warehouse added successfully",  
+        })
         console.log("Added_Warehouse : ", response.data.data);
         setWarehouseId((response.data.data as Warehouse)._id)
+        setMenu(1);
       }
     } catch (error: any) {
-      console.error(error);
+      if(error instanceof AxiosError){
+        console.log(error?.response?.data.error)
+        Toast.show({
+          type:'error',
+          text1:"Error!",
+          text2: error?.response?.data.error,  
+        })
+        //setErrorMessage(error?.response?.data.error);
+      }else{
+        console.error(error);
+        Toast.show({
+          text1:"Error!",
+          text2: "An error occurred",  
+        })
+        //setErrorMessage("An error occurred");
+      }
+      
     }
-    setMenu(1);
   };
 
  
@@ -353,6 +375,7 @@ const AddWarehouse = ({ route }) => {
                     PlaceHolder="Mobile number"
                     onTextChange={handleTextChange('mobile_number')}
                     keyboard="phone-pad"
+                    maxLength={10}
                   />
                 </View>
                 {/* <View style={{ marginVertical: '2%', }}>

@@ -97,7 +97,7 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({ navigation, route }) => {
                             </View>
                             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                                 <View style={{ padding: 5 }}><Location /></View>
-                                <Text style={[textStyles.bodyB3, { color: 'black' }]}>{`${warehouse?.locality_area} ${warehouse?.State}`}</Text>
+                                <Text style={[textStyles.bodyB3, { color: 'black' }]}>{`${warehouse?.locality_area} ${warehouse?.city}`}</Text>
                             </View>
                         </View>
                     </View>

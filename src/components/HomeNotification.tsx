@@ -1,92 +1,89 @@
-import {Text, View, TouchableOpacity, Dimensions, FlatList} from 'react-native';
-import React, {useEffect, useState, ReactNode} from 'react';
-import Cross from '../assets/Cross';
+import { Text, View, TouchableOpacity, Dimensions, FlatList, Modal, StyleSheet } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import Cross from '../assets/Cross'; // Ensure you have a cross icon component
 import EStyleSheet from 'react-native-extended-stylesheet';
+import { cacheNotifications, fetchNotificationsFromAPI, getCachedNotifications } from '../utils/Notification';
 
-EStyleSheet.build({$rem: Dimensions.get('window').width / 380});
+EStyleSheet.build({ $rem: Dimensions.get('window').width / 380 });
 
 interface HomeMenuProps {
   exitCallBack: () => void;
-  Notification: Notification[];
+  title: string;
 }
-// should be changed based on api response
+
 interface Notification {
+  title: string;
   content: string;
   read: boolean;
   time: string;
 }
+
 export default function HomeNotification(props: HomeMenuProps) {
-  const notificationAll =
-    props.Notification.length > 1
-      ? props.Notification
-      : [
-          {
-            content:
-              'Your booking request to store wheat has been accepted by the Janko warehouse, Bihar. Your booking ID is #55678',
-            read: false,
-            time: '2 hrs ago',
-          },
-          {
-            content:
-              'Your booking request has been sent to the Janko warehouse, Bihar',
-            read: false,
-            time: '1 day ago',
-          },
-          {
-            content: 'Your account has been created',
-            read: true,
-            time: '2 days ago',
-          },
-          {
-            content:
-              'Your booking request to store wheat has been accepted by the Janko warehouse, Bihar. Your booking ID is #55678',
-            read: false,
-            time: '2 hrs ago',
-          },
-          {
-            content:
-              'Your booking request has been sent to the Janko warehouse, Bihar',
-            read: false,
-            time: '1 day ago',
-          },
-          {
-            content: 'Your account has been created',
-            read: true,
-            time: '2 days ago',
-          },
-          {
-            content:
-              'Your booking request to store wheat has been accepted by the Janko warehouse, Bihar. Your booking ID is #55678',
-            read: false,
-            time: '2 hrs ago',
-          },
-          {
-            content:
-              'Your booking request has been sent to the Janko warehouse, Bihar',
-            read: false,
-            time: '1 day ago',
-          },
-          {
-            content: 'Your account has been created',
-            read: true,
-            time: '2 days ago',
-          },
-        ];
-  // Based on api logic needs to be implemented to deal with read unread notification and unread count for now data is static
+  // Dummy data
+  const dummyNotifications: Notification[] = [
+    { title: 'Account Created', content: 'Your account has been created', read: true, time: '2 days ago' },
+  ];
+
+  const [notificationAll, setNotificationAll] = useState<Notification[]>(dummyNotifications);
   const [currentPage, setCurrentPage] = useState<string>('All');
+  const [modalVisible, setModalVisible] = useState(false);
+  const [selectedNotification, setSelectedNotification] = useState<Notification | null>(null);
+
   const notificationRead = notificationAll.filter(item => item.read);
   const notificationUnRead = notificationAll.filter(item => !item.read);
-  const [notificationUnReadCount, setNotificationUnReadCount] =
-    useState<ReactNode>(notificationUnRead.length);
 
   const handleAll = () => {
     setCurrentPage('All');
   };
+
   const handleUnRead = () => {
     setCurrentPage('UnRead');
   };
+
   const handleRead = () => {
     setCurrentPage('Read');
+  };
+
+  const handleNotificationPress = async (notification: Notification) => {
+    setSelectedNotification(notification);
+    setModalVisible(true);
+    if (!notification.read) {
+      const updatedNotifications = notificationAll.map(n =>
+        n === notification ? { ...n, read: true } : n
+      );
+  
+      // Mark as read
+      setNotificationAll(updatedNotifications);
+      await cacheNotifications(updatedNotifications)
+    }
+  };
+
+  useEffect(() => {
+    fetchNotifications();
+  }, []);
+
+  const fetchNotifications = async () => {
+    try {
+      const cachedNotifications = await getCachedNotifications();
+      if (cachedNotifications&&cachedNotifications.length > 0) {
+        setNotificationAll(cachedNotifications);
+      } else {
+        const notifications = await fetchNotificationsFromAPI(cachedNotifications||dummyNotifications);
+        if (notifications.length > 0) {
+          setNotificationAll(notifications);
+          await cacheNotifications(notifications);
+        }
+      }
+    } catch (error) {
+      console.error('Failed to fetch notifications', error);
+      //Alert.alert('Error', 'Failed to fetch notifications.');
+    }
+  };
+
+
+  const closeModal = () => {
+    setModalVisible(false);
+    setSelectedNotification(null);
   };
 
   return (
@@ -94,7 +91,7 @@ export default function HomeNotification(props: HomeMenuProps) {
       <View style={styles.notification}>
         <View style={styles.notificationHeader}>
           <View style={styles.notificationHeaderTextContainer}>
-            <Text style={styles.notificationHeaderText}>Notifications</Text>
+            <Text style={styles.notificationHeaderText}>{"Notification"}</Text>
           </View>
           <TouchableOpacity
             style={styles.headerButton}
@@ -116,7 +113,7 @@ export default function HomeNotification(props: HomeMenuProps) {
             </Text>
             <View style={styles.notificationOptionCountContainer}>
               <Text style={styles.notificationOptionCount}>
-                {notificationUnReadCount}
+                {notificationUnRead.length}
               </Text>
             </View>
           </TouchableOpacity>
@@ -145,51 +142,41 @@ export default function HomeNotification(props: HomeMenuProps) {
             </Text>
           </TouchableOpacity>
         </View>
-        {currentPage == 'All' && (
-          <FlatList
-            data={notificationAll}
-            renderItem={({item}) => {
-              return (
-                <View
-                  style={
-                    item.read
-                      ? styles.notificationRead
-                      : styles.notificationUnRead
-                  }>
-                  <Text style={styles.notifications}>{item.content}</Text>
-                  <Text style={styles.notificationsTime}>{item.time}</Text>
-                </View>
-              );
-            }}
-          />
-        )}
-        {currentPage == 'UnRead' && (
-          <FlatList
-            data={notificationUnRead}
-            renderItem={({item}) => {
-              return (
-                <View style={styles.notificationUnRead}>
-                  <Text style={styles.notifications}>{item.content}</Text>
-                  <Text style={styles.notificationsTime}>{item.time}</Text>
-                </View>
-              );
-            }}
-          />
-        )}
-        {currentPage == 'Read' && (
-          <FlatList
-            data={notificationRead}
-            renderItem={({item}) => {
-              return (
-                <View style={styles.notificationRead}>
-                  <Text style={styles.notifications}>{item.content}</Text>
-                  <Text style={styles.notificationsTime}>{item.time}</Text>
-                </View>
-              );
-            }}
-          />
-        )}
+        <FlatList
+          data={currentPage === 'All' ? notificationAll : currentPage === 'UnRead' ? notificationUnRead : notificationRead}
+          renderItem={({ item }) => (
+            <TouchableOpacity
+              style={item.read ? styles.notificationRead : styles.notificationUnRead}
+              onPress={() => handleNotificationPress(item)}
+            >
+              <Text style={styles.notificationTitle}>{item.title}</Text>
+              <Text style={styles.notificationsTime}>{item.time}</Text>
+            </TouchableOpacity>
+          )}
+        />
       </View>
+      {modalVisible && selectedNotification && (
+        <Modal
+          visible={modalVisible}
+          transparent={true}
+          onRequestClose={closeModal}
+          animationType="slide"
+        >
+          <View style={styles.modalContainer}>
+            <TouchableOpacity
+              style={styles.closeButton}
+              onPress={closeModal}
+            >
+              <Cross size={30} color="#fff" />
+            </TouchableOpacity>
+            <View style={styles.modalContent}>
+              <Text style={styles.modalTitle}>{selectedNotification.title}</Text>
+              <Text style={styles.modalText}>{selectedNotification.content}</Text>
+              <Text style={styles.modalTime}>{selectedNotification.time}</Text>
+            </View>
+          </View>
+        </Modal>
+      )}
     </View>
   );
 }
@@ -216,6 +203,7 @@ const styles = EStyleSheet.create({
   notificationHeaderTextContainer: {
     flex: 5.5,
     alignItems: 'flex-end',
+    paddingLeft: '2rem',
   },
   notificationHeaderText: {
     fontFamily: 'Poppins-SemiBold',
@@ -265,7 +253,7 @@ const styles = EStyleSheet.create({
     backgroundColor: '#CEDAE5',
     width: '100%',
     justifyContent: 'center',
-    alignItems: 'center',
+    //alignItems: 'center',
     paddingVertical: '5%',
     paddingHorizontal: '7.5%',
     borderBottomWidth: 1,
@@ -279,14 +267,47 @@ const styles = EStyleSheet.create({
     borderBottomWidth: 1,
     borderColor: '#707371',
   },
-  notifications: {
+  notificationTitle: {
     color: 'black',
-    fontFamily: 'NotoSerif-Regular',
-    fontSize: '15rem',
+    fontFamily: 'NotoSerif-Bold',
+    fontSize: '16rem',
     marginBottom: '2%',
   },
   notificationsTime: {
-    color: '#707371',
-    alignSelf: 'flex-start',
+    color: '#2F6D8C',
+    fontSize: '12rem',
+    fontFamily: 'Poppins-Regular',
+  },
+  modalContainer: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContent: {
+    backgroundColor: 'white',
+    width: '80%',
+    padding: '5%',
+    borderRadius: 10,
+  },
+  modalTitle: {
+    fontSize: '18rem',
+    fontFamily: 'Poppins-SemiBold',
+    marginBottom: '2%',
+  },
+  modalText: {
+    fontSize: '16rem',
+    fontFamily: 'Poppins-Regular',
+    marginBottom: '2%',
+  },
+  modalTime: {
+    fontSize: '12rem',
+    fontFamily: 'Poppins-Regular',
+    color: '#2F6D8C',
+  },
+  closeButton: {
+    position: 'absolute',
+    top: 10,
+    right: 10,
   },
 });

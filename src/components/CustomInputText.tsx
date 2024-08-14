@@ -6,10 +6,11 @@ import {
   Text,
   TouchableOpacity,
   KeyboardTypeOptions,
+  TextInputProps,
 } from 'react-native';
 import textStyles from './textStyles';
 
-interface PhoneInputProps {
+interface PhoneInputProps extends TextInputProps{
   onTextChange?: (text: string) => void;
   PlaceHolder?: string;
   color?: string;
@@ -31,6 +32,7 @@ const CustomInputText: React.FC<PhoneInputProps> = ({
   metric,
   readonly = false,
   triggerClear,
+  ...props
 }) => {
   const metrics = metric ? metric : '';
   const [text, setText] = useState(txt == undefined ? '' : txt);
@@ -60,6 +62,7 @@ const CustomInputText: React.FC<PhoneInputProps> = ({
           <Text style={[textStyles.bodyB4, styles.text]}>{PlaceHolder}</Text>
         )}
         <TextInput
+        
         readOnly={readonly}
           ref={inputRef}
           style={[
@@ -72,6 +75,7 @@ const CustomInputText: React.FC<PhoneInputProps> = ({
           placeholderTextColor="gray"
           onChangeText={handleTextChange}
           value={text || txt}
+          {...props}
         />
       </View>
       {metrics && text !== '' && <Text style={styles.metrics}>{metrics}</Text>}

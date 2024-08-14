@@ -42,6 +42,7 @@ const NewDeposit = () => {
   const [booking, setBooking] = useState<string[]>([]);
   const [StaticData, setStaticData] = useState<WithdrawalDetails[]>([]);
   const [bookingDetails, setBookingDetails] = useState<string[]>([]);
+  const [tobeGraded,settobeGraded] = useState<boolean>(true);
   // Temp fix
   const formatDate = (date:string) => {
     if (date === ""){
@@ -207,7 +208,16 @@ return `${year}-${monthNumber}-${day}`;
     
     try {
       await GradeAndDeposit.addDeposit(payload);
-      navigation.navigate("Pending transactions", {});
+      if(tobeGraded){
+        navigation.navigate("Pending transactions", {});
+      }else{
+        navigation.goBack()
+      }
+      Toast.show({
+        type:'success',
+        text2:"Deposit added successfully !",
+        text1:"Success!"
+      })
     } catch (error) {
       if (error instanceof AxiosError) {
         console.error("Axios error: ", error.message);
@@ -227,6 +237,7 @@ return `${year}-${monthNumber}-${day}`;
         })
       }
     }
+    
   };
 
   return (
@@ -491,6 +502,41 @@ return `${year}-${monthNumber}-${day}`;
                 </Text>
               </View>
             </View>
+            <View>
+              <Text style={{
+                fontSize: 18,
+                fontWeight: '400',
+                color: 'black',
+              }}>Grading</Text>
+            </View>
+
+            <View>
+              <View style={styles.radioButton}>
+                <RadioButton
+                  value="Pledge"
+                  status={
+                    tobeGraded === true ? 'checked' : 'unchecked'
+                  }
+                  onPress={() => settobeGraded(true)}
+                />
+                <Text style={styles.radioButtonText}>Yes</Text>
+              </View>
+              <View style={styles.radioButton}>
+                <RadioButton
+                  value="Pledge"
+                  status={
+                    tobeGraded === false
+                      ? 'checked'
+                      : 'unchecked'
+                  }
+                  onPress={() => settobeGraded(false)}
+                />
+                <Text style={styles.radioButtonText}>
+                  No
+                </Text>
+              </View>
+            </View>
+
             <CustomButton
               text="Save deposit"
               txtcolor="#FFFFFF"
@@ -506,7 +552,7 @@ return `${year}-${monthNumber}-${day}`;
       <CalendarModal
               toggleCalendar={showCalender}
               setDate={ModalType === 'Deposit date' ? setDepositDate : ModalType === 'Revalidation date' ? setRevalidationDate : setExpiryDate}
-              handleToggleCalendar={handlePressedDepositDate}
+              handleToggleCalendar={()=>setshowCalender(false)}
             />
     </Layout>
   );

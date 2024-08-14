@@ -25,6 +25,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { useSelector } from 'react-redux'
 import { RootState } from '../../redux/store'
 import CustomCheckBox from '../../components/customCheckBox'
+import DropdownInput from '../../components/customDropdown'
 type DetailsScreenProps = NativeStackScreenProps<
     RootStackParamList,
     'WarehouseDetailOwner'
@@ -105,11 +106,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
         { commodity: 'Ajwain', code: 'AJ1', iso: 'AJF1' },
         { commodity: 'Rice', code: 'RC1', iso: 'RCF1' },
         { commodity: 'Jowar', code: 'JW1', iso: 'JWF1' },
-        { commodity: 'Bajra', code: 'BJ1', iso: 'BJF1' },
-        { commodity: 'Wheat', code: 'WH1', iso: 'WHF1' },
-        { commodity: 'Ajwain', code: 'AJ1', iso: 'AJF1' },
-        { commodity: 'Rice', code: 'RC1', iso: 'RCF1' },
-        { commodity: 'Jowar', code: 'JW1', iso: 'JWF1' },
+        
     ];
 
     const handleMenu = () => {
@@ -144,7 +141,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
         setSelectedCommodity('');
         setWeightsAndPrices([]);
     };
-    
+
     const handleBulkAddCommodities = async () => {
         try {
             for (const wp of weightsAndPrices) {
@@ -160,8 +157,8 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                     console.log(`Added ${SelectedCommodity} with weight ${wp.weight} and price ${wp.price_perday}`);
                 }
             }
-            
-            if(commodities.length<1){
+
+            if (commodities.length < 1) {
                 Toast.show({
                     type: 'success',
                     text1: 'Success',
@@ -227,7 +224,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                             </View>
                             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                                 <View style={{ padding: 5 }}><Location /></View>
-                                <Text style={[textStyles.bodyB3, { color: 'black' }]}>{`${warehouse?.locality_area} ${warehouse?.State}`}</Text>
+                                <Text style={[textStyles.bodyB3, { color: 'black' }]}>{`${warehouse?.locality_area} ${warehouse?.State||warehouse?.city}`}</Text>
                             </View>
                         </View>
                     </View>
@@ -274,6 +271,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                                 borderColor: '#86A2BE',
                                 borderRadius: 8,
                                 backgroundColor: 'UI',
+                                marginVertical:4
                             }}>
                             <Text
                                 style={[textStyles.headingH7, {
@@ -349,23 +347,10 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                                 />
                             </View>
 
-                            {/* <View style={{ width: '42%' }}>
-                                <ButtonWithAutoWidth
-                                    text="  Upload"
-                                    role="iButton"
-                                    component={() => <ArrowUpload />}
-                                    txtcolor="#FFFFFF"
-                                    bgcolor="#0C447D"
-                                    borderColor="#0C447D"
-                                    onPress={() => {
-                                        pickImage(setOtherPhotos);
-                                        //console.log("otherPhotos:",otherPhotos);
-                                    }}
-                                />
-                            </View> */}
+                            
                         </View>
                     </ScrollView>
-                    <View style={{ width: '95%', marginBottom: 16 }}>
+                    <View style={{ width: '95%',position:'absolute',top:'46.5%' }}>
                         <ButtonWithAutoWidth
                             text="  Upload"
                             role="iButton"
@@ -380,60 +365,32 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                             }}
                         />
                     </View>
-                    <View style={{ gap: 16 }}>
-                        <Text style={[textStyles.headingH6, { color: '#1C1C1C' }]}>Add new commodity</Text>
-                        <View >
-                            <TouchableOpacity
-                                style={{
-                                    borderWidth: 0.5,
-                                    borderRadius: 8,
-                                    height: 56,
-                                    paddingHorizontal: 12,
-                                    paddingVertical: 16,
-                                    flexDirection: 'row',
-                                    alignItems: 'center'
-                                }}
-                                onPress={() => {
-                                    setIsClickedCommodity(!isClickedCommodity)
-                                }}>
-                                <View style={{ justifyContent: 'center', marginLeft: 14, marginRight: 7.5 }}>
-                                    <Commodity />
-                                </View>
-                                <View>
-                                    {SelectedCommodity == '' ? null : <Text style={textStyles.bodyB4}>Commodity</Text>}
-                                    <Text style={SelectedCommodity == '' ? textStyles.bodyB3 : [textStyles.headingH8, { color: 'black' }]}>
-                                        {SelectedCommodity == '' ? 'Commodity' : SelectedCommodity}
-                                    </Text>
-                                </View>
-                            </TouchableOpacity>
-                            {isClickedCommodity ? (
-                                <ScrollView
-                                    showsVerticalScrollIndicator={false}
-                                    style={styles.commodityScrollView}>
-                                    {Commodities.map((item, index) => (
-                                        <TouchableOpacity
-                                            key={index}
-                                            style={{
-                                                width: '100%',
-                                                borderRadius: 8,
-                                                height: 50,
-                                                justifyContent: 'center',
-                                            }}
-                                            onPress={() => {
-                                                setSelectedCommodity(item.commodity);
-                                                setIsClickedCommodity(!isClickedCommodity);
-                                            }}>
-                                            <Text style={{ fontWeight: 'bold', paddingLeft: 20, color: "black" }}>
-                                                {item.commodity}
-                                            </Text>
-                                        </TouchableOpacity>
-                                    ))}
-                                </ScrollView>
-                            ) : (
-                                <></>
-                            )}
+                    <View style={{ gap: 10 }}>
+                        <Text style={[textStyles.headingH6, { color: '#1C1C1C',marginTop:15 }]}>Add new commodity</Text>
+                        <View style={{}}>
+                        <DropdownInput
+                            selectedValue={SelectedCommodity}
+                            setSelectedValue={setSelectedCommodity}
+                            items={Commodities.map(c => c.commodity)}
+                            label="Commodity"
+                            placeholder="Commodity"
+                            icon={<Commodity />}
+                        />
                         </View>
+                        
                         <View style={{ gap: 4 }}>
+                            <View style={{ borderBottomWidth: 1, borderColor: '#E0E1E1', flexDirection: 'row', height: 62 }}>
+                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 80, alignItems: 'center', justifyContent: 'center' }}>
+                                    {/* <CheckBox/> */}
+                                    
+                                </View>
+                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 164, alignItems: 'center', justifyContent: 'center' }}>
+                                    <Text style={[textStyles.headingH7, { color: '#000000', width: 92, height: 38, textAlign: 'center' }]}>Available options</Text>
+                                </View>
+                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 164, alignItems: 'center', justifyContent: 'center'}}>
+                                    <Text style={[textStyles.headingH7, { color: '#000000', width: 90, height: 41, textAlign: 'center' }]}>Set price per day</Text>
+                                </View>
+                            </View>
                             {[25, 50, 75, 100].map((weight) => {
                                 const isChecked = weightsAndPrices.some(wp => wp.weight === weight);
                                 return (
@@ -449,9 +406,9 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                                             />
                                         </View>
                                         <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center' }}>
-                                            <Text style={{ color: '#000000', width: 35, height: 21, textAlign: 'center' }}>{weight} kg</Text>
+                                            <Text style={{ color: '#000000', width: '100%', height: 21, textAlign: 'center' }}>{weight} kg</Text>
                                         </View>
-                                        <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center' }}>
+                                        <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center', marginLeft: 10 }}>
                                             <TextInput
                                                 keyboardType='decimal-pad'
                                                 value={weightsAndPrices.find(wp => wp.weight === weight)?.price_perday.toString() || ''}
@@ -459,7 +416,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                                                     handlePriceChange(weight, text)
                                                     //setSelectedPriceperDay(parseFloat(text))
                                                 }}
-                                                readOnly = {!isChecked}
+                                                readOnly={!isChecked}
                                                 style={{ borderWidth: 2, width: 56, height: 40, borderRadius: 4, borderColor: '#86A2BE', textAlign: 'center', color: "black" }}
                                             />
                                         </View>

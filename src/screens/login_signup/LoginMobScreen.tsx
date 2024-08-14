@@ -13,6 +13,8 @@ import Layout from '../../layouts/layout'
 import textStyles from '../../components/textStyles'
 import { authApi } from '../../service/api'
 import CustomModal from '../../components/LoadingModal'
+import { AxiosError } from 'axios'
+import Toast from 'react-native-toast-message'
 
 const Home = () => {
     const [countryCode, setcountryCode] = useState('+91')
@@ -28,12 +30,20 @@ const Home = () => {
                 console.log(response, 99)
                 if (response.data) {
                     console.log(response.data.token, 11)
-                    navigation.navigate('LoginOTP', { token: response.data.token, })
+                    navigation.navigate('LoginOTP', { token: response.data.token,mobile:mobile })
                     // navigation.navigate('VerifyMob', { token: response.data.token, mobile: mobile })
                 }
             })
             .catch(error => {
-                console.error(error);
+                if(error instanceof AxiosError){
+                    Toast.show({
+                        type:'error',
+                        text1:"An error occurred",
+                        text2:error?.response?.data.error,
+                     })
+                    }else{
+                   console.error(error);  
+            }
             });
         setisVisible(false)
     };

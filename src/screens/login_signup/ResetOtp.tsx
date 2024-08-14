@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import {
     CodeField,
@@ -12,20 +12,63 @@ import CustomButton from '../../components/CustomButton';
 import textStyles from '../../components/textStyles';
 import { authApi } from '../../service/api';
 import CustomModal from '../../components/LoadingModal';
+import { AxiosError } from 'axios';
+import Toast from 'react-native-toast-message';
+import { TouchableOpacity } from 'react-native-gesture-handler';
 
 const CELL_COUNT = 5;
 
 const ResetOtp = ({ route }) => {
-    const { token } = route?.params
+    //const { token } = route?.params
     const { Email } = route?.params
     const [isVisible, setisVisible] = useState<boolean>(false);
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
     const [code, setCode] = useState('');
+    const [token, setToken] = useState(route?.params.token);
     const ref = useBlurOnFulfill({ value: code, cellCount: CELL_COUNT });
     const [props, getCellOnLayoutHandler] = useClearByFocusCell({
         value: code,
         setValue: setCode,
     });
+    const [seconds, setSeconds] = useState<number>(60);
+  const [canResend, setCanResend] = useState<boolean>(false);
+
+  const resendOtp = async()=>{
+    await authApi.RESET_PASSWORD(Email)
+    .then(response => {
+        console.log(response, 99)
+        if (response.data) {
+            console.log(response.data.token, 11)
+            setToken(response?.data?.token)
+            //navigation.navigate('ResetOtp', { token: response.data.token, Email: email })
+        }
+    })
+    .catch(error => {
+        console.error(error);
+    });
+  }
+
+  useEffect(() => {
+    if (seconds === 0) {
+      setCanResend(true);
+      return;
+    }
+
+    const timer = setInterval(() => {
+      setSeconds(prev => prev - 1);
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [seconds]);
+
+  const handleResendClick = useCallback(() => {
+    // Call your resend function here
+    resendOtp();
+
+    // Reset timer
+    setSeconds(60);
+    setCanResend(false);
+  }, []);
 
     const handleVerifyOtp = async () => {
         // navigation.navigate('FinishCreatingAccountEmail', { email: email })
@@ -40,8 +83,17 @@ const ResetOtp = ({ route }) => {
                 navigation.navigate('ResetAndLogin', { token: response.data.token, Email: Email });
             }
         } catch (error) {
+            if(error instanceof AxiosError){
+                Toast.show({
+                    type:'error',
+                    text1:"An error occurred",
+                    text2:error?.response?.data.error,
+                 })
+                }else{
+               console.error(error);  
+        }
             // Handle error if verification fails
-            console.error('Verification failed:', error);
+           // console.error('Verification failed:', error);
         } finally { setisVisible(false) }
     };
 
@@ -69,7 +121,18 @@ const ResetOtp = ({ route }) => {
                         </Text>
                     )}
                 />
-                <Text style={[textStyles.bodyB3, styles.resendCodeText]}>You didn't receive the code? Resend</Text>
+                <Text style={[textStyles.bodyB3, styles.resendCodeText]}>You didn't receive the code? {canResend ? (
+          
+            <Text onPress={handleResendClick} style={{
+                color: '#0C447D',
+                fontWeight: 'bold',
+                textDecorationLine: 'underline',
+  
+            }}>Resend</Text>
+          
+        ) : (
+          <Text>{`Resend in ${seconds} secs`}</Text>
+        )}</Text>
 
                 <CustomButton role='iButton' text='Reset password' txtcolor='#ffffff' borderColor='#0C447D' bgcolor='#0C447D' onPress={() => handleVerifyOtp()} disabled={code.length !== 5} />
             </View>

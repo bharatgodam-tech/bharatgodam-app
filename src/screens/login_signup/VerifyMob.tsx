@@ -12,6 +12,8 @@ import CustomButton from '../../components/CustomButton';
 import textStyles from '../../components/textStyles';
 import { authApi } from '../../service/api';
 import CustomModal from '../../components/LoadingModal';
+import { AxiosError } from 'axios';
+import Toast from 'react-native-toast-message';
 
 const CELL_COUNT = 4;
 
@@ -39,8 +41,17 @@ const VerifyMob = ({ route }) => {
                 navigation.navigate('FinishCreatingAccountPhone', { token: response.data.token, mobile: mobile });
             }
         } catch (error) {
+            if(error instanceof AxiosError){
+                Toast.show({
+                    type:'error',
+                    text1:"An error occurred",
+                    text2:error?.response?.data.error,
+                 })
+                }else{
+               console.error(error);  
+        }
             // Handle error if verification fails
-            console.error('Verification failed:', error);
+           // console.error('Verification failed:', error);
         } finally { setisVisible(false) }
     };
 

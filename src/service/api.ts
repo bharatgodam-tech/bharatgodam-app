@@ -379,6 +379,23 @@ const warehouseApi = {
     }
   },
 
+  getWarehouseById: async (id : string): Promise<Warehouse | null> => {
+    const url = `/api/warehouse/${id}`;
+    try {
+      const response: AxiosResponse<ApiRes<Warehouse>> = await api.get<
+        ApiRes<Warehouse>
+      >(url);
+      return response.data.data;
+    } catch (error) {
+      if(error instanceof AxiosError){
+          console.error('Error fetching  warehouses:', error?.response?.data.error);
+      }else{
+        console.log(error);
+      }
+      return null; 
+    }
+  },
+
   getAllWarehousesForOwner: async (): Promise<Warehouse[] | null> => {
     const url = `/api/warehouse/owner`;
     try {
@@ -483,6 +500,7 @@ const shippingApi = {
     const url = `/api/shipping/${warehouseId}/${bookingId}`;
     return api.post<ApiResponse>(url, data);
   },
+  
 
   getShippingById: (id: string): Promise<AxiosResponse<ApiResponse>> => {
     const url = `/api/shipping/shipping/${id}`;
@@ -750,6 +768,13 @@ const Weighbridge = {
     truck_number?: string,
     driver_name?: string,
   ) => {
+    console.log("Data in add weighbridge :",booking_id,
+      gross_weight,
+      gross_weight_unit,
+      tore_weight,
+      tore_weight_unit,
+      time,);
+    
     const today = new Date().toISOString().substring(0, 10).replaceAll('-', '');
     console.log(today);
     
@@ -806,7 +831,7 @@ const Withdrawalapi = {
     }
   },
   add_shipping: async (payload: addShipping, params: addShippingParams) => {
-    console.log(payload);
+    console.log("Withdrawal payload : ",payload);
     
     try {
       const url = `api/shipping/${params.warehouse_id}/${params.booking_id}`;

@@ -89,9 +89,9 @@ const SearchWarehouse = () => {
     const Bags = Weight / Bag
 
     if (SelectedUnit == 'MT') {
-      return (Bags * 1000).toString();
+      return Math.round(Bags * 1000).toString();
     } else {
-      return (Bags * 100).toString();
+      return Math.round(Bags * 100).toString();
     }
   }
   const handleSearchWarehouses = async () => {
@@ -352,7 +352,7 @@ const SearchWarehouse = () => {
                 <View style={{ justifyContent: 'center', marginLeft: 14 }}>
                   <Weight />
                 </View>
-                <CustomInput PlaceHolder="Weight" onTextChange={(value) => setweight(value)} />
+                <CustomInput PlaceHolder="Weight" onTextChange={(value) => setweight(value)} keyboard='numeric'/>
               </View>
               <DropdownInput
                 selectedValue={SelectedUnit}

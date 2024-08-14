@@ -42,6 +42,7 @@ import Withdrawal from '../warehouseFarmer/Withdrawal';
 import EditManager from '../WarehouseOwner/EditManager';
 import ListManager from '../WarehouseOwner/ListManager';
 import TransitionScreen from '../warehouseFarmer/TransitionScreen';
+import CommodityDetails from '../WarehouseOwner/Commodities';
 
 const Stack = createStackNavigator<RootStackParamList>();
 
@@ -125,6 +126,8 @@ const UserStack = () => {
       <Stack.Screen name="Add Manager" component={EditManager} />
       <Stack.Screen name="ListManager" component={ListManager} />
       <Stack.Screen name="Transition history" component={TransitionScreen} />
+      <Stack.Screen name="Commodities" component={CommodityDetails} />
+      
     </Stack.Navigator>
   );
 };

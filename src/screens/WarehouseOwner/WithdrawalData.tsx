@@ -123,8 +123,9 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
       temp.Commodity[0].name,
       convertDate(temp.fromDate),
       convertDate(temp.toDate),
-      temp.totalWeight + ' MT',
-      temp.totalWeight + ' MT',
+      parseFloat(temp.totalWeight).toFixed(2) + ' MT',
+      parseFloat(temp.totalWeight).toFixed(2) + ' MT',
+      //(temp.totalWeight) + ' MT',
       temp.noOfBags,
       temp.bagSize ,
     ])
@@ -165,7 +166,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
       withdrawlStatus: withdrawal === 'Partial withdrawal' ? 'partial' : 'full'
     };
     await Withdrawalapi.add_shipping(payloadWithWithdrawalStatus,params)
-    navigation.goBack()
+    navigation.navigate('Dashboard')
     Toast.show({
       type: 'success',
       text1: 'Withdrawal is done',
@@ -192,7 +193,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
       await Withdrawalapi.add_shipping(payloadWithWithdrawalStatus,params)
     }
     setVerifyOtp(!verifyOtp);
-    navigation.goBack()
+    navigation.navigate('Dashboard')
     Toast.show({
       type: 'success',
       text1: 'Withdrawal is done',

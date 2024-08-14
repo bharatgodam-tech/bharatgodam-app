@@ -1,5 +1,5 @@
 import {View, Text, StyleSheet} from 'react-native';
-import React, {useState} from 'react';
+import React, {useCallback, useEffect, useState} from 'react';
 import {
   CodeField,
   Cursor,
@@ -15,30 +15,94 @@ import {authApi} from '../../service/api';
 import {storeName, storeRole, storeToken} from '../../utils/auth';
 import {updateLoggedIn, setRole, setToken,setName} from '../../redux/slices/user';
 import CustomModal from '../../components/LoadingModal';
+import Toast from 'react-native-toast-message';
+import { AxiosError } from 'axios';
+import { cacheNotifications, fetchNotificationsFromAPI } from '../../utils/Notification';
 
 const CELL_COUNT = 4;
 
 const Otp = ({route}) => {
-  const {token} = route?.params;
+  const {token,mobile} = route?.params;
   const [isVisible, setisVisible] = useState<boolean>(false);
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
   const [code, setCode] = useState('');
+  const [authtoken,setAuthToken] = useState(token)
   const ref = useBlurOnFulfill({value: code, cellCount: CELL_COUNT});
   const [props, getCellOnLayoutHandler] = useClearByFocusCell({
     value: code,
     setValue: setCode,
   });
   const dispatch = useDispatch();
+  const [seconds, setSeconds] = useState<number>(60);
+  const [canResend, setCanResend] = useState<boolean>(false);
+
+  // const resendOtp = async()=>{
+  //   await authApi.RESET_PASSWORD(Email)
+  //   .then(response => {
+  //       console.log(response, 99)
+  //       if (response.data) {
+  //           console.log(response.data.token, 11)
+  //           setToken(response?.data?.token)
+  //           //navigation.navigate('ResetOtp', { token: response.data.token, Email: email })
+  //       }
+  //   })
+  //   .catch(error => {
+  //       console.error(error);
+  //   });
+  // }
+
+  useEffect(() => {
+    if (seconds === 0) {
+      setCanResend(true);
+      return;
+    }
+
+    const timer = setInterval(() => {
+      setSeconds(prev => prev - 1);
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [seconds]);
+
+  const handleResendClick = useCallback(() => {
+    // Call your resend function here
+    setisVisible(true)
+        // navigation.navigate('VerifyMob', { mobile: mobile })
+        authApi.LOGIN_WITH_PHONE(mobile)
+            .then(async response => {
+                console.log(response, 99)
+                if (response.data) {
+                    console.log(response.data.token, 11)
+                    setAuthToken(response.data.token)
+                }
+            })
+            .catch(error => {
+                if(error instanceof AxiosError){
+                    Toast.show({
+                        type:'error',
+                        text1:"An error occurred",
+                        text2:error?.response?.data.error,
+                     })
+                    }else{
+                   console.error(error);  
+            }
+          });
+        setisVisible(false)
+    // Reset timer
+    setSeconds(60);
+    setCanResend(false);
+  }, []);
 
   const handleVerifyPhone = async () => {
     try {
       setisVisible(true);
-      const response = await authApi.VERIFY_OTP_LOGIN_PHONE(code, token);
+      const response = await authApi.VERIFY_OTP_LOGIN_PHONE(code, authtoken);
       if (response.data) {
         const role =
           response.data.data.role === 'Warehouse owner' ? 'owner' : 'user';
         const token = response.data.token;
         const name = response.data.data.firstName;
+        
         await storeRole(role);
         await storeToken(token);
         await storeName(name);
@@ -46,10 +110,20 @@ const Otp = ({route}) => {
         dispatch(setRole(role));
         dispatch(setToken(token));
         dispatch(setName(name));
+        
       }
     } catch (error) {
+      if(error instanceof AxiosError){
+        Toast.show({
+            type:'error',
+            text1:"An error occurred",
+            text2:error?.response?.data.error,
+         })
+        }else{
+       console.error(error);  
+}
       
-      console.error('Verification failed:', error);
+      //console.error('Verification failed:', error);
     } finally {
       setisVisible(false);
     }
@@ -81,7 +155,19 @@ const Otp = ({route}) => {
           )}
         />
         <Text style={[textStyles.bodyB3, styles.resendText]}>
-          You didn't receive the code? Resend
+          You didn't receive the code? 
+          {canResend ? (
+          
+          <Text onPress={handleResendClick} style={{
+              color: '#0C447D',
+              fontWeight: 'bold',
+              textDecorationLine: 'underline',
+
+          }}>Resend</Text>
+        
+      ) : (
+        <Text>{`Resend in ${seconds} secs`}</Text>
+      )}
         </Text>
         <CustomButton
           role="iButton"

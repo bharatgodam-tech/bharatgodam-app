@@ -10,6 +10,8 @@ interface PhoneInputProps {
 }
 
 const PasswordInput: React.FC<PhoneInputProps> = ({ onTextChange, PlaceHolder }) => {
+   
+    
     const [text, setText] = useState('');
     const [phoneNumber, setPhoneNumber] = useState('');
     const [secureText, setSecureText] = useState(true);
@@ -37,8 +39,8 @@ const PasswordInput: React.FC<PhoneInputProps> = ({ onTextChange, PlaceHolder })
             <View style={styles.phoneContainer}>
                 <TextInput
                     style={[styles.input, textStyles.bodyB3]}
-                    placeholder={PlaceHolder == ('') ? "Password" : PlaceHolder}//"Password"
-                    placeholderTextColor="gray"
+                    placeholder={PlaceHolder || "Password" }//"Password"
+                    placeholderTextColor="black"
                     // keyboardType="phone-pad"
                     secureTextEntry={secureText}
                     onChangeText={handleTextChange}

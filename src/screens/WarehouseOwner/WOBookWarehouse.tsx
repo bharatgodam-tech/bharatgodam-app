@@ -1,5 +1,5 @@
 import { Image, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import HeaderComponent from '../../components/Header'
 import textStyles from '../../components/textStyles'
 import Location from '../../assets/Location'
@@ -20,6 +20,9 @@ import { Booking } from '../../service/api'
 import { Warehouse } from '../../types/entities'
 import { NavigationData } from '../warehouseFarmer/SearchWarehouse'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { formatDate } from '../../utils/date'
+import DropdownInput from '../../components/customDropdown'
+import BookingTick from '../../assets/BookingTick'
 
 interface DateObject {
     dateString: string;
@@ -53,7 +56,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
     const [startDate, setStartDate] = useState<DateObject | null>(null);
     const [endDate, setEndDate] = useState<DateObject | null>(null);
     const [isVisible, setIsVisible] = useState<boolean | undefined>(false);
-
+    const [allFieldsFilled, setAllFieldsFilled] = useState<boolean>(false);
     const [menu, setMenu] = useState<boolean>(false);
     const [notification, setNotification] = useState<boolean>(false);
     const handleMenu = () => {
@@ -69,9 +72,9 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
         const Bags = Weight/Bag
     
         if(SelectedUnit=='MT'){
-          return (Bags*1000).toString();
+          return Math.round(Bags*1000).toString();
         }else{
-          return (Bags*100).toString();
+          return Math.round(Bags*100).toString();
         }
     }
     const Bookingdata= {
@@ -132,7 +135,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
       
 
       
-
+      
     const handleBooking = async () => {
         const  totalDays = calculateDaysBetweenDates(Bookingdata?.startDate?.dateString,Bookingdata?.endDate?.dateString);
       const totalCost = calculateCostPerBagPerDay(warehouse,Bookingdata)*totalDays*Bookingdata?.numberOfBags;
@@ -209,12 +212,23 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
     const selected_commodity = warehouse?.Commodity?.find((item) => {
         return item.name === SelectedCommodity;
     });
+
+    useEffect(() => {
+        setAllFieldsFilled(
+          SelectedCommodity !== '' &&
+          SelectedUnit !== '' &&
+          SelectedBagsize !== '' &&
+          startDate !== null &&
+          endDate !== null &&
+          weight !== ''
+        );
+      }, [SelectedCommodity, SelectedUnit, SelectedBagsize, startDate, endDate, weight]);
     return (
         <SafeAreaView style={{ backgroundColor: '#FFFFFF', flex: 1 }}>
             <HeaderComponent title={'Book warehouse'} />
             <View style={{ alignItems: 'center', justifyContent: 'space-between' }}>
                 <View ><Text style={[textStyles.headingH6_5, { color: 'black' }]}>{warehouse?.warehouse_name}</Text></View>
-                <View style={{ flexDirection: 'row', alignItems: 'center' }} ><View style={{ padding: 5 }}><Location /></View><View style={{ flexDirection: 'column' }}><Text style={[textStyles.bodyB3, { width: 'auto', color: 'black' }]}>{`${warehouse?.city} ${warehouse?.State}`}</Text></View></View>
+                <View style={{ flexDirection: 'row', alignItems: 'center' }} ><View style={{ padding: 5 }}><Location /></View><View style={{ flexDirection: 'column' }}><Text style={[textStyles.bodyB3, { width: 'auto', color: 'black' }]}>{`${warehouse?.city} ${warehouse?.State||warehouse?.locality_area}`}</Text></View></View>
                 <View style={styles.SearchContainer}>
                     <View
                         style={{
@@ -290,56 +304,14 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
                     ) : (
                         <></>
                     )}
-                    <TouchableOpacity
-                        style={{
-                            borderWidth: 0.5,
-                            width: '100%',
-                            borderRadius: 8,
-                            height: '20%',
-                            flexDirection: 'row',
-                            alignItems: 'center'
-                        }}
-                        onPress={() => {
-                            setIsClickedCommodity(!isClickedCommodity),
-                                setIsClickedUnit(false),
-                                setIsClickedBagsize(false);
-                        }}>
-                        <View style={{ justifyContent: 'center', marginLeft: 14, marginRight: 7.5 }}>
-                            <Commodity />
-                        </View>
-                        <View>
-                            {SelectedCommodity == '' ? null : <Text style={textStyles.bodyB4}>Commodity</Text>}
-                            <Text style={SelectedCommodity == '' ? textStyles.bodyB3 : [textStyles.headingH8, { color: 'black' }]}>
-                                {SelectedCommodity == '' ? 'Commodity' : SelectedCommodity}
-                            </Text>
-                        </View>
-                    </TouchableOpacity>
-                    {isClickedCommodity ? (
-                        <ScrollView
-                            showsVerticalScrollIndicator={false}
-                            style={styles.commodityScrollView}>
-                            {warehouse&&warehouse?.Commodity?.map((item, index) => (
-                                <TouchableOpacity
-                                    key={index}
-                                    style={{
-                                        width: '100%',
-                                        borderRadius: 8,
-                                        height: 50,
-                                        justifyContent: 'center',
-                                    }}
-                                    onPress={() => {
-                                        setSelectedCommodity(item.name);
-                                        setIsClickedCommodity(!isClickedCommodity);
-                                    }}>
-                                    <Text style={{ fontWeight: 'bold', paddingLeft: 20 ,color:"black"}}>
-                                        {item.name}
-                                    </Text>
-                                </TouchableOpacity>
-                            ))}
-                        </ScrollView>
-                    ) : (
-                        <></>
-                    )}
+                <DropdownInput
+                selectedValue={SelectedCommodity}
+                setSelectedValue={setSelectedCommodity}
+                items={warehouse?.Commodity?.map(c => c.name)}
+                label="Commodity"
+                placeholder="Commodity"
+                icon={<Commodity/>}
+              />
                     <View
                         style={{
                             width: '100%',
@@ -361,48 +333,18 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
                             </View>
                             <CustomInputText PlaceHolder="Weight" onTextChange={setweight}/>
                         </View>
-                        <TouchableOpacity
-                            style={{
-                                width: '35%',
-                                borderWidth: 0.5,
-                                height: '100%',
-                                borderRadius: 8,
-                                paddingLeft: 12,
-                                justifyContent: 'center',
-                            }}
-                            onPress={() => setIsClickedUnit(!isClickedUnit)}>
-
-                            {SelectedUnit == '' ? null : <Text style={textStyles.bodyB4}>Unit</Text>}
-                            <Text style={SelectedUnit == '' ? textStyles.bodyB3 : [textStyles.headingH8, { color: 'black' }]}>{SelectedUnit == '' ? 'Unit' : SelectedUnit}</Text>
-                        </TouchableOpacity>
+                        <DropdownInput
+                selectedValue={SelectedUnit}
+                setSelectedValue={setSelectedUnit}
+                items={Unit.map(u=>u.unit)}
+                label="Unit"
+                placeholder="Unit"
+                //icon={<Commodity/>}
+                height='100%'
+                width="35%" // Specify the width here
+              />
                     </View>
-                    {isClickedUnit ? (
-                        <ScrollView
-                            showsVerticalScrollIndicator={false}
-                            style={styles.UnitScrollView}>
-                            {Unit.map((item, index) => (
-                                <TouchableOpacity
-                                    key={index}
-                                    style={{
-                                        width: '100%',
-                                        borderRadius: 8,
-                                        height: 31,
-                                        marginVertical: 9,
-                                        justifyContent: 'center',
-                                    }}
-                                    onPress={() => {
-                                        setSelectedUnit(item.unit);
-                                        setIsClickedUnit(!isClickedUnit);
-                                    }}>
-                                    <Text style={{ fontWeight: 'bold', paddingLeft: 20,color:"black" }}>
-                                        {item.unit}
-                                    </Text>
-                                </TouchableOpacity>
-                            ))}
-                        </ScrollView>
-                    ) : (
-                        <></>
-                    )}
+                    
                     <View
                         style={{
                             width: '100%',
@@ -424,54 +366,33 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
                             </View>
                             <CustomInputText PlaceHolder="No. of bags" txt={weight&&SelectedUnit&&SelectedBagsize?GetNoOfBags(SelectedBagsize,weight):''}/>
                         </View>
-                        <TouchableOpacity
-                            style={{
-                                width: '35%',
-                                borderWidth: 0.5,
-                                height: '100%',
-                                borderRadius: 8,
-                                paddingLeft: 12,
-                                justifyContent: 'center',
-                            }}
-                            onPress={() => setIsClickedBagsize(!isClickedBagsize)}>
-                            {SelectedBagsize == '' ? null : <Text style={textStyles.bodyB4}>Bag size</Text>}
-                            <Text style={SelectedBagsize == '' ? textStyles.bodyB3 : [textStyles.headingH8, { color: 'black' }]}>
-                                {SelectedBagsize == '' ? 'Bag size' : SelectedBagsize}
-                            </Text>
-                        </TouchableOpacity>
-                    </View>
-                    {isClickedBagsize ? (
-                        <ScrollView
-                            showsVerticalScrollIndicator={false}
-                            style={styles.BagSizeScrollView}>
-                            {selected_commodity&&selected_commodity.price_perday.map((item, index) => (
-                                <TouchableOpacity
-                                    key={index}
-                                    style={{
-                                        width: '100%',
-                                        borderRadius: 8,
-                                        height: 31,
-                                        marginVertical: 9,
-                                        justifyContent: 'center',
-                                    }}
-                                    onPress={() => {
-
-                                        
-                                        setSelectedBagsize(item.weight);
-                                        setIsClickedBagsize(!isClickedBagsize);
-                                    }}>
-                                    <Text style={{ fontWeight: 'bold', paddingLeft: 20,color:"black" }}>
-                                        {item.weight} kg bag
-                                    </Text>
-                                </TouchableOpacity>
-                            ))}
-                        </ScrollView>
-                    ) : (
-                        <></>
-                    )}
+                        
+            <DropdownInput
+                selectedValue={SelectedBagsize}
+                setSelectedValue={setSelectedBagsize}
+                items={selected_commodity?.price_perday.map(p=>`${p.weight} kg bag`)}
+                label="Bag Size"
+                placeholder="Bag size"
+                //icon={<Commodity/>}
+                height='100%'
+                width="35%" // Specify the width here
+            />
+        </View>
+                    
                 </View>
                 <View style={{  marginTop: 16, paddingHorizontal: 20 }}>
+                { allFieldsFilled && <View style={{ width: 328 }}>
+                    <Text style={[textStyles.headingH6_5, { marginTop: 24, color: 'black' }]}>Booking payment details</Text>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 16 }}><Text style={[textStyles.bodyB3, { width: 206, color: 'black' }]}>{`${calculateDaysBetweenDates(Bookingdata?.startDate?.dateString,Bookingdata?.endDate?.dateString)} days ${formatDate(Bookingdata?.startDate?.dateString || "")} - ${formatDate(Bookingdata?.endDate?.dateString || "")} for \n ${Bookingdata?.weight} ${Bookingdata?.SelectedUnit}  / ${Bookingdata.numberOfBags} (${Bookingdata.SelectedBagsize}kg bag)`}</Text><Text style={[textStyles.bodyB2, { color: 'black' }]}>₹ {(calculateCostPerBagPerDay(warehouse,Bookingdata)*calculateDaysBetweenDates(Bookingdata?.startDate?.dateString,Bookingdata?.endDate?.dateString)*Bookingdata?.numberOfBags).toFixed(2)}</Text></View>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 14 }}><Text style={[textStyles.bodyB3, { width: 206, color: 'black' }]}>{'Transport charge for 20 km'}</Text><Text style={[textStyles.bodyB2, { color: 'black' }]}>+ ₹ 100</Text></View>
+                    <View style={{ borderTopWidth: 1, borderColor: '#E0E1E1', marginVertical: 8 }}></View>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text style={[textStyles.headingH6_5, { width: 206, color: 'black' }]}>{'Total'}</Text><Text style={[textStyles.headingH6_5, { color: 'black' }]}>₹ {(calculateCostPerBagPerDay(warehouse,Bookingdata)*calculateDaysBetweenDates(Bookingdata?.startDate?.dateString,Bookingdata?.endDate?.dateString)*Bookingdata?.numberOfBags + 100).toFixed(2)}</Text></View>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 24, marginBottom: 16 }}><Text style={[textStyles.bodyB3, { color: '#545554' }]}>{'Request will be accepted or rejected within 24 hours by the warehouse owner'}</Text></View>
+                    
+                        
+                </View>}
                     <CustomButton
+                    disabled = {!allFieldsFilled}
                         role="iButton"
                         text="Book warehouse"
                         txtcolor="#FFFFFF"
@@ -494,7 +415,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
                     </TouchableOpacity>
                     <View style={styles.optionPosition}>
                         <View style={styles.modalTitle}>
-                            <Image source={{ uri: 'https://s3-alpha-sig.figma.com/img/2b5a/6ebc/ec5d468f10fc2763d7215a75198580d5?Expires=1717372800&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=eUyxn-bfMbP~HO7uPX9h9oSINlRayqIQXf2728q0E3NaV3DqYJPNjlTTur4-6Qn8ZzjZY875w~lygihh0Wq~p6LYsNlP5GJVJSmPi3xDgU6DEjSt9otHmOFO57ICNs5mA7z0mFOKDjit6x0aTkk3QzJhHtTSw7xwEwVWDUnh~V-jdiQ2EVmPEUHa6n-WAv5S~94atUCPZicfvJg6h~QZOh8Pm6LAE5ruPMYD-9SInW9vJwwBk5plqYFcbel8jjjTvmLlILpOwvicW0cRalceulFxzwXkQSqYrue0mzkDm~DoJes9g8pGr000bPXC3FzTkFgTbT-Yu6uJb4~CAJo3cw__' }} style={{ width: 56, height: 56 }} />
+                            <BookingTick height = {56} width = {56}/>
                             <Text style={[textStyles.headingH7, styles.modalText]}>The warehouse booking has been confirmed</Text>
                         </View>
                     </View>

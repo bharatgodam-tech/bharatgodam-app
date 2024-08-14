@@ -115,7 +115,7 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
                 setIsClicked(false);
               }}
             >
-              <Text style={{ fontWeight: 'bold', paddingLeft: 20, color: "#696969" }}>
+              <Text style={{ fontWeight: 'bold', paddingLeft: 20, color: "black" }}>
                 {item}
               </Text>
             </TouchableOpacity>

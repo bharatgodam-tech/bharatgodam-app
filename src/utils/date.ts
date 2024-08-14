@@ -1,4 +1,4 @@
-export const convertDate = (dateString: string) => {
+export const convertDate = (dateString: string | number) => {
     dateString = String(dateString);
     const year = Number(dateString.slice(0, 4));
     const month = Number(dateString.slice(4, 6)) - 1;

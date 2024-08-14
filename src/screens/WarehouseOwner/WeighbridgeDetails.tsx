@@ -17,11 +17,12 @@ import {ScrollView} from 'react-native-gesture-handler';
 import Next from '../../assets/Next';
 import Prev from '../../assets/Prev';
 import Back from '../../assets/Back';
-import {Weighbridge} from '../../service/api';
+import {warehouseApi, Weighbridge} from '../../service/api';
 import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
 import {RootStackParamList} from '../../types/navigationTypes';
 import CustomModal from '../../components/LoadingModal';
 import { convertDate, convertToReadableTime } from '../../utils/date';
+import { Warehouse } from '../../types/entities';
 
 type WeighbridgeDetailsProps = NativeStackScreenProps<
   RootStackParamList,
@@ -80,9 +81,74 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
     setNotification(!notification);
   };
   // handle search logic here
-  const handleSearch = () => {};
+  const handleSearch = () => {
+    if (!search||search==='') {
+      setData(Staticdata.slice(min, max));
+      return;
+    }
+    const filteredData = Staticdata.filter(item =>
+      item.some(val =>
+        String(val).toLowerCase().includes(search.toLowerCase())
+      )
+    );
+    setData(filteredData.slice(min, max));
+  };
   // handle sort logic here
-  const handleSort = (option: string) => {};
+ 
+  const handleSort = (option: string) => {
+    let sortedData = [...Staticdata];
+
+    switch (option) {
+      case 'Customer name : A to Z':
+        sortedData.sort((a, b) => String(a[1]).localeCompare(String(b[1])));
+        break;
+
+      case 'Customer name : Z to A':
+        sortedData.sort((a, b) => String(b[1]).localeCompare(String(a[1])));
+        break;
+
+      case 'Total weight : Low to high':
+        sortedData.sort(
+          (a, b) => parseFloat(String(a[7])) - parseFloat(String(b[7]))
+        );
+        break;
+
+      case 'Total weight : High to low':
+        sortedData.sort(
+          (a, b) => parseFloat(String(b[7])) - parseFloat(String(a[7]))
+        );
+        break;
+
+      case 'Start date':
+        sortedData.sort((a, b) => new Date(String(b[3])).getTime() - new Date(String(a[3])).getTime());
+        break;
+
+      case 'End date':
+        sortedData.sort((a, b) => new Date(String(a[3])).getTime() - new Date(String(b[3])).getTime());
+        break;
+
+      case 'commodity type':
+        sortedData.sort((a, b) => String(a[2]).localeCompare(String(b[2])));
+        break;
+
+      // case 'inbound':
+      //   sortedData = Staticdata.filter(item => item[7] === 'Accepted');
+      //   break;
+
+      // case 'Rejected':
+      //   sortedData = Staticdata.filter(item => item[7] === 'Rejected');
+      //   break;
+
+      default:
+        sortedData = Staticdata;
+    }
+
+    // Update the data state with the sorted data
+    setData(sortedData);
+    setToggleSort(false);
+};
+
+  
   const handleToggleSort = () => {
     setToggleSort(!toggleSort);
   };
@@ -117,7 +183,7 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
       setMax(max - (max % 10));
       setMin(min - 10);
       setData(Staticdata.slice(min - 10, max - (max % 10)));
-      setBack(false);
+      setBack(true);
       setFront(true);
       return;
     }
@@ -139,6 +205,21 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
       variant: variant === 'inbound' ? 'outbound' : 'inbound',
     });
   };
+
+  const fetchWarehouse = async(WarehouseId : string) =>{
+    console.log(WarehouseId);
+    
+    let warehouse;
+        try {
+          warehouse = await warehouseApi.getWarehouseById(WarehouseId);
+          
+        } catch (WarehouseError :any) {
+          //console.error(`Error `, WarehouseError?.response?.data.error);
+          warehouse = { warehouse_name: 'Not Found' }; // Default value for missing warehouse
+        }
+
+        return warehouse;
+  }
   const renderDropdownOptions = (option: string) => {
     return (
       <TouchableOpacity
@@ -152,54 +233,66 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
     setLoading(true);
     setError(null);
     try {
-      let temp = await Weighbridge.get_all_details();
-      console.log('Initial data:', temp);
-  
-      temp = temp.filter(item => item && item.booking_id);
-      console.log('After filtering null and missing booking IDs:', temp);
-  
-      if (variant === 'inbound') { 
-          temp = temp.filter(item => item.booking_id.isItemInWarehouse);
-      } else {
-          temp = temp.filter(item => !item.booking_id.isItemInWarehouse);
-      }
-      console.log('After filtering based on variant:', temp);
-  
-      const tempy = temp.map(item => {
-        console.log(item.booking_id.Commodity[0]);
+        let temp = await Weighbridge.get_all_details();
+        //console.log('Initial data:', temp);
+
+        temp = temp.filter(item => item && item.booking_id);
+        //console.log('After filtering null and missing booking IDs:', temp);
+
+        if (variant === 'inbound') { 
+            temp = temp.filter(item => item.booking_id.isItemInWarehouse);
+        } else {
+            temp = temp.filter(item => !item.booking_id.isItemInWarehouse);
+        }
+        //console.log('After filtering based on variant:', temp[0]);
+
         
-          return [
-              item._id,
-              item.booking_id.name,
-              item.booking_id.Commodity[0].name,
-              convertDate(item.booking_id.fromDate),
-              convertToReadableTime(parseInt(item.booking_id.fromTime)),
-              item.gross_weight,
-              item.tore_weight,
-              item.booking_id.totalWeight,
-              item.truck_number,
-              item.driver_name,
-              '',
-          ];
-      });
-      console.log('Mapped data (tempy):', tempy);
-  
-      const max = tempy.length >= 10 ? 10 : tempy.length;
-      const condition = tempy.length >= 10;
-  
-      setFront(condition);
-      setMax(max);
-      setStaticData(tempy);
-      setData(tempy.slice(min, max));
-  } catch (error) {
-      console.error(error);
-      setError('Failed to fetch data');
-  } finally {
-      setLoading(false);
-      setReload(false);
-      console.log(reload, 1);
-  }
-  };
+        const warehousePromises = temp.map(async item => {
+            const warehouse = await fetchWarehouse(item.booking_id.warehouse);
+            return {
+                item,
+                warehouse: (warehouse as Partial<Warehouse>).warehouse_name,
+            };
+        });
+
+        
+        const results = await Promise.all(warehousePromises);
+
+        const tempy = results.map(({ item, warehouse }) => {
+            return [
+                item._id,
+                warehouse,
+                item.booking_id.Commodity[0].name,
+                convertDate(item.booking_id.fromDate),
+                item.time,
+                //convertToReadableTime(parseInt(item.booking_id.fromTime)),
+                item.gross_weight,
+                item.tore_weight,
+                parseInt(item.gross_weight) - parseInt(item.tore_weight),
+                item.truck_number,
+                item.driver_name,
+                '',
+            ];
+        });
+        console.log('Mapped data (tempy):', tempy);
+
+        const max = tempy.length >= 10 ? 10 : tempy.length;
+        const condition = tempy.length >= 10;
+
+        setFront(condition);
+        setMax(max);
+        setStaticData(tempy);
+        setData(tempy.slice(min, max));
+    } catch (error) {
+        console.error(error);
+        setError('Failed to fetch data');
+    } finally {
+        setLoading(false);
+        setReload(false);
+        console.log(reload, 1);
+    }
+};
+
 
   useEffect(() => {
     getData();
@@ -313,9 +406,9 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
         </View>
         <Modal visible={menu} transparent={true}>
           <HomeMenu
-            variant="owner"
+           
             exitCallBack={handleMenu}
-            navigation={navigation}
+            
           />
         </Modal>
         <Modal visible={notification} transparent={true}>

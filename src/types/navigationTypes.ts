@@ -15,7 +15,7 @@ export type RootStackParamList = {
   SelectRole: undefined;
   SearchWarehouse: undefined;
   SearchResult: {warehouses: Warehouse[],addr?:string,Bookingdata?:NavigationData};
-  WarehouseDetails: {warehouse: Warehouse,Bookingdata?:NavigationData};
+  WarehouseDetails: {warehouse: Warehouse,Bookingdata?:NavigationData,simmilarWarehouses?:Warehouse[]};
   WarehouseDetailOwner: {
     warehouse?:Warehouse
   };
@@ -87,4 +87,7 @@ export type RootStackParamList = {
   'New weighbridge data': {};
   'Owner Dashboard': {};
   'Weight Verification': {};
+  Commodities : undefined;
 };
+
+

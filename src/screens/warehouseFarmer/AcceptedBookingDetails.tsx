@@ -7,13 +7,18 @@ import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/nati
 import { RootStackParamList } from '../../types/navigationTypes';
 import { convertDate } from '../../utils/date';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { ScrollView } from 'react-native-gesture-handler';
 
 type AcceptedScreenProps = NativeStackScreenProps<
   RootStackParamList,
   'AcceptedBookingDetails'
 >;
 
-interface DetailRowProps { label: string; value: string; isGrading?: boolean }
+interface DetailRowProps { 
+  label: string;
+  value: string; 
+  isGrading?: boolean 
+}
 
 const DetailRow = ({ label, value, isGrading = false }: DetailRowProps) => (
   <View style={styles.detailRow}>
@@ -28,25 +33,47 @@ const DetailRow = ({ label, value, isGrading = false }: DetailRowProps) => (
 
 const AcceptedBookingDetails: React.FC<AcceptedScreenProps> = ({ navigation, route }) => {
   const { booking, warehouse } = route.params;
-  const bookingDetails = [
-    { label: 'Booking ID', value: booking?._id || '' },
-    { label: 'Commodity', value: booking?.Commodity[0].name || ''},
-    { label: 'Requested capacity', value: `${booking?.totalWeight} MT` },
-    { label: 'Start date', value: convertDate(booking?.fromDate) },
-    { label: 'End date', value: convertDate(booking?.toDate) },
+  //console.log(booking);
+  
+  const bookingDetails : DetailRowProps[] = [
+    { label: 'Booking ID', value: booking?._id || 'N/A' },
+    { label: 'Commodity', value: booking?.Commodity[0]?.name || 'N/A' },
+    { label: 'Requested capacity', value: `${booking?.totalWeight || 'N/A'} MT` },
+    { label: 'Start date', value: convertDate(booking?.fromDate) || 'N/A' },
+    { label: 'End date', value: convertDate(booking?.toDate) || 'N/A' },
     { label: 'Truck type', value: '10 MT capacity truck' },
-    { label: 'Overall grade', value: booking?.overAllGrade || 'Grade I', isCommodity: true },
-    { label: 'Expiry date', value: convertDate(booking?.expiryDateOfDeposit||20240808) },
-    { label: 'Total actual weight', value: `${booking?.actualWeight} MT` },
-    { label: 'Total no of bags', value: booking?.noOfBags.toString() },
-    { label: 'Bag size', value: `${booking?.bagSize} kg bag` },
-    { label: 'Deposit ID', value: booking?.depositId || '' },
+    { label: 'Truck Arrival Time', value: convertDate(booking?.fromDate + 1) },
   ];
+  
+  // Conditionally add the grading-related fields only if the booking is graded
+  if (booking?.isBookingDeposited) {
+    bookingDetails.push(
+      { 
+        label: 'Overall grade', 
+        value: `Grade ${booking?.overAllGrade || 'N/A'}`,
+        isGrading: true
+      },
+      { 
+        label: 'Expiry date', 
+        value: booking?.expiryDateOfDeposit 
+          ? convertDate(booking.expiryDateOfDeposit) 
+          : 'Not Deposited'
+      },
+      { 
+        label: 'Total actual weight', 
+        value: `${booking?.actualWeight || 'N/A'} MT` 
+      },
+      { label: 'Total no of bags', value: booking?.noOfBags?.toString() || 'N/A' },
+    { label: 'Bag size', value: `${booking?.bagSize || 'N/A'} kg bag` },
+      { label: 'Deposit ID', value: booking?.depositId || 'Not Deposited' },
+    );
+  }
+  
 
   return (
-    <SafeAreaView>
+    <SafeAreaView style={styles.safeArea}>
       <HeaderComponent title="Booking accepted" />
-      <View style={styles.container}>
+      <ScrollView contentContainerStyle={styles.scrollContainer}>
         <Text style={[textStyles.headingH6_5, styles.warehouseName]}>{warehouse?.warehouse_name}</Text>
         <View style={styles.locationContainer}>
           <Location style={styles.locationIcon} />
@@ -60,7 +87,7 @@ const AcceptedBookingDetails: React.FC<AcceptedScreenProps> = ({ navigation, rou
         </Text>
         <View style={styles.detailsContainer}>
           {bookingDetails.map((detail, index) => (
-            <DetailRow key={index} label={detail.label} value={detail.value}  isGrading = {detail.isCommodity}/>
+            <DetailRow key={index} label={detail.label} value={detail.value} isGrading={detail.isCommodity} />
           ))}
         </View>
         <Text style={[textStyles.bodyB3, styles.updateText]}>
@@ -79,7 +106,7 @@ const AcceptedBookingDetails: React.FC<AcceptedScreenProps> = ({ navigation, rou
             cancel
           </Text>
         </Text>
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 };
@@ -87,8 +114,12 @@ const AcceptedBookingDetails: React.FC<AcceptedScreenProps> = ({ navigation, rou
 export default AcceptedBookingDetails;
 
 const styles = StyleSheet.create({
-  container: {
+  safeArea: {
+    flex: 1,
+  },
+  scrollContainer: {
     alignItems: 'center',
+    paddingVertical: 16,
   },
   warehouseName: {
     color: 'black',
@@ -131,7 +162,6 @@ const styles = StyleSheet.create({
     width: 144,
     height: 24,
     paddingVertical: 4,
-    
   },
   detailValue: {
     width: 144,
@@ -142,8 +172,7 @@ const styles = StyleSheet.create({
     color: '#1C1C1C',
   },
   commodityValue: {
-    backgroundColor: '#C8FFF5',
-    width:70
+    backgroundColor: 'pink',
   },
   updateText: {
     color: '#1C1C1C',

@@ -111,7 +111,8 @@ const SearchResult: React.FC<SearchScreenProps> = ({ route, navigation }) => {
                                 </View>
                                 <TouchableOpacity key={index + 1} onPress={() => navigation.navigate('WarehouseDetails', {
                                     warehouse: item,
-                                    Bookingdata:Bookingdata
+                                    Bookingdata:Bookingdata,
+                                    simmilarWarehouses:filteredWarehouses
                                 })} style={{ width: 328, height: 160, borderBottomLeftRadius: 8, borderBottomRightRadius: 8, paddingHorizontal: 8, paddingVertical: 12, flexDirection: 'column', justifyContent: 'space-evenly' }}>
                                     <View><Text style={[textStyles.headingH6_5, { color: 'black' }]}>{item.warehouse_name}</Text></View>
                                     <View style={{ flexDirection: 'row', alignItems: 'center' }}><View style={{ padding: 5,marginRight:5 }}><Location /></View><Text style={[textStyles.bodyB3, { width: '100%', color: 'black',marginVertical:10 }]}>{item.city},{'\n'}{item.State||item.locality_area}</Text></View>

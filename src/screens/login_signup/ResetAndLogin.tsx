@@ -16,6 +16,7 @@ import CustomModal from '../../components/LoadingModal'
 import { storeName, storeRole, storeToken } from '../../utils/auth'
 import Toast from 'react-native-toast-message'
 import { AxiosError } from 'axios'
+import { cacheNotifications, fetchNotificationsFromAPI } from '../../utils/Notification'
 
 const ResetAndLogin = ({ route }) => {
     // const { email } = route?.params
@@ -56,6 +57,7 @@ const ResetAndLogin = ({ route }) => {
                 const role = response.data.data.role === "Farmer" ? "user" :response.data.data.role === "manager"?"manager": "owner";
                 const name = response.data.data.role === "manager"?response.data.data.name:response.data.data.firstName
                 const token = response.data.token
+                
                 console.log("Token in login screen",token);
                
                 console.log(role);
@@ -67,6 +69,7 @@ const ResetAndLogin = ({ route }) => {
                 dispatch(setRole(role));
                 dispatch(setToken(token))
                 dispatch(setName(name))
+                
             }
         } catch (error) {
             if (error instanceof AxiosError) {

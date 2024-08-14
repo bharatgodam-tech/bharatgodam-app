@@ -16,6 +16,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ActivityIndicator } from 'react-native-paper';
 import CustomModal from '../../components/LoadingModal';
 import { storeRole,storeToken,storeName} from '../../utils/auth';
+import { AxiosError } from 'axios';
+import Toast from 'react-native-toast-message';
+import { cacheNotifications, fetchNotificationsFromAPI } from '../../utils/Notification';
 
 const Home = () => {
     const { width, height } = Dimensions.get('window')
@@ -49,6 +52,7 @@ const Home = () => {
                 const role = response.data.data.role === "Farmer" ? "user" :response.data.data.role === "manager"?"manager": "owner";
                 const name = response.data.data.role === "manager"?response.data.data.name:response.data.data.firstName
                 const token = response.data.token
+                
                 console.log("Token in login screen",token);
                
                 console.log(role);
@@ -60,10 +64,19 @@ const Home = () => {
                 dispatch(setRole(role));
                 dispatch(setToken(token))
                 dispatch(setName(name))
+                
             }
         } catch (error) {
-            console.error(error.response.data);
+            if(error instanceof AxiosError){
+                Toast.show({
+                    type:'error',
+                    text1:"An error occurred",
+                    text2:error?.response?.data.error,
+                 })
+                }else{
+               console.error(error);  
         }
+    }
         finally { setisVisible(false) }
     };
 
@@ -81,7 +94,7 @@ const Home = () => {
                                 {err}
                             </Text>}
                         </View>
-                        <PasswordInput onTextChange={text => setPass(text)} />
+                        <PasswordInput onTextChange={text => setPass(text)} PlaceHolder='Password'/>
                     </View>
                     <TouchableOpacity style={styles.forgotPassword} onPress={() => navigation.navigate('ResetPassword', { Email })}>
                         <Text style={styles.forgotPasswordText}>Forgot password?</Text>

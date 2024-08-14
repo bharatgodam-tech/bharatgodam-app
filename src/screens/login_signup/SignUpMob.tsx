@@ -12,6 +12,8 @@ import textStyles from '../../components/textStyles';
 import { authApi } from '../../service/api';
 import IEmail from '../../assets/Email';
 import CustomModal from '../../components/LoadingModal';
+import { AxiosError } from 'axios';
+import Toast from 'react-native-toast-message';
 
 const Home = () => {
 
@@ -36,7 +38,16 @@ const Home = () => {
                 }
             })
             .catch(error => {
-                console.error(error);
+                if(error instanceof AxiosError){
+                    Toast.show({
+                        type:'error',
+                        text1:"An error occurred",
+                        text2:error?.response?.data.error,
+                     })
+                    }else{
+                   console.error(error);  
+            }
+                //console.error(error);
             })
         setisVisible(false)
     };
@@ -45,7 +56,7 @@ const Home = () => {
         <View style={styles.wrapper}>
             <SafeAreaProvider>
                 <View style={styles.container}>
-                    <HeaderComponent title='Create An Account' />
+                    <HeaderComponent title='Create Account' />
                     <View style={styles.phoneInputWrapper}>
                         <PhoneInput onPhoneNumberChange={(text) => setMobile(text)} />
                     </View>

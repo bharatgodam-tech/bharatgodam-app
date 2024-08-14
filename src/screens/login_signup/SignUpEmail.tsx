@@ -11,6 +11,8 @@ import textStyles from '../../components/textStyles';
 import CustomInputText from '../../components/CustomInputText';
 import { authApi } from '../../service/api';
 import CustomModal from '../../components/LoadingModal';
+import { AxiosError } from 'axios';
+import Toast from 'react-native-toast-message';
 
 const Home = () => {
     const [isVisible, setisVisible] = useState<boolean>(false);
@@ -47,6 +49,15 @@ const Home = () => {
             })
             .catch(error => {
                 console.error(error);
+                if(error instanceof AxiosError){
+                    Toast.show({
+                        type:'error',
+                        text1:"An error occurred",
+                        text2:error?.response?.data.error,
+                     })
+                    }else{
+                   console.error(error);  
+            }
             });
         setisVisible(false)
     };
@@ -55,7 +66,7 @@ const Home = () => {
         <View style={styles.container}>
             <SafeAreaProvider>
                 <View style={styles.innerContainer}>
-                    <HeaderComponent title='Create An Account' />
+                    <HeaderComponent title='Create Account' />
                     <View style={[styles.inputContainer, { borderColor: err == null || err == '' ? '#707371' : '#CC0000' }]}>
                         <CustomInputText PlaceHolder='Email' onTextChange={handleValidation} color={err == null || err == '' ? '#707371' : '#CC0000'} />
                     </View>

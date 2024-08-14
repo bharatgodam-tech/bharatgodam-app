@@ -41,6 +41,7 @@ const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
   const [max, setMax] = useState(10);
   const [reload, setReload] = useState(true);
   const [loading, setLoading] = useState(true);
+  const SortcontainerHeight = variant === 'accepted' ? '650%' : '850%';
   const rangeOptions = [
     'Start date',
     'End date',
@@ -49,8 +50,7 @@ const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
     'Customer name : Z to A',
     'Total weight : Low to high',
     'Total weight : High to low',
-    'Accepted',
-    'Rejected',
+    ...(variant !== 'accepted' ? ['Accepted', 'Rejected'] : []),
   ];
   let heading = [
     'Warehouse',
@@ -91,42 +91,66 @@ const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
 
   // handle sort logic here
   const handleSort = (option: string) => {
-    // let sortedData = [...Staticdata];
-    // switch (option) {
-    //   case 'Customer name : A to Z':
-    //     sortedData.sort((a, b) =>
-    //       String(a[2]).localeCompare(String(b[2]))
-    //     );
-    //     break;
-    //   case 'Customer name : Z to A':
-    //     sortedData.sort((a, b) =>
-    //       String(b[2]).localeCompare(String(a[2]))
-    //     );
-    //     break;
-    //   case 'Total weight : Low to high':
-    //     sortedData.sort((a, b) =>
-    //       parseFloat(String(a[6]).replace(' MT', '')) - parseFloat(String(b[6]).replace(' MT', ''))
-    //     );
-    //     break;
-    //   case 'Total weight : High to low':
-    //     sortedData.sort((a, b) =>
-    //       parseFloat(String(b[6]).replace(' MT', '')) - parseFloat(String(a[6]).replace(' MT', ''))
-    //     );
-    //     break;
-    //   case 'Accepted':
-    //     
-    //     sortedData = Staticdata.filter(item => item[8] === 'Accepted');
-    //     break;
-    //   case 'Rejected':
-    //     sortedData = Staticdata.filter(item => item[8] === 'Rejected');
-    //     break;
-    //   default:
-    //     sortedData = Staticdata
-    // }
-    // setStaticData(sortedData);
-    // setData(sortedData.slice(min, max));
-    // setToggleSort(false);
+    let sortedData = [...Staticdata];
+    
+    const customerNameIndex = variant === 'accepted' ? 2 : 1;
+    const totalWeightIndex = variant === 'accepted' ? 6 : 5;
+    const commodityTypeIndex = variant === 'accepted'? 3 : 2;
+  const startDateIndex = variant === 'accepted' ? 4 : 3;
+  const endDateIndex = variant === 'accepted' ? 5 : 4;
+  //const weightIndex = variant === 'accepted' ? 5 : 4;
+  const statusIndex = variant === 'accepted' ? 6 : 7;
+
+    switch (option) {
+      case 'Customer name : A to Z':
+        sortedData.sort((a, b) => String(a[customerNameIndex]).localeCompare(String(b[customerNameIndex])));
+        break;
+  
+      case 'Customer name : Z to A':
+        sortedData.sort((a, b) => String(b[customerNameIndex]).localeCompare(String(a[customerNameIndex])));
+        break;
+  
+      case 'Total weight : Low to high':
+        sortedData.sort(
+          (a, b) => parseFloat(String(a[totalWeightIndex]).replace(' MT', '')) - parseFloat(String(b[totalWeightIndex]).replace(' MT', ''))
+        );
+        break;
+  
+      case 'Total weight : High to low':
+        sortedData.sort(
+          (a, b) => parseFloat(String(b[totalWeightIndex]).replace(' MT', '')) - parseFloat(String(a[totalWeightIndex]).replace(' MT', ''))
+        );
+        break;
+  
+      case 'Start date':
+        sortedData.sort((a, b) => new Date(String(b[startDateIndex])).getTime() - new Date(String(a[startDateIndex])).getTime());
+        break;
+  
+      case 'End date':
+        sortedData.sort((a, b) => new Date(String(a[endDateIndex])).getTime() - new Date(String(b[endDateIndex])).getTime());
+        break;
+  
+      case 'commodity type':
+        sortedData.sort((a, b) => String(a[commodityTypeIndex]).localeCompare(String(b[commodityTypeIndex])));
+        break;
+  
+      case 'Accepted':
+        sortedData = Staticdata.filter(item => item[statusIndex] === 'Accepted');
+        break;
+  
+      case 'Rejected':
+        sortedData = Staticdata.filter(item => item[statusIndex] === 'Rejected');
+        break;
+  
+      default:
+        sortedData = Staticdata;
+    }
+  
+    setStaticData(sortedData);
+    setData(sortedData.slice(min, max));
+    setToggleSort(false);
   };
+  
   const handleToggleSort = () => {
     setToggleSort(!toggleSort);
   };
@@ -219,7 +243,7 @@ const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
             user.firstName=user.name
           }
         } catch (userError :any) {
-          console.error(`Error fetching user: ${item.user}`, userError.response);
+          console.error(`Error fetching user: ${item.user}`, userError.response.data.error);
           user = { firstName: 'Unknown User' }; // Default value for missing user
         }
 
@@ -241,6 +265,9 @@ const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
           action,
           item._id,
         ];
+
+        //console.log(data[4]);
+        
         tempy.push(variant === 'accepted' ? data.slice(0, 9) : data.slice(1));
       }
       const max = tempy.length >= 10 ? 10 : tempy.length;
@@ -321,7 +348,7 @@ const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
             <Sort />
           </TouchableOpacity>
           {toggleSort && (
-            <View style={styles.dropDownOptionsContainer}>
+            <View style={[styles.dropDownOptionsContainer]}>
               {rangeOptions.map(option => renderDropdownOptions(option))}
             </View>
           )}

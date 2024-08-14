@@ -13,6 +13,8 @@ import textStyles from '../../components/textStyles';
 import { authApi } from '../../service/api';
 import CustomModal from '../../components/LoadingModal';
 import { convertDate } from '../../utils/date';
+import { AxiosError } from 'axios';
+import Toast from 'react-native-toast-message';
 
 const CELL_COUNT = 5;
 
@@ -42,8 +44,17 @@ const VerifyEmail = ({ route }) => {
                 navigation.navigate('FinishCreatingAccountEmail', { token: response.data.token, email: email });
             }
         } catch (error) {
+            if(error instanceof AxiosError){
+                Toast.show({
+                    type:'error',
+                    text1:"An error occurred",
+                    text2:error?.response?.data.error,
+                 })
+                }else{
+               console.error(error);  
+        }
             // Handle error if verification fails
-            console.error('Verification failed:', error);
+            //console.error('Verification failed:', error);
         } finally { setisVisible(false) }
     };
 

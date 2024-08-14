@@ -25,6 +25,7 @@ import { formatDate } from '../../utils/date';
 import { Warehouse } from '../../types/entities';
 import { authApi } from '../../service/api';
 import { NavigationData } from './SearchWarehouse';
+import ImageCollage from '../../components/ImageCollage';
 
 type WarehouseDetailsRouteProp = RouteProp<RootStackParamList, 'WarehouseDetails'>;
 
@@ -69,13 +70,13 @@ function calculateCostPerBagPerDay(warehouse: Warehouse , bookingdata: Navigatio
   }
 
 const WarehouseDetails = ({ route }: Props) => {
-    const {warehouse,Bookingdata } = route.params;
+    const {warehouse,Bookingdata,simmilarWarehouses } = route.params;
     //console.log(Bookingdata);
     
     
 
    const  totalDays = calculateDaysBetweenDates(Bookingdata?.startDate?.dateString,Bookingdata?.endDate?.dateString);
-   const totalCost = calculateCostPerBagPerDay(warehouse,Bookingdata)*totalDays*Bookingdata?.numberOfBags;
+   const totalCost = Math.round(calculateCostPerBagPerDay(warehouse,Bookingdata)*totalDays*Bookingdata?.numberOfBags);
 
 
 
@@ -100,6 +101,9 @@ const WarehouseDetails = ({ route }: Props) => {
         // setKycStatus(true);
     }, []);
 
+    const photos =[...warehouse.main_photo, ...warehouse.other_photo];
+
+
     return (
         <View style={styles.container}>
             <HeaderComponent
@@ -120,7 +124,7 @@ const WarehouseDetails = ({ route }: Props) => {
             />
             <ScrollView style={styles.scrollView}>
                 <View style={styles.banner}>
-                    {warehouse.main_photo&&<Image source={{uri:warehouse.main_photo[0]}} style={{ width: '100%', height: '100%', borderTopLeftRadius: 8, borderTopRightRadius: 8 }}/>}
+                    {photos.length>0&&<ImageCollage imageUris={photos}/>}
                 </View>
                 <View style={styles.customView1}>
                     <View style={styles.customView3}>
@@ -299,37 +303,32 @@ const WarehouseDetails = ({ route }: Props) => {
                         <Text style={[textStyles.headingH7, { color: 'black' }]}>Similar warehouses</Text>
                     </View>
                     <View style={{ top: 47, position: 'absolute' }}>
-                        <ScrollView horizontal>
-                            <View style={{ marginHorizontal: 8, borderRadius: 8, borderWidth: 1 }}>
+                        <ScrollView horizontal  showsHorizontalScrollIndicator={false}>
+                            {simmilarWarehouses?.map(item=>(
+                                <TouchableOpacity style={{ marginHorizontal: 8, borderRadius: 8, borderWidth: 1 }} onPress={()=>{
+                                    navigation.navigate('WarehouseDetails',{
+                                        warehouse:item,
+                                        Bookingdata: Bookingdata,
+                                        simmilarWarehouses:simmilarWarehouses
+                                    })
+                                }}>
                                 <View style={{ width: 263, height: 126, borderTopLeftRadius: 8, borderTopRightRadius: 8, backgroundColor: 'brown' }}>
-                                    <Image source={{ uri: 'https://s3-alpha-sig.figma.com/img/eda3/a744/06b063ca426f3e1483290b1c01ebba1d?Expires=1717372800&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=SeCb2zn23HyRPqCyiXG10b3PuCPoMWE0zCCr2Vz1Wo-GQ5gkNtBX1wlFJ9wEIdDsRifbcuu9ofJW9ujmOYilnrMAVN2iWdPsKVZM7q1TCGY~2iYuFHqszpzXFik7WkokC1m83JEjH5oHjKcBTZDsP6Cv0StFRZkzI1LjyH1U1AUXiz27C~6rUMhA8BK5LiZcwjIk2YNuiFG-IqTfiKlORrStMwdOTHkyowQZx7VsLDOmFNMjGf6ZUAjWgCFV1Nk3xUPcz5iP1ZfrxoHH-UAL4PMfaOa7vbK3ZvsNclx4zQlALZLg0HfrYBU5lu6XSFCSWpMo4zF4Vky36mTRhctGOg__' }} style={{ width: '100%', height: '100%', borderTopRightRadius: 8, borderTopLeftRadius: 8 }}></Image>
+                                    <Image source={{ uri: item.main_photo[0] }} style={{ width: '100%', height: '100%', borderTopRightRadius: 8, borderTopLeftRadius: 8 }}></Image>
                                 </View>
                                 <View style={{ paddingVertical: 12, paddingHorizontal: 8, justifyContent: 'space-between', alignItems: 'flex-end', flexDirection: 'row' }}>
                                     <View style={{ gap: 4 }}>
-                                        <View ><Text style={[textStyles.headingH6_5, { color: 'black' }]}>{warehouse.warehouse_name}</Text></View>
-                                        <View style={{ flexDirection: 'row', alignItems: 'center' }} ><View style={{ padding: 5 }}><Location /></View><View style={{ flexDirection: 'column' }}><Text style={[textStyles.bodyB3, { width: 'auto', color: 'black' }]}>Alipur, Delhi</Text></View></View>
+                                        <View ><Text style={[textStyles.headingH6_5, { color: 'black' }]}>{item.warehouse_name}</Text></View>
+                                        <View style={{ flexDirection: 'row', alignItems: 'center' }} ><View style={{ padding: 5 }}><Location /></View><View style={{ flexDirection: 'column' }}><Text style={[textStyles.bodyB3, { width: 'auto', color: 'black' }]}>{item.city},{item.State||item.locality_area}</Text></View></View>
                                     </View>
                                     <View style={{ gap: 4, height: 38, width: 39 }}>
-                                        <View ><Text style={{ fontFamily: 'Poppins-Regular', fontSize: 16, fontWeight: '500', lineHeight: 18, color: 'black' }}>₹ 0.3</Text></View>
+                                        <View ><Text style={{ fontFamily: 'Poppins-Regular', fontSize: 16, fontWeight: '500', lineHeight: 18, color: 'black',width:100 }}>₹{calculateCostPerBagPerDay(item,Bookingdata)}</Text></View>
                                         <View><Text style={textStyles.bodyB4}>₹ 5/km</Text></View>
                                     </View>
                                 </View>
-                            </View>
-                            <View style={{ marginHorizontal: 8, borderRadius: 8, borderWidth: 1 }}>
-                                <View style={{ width: 263, height: 126, borderTopLeftRadius: 8, borderTopRightRadius: 8, backgroundColor: 'brown' }}>
-                                    
-                                </View>
-                                <View style={{ paddingVertical: 12, paddingHorizontal: 8, justifyContent: 'space-between', alignItems: 'flex-end', flexDirection: 'row' }}>
-                                    <View style={{ gap: 4 }}>
-                                        <View ><Text style={[textStyles.headingH6_5, { color: 'black' }]}>{warehouse.warehouse_name}</Text></View>
-                                        <View style={{ flexDirection: 'row', alignItems: 'center' }} ><View style={{ padding: 5 }}><Location /></View><View style={{ flexDirection: 'column' }}><Text style={[textStyles.bodyB3, { width: 'auto', color: 'black' }]}>Alipur, Delhi</Text></View></View>
-                                    </View>
-                                    <View style={{ gap: 4, height: 38, width: 39 }}>
-                                        <View ><Text style={{ fontFamily: 'Poppins-Regular', fontSize: 16, fontWeight: '500', lineHeight: 18, color: 'black' }}>₹ 0.3</Text></View>
-                                        <View><Text style={textStyles.bodyB4}>₹ 5/km</Text></View>
-                                    </View>
-                                </View>
-                            </View>
+                            </TouchableOpacity>
+                            ))}
+                            
+                            
                         </ScrollView>
                     </View>
                 </View>
@@ -440,7 +439,7 @@ const styles = StyleSheet.create({
         width: 328,
         height: 152,
         borderRadius: 8,
-        backgroundColor: 'blue'
+        //backgroundColor: 'blue'
     },
     customView1: {
         width: 328,
