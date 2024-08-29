@@ -45,6 +45,7 @@ function calculateCostPerBagPerDay(warehouse: Warehouse , bookingdata: Navigatio
 
 const SearchResult: React.FC<SearchScreenProps> = ({ route, navigation }) => {
     const { warehouses,addr,Bookingdata } = route?.params
+    //console.log(route?.params);
     
 
     function formatDate(date: Date): string {
@@ -57,6 +58,8 @@ const SearchResult: React.FC<SearchScreenProps> = ({ route, navigation }) => {
     
     const today = new Date;
     const filteredWarehouses = filterWarehousesByBagSize(warehouses,Bookingdata?.SelectedCommodity,Bookingdata?.SelectedBagsize)
+    console.log(filteredWarehouses);
+    
     return (
         <View style={styles.container}>
             <View style={{ borderWidth: 1, borderRadius: 8, borderColor: '#707371', justifyContent: 'space-between', width: '90%', marginHorizontal: '5%', margin: 16, height: 56, flexDirection: 'row', alignItems: 'center' }}>

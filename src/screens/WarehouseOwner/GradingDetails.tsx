@@ -16,8 +16,9 @@ import Next from '../../assets/Next';
 import Prev from '../../assets/Prev';
 import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
 import {RootStackParamList} from '../../types/navigationTypes';
-import {GradeAndDeposit} from '../../service/api';
+import {Booking, GradeAndDeposit} from '../../service/api';
 import { convertDate } from '../../utils/date';
+import CustomModal from '../../components/LoadingModal';
 
 type GradingDetailsProps = NativeStackScreenProps<
   RootStackParamList,
@@ -112,7 +113,7 @@ const GradingDetails: React.FC<GradingDetailsProps> = ({navigation}) => {
       setMax(max - (max % 10));
       setMin(min - 10);
       setData(Staticdata.slice(min - 10, max - (max % 10)));
-      setBack(false);
+      setBack(true);
       setFront(true);
       return;
     }
@@ -130,24 +131,52 @@ const GradingDetails: React.FC<GradingDetailsProps> = ({navigation}) => {
     setData(Staticdata.slice(min - 10, max - 10));
   };
 
+  const fetchBooking = async(BookingId : string) =>{
+    console.log(BookingId);
+    
+    let booking;
+        try {
+          booking = await Booking.get_bookings_by_booking_id(BookingId);
+          
+        } catch (WarehouseError :any) {
+          console.error(`Error `, WarehouseError?.response?.data.error);
+          
+        }
+
+        return booking;
+  }
+
   useEffect(() => {
     const getData = async () => {
-      setLoading(true);  // Set loading to true when fetching starts
-      setError(false);   // Reset error state before fetching
+      setLoading(true);  
 
       try {
           let temp = await GradeAndDeposit.get_grading();
-          console.log(temp);
+          //console.log(temp);
           
-          temp = temp.filter(item => item && item.bookingId && item.depositDate && item.revalidationDate && item.expiraryDate);
-          console.log(temp);
+          temp = temp.filter(item => item && item.bookingId && item.depositDate  && item.expiraryDate);
+          //console.log(temp);
+
+          const bookingPromises = temp.map(async item => {
+            const booking = await fetchBooking(item.bookingId);
+            return {
+                item,
+                booking : booking
+            };
+        });
+
+        const results = await Promise.all(bookingPromises);
+        
           
-          const tempy = temp.map(item => [
+          const tempy = results.map(({item,booking}) => {
+          //console.log(booking);
+          
+              return [
               item._id,
-              item.commodityName,
+              booking?.Commodity[0]?.name || "",
               convertDate(item.depositDate.replaceAll("-", "").slice(0, 8)),
               item.slotNumber,
-              convertDate(item.revalidationDate.replaceAll("-", "").slice(0, 8)),
+              item.revalidationDate ? convertDate(item.revalidationDate.replaceAll("-", "").slice(0, 8)) : "Exchange",
               convertDate(item.expiraryDate.replaceAll("-", "").slice(0, 8)),
               item.foreignMatter,
               item.otherFoodGrain,
@@ -157,7 +186,7 @@ const GradingDetails: React.FC<GradingDetailsProps> = ({navigation}) => {
               item.weevilledGrain,
               item.grade,
               ""
-          ]);
+          ]});
 
           const max = temp.length >= 10 ? 10 : tempy.length;
           const condition = temp.length >= 10;
@@ -208,7 +237,7 @@ const GradingDetails: React.FC<GradingDetailsProps> = ({navigation}) => {
             </View>
           )}
         </View>
-
+        <CustomModal isVisible={loading} setIsVisible={setLoading}/>
         <Table
           height={height}
           heading={heading}

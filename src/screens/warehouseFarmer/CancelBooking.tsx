@@ -6,22 +6,23 @@ import Location from '../../assets/Location'
 import { RadioButton } from 'react-native-paper'
 import { TextInput } from 'react-native'
 import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth'
-import { NavigationProp, useNavigation } from '@react-navigation/native'
+//import { NavigationProp, useNavigation } from '@react-navigation/native'
 import { RootStackParamList } from '../../types/navigationTypes'
 import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types'
 import { Booking } from '../../service/api'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { convertDate } from '../../utils/date'
 type CancelScreenProps = NativeStackScreenProps<RootStackParamList, 'CancelBooking'>
 const CancelBooking:React.FC<CancelScreenProps> = ({navigation,route}) => {
-    const {bookingId,warehouse} = route.params
+    const {booking,warehouse} = route.params
     const [checked, setChecked] = useState('');
     const [text, setText] = useState('');
    
     const handlecancelBooking = async() => {
         console.log("Reason for rejection : ",text||checked);
         try {
-        const booking = await Booking.cancel_booking(bookingId,text||checked)
-        console.log(booking, 100);
+        const canceled_booking = await Booking.cancel_booking(booking._id,text||checked)
+        console.log(canceled_booking, 100);
         navigation.goBack();
         } catch (error) {
             console.log("Error in booking : ",error);
@@ -45,11 +46,11 @@ const CancelBooking:React.FC<CancelScreenProps> = ({navigation,route}) => {
                     <View style={{ gap: 8, marginHorizontal: 16 }}>
                         <View style={{ flexDirection: 'row', }}>
                             <View style={{ width: 164, height: 24, }}><Text style={[textStyles.bodyTable, { color: '#1C1C1C', textAlign: 'left' }]}>Booking ID</Text></View>
-                            <View style={{ width: 164, height: 24, }}><Text style={[textStyles.headingH8, { color: '#1C1C1C' }]}>{bookingId}</Text></View>
+                            <View style={{ width: 164, height: 24, }}><Text style={[textStyles.headingH8, { color: '#1C1C1C' }]}>{booking.bookingId||booking._id}</Text></View>
                         </View>
                         <View style={{ flexDirection: 'row', }}>
-                            <View style={{ width: 164, height: 24, }}><Text style={[textStyles.bodyTable, { color: '#1C1C1C', textAlign: 'left' }]}>Commodity</Text></View>
-                            <View style={{ width: 164, height: 24, }}><Text style={[textStyles.headingH8, { color: '#1C1C1C' }]}>Wheat</Text></View>
+                            <View style={{ width: 164, height: 24, }}><Text style={[textStyles.bodyTable, { color: '#1C1C1C', textAlign: 'left' }]}>Start Date</Text></View>
+                            <View style={{ width: 164, height: 24, }}><Text style={[textStyles.headingH8, { color: '#1C1C1C' }]}>{convertDate(booking.fromDate)}</Text></View>
                         </View>
                     </View>
                     <View style={{ width: 328, backgroundColor: '#FFFFFF', marginTop: 16, borderRadius: 8, paddingVertical: 12, paddingHorizontal: 14, gap: 12 }}>

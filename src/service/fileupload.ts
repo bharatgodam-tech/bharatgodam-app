@@ -52,6 +52,11 @@ export const UploadKycFiles = async (files: { [key: string]: FileType | null }) 
     console.log('Upload Success', response.data);
   } catch (error) {
     console.error('Upload Error', error);
+    Toast.show({
+      type:"error",
+      text1:"Oops!",
+      text2:"An error occurred while uploading the files",
+    })
   }
 };
 
@@ -85,7 +90,47 @@ export const UploadMultipleFiles = async (id: string, files: { [key: string]: Fi
     Toast.show({
       text1:"success!",
       text2:"File uploaded successfully",
-      
+    })
+  } catch (error : any) {
+    Toast.show({
+      type:"error",
+      text1:"Oops!",
+      text2:"An error occurred while uploading the files",
+    })
+    console.error('Upload Error', error.response);
+  }
+};
+
+export const UpdateProfilePicture = async (files: { [key: string]: FileType[] | null }) => {
+  if (!token) {
+    return null;
+  }
+   console.log("Multiple files",files);
+   
+  const formData = new FormData();
+  const fields = ["profilePicture"];
+
+  fields.forEach(field => {
+    const fileArray = files[field];
+    if (fileArray) {
+      fileArray.forEach(file => {
+        formData.append(field, {
+          uri: file.uri,
+          type: file.type,
+          name: file.name,
+          height:file.height,
+          width:file.width
+        });
+      });
+    }
+  });
+  console.log(formData);
+  try {
+    const response = await api.put(`/api/auth/profile-picture`, formData);
+    console.log('Upload Success', response.data.data);
+    Toast.show({
+      text1:"success!",
+      text2:"File uploaded successfully",
     })
   } catch (error : any) {
     Toast.show({

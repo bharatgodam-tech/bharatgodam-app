@@ -40,7 +40,7 @@ export type RootStackParamList = {
   };
   MyBooking: undefined;
   CancelBooking: {
-    bookingId : string;
+    booking : FarmerBooking;
     warehouse?:Partial<Warehouse>
   };
   AcceptedBookingDetails: {

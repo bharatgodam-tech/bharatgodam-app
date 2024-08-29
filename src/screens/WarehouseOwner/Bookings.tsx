@@ -30,7 +30,7 @@ type BookingsProps = NativeStackScreenProps<RootStackParamList, 'Bookings'>;
 const height = Dimensions.get('window').height;
 
 const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
-  const { variant} = route.params;
+  const { variant } = route.params;
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
   const [search, setSearch] = useState('');
@@ -77,7 +77,7 @@ const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
   };
   // handle search logic here
   const handleSearch = () => {
-    if (!search||search==='') {
+    if (!search || search === '') {
       setData(Staticdata.slice(min, max));
       return;
     }
@@ -92,65 +92,65 @@ const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
   // handle sort logic here
   const handleSort = (option: string) => {
     let sortedData = [...Staticdata];
-    
+
     const customerNameIndex = variant === 'accepted' ? 2 : 1;
     const totalWeightIndex = variant === 'accepted' ? 6 : 5;
-    const commodityTypeIndex = variant === 'accepted'? 3 : 2;
-  const startDateIndex = variant === 'accepted' ? 4 : 3;
-  const endDateIndex = variant === 'accepted' ? 5 : 4;
-  //const weightIndex = variant === 'accepted' ? 5 : 4;
-  const statusIndex = variant === 'accepted' ? 6 : 7;
+    const commodityTypeIndex = variant === 'accepted' ? 3 : 2;
+    const startDateIndex = variant === 'accepted' ? 4 : 3;
+    const endDateIndex = variant === 'accepted' ? 5 : 4;
+    //const weightIndex = variant === 'accepted' ? 5 : 4;
+    const statusIndex = variant === 'accepted' ? 6 : 7;
 
     switch (option) {
       case 'Customer name : A to Z':
         sortedData.sort((a, b) => String(a[customerNameIndex]).localeCompare(String(b[customerNameIndex])));
         break;
-  
+
       case 'Customer name : Z to A':
         sortedData.sort((a, b) => String(b[customerNameIndex]).localeCompare(String(a[customerNameIndex])));
         break;
-  
+
       case 'Total weight : Low to high':
         sortedData.sort(
           (a, b) => parseFloat(String(a[totalWeightIndex]).replace(' MT', '')) - parseFloat(String(b[totalWeightIndex]).replace(' MT', ''))
         );
         break;
-  
+
       case 'Total weight : High to low':
         sortedData.sort(
           (a, b) => parseFloat(String(b[totalWeightIndex]).replace(' MT', '')) - parseFloat(String(a[totalWeightIndex]).replace(' MT', ''))
         );
         break;
-  
+
       case 'Start date':
         sortedData.sort((a, b) => new Date(String(b[startDateIndex])).getTime() - new Date(String(a[startDateIndex])).getTime());
         break;
-  
+
       case 'End date':
         sortedData.sort((a, b) => new Date(String(a[endDateIndex])).getTime() - new Date(String(b[endDateIndex])).getTime());
         break;
-  
+
       case 'commodity type':
         sortedData.sort((a, b) => String(a[commodityTypeIndex]).localeCompare(String(b[commodityTypeIndex])));
         break;
-  
+
       case 'Accepted':
         sortedData = Staticdata.filter(item => item[statusIndex] === 'Accepted');
         break;
-  
+
       case 'Rejected':
         sortedData = Staticdata.filter(item => item[statusIndex] === 'Rejected');
         break;
-  
+
       default:
         sortedData = Staticdata;
     }
-  
+
     setStaticData(sortedData);
     setData(sortedData.slice(min, max));
     setToggleSort(false);
   };
-  
+
   const handleToggleSort = () => {
     setToggleSort(!toggleSort);
   };
@@ -181,8 +181,8 @@ const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
     setData(Staticdata.slice(max, max + 10));
   };
   const handlePrev = () => {
-    
-    
+
+
     if (max % 10 > 1) {
       setMax(max - (max % 10));
       setMin(min - 10);
@@ -224,7 +224,7 @@ const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
       let temp = await Booking.get_all_bookings_farmer();
       if (variant === 'accepted') {
         temp = temp.filter(item => item.isAccepted);
-      } 
+      }
       const tempy = [];
       for (const item of temp) {
         const fromDate = convertDate(String(item.fromDate));
@@ -239,10 +239,10 @@ const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
         let user;
         try {
           user = await authApi.getUser(item.user);
-          if(user.role==="manager"){
-            user.firstName=user.name
+          if (user.role === "manager") {
+            user.firstName = user.name
           }
-        } catch (userError :any) {
+        } catch (userError: any) {
           console.error(`Error fetching user: ${item.user}`, userError.response.data.error);
           user = { firstName: 'Unknown User' }; // Default value for missing user
         }
@@ -252,28 +252,29 @@ const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
           item.Commodity.forEach(com => (commodities += com.name + ', '));
           commodities = commodities.slice(0, -2); // Remove trailing comma and space
         }
-        let price = item.total_price ? item.total_price : 0;
+        let price = item.total_price ? Math.round(item.total_price) : 0;
         const data = [
-          item._id,
+          item?.bookingId||item?._id,
           item.warehouse?.warehouse_name,
           user.firstName,
           commodities,
           fromDate,
           toDate,
-          item.totalWeight + ' MT',
+          Math.round(item.totalWeight) + ' MT',
           '₹ ' + price,
           action,
           item._id,
         ];
 
         //console.log(data[4]);
-        
+
         tempy.push(variant === 'accepted' ? data.slice(0, 9) : data.slice(1));
       }
       const max = tempy.length >= 10 ? 10 : tempy.length;
       const condition = tempy.length >= 10;
       setFront(condition);
       setMax(max);
+      setMin(0)
       setStaticData(tempy);
       setData(tempy.slice(0, max));
       setReload(false);
@@ -361,16 +362,16 @@ const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
           weight={variant === 'accepted' ? 6 : 5}
           action={variant === 'accepted' ? false : true}
         /> */}
-        <CustomModal isVisible={loading} setIsVisible={setLoading}/>
-          <Table
-            height={height}
-            heading={heading}
-            data={data}
-            commodity={variant === 'accepted' ? 3 : 2}
-            weight={variant === 'accepted' ? 6 : 5}
-            action={variant === 'accepted' ? false : true}
-          />
-        
+        <CustomModal isVisible={loading} setIsVisible={setLoading} />
+        <Table
+          height={height}
+          heading={heading}
+          data={data}
+          commodity={variant === 'accepted' ? 3 : 2}
+          weight={variant === 'accepted' ? 6 : 5}
+          action={variant === 'accepted' ? false : true}
+        />
+
         <View style={styles.navigationContainer}>
           <TouchableOpacity
             style={[

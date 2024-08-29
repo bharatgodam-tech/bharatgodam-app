@@ -75,6 +75,16 @@ export default function HomeMenu(props: HomeMenuProps) {
       return;
     }
 
+    if(route==='Add warehouse'){
+      navigation.navigate('AddWarehouse',{});
+      return;
+    }
+
+    // if(route==='Book warehouse'){
+    //   navigation.navigate('AddWarehouse',{});
+    //   return;
+    // }
+
     navigation.navigate(route, {});
   };
 

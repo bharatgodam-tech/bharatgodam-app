@@ -65,7 +65,9 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
     const handleNotification = () => {
         setNotification(!notification);
     };
-    
+    useEffect(()=>{
+        console.log("Start Date : ",startDate?.dateString);
+    },[startDate])
     const GetNoOfBags = (bagsize:string,weight:string)=>{
         const Bag = parseInt(bagsize);
         const Weight = parseInt(weight);
@@ -209,6 +211,9 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
             : (setshowCalender(!showCalender), setModalType('END_DATE'));
     };
     const today = new Date().toISOString().split('T')[0];
+    //console.log(today);
+    
+    
     const selected_commodity = warehouse?.Commodity?.find((item) => {
         return item.name === SelectedCommodity;
     });
@@ -280,7 +285,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
                     {showCalender ? (
                         <View style={styles.calender}>
                             <Calendar
-                                 minDate={today}
+                                minDate={today}
                                 style={{ borderRadius: 8, elevation: 4 }}
                                 onDayPress={handleChangeDate}
                                 markedDates={{
@@ -331,7 +336,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
                             <View style={{ justifyContent: 'center', marginLeft: 14, }}>
                                 <Weight />
                             </View>
-                            <CustomInputText PlaceHolder="Weight" onTextChange={setweight}/>
+                            <CustomInputText PlaceHolder="Weight" onTextChange={setweight} keyboardType='numeric'/>
                         </View>
                         <DropdownInput
                 selectedValue={SelectedUnit}
@@ -364,7 +369,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
                             <View style={{ justifyContent: 'center', marginLeft: 14, }}>
                                 <Bag />
                             </View>
-                            <CustomInputText PlaceHolder="No. of bags" txt={weight&&SelectedUnit&&SelectedBagsize?GetNoOfBags(SelectedBagsize,weight):''}/>
+                            <CustomInputText PlaceHolder="No. of bags" txt={weight&&SelectedUnit&&SelectedBagsize?GetNoOfBags(SelectedBagsize,weight):''} keyboardType='numeric'/>
                         </View>
                         
             <DropdownInput

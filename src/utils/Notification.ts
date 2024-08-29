@@ -68,9 +68,8 @@ const daysToExpiry = (expiryDate: Date): number => {
   return diffInDays;
 };
 
-// Assuming convertDate is a function that formats a Date object to a string
+
 export const convertDate = (date: Date): string => {
-  // Convert date to "13 Aug 2024" format or as needed
   const options: Intl.DateTimeFormatOptions = { day: '2-digit', month: 'short', year: 'numeric' };
   return date.toLocaleDateString('en-GB', options);
 };

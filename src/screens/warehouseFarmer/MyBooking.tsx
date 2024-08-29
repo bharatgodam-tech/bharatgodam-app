@@ -227,7 +227,7 @@ const MyBooking = () => {
                   borderColor="#07294B"
                   txtcolor="#07294B"
                   onPress={() => navigation.navigate('CancelBooking', {
-                    bookingId : item._id,
+                    booking : item,
                     warehouse:item.warehouse
                   })}
                 />

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, TextInput, StyleSheet, Text } from 'react-native';
+import { View, TextInput, StyleSheet, Text, Alert } from 'react-native';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import EyeOff from '../assets/EyeOff';
 import textStyles from './textStyles';
@@ -13,10 +13,16 @@ const PasswordInput: React.FC<PhoneInputProps> = ({ onTextChange, PlaceHolder })
    
     
     const [text, setText] = useState('');
+    const [Border, setBorder] = useState('gray');
     const [phoneNumber, setPhoneNumber] = useState('');
     const [secureText, setSecureText] = useState(true);
 
     const handleTextChange = (input: string) => {
+        if(input.length<5){
+            setBorder('red')
+            //Alert.alert("Password should be at least 6 characters long");
+            //return;
+        }
         setText(input);
         if (onTextChange) {
             onTextChange(input); // Notify parent component of the text change
@@ -36,11 +42,11 @@ const PasswordInput: React.FC<PhoneInputProps> = ({ onTextChange, PlaceHolder })
 
     return (
         <View style={styles.container}>
-            <View style={styles.phoneContainer}>
+            <View style={[styles.phoneContainer,{borderColor:Border}]}>
                 <TextInput
                     style={[styles.input, textStyles.bodyB3]}
                     placeholder={PlaceHolder || "Password" }//"Password"
-                    placeholderTextColor="black"
+                    placeholderTextColor='#696969'
                     // keyboardType="phone-pad"
                     secureTextEntry={secureText}
                     onChangeText={handleTextChange}

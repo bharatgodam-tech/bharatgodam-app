@@ -26,6 +26,11 @@ import { Warehouse } from '../../types/entities';
 import { authApi } from '../../service/api';
 import { NavigationData } from './SearchWarehouse';
 import ImageCollage from '../../components/ImageCollage';
+import Dropdown from '../../assets/Dropdown';
+import Dropup from '../../assets/Dropup';
+import SearchWarehouseModal from '../../components/BookWarehouseModal';
+import Crop from '../../assets/Crop';
+//import Warehouse from '../WarehouseOwner/Warehouse';
 
 type WarehouseDetailsRouteProp = RouteProp<RootStackParamList, 'WarehouseDetails'>;
 
@@ -33,57 +38,59 @@ type Props = {
     route: WarehouseDetailsRouteProp;
 };
 
-function calculateCostPerBagPerDay(warehouse: Warehouse , bookingdata: NavigationData): number | null {
+function calculateCostPerBagPerDay(warehouse: Warehouse, bookingdata: NavigationData): number | null {
     const selectedCommodity = warehouse.Commodity.find(commodity => commodity.name === bookingdata.SelectedCommodity);
     if (!selectedCommodity) {
-      console.error('Commodity not found in the warehouse');
-      return null;
+        console.error('Commodity not found in the warehouse');
+        return null;
     }
-  
+
     const bagWeight = parseFloat(bookingdata.SelectedBagsize.split(' ')[0]);
     const pricePerDay = selectedCommodity.price_perday.find(price => parseFloat(price.weight) === bagWeight);
     if (!pricePerDay) {
-      console.error('Price per day not found for the selected bag size');
-      return null;
+        console.error('Price per day not found for the selected bag size');
+        return null;
     }
-  
+
     return pricePerDay.price;
-  }
-  
+}
 
 
-  
 
-  function calculateDaysBetweenDates(startDate: string|undefined, endDate: string|undefined): number {
+
+
+function calculateDaysBetweenDates(startDate: string | undefined, endDate: string | undefined): number {
     // Parse the start and end dates into Date objects
-    const start = new Date(startDate||"");
-    const end = new Date(endDate||"");
-  
+    const start = new Date(startDate || "");
+    const end = new Date(endDate || "");
+
     // Calculate the difference in time (milliseconds)
     const differenceInTime = end.getTime() - start.getTime();
-  
+
     // Convert the time difference from milliseconds to days
     const differenceInDays = differenceInTime / (1000 * 3600 * 24);
-  
+
     // Return the absolute value of the difference in days to avoid negative results
     return Math.abs(differenceInDays);
-  }
+}
 
 const WarehouseDetails = ({ route }: Props) => {
-    const {warehouse,Bookingdata,simmilarWarehouses } = route.params;
+    const { warehouse, Bookingdata, simmilarWarehouses } = route.params;
     //console.log(Bookingdata);
-    
-    
-
-   const  totalDays = calculateDaysBetweenDates(Bookingdata?.startDate?.dateString,Bookingdata?.endDate?.dateString);
-   const totalCost = Math.round(calculateCostPerBagPerDay(warehouse,Bookingdata)*totalDays*Bookingdata?.numberOfBags);
 
 
 
-    
+    const totalDays = calculateDaysBetweenDates(Bookingdata?.startDate?.dateString, Bookingdata?.endDate?.dateString);
+    const totalCost = Math.round(calculateCostPerBagPerDay(warehouse, Bookingdata) * totalDays * Bookingdata?.numberOfBags);
+
+
+
+
 
     //const token = useSelector((state)=>state.user.token);
     const [isVisible, setIsVisible] = useState<boolean | undefined>(false);
+    const [isModalVIsible, setIsModalVIsible] = useState<boolean>(false);
+    const [isDropdown, setIsDropdown] = useState<boolean | undefined>(false);
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
     const [kycStatus, setKycStatus] = useState<boolean>(false);
 
@@ -101,7 +108,7 @@ const WarehouseDetails = ({ route }: Props) => {
         // setKycStatus(true);
     }, []);
 
-    const photos =[...warehouse.main_photo, ...warehouse.other_photo];
+    const photos = [...warehouse.main_photo, ...warehouse.other_photo];
 
 
     return (
@@ -124,7 +131,7 @@ const WarehouseDetails = ({ route }: Props) => {
             />
             <ScrollView style={styles.scrollView}>
                 <View style={styles.banner}>
-                    {photos.length>0&&<ImageCollage imageUris={photos}/>}
+                    {photos.length > 0 && <ImageCollage imageUris={photos} />}
                 </View>
                 <View style={styles.customView1}>
                     <View style={styles.customView3}>
@@ -137,12 +144,57 @@ const WarehouseDetails = ({ route }: Props) => {
                     <View style={styles.customView4}>
                         <View ><Text style={[textStyles.headingH7, { color: 'black' }]}>Dates, commodity & weight</Text></View>
                         <View style={styles.DetailContainer}>
-                            <View style={{ height: 40, width: 312, flexDirection: 'row' }}><TouchableOpacity style={{ borderColor: '#989E9A', borderWidth: 1, height: 40, width: 141, borderRadius: 4, alignItems: 'center', justifyContent: 'space-evenly', flexDirection: 'row' }}><Calender /><Text style={[textStyles.uiText, { color: '#0038FF', lineHeight: 19 }]}>{formatDate(Bookingdata?.startDate?.dateString || "")} - {formatDate(Bookingdata?.endDate?.dateString || "")}</Text></TouchableOpacity><TouchableOpacity style={{ borderColor: '#989E9A', borderWidth: 1, height: 40, width: 90, marginLeft: 8, borderRadius: 4, alignItems: 'center', justifyContent: 'space-evenly', flexDirection: 'row' }}><Commodity /><Text style={[textStyles.uiText, { color: '#0038FF', lineHeight: 19 }]}>{Bookingdata?.SelectedCommodity}</Text></TouchableOpacity></View>
-                            <View style={{ height: 40, width: 312, flexDirection: 'row' }}><TouchableOpacity style={{ borderColor: '#989E9A', borderWidth: 1, height: 40, width: 81, borderRadius: 4, alignItems: 'center', justifyContent: 'space-evenly', flexDirection: 'row' }}><Weight /><Text style={[textStyles.uiText, { color: '#0038FF', lineHeight: 19 }]}>{Bookingdata?.weight} {Bookingdata?.SelectedUnit}</Text></TouchableOpacity><TouchableOpacity style={{ borderColor: '#989E9A', borderWidth: 1, height: 40, width: 155, marginLeft: 8, borderRadius: 4, alignItems: 'center', justifyContent: 'space-evenly', flexDirection: 'row' }}><Bag /><Text style={[textStyles.uiText, { color: '#0038FF', lineHeight: 19 }]}>{`${Bookingdata?.numberOfBags} (${Bookingdata?.SelectedBagsize})`}</Text></TouchableOpacity></View>
+                            <View style={{ height: 40, width: 312, flexDirection: 'row' }}><TouchableOpacity onPress={() => {
+                                setIsModalVIsible(true)
+                            }} style={{ borderColor: '#989E9A', borderWidth: 1, height: 40, width: 141, borderRadius: 4, alignItems: 'center', justifyContent: 'space-evenly', flexDirection: 'row' }}><Calender /><Text style={[textStyles.uiText, { color: '#0038FF', lineHeight: 19 }]}>{formatDate(Bookingdata?.startDate?.dateString || "")} - {formatDate(Bookingdata?.endDate?.dateString || "")}</Text></TouchableOpacity><TouchableOpacity onPress={() => {
+                                setIsModalVIsible(true)
+                            }}style={{ borderColor: '#989E9A', borderWidth: 1, height: 40, width: 90, marginLeft: 8, borderRadius: 4, alignItems: 'center', justifyContent: 'space-evenly', flexDirection: 'row' }}><Commodity /><Text style={[textStyles.uiText, { color: '#0038FF', lineHeight: 19 }]}>{Bookingdata?.SelectedCommodity}</Text></TouchableOpacity></View>
+                            <View style={{ height: 40, width: 312, flexDirection: 'row' }}><TouchableOpacity onPress={() => {
+                                setIsModalVIsible(true)
+                            }}style={{ borderColor: '#989E9A', borderWidth: 1, height: 40, width: 81, borderRadius: 4, alignItems: 'center', justifyContent: 'space-evenly', flexDirection: 'row' }}><Weight /><Text style={[textStyles.uiText, { color: '#0038FF', lineHeight: 19 }]}>{Bookingdata?.weight} {Bookingdata?.SelectedUnit}</Text></TouchableOpacity><TouchableOpacity onPress={() => {
+                                setIsModalVIsible(true)
+                            }}style={{ borderColor: '#989E9A', borderWidth: 1, height: 40, width: 155, marginLeft: 8, borderRadius: 4, alignItems: 'center', justifyContent: 'space-evenly', flexDirection: 'row' }}><Bag /><Text style={[textStyles.uiText, { color: '#0038FF', lineHeight: 19 }]}>{`${Bookingdata?.numberOfBags} (${Bookingdata?.SelectedBagsize})`}</Text></TouchableOpacity></View>
                         </View>
                     </View>
                 </View>
-                <View style={styles.emptyView}><Text style={textStyles.headingH7}>Other price details</Text></View>
+                <View style={styles.emptyView}>
+                    <Text style={textStyles.headingH7}>Other price details</Text>
+                    <TouchableOpacity onPress={() => {
+                        setIsDropdown(!isDropdown)
+                    }}>{isDropdown ? <Dropdown /> : <Dropup />}</TouchableOpacity>
+                </View>
+
+                {isDropdown && warehouse?.Commodity?.map((commodity) => (
+                    <View style={{
+                        gap: 16
+                    }}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                            <Text style={[textStyles.bodyB2, { color: '#1C1C1C' }]}>Commodity :</Text>
+                            <Text style={[textStyles.headingH7, { color: '#1C1C1C' }]}>{commodity?.name}</Text>
+
+                        </View>
+                        <View style={{ gap: 4 }}>
+                            <View style={{ borderBottomWidth: 1, borderColor: '#E0E1E1', flexDirection: 'row', height: 62 }}>
+                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 164, alignItems: 'center', justifyContent: 'center' }}>
+                                    <Text style={[textStyles.headingH7, { color: '#000000', width: 92, height: 38, textAlign: 'center' }]}>Available options</Text>
+                                </View>
+                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 164, alignItems: 'center', justifyContent: 'center' }}>
+                                    <Text style={[textStyles.headingH7, { color: '#000000', width: 90, height: 41, textAlign: 'center' }]}>Set price per day</Text>
+                                </View>
+                            </View>
+                            {commodity.price_perday.map((item) => (
+                                <View key={item._id} style={{ borderBottomWidth: 1, borderColor: '#E0E1E1', flexDirection: 'row', height: 62 }}>
+                                    <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 164, alignItems: 'center', justifyContent: 'center' }}>
+                                        <Text style={[textStyles.bodyB3, { color: '#000000', width: 56, height: 21, textAlign: 'center' }]}>{`${item.weight}KG`}</Text>
+                                    </View>
+                                    <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 164, alignItems: 'center', justifyContent: 'center' }}>
+                                        <Text style={[textStyles.bodyB3, { backgroundColor: '#B6C7D8', width: 56, height: 32, borderRadius: 4, borderColor: '#86A2BE', textAlign: 'center', color: '#000000', textAlignVertical: 'center' }]}>₹{item.price}</Text>
+                                    </View>
+                                </View>
+                            ))}
+                        </View>
+                    </View>
+                ))}
                 <View style={styles.largeEmptyView}>
                     <View style={{ height: 19 }}>
                         <Text style={[textStyles.headingH7, { color: 'black' }]}>Services Offered</Text>
@@ -185,13 +237,13 @@ const WarehouseDetails = ({ route }: Props) => {
                             <View style={{ flexDirection: 'row' }}>
                                 <View style={{ flexDirection: 'row', alignItems: 'center', width: 92, height: 40, justifyContent: 'space-evenly' }}>
                                     <View style={{ width: 24, height: 24 }}>
-                                        <Image style={{ width: 24, height: 24 }} source={{ uri: 'https://s3-alpha-sig.figma.com/img/c2bf/bb0c/3f1392f8c025981818800f30422215ed?Expires=1716768000&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=F03vHALr51PbGY3gjYLq-MG-bXbQy-TxB7A4Hj9zWRPvjZHbnZ1Clp4JvKSzO2b05Fk8KoL83dtq8V1NmjIM7yVl1k2ja0Li9BOECHPUs0leVeuIUJXOEPjA-8fgl83N-YJIkzgII-qUB6SZ-AEDlGyvF9WORguDC8geN1pzYJgLFrNhlNJZv~GVxRiiVekLoEf-MCmWJwp8rsmdpXReDAGpNzkZrRzt1x5bcTGedjr9-gNWonYi2xmpmlQFudP1FJIunv3glBBnS7zdMIU8SNYa4otw7kpbqbbO7Uu-MjkgUU2FNqf4HfqD6s6lmmKcsGis0cZmGbVXt3HUiWSXng__' }}></Image>
+                                        <Crop width={24} height={24}/>
                                     </View>
                                     <Text style={[textStyles.bodyB3, { color: 'black' }]}>Wheat</Text>
                                 </View>
                                 <View style={{ marginLeft: 16, flexDirection: 'row', alignItems: 'center', width: 112, height: 40, justifyContent: 'space-evenly' }}>
                                     <View style={{ width: 24, height: 24 }}>
-                                        <Image style={{ width: 24, height: 24 }} source={{ uri: 'https://s3-alpha-sig.figma.com/img/93b8/5568/b3ef1756af8939cf0437b844e0c8973e?Expires=1717372800&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=g5NDM~uAnmYbKy9MnbUr-V7JTusi4U9sD~J5gKzuHEprE4bHXP6ItEJ-pTkq8h8NPya2Y8AHvq32ZBOTr93SJrHRtDtDvPFgIwFze89DyQSLgy3f3Y7RCQwSRjQQcBiCUXgEGF25LH7mIiWVHiW4Z~-YjUW7rtEbKAXxMbxmUf4jKmcSv5f~89HLrOIENu57WIuaDRYeXiw26mLAp4AcIofETRQ8~CrFryOQ6~VFRgwjAdRY1ckWGLNK43GTBE4NiCktI55Fcy7SJ3evD0ApHy8lvf6erzWtwlXkH08piv4Tc-Xc-zessauOhrQMwfoPNF6S2KRyxd2btCIJKwB-Lg__' }}></Image>
+                                        <Crop width={24} height={24}/>
                                     </View>
                                     <Text style={[textStyles.bodyB3, { color: 'black' }]}>Soyabean</Text>
                                 </View>
@@ -199,19 +251,19 @@ const WarehouseDetails = ({ route }: Props) => {
                             <View style={{ flexDirection: 'row' }}>
                                 <View style={{ flexDirection: 'row', alignItems: 'center', width: 95, height: 40, justifyContent: 'space-evenly' }}>
                                     <View style={{ width: 24, height: 24 }}>
-                                        <Image style={{ width: 24, height: 24 }} source={{ uri: 'https://s3-alpha-sig.figma.com/img/5823/6862/8e1c51bfde46ae5475639f01001e6c57?Expires=1717372800&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=GWLKzZIqbwFTdQCu1Ww1BSfzzHoOON1nwMGEFISPQ4NDB6t1ela28E8fikJaneh~02LpoQmxtoGfHE0KyMmjNnn6wnezqdtZLKWVzeu4sBV8OgL1zKenXFrM2PCB3~kjzJ~VhtxTod38-HhyzlQ9sdBp8b-5qiUz-uefmCWQkv6mSemJ-qSTNy4L3Z-5YdOgQNOCTLaogw2iIWByPgYnps46ETkZdYEUqSs-~pj8k9rc7brVIWkgLzD16dhmFa-kfLry-cdFjndCpvsop2C0EHVuOZpe4vdkbYaEl3IzMGEdNAhKtSrrnD2fOQJVRNFUS~h~XN~zD-wJd002v5H0ag__' }}></Image>
+                                        <Crop width={24} height={24}/>
                                     </View>
                                     <Text style={[textStyles.bodyB3, { color: 'black' }]}>Ajwain</Text>
                                 </View>
                                 <View style={{ flexDirection: 'row', marginLeft: 16, alignItems: 'center', width: 87, height: 40, justifyContent: 'space-evenly' }}>
                                     <View style={{ width: 24, height: 24 }}>
-                                        <Image style={{ width: 24, height: 24 }} source={{ uri: 'https://s3-alpha-sig.figma.com/img/3501/eb80/2e5c9c2211d75b43882190471db62eb2?Expires=1717372800&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=PPe-l-3Icfm5qFvNmsz1dC-HBwwrOj7jNhx0UUsUt-TViyVxtcsigS6NqbQvSAEHl2r8cezYEZa85Bxk5XgVbm-XU29Pin2NUtfW01ctthCXC61XQcGXmUV6d81KIxFipZxCql96IwawgN7BuNlGtnhXDyTcIQtwHcusNDedxYW2gYIvXQr5FfgQpfge69KennfhJwGX6ri2vlQpM8wxB~vOCRG11b2y1kssGjg~wX-0bxaESMYV2Gzge0WVPNCIYpC0s7DBv-E-6OYKe52ePczeUyLMll8HpLdwhLfGtG4ejgj~paiedT9SBO5BT2cNVGejw7oe1jo6B11NtOKDxw__' }}></Image>
+                                        <Crop width={24} height={24}/>
                                     </View>
                                     <Text style={[textStyles.bodyB3, { color: 'black' }]}>Jawar</Text>
                                 </View>
                                 <View style={{ flexDirection: 'row', marginLeft: 16, alignItems: 'center', width: 89, height: 40, justifyContent: 'space-evenly' }}>
                                     <View style={{ width: 24, height: 24 }}>
-                                        <Image style={{ width: 24, height: 24 }} source={{ uri: 'https://s3-alpha-sig.figma.com/img/0cce/8e27/a3e86a83b5ede192264adb1e4d1a82cf?Expires=1717372800&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=FI7zt7dEZ22y7tE0fgfmKh~E9U8fKS06wo0FcehFmlPYFbUk4~Q4rOL6rFRMZx49tuBptvJ9wA2~p9PxXy0o11CJdj3d7LFK7THUYewJdpcR39JIUvUkzlWM7xEF7IN1gkEhDpVmCEABMCRck1rGCqZYtsnJGiqRwQCErNEW0Sjsxs36tb6eQ0WW9gU6s3W64LPuJv-quYNu8qAhqAi6kolLTt7wgWuRyAexdJA~laTHRILU14qA3ArCl9nDr2R-qNrwlxbRXqWCmzPZLCp3z-CbfNkdzi14l9GUip6YZzZ2UFYRZ~HsmFLOU4KzTAF0AplYUDR3V9YRq9vOvJMl-w__' }}></Image>
+                                        <Crop width={24} height={24}/>
                                     </View>
                                     <Text style={[textStyles.bodyB3, { color: 'black' }]}>Paddy</Text>
                                 </View>
@@ -220,13 +272,13 @@ const WarehouseDetails = ({ route }: Props) => {
                             <View style={{ flexDirection: 'row' }}>
                                 <View style={{ flexDirection: 'row', alignItems: 'center', width: 89, height: 40, justifyContent: 'space-evenly' }}>
                                     <View style={{ width: 24, height: 24 }}>
-                                        <Image style={{ width: 24, height: 24 }} source={{ uri: 'https://s3-alpha-sig.figma.com/img/0cce/8e27/a3e86a83b5ede192264adb1e4d1a82cf?Expires=1717372800&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=FI7zt7dEZ22y7tE0fgfmKh~E9U8fKS06wo0FcehFmlPYFbUk4~Q4rOL6rFRMZx49tuBptvJ9wA2~p9PxXy0o11CJdj3d7LFK7THUYewJdpcR39JIUvUkzlWM7xEF7IN1gkEhDpVmCEABMCRck1rGCqZYtsnJGiqRwQCErNEW0Sjsxs36tb6eQ0WW9gU6s3W64LPuJv-quYNu8qAhqAi6kolLTt7wgWuRyAexdJA~laTHRILU14qA3ArCl9nDr2R-qNrwlxbRXqWCmzPZLCp3z-CbfNkdzi14l9GUip6YZzZ2UFYRZ~HsmFLOU4KzTAF0AplYUDR3V9YRq9vOvJMl-w__' }}></Image>
+                                        <Crop width={24} height={24}/>
                                     </View>
                                     <Text style={[textStyles.bodyB3, { color: 'black' }]}>Paddy</Text>
                                 </View>
                                 <View style={{ marginLeft: 16, flexDirection: 'row', alignItems: 'center', width: 112, height: 40, justifyContent: 'space-evenly' }}>
                                     <View style={{ width: 24, height: 24 }}>
-                                        <Image style={{ width: 24, height: 24 }} source={{ uri: 'https://s3-alpha-sig.figma.com/img/93b8/5568/b3ef1756af8939cf0437b844e0c8973e?Expires=1717372800&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=g5NDM~uAnmYbKy9MnbUr-V7JTusi4U9sD~J5gKzuHEprE4bHXP6ItEJ-pTkq8h8NPya2Y8AHvq32ZBOTr93SJrHRtDtDvPFgIwFze89DyQSLgy3f3Y7RCQwSRjQQcBiCUXgEGF25LH7mIiWVHiW4Z~-YjUW7rtEbKAXxMbxmUf4jKmcSv5f~89HLrOIENu57WIuaDRYeXiw26mLAp4AcIofETRQ8~CrFryOQ6~VFRgwjAdRY1ckWGLNK43GTBE4NiCktI55Fcy7SJ3evD0ApHy8lvf6erzWtwlXkH08piv4Tc-Xc-zessauOhrQMwfoPNF6S2KRyxd2btCIJKwB-Lg__' }}></Image>
+                                        <Crop width={24} height={24}/>
                                     </View>
                                     <Text style={[textStyles.bodyB3, { color: 'black' }]}>Soyabean</Text>
                                 </View>
@@ -234,7 +286,7 @@ const WarehouseDetails = ({ route }: Props) => {
                             <View style={{ flexDirection: 'row' }}>
                                 <View style={{ flexDirection: 'row', alignItems: 'center', width: 92, height: 40, justifyContent: 'space-evenly' }}>
                                     <View style={{ width: 24, height: 24 }}>
-                                        <Image style={{ width: 24, height: 24 }} source={{ uri: 'https://s3-alpha-sig.figma.com/img/c2bf/bb0c/3f1392f8c025981818800f30422215ed?Expires=1716768000&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=F03vHALr51PbGY3gjYLq-MG-bXbQy-TxB7A4Hj9zWRPvjZHbnZ1Clp4JvKSzO2b05Fk8KoL83dtq8V1NmjIM7yVl1k2ja0Li9BOECHPUs0leVeuIUJXOEPjA-8fgl83N-YJIkzgII-qUB6SZ-AEDlGyvF9WORguDC8geN1pzYJgLFrNhlNJZv~GVxRiiVekLoEf-MCmWJwp8rsmdpXReDAGpNzkZrRzt1x5bcTGedjr9-gNWonYi2xmpmlQFudP1FJIunv3glBBnS7zdMIU8SNYa4otw7kpbqbbO7Uu-MjkgUU2FNqf4HfqD6s6lmmKcsGis0cZmGbVXt3HUiWSXng__' }}></Image>
+                                        <Crop width={24} height={24}/>
                                     </View>
                                     <Text style={[textStyles.bodyB3, { color: 'black' }]}>Wheat</Text>
                                 </View>
@@ -303,32 +355,32 @@ const WarehouseDetails = ({ route }: Props) => {
                         <Text style={[textStyles.headingH7, { color: 'black' }]}>Similar warehouses</Text>
                     </View>
                     <View style={{ top: 47, position: 'absolute' }}>
-                        <ScrollView horizontal  showsHorizontalScrollIndicator={false}>
-                            {simmilarWarehouses?.map(item=>(
-                                <TouchableOpacity style={{ marginHorizontal: 8, borderRadius: 8, borderWidth: 1 }} onPress={()=>{
-                                    navigation.navigate('WarehouseDetails',{
-                                        warehouse:item,
+                        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                            {simmilarWarehouses?.map(item => (
+                                <TouchableOpacity style={{ marginHorizontal: 8, borderRadius: 8, borderWidth: 1 }} onPress={() => {
+                                    navigation.navigate('WarehouseDetails', {
+                                        warehouse: item,
                                         Bookingdata: Bookingdata,
-                                        simmilarWarehouses:simmilarWarehouses
+                                        simmilarWarehouses: simmilarWarehouses
                                     })
                                 }}>
-                                <View style={{ width: 263, height: 126, borderTopLeftRadius: 8, borderTopRightRadius: 8, backgroundColor: 'brown' }}>
-                                    <Image source={{ uri: item.main_photo[0] }} style={{ width: '100%', height: '100%', borderTopRightRadius: 8, borderTopLeftRadius: 8 }}></Image>
-                                </View>
-                                <View style={{ paddingVertical: 12, paddingHorizontal: 8, justifyContent: 'space-between', alignItems: 'flex-end', flexDirection: 'row' }}>
-                                    <View style={{ gap: 4 }}>
-                                        <View ><Text style={[textStyles.headingH6_5, { color: 'black' }]}>{item.warehouse_name}</Text></View>
-                                        <View style={{ flexDirection: 'row', alignItems: 'center' }} ><View style={{ padding: 5 }}><Location /></View><View style={{ flexDirection: 'column' }}><Text style={[textStyles.bodyB3, { width: 'auto', color: 'black' }]}>{item.city},{item.State||item.locality_area}</Text></View></View>
+                                    <View style={{ width: 263, height: 126, borderTopLeftRadius: 8, borderTopRightRadius: 8, backgroundColor: 'brown' }}>
+                                        <Image source={{ uri: item.main_photo[0] }} style={{ width: '100%', height: '100%', borderTopRightRadius: 8, borderTopLeftRadius: 8 }}></Image>
                                     </View>
-                                    <View style={{ gap: 4, height: 38, width: 39 }}>
-                                        <View ><Text style={{ fontFamily: 'Poppins-Regular', fontSize: 16, fontWeight: '500', lineHeight: 18, color: 'black',width:100 }}>₹{calculateCostPerBagPerDay(item,Bookingdata)}</Text></View>
-                                        <View><Text style={textStyles.bodyB4}>₹ 5/km</Text></View>
+                                    <View style={{ paddingVertical: 12, paddingHorizontal: 8, justifyContent: 'space-between', alignItems: 'flex-end', flexDirection: 'row' }}>
+                                        <View style={{ gap: 4 }}>
+                                            <View ><Text style={[textStyles.headingH6_5, { color: 'black' }]}>{item.warehouse_name}</Text></View>
+                                            <View style={{ flexDirection: 'row', alignItems: 'center' }} ><View style={{ padding: 5 }}><Location /></View><View style={{ flexDirection: 'column' }}><Text style={[textStyles.bodyB3, { width: 'auto', color: 'black' }]}>{item.city},{item.State || item.locality_area}</Text></View></View>
+                                        </View>
+                                        <View style={{ gap: 4, height: 38, width: 39 }}>
+                                            <View ><Text style={{ fontFamily: 'Poppins-Regular', fontSize: 16, fontWeight: '500', lineHeight: 18, color: 'black', width: 100 }}>₹{calculateCostPerBagPerDay(item, Bookingdata)}</Text></View>
+                                            <View><Text style={textStyles.bodyB4}>₹ 5/km</Text></View>
+                                        </View>
                                     </View>
-                                </View>
-                            </TouchableOpacity>
+                                </TouchableOpacity>
                             ))}
-                            
-                            
+
+
                         </ScrollView>
                     </View>
                 </View>
@@ -339,7 +391,7 @@ const WarehouseDetails = ({ route }: Props) => {
                         <Text style={[textStyles.headingH7, { color: 'black' }]}>{totalCost}</Text><Text style={[textStyles.bodyB3, { color: '#1C1C1C' }]}> for{totalDays} days, {Bookingdata?.weight} {Bookingdata?.SelectedUnit} / {Bookingdata?.numberOfBags} ({Bookingdata?.SelectedBagsize})</Text>
                     </View>
                     <Text style={textStyles.bodyB4}>+₹ 100 for 20 km transport charge</Text>
-                    <Text style={[textStyles.headingH6_5, { color: 'black' }]}>To pay : ₹ {totalCost+100}</Text>
+                    <Text style={[textStyles.headingH6_5, { color: 'black' }]}>To pay : ₹ {totalCost + 100}</Text>
                 </View>
                 <View style={styles.bookButtonContainer}>
                     <ButtonWithAutoWidth
@@ -353,10 +405,10 @@ const WarehouseDetails = ({ route }: Props) => {
                             // setIsVisible(true)
                             if (kycStatus == true) {
                                 navigation.navigate('BookWarehouse', {
-                                    warehouse : warehouse,
-                                    Bookingdata:Bookingdata,
-                                    TotalCost:totalCost,
-                                    Totaldays:totalDays
+                                    warehouse: warehouse,
+                                    Bookingdata: Bookingdata,
+                                    TotalCost: totalCost,
+                                    Totaldays: totalDays
                                 })
                             } else {
                                 setIsVisible(true)
@@ -365,6 +417,15 @@ const WarehouseDetails = ({ route }: Props) => {
                     />
                 </View>
             </View>
+            <SearchWarehouseModal visible={isModalVIsible} onClose={() => {
+                setIsModalVIsible(false)
+            }}
+                addr={warehouse?.city}
+
+                onSearch={({ warehouse_s, bookingData }) => {
+                    //console.log("Warehouse : ", warehouse_s);
+                    navigation.navigate('SearchResult', { warehouses: warehouse_s, addr: `${warehouse.city}, ${warehouse?.State}`, Bookingdata: bookingData });
+                }} />
             <Modal
                 animationType="fade"
                 transparent={true}

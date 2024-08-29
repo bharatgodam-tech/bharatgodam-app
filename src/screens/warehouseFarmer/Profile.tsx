@@ -1,47 +1,53 @@
-import {StyleSheet, Text, View, TouchableOpacity, Modal} from 'react-native';
-import React, {ReactNode, useEffect, useState} from 'react';
+import { StyleSheet, Text, View, TouchableOpacity, Modal,Image } from 'react-native';
+import React, { ReactNode, useEffect, useState } from 'react';
 import NavBar from '../../components/NavBar';
 import {
   Verified,
   NotVerified,
-  CameraModal,
 } from '../../components/ProfileComponents';
+import CameraModal from '../../components/ProfileComponents';
 import Camera from '../../assets/Camera';
 import Edit from '../../assets/Edit';
 import Aadhar from '../../assets/Aadhar';
 import PAN from '../../assets/PAN';
 import GST from '../../assets/GST';
 import Profiles from '../../assets/Profile';
-import {useSelector} from 'react-redux';
-import {RootState} from '../../redux/store';
-import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
-import {RootStackParamList} from '../../types/navigationTypes';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../redux/store';
+import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types';
+import { RootStackParamList } from '../../types/navigationTypes';
 import { authApi } from '../../service/api';
 import { User } from '../../types/entities';
 
 type ProfileProps = NativeStackScreenProps<RootStackParamList, 'Profile'>;
 
 type Documents = [string, string, ReactNode];
-const Profile: React.FC<ProfileProps> = ({navigation}) => {
-  
+const Profile: React.FC<ProfileProps> = ({ navigation }) => {
+
   const [user, setUser] = useState<Partial<User>>({});
-  const token = useSelector((state)=>state.user.token);
+  const token = useSelector((state : RootState) => state.user.token);
   const variant = useSelector((state: RootState) => state.user.role);
   const status = true;
   const [camera, setCamera] = useState(false);
 
-  const fetchUser = async()=>{
+  const fetchUser = async () => {
     const response = await authApi.getUserProfile();
     console.log(response)
     setUser(response);
-}
-console.log("Token : ",token);
+  }
+  //console.log("Token : ", token);
+
+  const handleUploadComplete = () => {
+    handleCamera(); 
+    fetchUser();
+  };
 
 
-useEffect(()=>{
-  fetchUser();
-  console.log("User : ",user);
-},[token])
+
+  useEffect(() => {
+    fetchUser();
+    console.log("User : ", user);
+  }, [])
 
   const handleCamera = () => {
     setCamera(!camera);
@@ -49,9 +55,9 @@ useEffect(()=>{
   const documents: Documents[] = [
     ['Aadhar Card', '2 MB', <Aadhar />],
     ['PAN Card', '2 MB', <PAN />],
-    ['Goods and Service task (GST)', '4 MB', <GST />],
+    ['Goods and Service task (GST)', '4 MB', <GST/>],
   ];
-  const renderDocuments = (item: Documents,user : Partial<User>) => {
+  const renderDocuments = (item: Documents, user: Partial<User>) => {
     return (
       <View style={styles.documentOptionContainer}>
         <View style={styles.documentOptionPhotoContainer}>{item[2]}</View>
@@ -70,8 +76,8 @@ useEffect(()=>{
       </View>
       <View style={styles.basicInfoContainer}>
         <View style={styles.photoContainer}>
-          <Profiles filled={true} fill={true} color={'#545554'} />
-
+          {user.profilePicture
+            ? <Image source={{ uri: user.profilePicture }} style={styles.photo}/> : <Profiles filled={true} fill={true} color={'#545554'} />}
           <TouchableOpacity
             style={styles.cameraIconContainer}
             onPress={handleCamera}>
@@ -108,11 +114,11 @@ useEffect(()=>{
             {status ? <Verified /> : <NotVerified />}
           </View>
         </View>
-        {documents.map(item => renderDocuments(item,user))}
+        {documents.map(item => renderDocuments(item, user))}
       </View>
       <NavBar current="Profile" />
       <Modal visible={camera} transparent={true}>
-        <CameraModal exitCallBack={handleCamera} />
+        <CameraModal exitCallBack={handleUploadComplete} />
       </Modal>
     </View>
   );
@@ -145,6 +151,14 @@ const styles = StyleSheet.create({
   },
   photoContainer: {
     width: '25%',
+    aspectRatio: 1,
+    backgroundColor: 'rgba(0,0,0,.2)',
+    borderRadius: 100,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  photo: {
+    width: '100%',
     aspectRatio: 1,
     backgroundColor: 'rgba(0,0,0,.2)',
     borderRadius: 100,

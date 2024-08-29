@@ -1,5 +1,5 @@
-import { Image, StyleSheet, Text, View } from 'react-native';
-import React from 'react';
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import React, { useState } from 'react';
 import HeaderComponent from '../../components/Header';
 import textStyles from '../../components/textStyles';
 import Location from '../../assets/Location';
@@ -8,35 +8,51 @@ import { RootStackParamList } from '../../types/navigationTypes';
 import { convertDate } from '../../utils/date';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollView } from 'react-native-gesture-handler';
+import Dropdown from '../../assets/Dropdown';
+import Dropup from '../../assets/Dropup';
 
 type AcceptedScreenProps = NativeStackScreenProps<
   RootStackParamList,
   'AcceptedBookingDetails'
 >;
 
-interface DetailRowProps { 
+interface DetailRowProps {
   label: string;
-  value: string; 
-  isGrading?: boolean 
+  value: string;
+  isGrading?: boolean
+  isDropdown?: boolean;
 }
 
-const DetailRow = ({ label, value, isGrading = false }: DetailRowProps) => (
-  <View style={styles.detailRow}>
-    <View style={styles.detailLabel}>
-      <Text style={[textStyles.bodyTable, styles.detailText]}>{label}</Text>
-    </View>
-    <View style={[styles.detailValue, isGrading && styles.commodityValue]}>
-      <Text style={[textStyles.headingH8, styles.detailText]}>{value}</Text>
-    </View>
-  </View>
-);
+export const convertExpiryDate = (date: Date): string => {
+  const options: Intl.DateTimeFormatOptions = { day: '2-digit', month: 'short', year: 'numeric' };
+  return date.toLocaleDateString('en-GB', options);
+};
+
+
 
 const AcceptedBookingDetails: React.FC<AcceptedScreenProps> = ({ navigation, route }) => {
   const { booking, warehouse } = route.params;
-  //console.log(booking);
-  
-  const bookingDetails : DetailRowProps[] = [
-    { label: 'Booking ID', value: booking?._id || 'N/A' },
+  console.log(booking);
+  const [Isdropdown, setIsdropdown] = useState(false)
+
+  const DetailRow = ({ label, value, isGrading = false}: DetailRowProps) => (
+    <View style={styles.detailRow}>
+      <View style={styles.detailLabel}>
+        <Text style={[textStyles.bodyTable, styles.detailText]}>{label}</Text>
+      </View>
+      <View style={[styles.detailValue, isGrading && { backgroundColor: "#C8FFF5" }]}>
+        <Text style={[textStyles.headingH8, styles.detailText]}>{value}</Text>
+        {isGrading && <TouchableOpacity onPress={() => {
+          setIsdropdown(!Isdropdown)
+        }}>
+          {Isdropdown ? <Dropdown height={20} width={20} /> : <Dropup height={20} width={20} />}
+        </TouchableOpacity>}
+      </View>
+    </View>
+  );
+
+  const bookingDetails: DetailRowProps[] = [
+    { label: 'Booking ID', value: booking?.bookingId||booking?._id || 'N/A' },
     { label: 'Commodity', value: booking?.Commodity[0]?.name || 'N/A' },
     { label: 'Requested capacity', value: `${booking?.totalWeight || 'N/A'} MT` },
     { label: 'Start date', value: convertDate(booking?.fromDate) || 'N/A' },
@@ -44,31 +60,45 @@ const AcceptedBookingDetails: React.FC<AcceptedScreenProps> = ({ navigation, rou
     { label: 'Truck type', value: '10 MT capacity truck' },
     { label: 'Truck Arrival Time', value: convertDate(booking?.fromDate + 1) },
   ];
-  
-  // Conditionally add the grading-related fields only if the booking is graded
-  if (booking?.isBookingDeposited) {
-    bookingDetails.push(
-      { 
-        label: 'Overall grade', 
-        value: `Grade ${booking?.overAllGrade || 'N/A'}`,
-        isGrading: true
-      },
-      { 
-        label: 'Expiry date', 
-        value: booking?.expiryDateOfDeposit 
-          ? convertDate(booking.expiryDateOfDeposit) 
-          : 'Not Deposited'
-      },
-      { 
-        label: 'Total actual weight', 
-        value: `${booking?.actualWeight || 'N/A'} MT` 
-      },
-      { label: 'Total no of bags', value: booking?.noOfBags?.toString() || 'N/A' },
-    { label: 'Bag size', value: `${booking?.bagSize || 'N/A'} kg bag` },
-      { label: 'Deposit ID', value: booking?.depositId || 'Not Deposited' },
-    );
-  }
-  
+  const grade = [
+    {
+      label: 'Overall grade',
+      value: booking?.gradeDetails?.grade || 'N/A',
+      isGrading: true
+    }
+  ]
+  const DepositDetails = [
+
+    {
+      label: 'Expiry date',
+      value: booking?.expiryDateOfDeposit
+        ? convertExpiryDate(new Date(booking.expiryDateOfDeposit))
+        : 'Not Deposited'
+    },
+    {
+      label: 'Total actual weight',
+      value: `${booking?.totalWeight || 'N/A'} MT`
+    },
+    { label: 'Total no of bags', value: booking?.noOfBags?.toString() || 'N/A' },
+    { label: 'Bag size', value: `${booking?.bagSize || 'N/A'} bag` },
+    { label: 'Deposit ID', value: booking?.depositId || 'Not Deposited' },
+  ]
+
+  const GradeDetails = [
+    {
+      label: 'Foreign matter (% by weight)',
+      value: booking?.gradeDetails?.foreignMatter||"N/A"
+    },
+    {
+      label: 'Other food grains (% by weight)',
+      value: booking?.gradeDetails?.otherFoodGrain || 'N/A'
+    },
+    { label: 'Other wheat(% by weight)', value: booking?.gradeDetails?.other || 'N/A' },
+    { label: `Immature and shrivelled grains (% by weight)`, value: booking?.gradeDetails?.weevilledGrain|| 'Not Deposited' },
+    { label: 'Damaged grain(% by weight)', value: booking?.gradeDetails?.damagedGrain || 'N/A' },
+    
+  ]
+ 
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -87,7 +117,21 @@ const AcceptedBookingDetails: React.FC<AcceptedScreenProps> = ({ navigation, rou
         </Text>
         <View style={styles.detailsContainer}>
           {bookingDetails.map((detail, index) => (
-            <DetailRow key={index} label={detail.label} value={detail.value} isGrading={detail.isCommodity} />
+            <DetailRow key={index} label={detail.label} value={detail.value} isGrading={detail.isGrading} />
+          ))}
+          {booking?.isBookingGraded && grade.map((detail, index) => (
+            <DetailRow key={index} label={detail.label} value={detail.value} isGrading={detail.isGrading} />
+          ))}
+          
+          {Isdropdown && GradeDetails.map((detail, index) => (
+            <View style={{marginVertical:5}}>
+            <DetailRow key={index} label={detail.label} value={detail.value} />
+            </View>
+          ))}
+
+          
+          {booking?.isBookingDeposited && DepositDetails.map((detail, index) => (
+            <DetailRow key={index} label={detail.label} value={detail.value} />
           ))}
         </View>
         <Text style={[textStyles.bodyB3, styles.updateText]}>
@@ -103,7 +147,7 @@ const AcceptedBookingDetails: React.FC<AcceptedScreenProps> = ({ navigation, rou
                 warehouse: warehouse,
               });
             }}>
-            cancel
+            Cancel Booking
           </Text>
         </Text>
       </ScrollView>
@@ -156,23 +200,32 @@ const styles = StyleSheet.create({
   },
   detailRow: {
     flexDirection: 'row',
+    alignItems:"flex-start",
     gap: 24,
   },
   detailLabel: {
-    width: 144,
+    width: '50%',
     height: 24,
     paddingVertical: 4,
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    flexWrap:'wrap',
   },
   detailValue: {
-    width: 144,
+    width: '40%',
     height: 24,
     paddingVertical: 4,
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    
   },
   detailText: {
     color: '#1C1C1C',
   },
   commodityValue: {
-    backgroundColor: 'pink',
+    backgroundColor: 'green',
   },
   updateText: {
     color: '#1C1C1C',

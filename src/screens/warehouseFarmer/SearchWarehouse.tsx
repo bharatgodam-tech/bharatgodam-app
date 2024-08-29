@@ -26,7 +26,7 @@ import Bag from '../../assets/Bag';
 import NavBar from '../../components/NavBar';
 import { warehouseApi } from '../../service/api';
 import getAddressFromLocation from '../../utils/Location';
-import { get } from '../../utils/auth';
+//import { get } from '../../utils/auth';
 import { Warehouse } from '../../types/entities';
 import DropdownInput from '../../components/customDropdown';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -50,7 +50,6 @@ export interface NavigationData {
 }
 
 const today = new Date().toISOString().split('T')[0];
-
 
 const { width, height } = Dimensions.get('window');
 const SearchWarehouse = () => {
@@ -82,6 +81,12 @@ const SearchWarehouse = () => {
   const handleNotification = () => {
     setNotification(!notification);
   };
+
+  const minDate = startDate?.dateString || today;
+
+  useEffect(()=>{
+    console.log("Min Date : ",minDate);
+},[startDate])
 
   const GetNoOfBags = (bagsize: string, weight: string) => {
     const Bag = parseInt(bagsize.split(" ")[0]);
@@ -138,7 +143,7 @@ const SearchWarehouse = () => {
     setModalType('');
   };
 
-  const handlePressedStartDate = () => {
+const handlePressedStartDate = () => {
     setIsClickedUnit(false);
     setIsClickedBagsize(false);
     setIsClickedCommodity(false);
@@ -301,7 +306,7 @@ const SearchWarehouse = () => {
               <View style={styles.calender}>
                 <Calendar
                   hideArrows={false}
-                  minDate={today}
+                  minDate={minDate}
                   style={{ borderRadius: 8, elevation: 4 }}
                   onDayPress={handleChangeDate}
                   markedDates={{
