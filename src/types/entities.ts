@@ -253,3 +253,27 @@ export interface addDeposit{
     commodityType: string,
 }
 
+export interface Invoice extends MongoDocument{
+  bookingId: FarmerBooking;
+  User: string;
+  invoice_no: string;
+  invoice_due_date: string;
+  transportation_charge: number;
+  service_cost: number;
+  grading_charge: number;
+  expirydate_charge: number;
+  trackingid: string;
+  estimated_truck_arrival: string;
+  status: string;
+}
+
+export interface InvoiceDetails {
+  bookingId: string;
+  invoice_due_date: string;
+  transportation_charge: number;
+  service_cost: number;
+  grading_charge: number;
+  expirydate_charge: number;
+  estimated_truck_arrival: string;
+}
+

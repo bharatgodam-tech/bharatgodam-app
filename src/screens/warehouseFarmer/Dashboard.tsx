@@ -217,7 +217,7 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
           </View>
         </View>
       </ScrollView>
-      <NavBar current={variant === 'user' ? 'Home' : 'Dashboard'} />
+      <NavBar current={'Home'} />
       <Modal visible={menu} transparent={true}>
         <HomeMenu exitCallBack={handleMenu} />
       </Modal>

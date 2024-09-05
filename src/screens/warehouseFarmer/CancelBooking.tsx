@@ -136,7 +136,6 @@ const CancelBooking:React.FC<CancelScreenProps> = ({navigation,route}) => {
                 </View>
             </ScrollView>
         </SafeAreaView>
-
     )
 }
 

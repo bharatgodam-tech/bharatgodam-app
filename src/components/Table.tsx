@@ -15,8 +15,11 @@ interface TableProps {
   action?: boolean;
   expiry?: number;
   grading?: number;
+  invoiceAction?:boolean
 }
 export default function Table(props: TableProps) {
+  //console.log(props.invoiceAction);
+  
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
   const data = props.data;
   const heading = props.heading;
@@ -35,7 +38,7 @@ export default function Table(props: TableProps) {
         {heading.map((item, index) => {
           return (
             <View style={styles.heading}>
-              <Text style={index === 7 && props.action ? styles.heading2 : styles.heading1}>
+              <Text style={index === 7 && props.action ? styles.heading2 : index===8 && props.invoiceAction ? styles.heading2  : styles.heading1}>
                 {item}
               </Text>
             </View>
@@ -51,7 +54,26 @@ export default function Table(props: TableProps) {
               }
               return (
                 <View style={styles.row}>
-                  {index === 7 && props.action ? (
+                  {(index === 7 && props.action) ? (
+                    <TouchableOpacity
+                      style={
+                        items === 'Accepted'
+                          ? styles.accept
+                          : items === 'Rejected'
+                          ? styles.reject
+                          : styles.action
+                      }
+                      onPress={() => handleAction(item)}
+                      disabled={items !== 'Action' && true}>
+                      <Text
+                        style={
+                          items === 'Action' ? styles.text2 : styles.text3
+                        }>
+                        {items}
+                      </Text>
+                      {items === 'Action' && <Dropdown color={'white'} />}
+                    </TouchableOpacity>
+                  ) : (index === 8 && props.invoiceAction) ? (
                     <TouchableOpacity
                       style={
                         items === 'Accepted'

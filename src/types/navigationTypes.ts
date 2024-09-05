@@ -88,6 +88,10 @@ export type RootStackParamList = {
   'Owner Dashboard': {};
   'Weight Verification': {};
   Commodities : undefined;
+
+  Invoices: {
+    variant: string;
+  };
 };
 
 

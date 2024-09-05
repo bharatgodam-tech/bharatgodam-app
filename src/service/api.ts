@@ -15,6 +15,8 @@ import {
   addDeposit,
   AddCommodity,
   Manager,
+  Invoice,
+  InvoiceDetails,
 } from '../types/entities';
 import {getToken} from '../utils/auth';
 import Toast from 'react-native-toast-message';
@@ -928,12 +930,85 @@ const DashboardGraph = async(timeLine:string) => {
   }
 }
 
+const InvoiceApi = {
+  get_all_invoice: async (): Promise<Invoice[]> => {
+    console.log(1);
+    try {
+      const url = `/api/invoice/fetch-all`;
+      const response = await api.get<ApiRes<Invoice[]>>(url);
+      console.log(response.data.data);
+      return response.data.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+  get_invoice_by_invoice_id: async (id: string): Promise<Invoice[]> => {
+    try {
+      const url = `api/invoice/fetchOne/${id}`;
+      const response = await api.get<ApiRes<Invoice[]>>(url);
+      return response.data.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+  mark_as_paid: async (id: string) => {
+    try {
+      const url = `api/invoice/mark/${id}`;
+      const response = await api.patch<ApiResponse>(url, {
+        status: "paid"
+      });
+      console.log(response);
+    } catch (error) {
+      if (error instanceof AxiosError) {
+        console.error("Axios error: ", error.message);
+        console.error("Response data: ", error.response?.data);
+        console.error("Status: ", error.response?.status);
+        Toast.show({
+          type:'error',
+          text1:"An error occured !",
+          text2:error.response?.data?.error
+        })
+      } else {
+        console.error("Unknown error: ", error);
+        Toast.show({
+          type:'error',
+          text1:"An error occured !",
+          //text2:error.response?.data?.error
+        })
+      }
+      throw error;
+    }
+  },
+  
+  create_invoice: async (
+    id: string,
+    data: InvoiceDetails,
+  ): Promise<Invoice[]> => {
+    const url = `api/invoice/onboard`;
+    console.log(data)
+    try {
+      const res = await api.post<ApiRes<Invoice[]>>(url, data);
+      return res.data.data;
+    } catch (err) {
+      Toast.show({
+        type:"error",
+        text1:"Oops",
+        text2:(err as AxiosError<ErrorResponse>).response?.data?.error
+      })
+      throw err;
+    }
+  },
+};
+
+
+
 export {
   authApi,
   warehouseApi,
   shippingApi,
   Booking,
   GradeAndDeposit,
+  InvoiceApi,
   Weighbridge,
   Withdrawalapi,
   DashboardData,

@@ -9,6 +9,7 @@ import { store, RootState } from './src/redux/store';
 import { updateLoggedIn } from './src/redux/slices/user';
 import { getToken } from './src/utils/auth';
 import Toast from 'react-native-toast-message';
+import SplashScreen from './src/screens/splash';
 
 const AppContent: React.FC = () => {
   const dispatch = useDispatch();
@@ -26,15 +27,16 @@ const AppContent: React.FC = () => {
       } catch (error) {
         console.error('Error fetching data', error);
       } finally {
-        setLoading(false);
-      }
+        setTimeout(() => {
+          setLoading(false);
+        }, 3000);
+      }      
     };
-
     fetchData();
   }, [dispatch]);
 
   if (loading) {
-    return null; // or a loading spinner, etc.
+    return <SplashScreen/>;  
   }
 
   return (

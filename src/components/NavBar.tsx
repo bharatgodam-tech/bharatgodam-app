@@ -18,7 +18,7 @@ export default function NavBar(props: NavBarProps) {
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
   const handleNavigation = (route: any) => {
     console.log(route);
-    if (route === 'Home' && variant === 'user') {
+    if (route === 'Home') {
       navigation.navigate('Dashboard', {});
       return;
     }
@@ -35,7 +35,7 @@ export default function NavBar(props: NavBarProps) {
     }
   };
   const navElements = [
-    variant === 'user' ? [Home, 'Home'] : [DashBoard, 'Dashboard'],
+    [Home, 'Home'],
     [Warehouse, 'Warehouse'],
     variant === 'user' ? [MyBookings, 'MyBooking'] : [MyBookings, 'Bookings'],
     [Profile, 'Profile'],

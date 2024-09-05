@@ -23,6 +23,10 @@ import PhoneInput from '../../components/PhoneInput';
 import EmailInput from '../../components/EmailInput';
 import textStyles from '../../components/textStyles';
 import DocumentPicker from 'react-native-document-picker';
+import Aadhar from '../../assets/Aadhar';
+import PAN from '../../assets/PAN';
+import GST from '../../assets/GST';
+import Dropdown from '../../assets/Dropdown';
 
 interface Document {
     fileCopyUri: string | null;
@@ -152,7 +156,7 @@ const KycOwner = () => {
                                 <CustomInputText PlaceHolder='Landmark (optional)' />
                             </View>
                             <View style={{ marginHorizontal: "5%", marginVertical: '2%', borderWidth: 1, borderRadius: 7, zIndex: -1 }}>
-                                <CustomInputText PlaceHolder='Pin code' />
+                                <CustomInputText PlaceHolder='Pin code' keyboard='numeric' maxLength={6} />
                             </View>
                             <View style={{ marginHorizontal: "5%", marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
                                 <CustomInputText PlaceHolder='City' />
@@ -170,14 +174,42 @@ const KycOwner = () => {
                                     </TouchableOpacity>
                                 ))}
                             </ScrollView></View> : null}
-                            <TouchableOpacity style={{ marginHorizontal: "5%", marginVertical: '2%', height: 55, justifyContent: 'center', borderWidth: 1, borderRadius: 7 }} onPress={() => { setIsClicked(!isClicked) }}>
-                                <View style={{ height: '100%', justifyContent: 'space-evenly', paddingHorizontal: 12, position: 'absolute' }}>
-                                    {selectedItem == null ? null : <Text style={textStyles.bodyB4}>State</Text>}
-                                    <Text style={selectedItem == null ? textStyles.bodyB3 : [textStyles.headingH8, { color: 'black' }]}>
-                                        {selectedItem == null ? 'State' : mappingFunction(selectedItem)}
-                                    </Text>
+                            <TouchableOpacity
+                                style={{
+                                    marginHorizontal: "5%",
+                                    marginVertical: '2%',
+                                    height: 55,
+                                    justifyContent: 'center',
+                                    borderWidth: 1,
+                                    borderRadius: 7,
+                                }}
+                                onPress={() => {
+                                    setIsClicked(!isClicked);
+                                }}
+                            >
+                                <View
+                                    style={{
+                                        flexDirection: 'row', // Align items horizontally
+                                        justifyContent: 'space-between', // Distribute space between items
+                                        alignItems: 'center', // Align items vertically in the center
+                                        height: '100%',
+                                        paddingHorizontal: 12,
+                                        position: 'absolute',
+                                        width: '100%', // Ensure the inner view takes the full width
+                                    }}
+                                >
+                                    <View>
+                                        {selectedItem == null ? null : <Text style={textStyles.bodyB4}>State</Text>}
+                                        <Text style={selectedItem == null ? textStyles.bodyB3 : [textStyles.headingH8, { color: 'black' }]}>
+                                            {selectedItem == null ? 'State' : mappingFunction(selectedItem)}
+                                        </Text>
+                                    </View>
+                                    <View style={{ marginHorizontal: 10 }}>
+                                        <Dropdown />
+                                    </View>
                                 </View>
                             </TouchableOpacity>
+
 
                         </View>
                         <View
@@ -306,7 +338,7 @@ const KycOwner = () => {
                             <View style={{ marginHorizontal: '5%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
 
                                 <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-                                    <Image source={{ uri: 'https://s3-alpha-sig.figma.com/img/0af4/ff66/e5f7f0b633066aff72813f330abb6255?Expires=1717372800&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=ew0ZYhWtGQJOejr1pIl6YM1PqIJ3Qx4~tMzqGVvwzoClJQMsk2iXTgV9U4jFeYDtnrZRfNXtAg39O52b2fm3gHgtmyXjrf0thB56CJFEqHoYNsnpovDgbAuPoYhPdXtSZ-mDOIn2IUbe1jYH4ZOF7TSDoxAmQNXDHYaRxp7~VdnYwIEKQGq~I5E0B-zNE703Ufaf97zcSnWJfmkKtCkQ4YSzn35ZqDT9PhBdOqpn4Unr5yqkSivbYbTLwJoP1YUqNp~zQNeZckadza992QfJXLEiXt~ohQ3aNrSvNNYV~g7duk7fgP3IhbIdIq8nmClGpgUiN8GY4TskSUSARA2T1g__' }} style={{ width: 72, height: 72, borderRadius: 8 }} />
+                                    <Aadhar height={72} width={72} />
                                     <View style={{ gap: 8 }}>
                                         <Text
                                             style={{
@@ -387,7 +419,7 @@ const KycOwner = () => {
                             <View style={{ marginHorizontal: '5%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
 
                                 <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-                                    <Image source={{ uri: 'https://s3-alpha-sig.figma.com/img/6d3c/d455/ca330fd7ce1d884704bedbeea57e394b?Expires=1717372800&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=j3DWtweZu66eBswr3vwXPthv4EmOaoA9WfOEK2jTSHG8KBdptgdwOG6JPdwj8ovPwpONksazHUo1mx7R~rrLS982miU~e2BrvV8AGhA2lAS7fSVfsk6K5FKDEyu3gxt9jz40pRUZWa7RQ6RZgSbxjMd4~G3k36kwFBd5i54sfP9t~P2lF58Mjl9SOIpH-L-QZGFe5WInfZm56~k70~WrxQ5PeGqzcanQpC40~oxJzqZF5y210a7cKrANmL6~tSXeQF1dczRzAAK7NL7RlyJA~6evYz4tM2ov99wKFfKkb0z2V2Z0k2EW2Bl0V-tcEQ5uz5nq-c~R-30WWY5YOfb6ng__' }} style={{ width: 72, height: 72, borderRadius: 8 }} resizeMode='stretch' />
+                                    <PAN height={72} width={72} />
                                     <View style={{ gap: 8 }}>
                                         <Text
                                             style={{
@@ -468,7 +500,7 @@ const KycOwner = () => {
                             <View style={{ marginHorizontal: '5%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
 
                                 <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-                                    <Image source={{ uri: 'https://s3-alpha-sig.figma.com/img/eaea/4d95/6675cc6e3106b5cd5f2ab6ec8315d225?Expires=1717372800&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=Ed-oB-Wod~qYVKV5O0jB3ZmsIA4MlpYn87WQy6UGCc3cCwr2fHJIxFCzMScphr13v~-kNjk9kVF5GrxPJyl5ED9IyM~Ob4RAkWxyKoQF1SdLk-3fEucK~X8eBv5wC0c6dC0klaIhatvwUFuQLMiYMtq6saH7VHvVwLf5gNmPR2rj3tLbSIp3HTNqt8WWDbRAMBGOJR69bHuQvYNV1TMEdwa2tywe4KPcxvgW2vns4QoHAnt061iRgseI~OUmUtraXYLvzYE3vMiSU2NIyeR93IBTGSGvDdpqlJV7CEPLVNSccdsucWLSVpNZ9dZ8H7VmGWmtCe7aofEH0f6N0NDCHw__' }} style={{ width: 72, height: 72, borderRadius: 8 }} />
+                                    <GST height={72} width={72} />
                                     <View style={{ gap: 8 }}>
                                         <Text
                                             style={{
@@ -477,7 +509,7 @@ const KycOwner = () => {
                                                 fontSize: 16,
                                                 lineHeight: 19.2,
                                             }}>
-                                            PAN card
+                                            7/12 Agreement
                                         </Text>
                                         <Text style={[textStyles.bodyB3, { color: '#545554', }]}>
                                             {(doc3.size / 1000 / 1000).toFixed(2)}MB

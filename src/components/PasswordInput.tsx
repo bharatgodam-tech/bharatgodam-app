@@ -18,13 +18,12 @@ const PasswordInput: React.FC<PhoneInputProps> = ({ onTextChange, PlaceHolder })
     const [secureText, setSecureText] = useState(true);
 
     const handleTextChange = (input: string) => {
-        if(input.length<5){
+        setBorder('gray')
+        if(input.length<6){
             setBorder('red')
-            //Alert.alert("Password should be at least 6 characters long");
-            //return;
         }
         setText(input);
-        if (onTextChange) {
+        if (onTextChange && input.length>=5) {
             onTextChange(input); // Notify parent component of the text change
         }
     };
@@ -52,7 +51,7 @@ const PasswordInput: React.FC<PhoneInputProps> = ({ onTextChange, PlaceHolder })
                     onChangeText={handleTextChange}
                     value={text}
                 />
-                <TouchableOpacity style={{ marginRight: 10 }} onPressIn={() => setSecureText(false)} onPressOut={() => setSecureText(true)}>
+                <TouchableOpacity style={{ marginRight: 10 }} onPress={() => setSecureText(!secureText)}>
                     <EyeOff />
                 </TouchableOpacity>
             </View>

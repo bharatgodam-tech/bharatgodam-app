@@ -25,15 +25,16 @@ type Documents = [string, string, ReactNode];
 const Profile: React.FC<ProfileProps> = ({ navigation }) => {
 
   const [user, setUser] = useState<Partial<User>>({});
+  const [status,setStatus] = useState(true)
   const token = useSelector((state : RootState) => state.user.token);
   const variant = useSelector((state: RootState) => state.user.role);
-  const status = true;
   const [camera, setCamera] = useState(false);
 
   const fetchUser = async () => {
     const response = await authApi.getUserProfile();
     console.log(response)
     setUser(response);
+    setStatus(response.isKycDone);
   }
   //console.log("Token : ", token);
 
@@ -55,8 +56,13 @@ const Profile: React.FC<ProfileProps> = ({ navigation }) => {
   const documents: Documents[] = [
     ['Aadhar Card', '2 MB', <Aadhar />],
     ['PAN Card', '2 MB', <PAN />],
-    ['Goods and Service task (GST)', '4 MB', <GST/>],
   ];
+  variant==='user'?documents.push(
+    ['Goods and Service task (GST)', '4 MB', <GST/>],
+  ):documents.push(
+    ['7/12 Agreement', '4 MB', <GST/>],
+  )
+  
   const renderDocuments = (item: Documents, user: Partial<User>) => {
     return (
       <View style={styles.documentOptionContainer}>
@@ -89,7 +95,13 @@ const Profile: React.FC<ProfileProps> = ({ navigation }) => {
           <Text style={styles.detailsMail}>{user.email}</Text>
           <Text style={styles.detailsNumber}>+91 {user.phone}</Text>
         </View>
-        <TouchableOpacity style={styles.editButton}>
+        <TouchableOpacity style={styles.editButton} onPress={()=>{
+          if(variant==='user'){
+          navigation.navigate('KycFarmer')
+          }else{
+            navigation.navigate('KycOwner')
+          }
+        }}>
           <Edit />
           <Text style={styles.editText}>Edit profile</Text>
         </TouchableOpacity>

@@ -12,6 +12,7 @@ import {useNavigation, NavigationProp} from '@react-navigation/native';
 import { Booking } from '../../service/api';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../redux/store';
+import HeaderComponent from '../../components/Header';
 
 export default function Reasons({route}) {
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
@@ -30,10 +31,7 @@ export default function Reasons({route}) {
   }
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <Back />
-        <Text style={styles.heading}>Reasons to Reject </Text>
-      </View>
+      <HeaderComponent title='Reasons to Reject'/>
       <Text style={styles.desc}>
         Please select a reason or mention the reasons to reject the booking.
       </Text>

@@ -31,6 +31,10 @@ import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/nati
 import { RootStackParamList } from '../../types/navigationTypes';
 import { UploadKycFiles } from '../../service/fileupload';
 import { getToken } from '../../utils/auth';
+import Aadhar from '../../assets/Aadhar';
+import PAN from '../../assets/PAN';
+import GST from '../../assets/GST';
+import Dropdown from '../../assets/Dropdown';
 
 interface Document {
   fileCopyUri: string | null;
@@ -41,7 +45,7 @@ interface Document {
 }
 type SearchScreenProps = NativeStackScreenProps<RootStackParamList, 'KycFarmer'>
 
-const KycFarmer:React.FC<SearchScreenProps> = ({route,navigation}) => {
+const KycFarmer: React.FC<SearchScreenProps> = ({ route, navigation }) => {
 
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isClickedContinue, setIsClickedContinue] = useState<
@@ -49,14 +53,14 @@ const KycFarmer:React.FC<SearchScreenProps> = ({route,navigation}) => {
   >(false);
   const [selectedItem, setSelectedItem] = useState<any>(null);
   const [isClicked, setIsClicked] = useState(false);
-  const [kycStatus, setKycStatus] = useState<boolean|null>(null);
+  const [kycStatus, setKycStatus] = useState<boolean | null>(null);
   const [isVisible, setIsVisible] = useState<boolean | undefined>(false);
   const [doc1, setDoc1] = useState<Document | null>(null);
   const [doc2, setDoc2] = useState<Document | null>(null);
   const [doc3, setDoc3] = useState<Document | null>(null);
-  const token = useSelector((state)=>state.user.token);
-  console.log("User token in kyc : ",token);
-  
+  const token = useSelector((state) => state.user.token);
+  console.log("User token in kyc : ", token);
+
   const [userData, setUserData] = useState<IUpdateUserRequest>({
     firstName: '',
     lastName: '',
@@ -73,9 +77,9 @@ const KycFarmer:React.FC<SearchScreenProps> = ({route,navigation}) => {
   });
 
 
-  
-  
-  const saveKycStatus = async (status : boolean) => {
+
+
+  const saveKycStatus = async (status: boolean) => {
     try {
       await AsyncStorage.setItem('@kyc_status_farmer', JSON.stringify(status));
       setKycStatus(status);
@@ -109,8 +113,8 @@ const KycFarmer:React.FC<SearchScreenProps> = ({route,navigation}) => {
   };
 
   const handleTextChange = (field: keyof IUpdateUserRequest, nestedField?: keyof IUpdateUserRequest['Address']) => (text: string) => {
-    if (field === "phone"){
-      text = Number("91"+text)
+    if (field === "phone") {
+      text = Number("91" + text)
     }
     setUserData(prevUserData => ({
       ...prevUserData,
@@ -123,18 +127,18 @@ const KycFarmer:React.FC<SearchScreenProps> = ({route,navigation}) => {
 
   const handleUpdate = async () => {
     try {
-      console.log("Update called with User Data :",userData);
-      
+      console.log("Update called with User Data :", userData);
+
       const updatedUser = await authApi.updateUser(userData);
       console.log('Updated user:', updatedUser);
       setIsClickedContinue(true)
     } catch (error) {
-      console.error("Error in kyc",error)
+      console.error("Error in kyc", error)
     }
   };
 
-  const handleSubmit = async() => {
-    const data = [doc1,doc2]
+  const handleSubmit = async () => {
+    const data = [doc1, doc2]
     await UploadKycFiles(data)
     navigation.navigate("Dashboard")
   }
@@ -216,13 +220,13 @@ const KycFarmer:React.FC<SearchScreenProps> = ({route,navigation}) => {
                 <CustomInputText PlaceHolder='Locality / Area / Street ' onTextChange={handleTextChange('Address', 'street')} />
               </View>
               <View style={{ marginHorizontal: "5%", marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
-                <CustomInputText PlaceHolder='Landmark (optional)' onTextChange={handleTextChange('Address', 'landmark')}/>
+                <CustomInputText PlaceHolder='Landmark (optional)' onTextChange={handleTextChange('Address', 'landmark')} />
               </View>
               <View style={{ marginHorizontal: "5%", marginVertical: '2%', borderWidth: 1, borderRadius: 7, zIndex: -1 }}>
-                <CustomInputText PlaceHolder='Pin code' onTextChange={handleTextChange('Address','pincode')} />
+                <CustomInputText PlaceHolder='Pin code' onTextChange={handleTextChange('Address', 'pincode')} keyboard='numeric' maxLength={6} />
               </View>
               <View style={{ marginHorizontal: "5%", marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
-                <CustomInputText PlaceHolder='City' onTextChange={handleTextChange('Address','city')} />
+                <CustomInputText PlaceHolder='City' onTextChange={handleTextChange('Address', 'city')} />
               </View>
               {isClicked ? <View><ScrollView showsVerticalScrollIndicator={false} style={styles.ScrollView}>
                 {statesOfIndia.map((item, index) => (
@@ -236,20 +240,47 @@ const KycFarmer:React.FC<SearchScreenProps> = ({route,navigation}) => {
                         ["Address"]: {
                           ...prevUserData['Address'],
                           ["state"]: String(mappingFunction(item)),
-                        } 
+                        }
                       }));
                       setIsClicked(false);
                     }}>
-                    <Text style={{ fontWeight: 'bold', paddingLeft: 20 ,color:"#696969"}}>{mappingFunction(item)}</Text>
+                    <Text style={{ fontWeight: 'bold', paddingLeft: 20, color: "black" }}>{mappingFunction(item)}</Text>
                   </TouchableOpacity>
                 ))}
               </ScrollView></View> : null}
-              <TouchableOpacity style={{ marginHorizontal: "5%", marginVertical: '2%', height: 55, justifyContent: 'center', borderWidth: 1, borderRadius: 7 }} onPress={() => { setIsClicked(!isClicked) }}>
-                <View style={{ height: '100%', justifyContent: 'space-evenly', paddingHorizontal: 12, position: 'absolute' }}>
-                  {selectedItem == null ? null : <Text style={textStyles.bodyB4}>State</Text>}
-                  <Text style={selectedItem == null ? textStyles.bodyB3 : [textStyles.headingH8, { color: 'black' }]}>
-                    {selectedItem == null ? 'State' : mappingFunction(selectedItem)}
-                  </Text>
+              <TouchableOpacity
+                style={{
+                  marginHorizontal: "5%",
+                  marginVertical: '2%',
+                  height: 55,
+                  justifyContent: 'center',
+                  borderWidth: 1,
+                  borderRadius: 7,
+                }}
+                onPress={() => {
+                  setIsClicked(!isClicked);
+                }}
+              >
+                <View
+                  style={{
+                    flexDirection: 'row', 
+                    justifyContent: 'space-between', 
+                    alignItems: 'center', 
+                    height: '100%',
+                    paddingHorizontal: 12,
+                    position: 'absolute',
+                    width: '100%', 
+                  }}
+                >
+                  <View>
+                    {selectedItem == null ? null : <Text style={textStyles.bodyB4}>State</Text>}
+                    <Text style={selectedItem == null ? textStyles.bodyB3 : [textStyles.headingH8, { color: 'black' }]}>
+                      {selectedItem == null ? 'State' : mappingFunction(selectedItem)}
+                    </Text>
+                  </View>
+                  <View style={{ marginHorizontal: 10 }}>
+                    <Dropdown />
+                  </View>
                 </View>
               </TouchableOpacity>
 
@@ -381,7 +412,7 @@ const KycFarmer:React.FC<SearchScreenProps> = ({route,navigation}) => {
               <View style={{ marginHorizontal: '5%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
 
                 <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-                  <Image source={{ uri: 'https://s3-alpha-sig.figma.com/img/0af4/ff66/e5f7f0b633066aff72813f330abb6255?Expires=1717372800&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=ew0ZYhWtGQJOejr1pIl6YM1PqIJ3Qx4~tMzqGVvwzoClJQMsk2iXTgV9U4jFeYDtnrZRfNXtAg39O52b2fm3gHgtmyXjrf0thB56CJFEqHoYNsnpovDgbAuPoYhPdXtSZ-mDOIn2IUbe1jYH4ZOF7TSDoxAmQNXDHYaRxp7~VdnYwIEKQGq~I5E0B-zNE703Ufaf97zcSnWJfmkKtCkQ4YSzn35ZqDT9PhBdOqpn4Unr5yqkSivbYbTLwJoP1YUqNp~zQNeZckadza992QfJXLEiXt~ohQ3aNrSvNNYV~g7duk7fgP3IhbIdIq8nmClGpgUiN8GY4TskSUSARA2T1g__' }} style={{ width: 72, height: 72, borderRadius: 8 }} />
+                  <Aadhar height={72} width={72} />
                   <View style={{ gap: 8 }}>
                     <Text
                       style={{
@@ -462,7 +493,7 @@ const KycFarmer:React.FC<SearchScreenProps> = ({route,navigation}) => {
               <View style={{ marginHorizontal: '5%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
 
                 <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-                  <Image source={{ uri: 'https://s3-alpha-sig.figma.com/img/6d3c/d455/ca330fd7ce1d884704bedbeea57e394b?Expires=1717372800&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=j3DWtweZu66eBswr3vwXPthv4EmOaoA9WfOEK2jTSHG8KBdptgdwOG6JPdwj8ovPwpONksazHUo1mx7R~rrLS982miU~e2BrvV8AGhA2lAS7fSVfsk6K5FKDEyu3gxt9jz40pRUZWa7RQ6RZgSbxjMd4~G3k36kwFBd5i54sfP9t~P2lF58Mjl9SOIpH-L-QZGFe5WInfZm56~k70~WrxQ5PeGqzcanQpC40~oxJzqZF5y210a7cKrANmL6~tSXeQF1dczRzAAK7NL7RlyJA~6evYz4tM2ov99wKFfKkb0z2V2Z0k2EW2Bl0V-tcEQ5uz5nq-c~R-30WWY5YOfb6ng__' }} style={{ width: 72, height: 72, borderRadius: 8 }} resizeMode='stretch' />
+                  <PAN height={72} width={72} />
                   <View style={{ gap: 8 }}>
                     <Text
                       style={{
@@ -543,7 +574,7 @@ const KycFarmer:React.FC<SearchScreenProps> = ({route,navigation}) => {
               <View style={{ marginHorizontal: '5%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
 
                 <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-                  <Image source={{ uri: 'https://s3-alpha-sig.figma.com/img/eaea/4d95/6675cc6e3106b5cd5f2ab6ec8315d225?Expires=1717372800&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=Ed-oB-Wod~qYVKV5O0jB3ZmsIA4MlpYn87WQy6UGCc3cCwr2fHJIxFCzMScphr13v~-kNjk9kVF5GrxPJyl5ED9IyM~Ob4RAkWxyKoQF1SdLk-3fEucK~X8eBv5wC0c6dC0klaIhatvwUFuQLMiYMtq6saH7VHvVwLf5gNmPR2rj3tLbSIp3HTNqt8WWDbRAMBGOJR69bHuQvYNV1TMEdwa2tywe4KPcxvgW2vns4QoHAnt061iRgseI~OUmUtraXYLvzYE3vMiSU2NIyeR93IBTGSGvDdpqlJV7CEPLVNSccdsucWLSVpNZ9dZ8H7VmGWmtCe7aofEH0f6N0NDCHw__' }} style={{ width: 72, height: 72, borderRadius: 8 }} />
+                  <GST height={72} width={72} />
                   <View style={{ gap: 8 }}>
                     <Text
                       style={{
