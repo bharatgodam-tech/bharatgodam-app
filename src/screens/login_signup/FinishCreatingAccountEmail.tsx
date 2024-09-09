@@ -92,14 +92,14 @@ const FinishWithEmail = ({ route }) => {
                     />
                     <Text style={styles.radioButtonText}>Warehouse owner</Text>
                 </View>
-                <View style={styles.radioButton}>
+                {/* <View style={styles.radioButton}>
                     <RadioButton
                         value='Pledge'
                         status={checked === 'Pledge' ? 'checked' : 'unchecked'}
                         onPress={() => setChecked('Pledge')}
                     />
                     <Text style={styles.radioButtonText}>Pledge</Text>
-                </View>
+                </View> */}
                 <View style={styles.buttonContainer}>
                     <CustomButton role='iButton' text='Register' txtcolor='#FFFFFF' bgcolor='#0C447D' borderColor='#0C447D' onPress={() => handleCreateAccount()} disabled={!allFieldsFilled} />
                 </View>

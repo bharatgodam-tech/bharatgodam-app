@@ -8,11 +8,11 @@ EStyleSheet.build({ $rem: Dimensions.get('window').width / 380 });
 
 interface HomeMenuProps {
   exitCallBack: () => void;
-  title: string;
+  title?: string;
 }
 
 interface Notification {
-  title: string;
+  title?: string;
   content: string;
   read: boolean;
   time: string;

@@ -7,7 +7,7 @@ import {
     TextInput,
     Dimensions,
   } from 'react-native';
-  import React, {useEffect, useState, useCallback} from 'react';
+  import React, {useEffect, useState} from 'react';
   import Table from '../../components/Table';
   import HomeMenu from '../../components/HomeMenu';
   import HomeNotification from '../../components/HomeNotification';
@@ -17,7 +17,7 @@ import {
   import Next from '../../assets/Next';
   import Prev from '../../assets/Prev';
   import Back from '../../assets/Back';
-  import {Weighbridge} from '../../service/api';
+  import {warehouseApi, Weighbridge} from '../../service/api';
   import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
   import {RootStackParamList} from '../../types/navigationTypes';
   import CustomModal from '../../components/LoadingModal';
@@ -41,7 +41,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
     const [menu, setMenu] = useState<boolean>(false);
     const [notification, setNotification] = useState<boolean>(false);
     const [search, setSearch] = useState('');
-    const [toggleSort, setToggleSort] = useState(false);
     const [back, setBack] = useState(false);
     const [front, setFront] = useState(true);
     const [min, setMin] = useState(0);
@@ -49,6 +48,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
     const [reload, setReload] = useState(true);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string| null>(null);
+
+    type TempEntry = [string, string, string, string, string,string];
+
+    type Tempy = TempEntry[];
+    
     
     let heading = [
       'Commodity',
@@ -68,12 +72,19 @@ import { SafeAreaView } from 'react-native-safe-area-context';
       setNotification(!notification);
     };
     // handle search logic here
-    const handleSearch = () => {};
-    // handle sort logic here
-    
-    const handleToggleSort = () => {
-      setToggleSort(!toggleSort);
+    const handleSearch = () => {
+      if (!search || search === '') {
+        setData(Staticdata.slice(min, max));
+        return;
+      }
+      const filteredData = Staticdata.filter(item =>
+        item.some(val =>
+          String(val).toLowerCase().includes(search.toLowerCase())
+        )
+      );
+      setData(filteredData.slice(min, max));
     };
+    
     const handleNext = () => {
       if (max + 10 > Staticdata.length) {
         if (max + 1 <= Staticdata.length) {
@@ -128,29 +139,28 @@ import { SafeAreaView } from 'react-native-safe-area-context';
       setLoading(true);
       setError(null);
       try {
-        let temp = await Weighbridge.get_all_details();
+        let temp = await warehouseApi.getAllWarehouses();
         console.log('Initial data:', temp);
     
-        temp = temp.filter(item => item && item.booking_id);
-        console.log('After filtering null and missing booking IDs:', temp);
+        let tempy : Tempy = [];
     
-        
-            temp = temp.filter(item => !item.booking_id.isItemInWarehouse);
-        
-        console.log('After filtering based on variant:', temp);
+        temp&&temp.forEach(warehouse => {
+          warehouse.Commodity.forEach(commodity => {
+            const bagSizes = commodity.price_perday
+              .map(price => `${price.weight.split(' ')[0]} kg`)
+              .join(', '); // Creates something like "25kg, 50kg, 75kg"
     
-        const tempy = temp.map(item => {
-          //console.log(item.booking_id.Commodity[0]);
-          
-            return [
-                item.booking_id.Commodity[0].name,
-                "25kg 50kg 75kg",
-                'my Warehouse',
-                'No',
-                'yes',
-                1
-            ];
+            tempy.push([
+              commodity.name, 
+              bagSizes || 'No bag info',
+              warehouse.warehouse_name || 'Unknown', 
+              warehouse.isArchived ? 'Yes' : 'No',
+              warehouse.isActive ? 'Yes' : 'No',
+              warehouse._id
+            ]);
+          });
         });
+    
         console.log('Mapped data (tempy):', tempy);
     
         const max = tempy.length >= 10 ? 10 : tempy.length;
@@ -160,15 +170,16 @@ import { SafeAreaView } from 'react-native-safe-area-context';
         setMax(max);
         setStaticData(tempy);
         setData(tempy.slice(min, max));
-    } catch (error) {
+      } catch (error) {
         console.error(error);
         setError('Failed to fetch data');
-    } finally {
+      } finally {
         setLoading(false);
         setReload(false);
         console.log(reload, 1);
-    }
+      }
     };
+    
   
     useEffect(() => {
       getData();
@@ -194,13 +205,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
                 onSubmitEditing={handleSearch}
               />
             </View>
-  
-            <TouchableOpacity style={styles.sortby} onPress={handleToggleSort}>
-            <Plus props={undefined} color={'white'} />
-              <Text style={styles.sortText}>Add commodity</Text>
-              
-            </TouchableOpacity>
-            
           </View>
           <CustomModal isVisible={loading} setIsVisible={setLoading}/>
           <Table
@@ -248,7 +252,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
           <Modal visible={notification} transparent={true}>
             <HomeNotification
               exitCallBack={handleNotification}
-              Notification={[]}
             />
           </Modal>
         </ScrollView>

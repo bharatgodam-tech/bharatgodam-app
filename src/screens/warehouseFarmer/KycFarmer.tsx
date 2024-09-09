@@ -79,15 +79,15 @@ const KycFarmer: React.FC<SearchScreenProps> = ({ route, navigation }) => {
 
 
 
-  const saveKycStatus = async (status: boolean) => {
-    try {
-      await AsyncStorage.setItem('@kyc_status_farmer', JSON.stringify(status));
-      setKycStatus(status);
-    } catch (e) {
-      // handle error
-      console.error(e);
-    }
-  };
+  // const saveKycStatus = async (status: boolean) => {
+  //   try {
+  //     await AsyncStorage.setItem('@kyc_status_farmer', JSON.stringify(status));
+  //     setKycStatus(status);
+  //   } catch (e) {
+  //     // handle error
+  //     console.error(e);
+  //   }
+  // };
 
   const selectDoc = async (setDoc: React.Dispatch<React.SetStateAction<Document | null>>) => {
     try {
