@@ -33,6 +33,8 @@ import Layout from '../../layouts/layout';
 import Toast from 'react-native-toast-message';
 import {AxiosError} from 'axios';
 import DropdownArrow from '../../assets/Dropdown';
+import { validatePhone, validatePinCode, validateWarehouseName } from '../../utils/ValidateFunctions';
+import WDRA from '../../assets/WDRA';
 
 const {width, height} = Dimensions.get('window');
 
@@ -42,6 +44,12 @@ interface Document {
   size: number;
   type: string;
   uri: string;
+}
+
+interface Errors {
+  whnameError: string;
+  mobileError: string;
+  pinError: string;
 }
 
 const AddWarehouse = ({route}) => {
@@ -77,6 +85,12 @@ const AddWarehouse = ({route}) => {
     password: '',
   });
   const [WDRARegister, setWDRARegister] = useState(false);
+  const [selectedDoc, setSelectedDoc] = useState<Document | null>(null);
+  const [errors, setErrors] = useState<Errors>({
+    whnameError: '',
+    mobileError: '',
+    pinError: '',
+  });
 
   const toggleSwitch = () => setWDRARegister(previousState => !previousState);
 
@@ -84,27 +98,32 @@ const AddWarehouse = ({route}) => {
 
   const selectDoc = async (
     setDoc: React.Dispatch<React.SetStateAction<Document | null>>,
+    setErrorMessage: React.Dispatch<React.SetStateAction<string | null>>,
   ) => {
     try {
       const doc = await DocumentPicker.pickSingle({
-        type: [DocumentPicker.types.pdf], // You can add more types if needed
+        type: [DocumentPicker.types.pdf],
       });
-      const maxSizeInBytes = 10 * 1024 * 1024; // 10 MB in bytes
-      if (doc.size > maxSizeInBytes) {
+      const maxSizeInBytes = 10 * 1024 * 1024;
+      if (doc?.size && doc.size > maxSizeInBytes) {
         setErrorMessage('Document size exceeds the limit (10 MB)');
         return;
-      } else {
-        setDoc(doc as Document);
-        setErrorMessage(null);
-        console.log(doc);
       }
+      setDoc(doc as Document);
+      setErrorMessage(null);
+      console.log('Selected document:', doc);
     } catch (err) {
       if (DocumentPicker.isCancel(err)) {
         console.log('User cancelled the upload', err);
       } else {
-        console.log(err);
+        console.error('Document selection failed:', err);
+        setErrorMessage('An error occurred while selecting the document');
       }
     }
+  };
+
+  const handleSelectDoc = () => {
+    selectDoc(setSelectedDoc, setErrorMessage);
   };
 
   const handleTextChange = (key: string) => (text: string, num?: boolean) => {
@@ -133,6 +152,20 @@ const AddWarehouse = ({route}) => {
     }
   }, [Address]);
   const handleAddWarehouse = async () => {
+    const wError = validateWarehouseName(inputs.warehouse_name);
+    const mobError = validatePhone(inputs.mobile_number);
+    const pError = validatePinCode(inputs.pincode.length);
+
+    setErrors({
+      whnameError: wError,
+      mobileError: mobError,
+      pinError: pError,
+    });
+
+    if (wError || mobError || pError) {
+      return;
+    }
+
     try {
       console.log(inputs, 100);
       const response = await warehouseApi.addWarehouse(inputs);
@@ -243,6 +276,9 @@ const AddWarehouse = ({route}) => {
                       onTextChange={handleTextChange('warehouse_name')}
                     />
                   </View>
+                  {errors.whnameError && (
+                    <Text style={styles.errorText}>{errors.whnameError}</Text>
+                  )}
                   <View
                     style={{
                       marginVertical: '2%',
@@ -306,6 +342,9 @@ const AddWarehouse = ({route}) => {
                       keyboard="numeric"
                     />
                   </View>
+                  {errors.pinError && (
+                    <Text style={styles.errorText}>{errors.pinError}</Text>
+                  )}
                   <View
                     style={{
                       marginVertical: '2%',
@@ -407,6 +446,9 @@ const AddWarehouse = ({route}) => {
                       maxLength={10}
                     />
                   </View>
+                  {errors.mobileError && (
+                    <Text style={styles.errorText}>{errors.mobileError}</Text>
+                  )}
                   {/* <View style={{ marginVertical: '2%', }}>
                                     <PhoneInput />
                                 </View> */}
@@ -606,49 +648,101 @@ const AddWarehouse = ({route}) => {
                   thumbColor={WDRARegister ? '#0C447D' : '#707371'}
                 />
               </View>
-              <View
-                style={{
-                  alignItems: 'center',
-                  // height: 137,
-                  gap: 12,
-                  paddingHorizontal: 12,
-                  paddingVertical: 26,
-                  borderStyle: 'dashed',
-                  borderWidth: 1,
-                  borderColor: '#86A2BE',
-                  borderRadius: 8,
-                  backgroundColor: '#F7F7F7',
-                }}>
-                <Text
-                  style={[
-                    textStyles.headingH7,
-                    {
-                      color: 'black',
-                    },
-                  ]}>
-                  WDRA certificate
-                </Text>
-                <Text
-                  style={[
-                    textStyles.bodyB3,
-                    {
-                      color: '#707371',
-                    },
-                  ]}>
-                  File format : Pdf
-                </Text>
-                <View style={{width: '42%'}}>
-                  <ButtonWithAutoWidth
-                    text="  Upload"
-                    role="iButton"
-                    component={() => <ArrowUpload />}
-                    txtcolor="#FFFFFF"
-                    bgcolor="#0C447D"
-                    borderColor="#0C447D"
-                    disabled={!WDRARegister}
-                  />
+              {selectedDoc == null ? (
+                <View
+                  style={{
+                    alignItems: 'center',
+                    // height: 137,
+                    gap: 12,
+                    paddingHorizontal: 12,
+                    paddingVertical: 26,
+                    borderStyle: 'dashed',
+                    borderWidth: 1,
+                    borderColor: '#86A2BE',
+                    borderRadius: 8,
+                    backgroundColor: '#F7F7F7',
+                  }}>
+                  <Text
+                    style={[
+                      textStyles.headingH7,
+                      {
+                        color: 'black',
+                      },
+                    ]}>
+                    WDRA certificate
+                  </Text>
+                  <Text
+                    style={[
+                      textStyles.bodyB3,
+                      {
+                        color: '#707371',
+                      },
+                    ]}>
+                    File format : Pdf
+                  </Text>
+                  <View style={{width: '42%'}}>
+                    <ButtonWithAutoWidth
+                      text="  Upload"
+                      role="iButton"
+                      component={() => <ArrowUpload />}
+                      txtcolor="#FFFFFF"
+                      bgcolor="#0C447D"
+                      borderColor="#0C447D"
+                      disabled={!WDRARegister}
+                      onPress={handleSelectDoc}
+                    />
+                  </View>
                 </View>
-              </View>
+              ) : (
+                <View
+                  style={{
+                    // marginHorizontal: '5%',
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    marginBottom: 16,
+                  }}>
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      gap: 12,
+                      alignItems: 'center',
+                    }}>
+                    {/* <Image
+                      source={require('../../assets/images/wdra.png')}
+                      style={{width: 72, height: 72, borderRadius: 8}}
+                      resizeMode="contain"
+                    /> */}
+                    <WDRA height={72} width={72}/>
+                    <View style={{gap: 8}}>
+                      <Text
+                        style={{
+                          fontWeight: '500',
+                          color: 'black',
+                          fontSize: 16,
+                          lineHeight: 19.2,
+                        }}>
+                        WDRA certificate
+                      </Text>
+                      {/* <Text style={[textStyles.bodyB3, {color: '#545554'}]}>
+                        {(selectedDoc.size / 1000 / 1000).toFixed(2)}MB
+                      </Text> */}
+                    </View>
+                  </View>
+                  <TouchableOpacity
+                    onPress={() => setSelectedDoc(null)}
+                    style={{
+                      width: 26,
+                      height: 26,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      backgroundColor: '#C1C4C2',
+                      borderRadius: 12,
+                    }}>
+                    <Dissmiss />
+                  </TouchableOpacity>
+                </View>
+              )}
               <View style={{gap: 8, marginVertical: 16}}>
                 <Text style={[textStyles.headingH7, {color: '#1c1c1c'}]}>
                   Facilities
@@ -876,5 +970,10 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 5,
+  },
+  errorText: {
+    color: '#CC0000',
+    fontFamily: 'NotoSerif-Regular',
+    fontSize: 12,
   },
 });

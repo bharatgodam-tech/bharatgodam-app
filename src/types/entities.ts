@@ -277,3 +277,11 @@ export interface InvoiceDetails {
   estimated_truck_arrival: string;
 }
 
+export interface Notification extends MongoDocument{
+  userId: string;
+  message: string;
+  type: 'info' | 'warning' | 'error';
+  status: 'sent' | 'pending' | 'failed'; 
+  messageStatus: 'read' | 'unread';
+}
+

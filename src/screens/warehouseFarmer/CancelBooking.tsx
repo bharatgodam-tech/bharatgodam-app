@@ -121,6 +121,9 @@ const CancelBooking:React.FC<CancelScreenProps> = ({navigation,route}) => {
                             text="Back"
                             borderColor="#07294B"
                             txtcolor="#07294B"
+                            onPress={()=>{
+                                navigation.goBack();
+                            }}
                         />
                     </View>
                     <View style={{ width: '48%' }}>
@@ -130,6 +133,7 @@ const CancelBooking:React.FC<CancelScreenProps> = ({navigation,route}) => {
                             bgcolor="#0C447D"
                             borderColor="#0C447D"
                             txtcolor="#FFFFFF"
+                            disabled={text==='' && checked===''}
                             onPress={handlecancelBooking}
                         />
                     </View>

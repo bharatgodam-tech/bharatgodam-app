@@ -1,4 +1,4 @@
-import { Image, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
+import { FlatList, Image, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
 import React, { useEffect, useState } from 'react'
 import * as Imagepicker from 'react-native-image-picker'
 import HomeHeader from '../../components/HomeHeader'
@@ -26,6 +26,7 @@ import { useSelector } from 'react-redux'
 import { RootState } from '../../redux/store'
 import CustomCheckBox from '../../components/customCheckBox'
 import DropdownInput from '../../components/customDropdown'
+import Cross from '../../assets/Cross'
 type DetailsScreenProps = NativeStackScreenProps<
     RootStackParamList,
     'WarehouseDetailOwner'
@@ -46,6 +47,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
     const [menu, setMenu] = useState<boolean>(false);
     const [notification, setNotification] = useState<boolean>(false);
     const [isVisible, setIsVisible] = useState<boolean | undefined>(false);
+    const [isDeleteVisible, setIsDeleteVisible] = useState<boolean | undefined>(false);
     const [isClickedCommodity, setIsClickedCommodity] = useState<boolean | undefined>(false);
     const [SelectedCommodity, setSelectedCommodity] = useState<string>('');
     const [SelectedWeight, setSelectedWeight] = useState<number>(0);
@@ -56,6 +58,20 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
     const [mainPhotos, setMainPhotos] = useState<FileType[]>([]);
     const [otherPhotos, setOtherPhotos] = useState<FileType[]>([]);
     const [wdraCertificate, setWdraCertificate] = useState<FileType[]>([]);
+
+    const [photoType, setPhotoType] = useState<'main' | 'other' | null>(null);
+    const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
+    // Function to open modal for mainPhotos
+    const openMainPhotosModal = () => {
+        setPhotoType('main');
+        setIsVisible(true);
+    };
+
+    // Function to open modal for otherPhotos
+    const openOtherPhotosModal = () => {
+        setPhotoType('other');
+        setIsVisible(true);
+    };
 
     const pickImage = async (setImages: React.Dispatch<React.SetStateAction<FileType[]>>) => {
         let result = await Imagepicker.launchImageLibrary({
@@ -76,6 +92,34 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
         }
     };
 
+    const takePhoto = async (setImages: React.Dispatch<React.SetStateAction<FileType[]>>) => {
+        let result = await Imagepicker.launchCamera({
+            mediaType: 'photo',
+        });
+
+        if (!result.didCancel && result.assets) {
+            const files = result.assets.map(asset => ({
+                uri: asset.uri || "",
+                type: asset.type || "",
+                name: asset.fileName || "",
+                height: 720,
+                width: 720
+            }));
+            setImages(files);
+        }
+    };
+
+    const removeImage = () => {
+        if (photoType === 'main') {
+          setMainPhotos((prevPhotos) => prevPhotos.filter(photo => photo.uri !== selectedPhoto));
+        } else if (photoType === 'other') {
+          setOtherPhotos((prevPhotos) => prevPhotos.filter(photo => photo.uri !== selectedPhoto));
+        }
+        setIsDeleteVisible(false); 
+      };
+      
+
+
     const handleUpload = async () => {
         const files = {
             main_photo: mainPhotos,
@@ -84,7 +128,18 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
         };
 
         await UploadMultipleFiles(warehouse?._id || "", files);
+
+        setMainPhotos([]);
+        setOtherPhotos([]);
+        setWdraCertificate([])
     };
+
+
+    const openDeleteModal = (photoUri: string, type: 'main' | 'other') => {
+        setSelectedPhoto(photoUri); 
+        setPhotoType(type);
+        setIsDeleteVisible(true);
+      };
 
     const getManager = async () => {
         try {
@@ -106,7 +161,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
         { commodity: 'Ajwain', code: 'AJ1', iso: 'AJF1' },
         { commodity: 'Rice', code: 'RC1', iso: 'RCF1' },
         { commodity: 'Jowar', code: 'JW1', iso: 'JWF1' },
-        
+
     ];
 
     const handleMenu = () => {
@@ -212,6 +267,8 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
 
     const role = useSelector((state: RootState) => state.user.role);
 
+
+
     return (
         <SafeAreaView style={{ flex: 1 }}>
             <HeaderComponent title={'Add warehouse details'} />
@@ -224,7 +281,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                             </View>
                             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                                 <View style={{ padding: 5 }}><Location /></View>
-                                <Text style={[textStyles.bodyB3, { color: 'black' }]}>{`${warehouse?.locality_area} ${warehouse?.State||warehouse?.city}`}</Text>
+                                <Text style={[textStyles.bodyB3, { color: 'black' }]}>{`${warehouse?.locality_area} ${warehouse?.State || warehouse?.city}`}</Text>
                             </View>
                         </View>
                     </View>
@@ -259,98 +316,187 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                     </View>
                     <ScrollView style={{ gap: 16, marginTop: 24 }}>
                         <Text style={[textStyles.headingH6_5, { color: '#1C1C1C' }]}>warehouse photos</Text>
-                        <View
-                            style={{
-                                alignItems: 'center',
-                                height: 137,
-                                gap: 8,
-                                paddingHorizontal: 12,
-                                paddingVertical: 16,
-                                borderStyle: 'dashed',
-                                borderWidth: 1,
-                                borderColor: '#86A2BE',
-                                borderRadius: 8,
-                                backgroundColor: 'UI',
-                                marginVertical:4
-                            }}>
-                            <Text
-                                style={[textStyles.headingH7, {
-                                    color: 'black',
-                                }]}>
-                                Main photos
-                            </Text>
-                            <Text
-                                style={[textStyles.bodyB3, {
-                                    color: '#707371',
-                                }]}>
-                                File format : JPG, PNG
-                            </Text>
-                            <View style={{ width: '42%' }}>
-                                <ButtonWithAutoWidth
-                                    text="  Upload"
-                                    role="iButton"
-                                    component={() => <ArrowUpload />}
-                                    txtcolor="#FFFFFF"
-                                    bgcolor="#0C447D"
-                                    borderColor="#0C447D"
-                                    onPress={() => pickImage(setMainPhotos)}
+                        <View>
+                            {/* Main Photos Section */}
+                            {mainPhotos.length > 0 ? (
+                                <FlatList
+                                    data={mainPhotos}
+                                    keyExtractor={(item, index) => index.toString()}
+                                    numColumns={5}
+                                    renderItem={({ item, index }) => (
+                                        <View style={{ marginRight: 12, position: 'relative' }}>
+                                            <Image
+                                                source={{ uri: item.uri }}
+                                                style={{ width: 56, height: 56, borderRadius: 4 }}
+                                            />
+                                            <TouchableOpacity
+                                                style={{
+                                                    position: 'absolute',
+                                                    top: -5,
+                                                    right: -5,
+                                                    //backgroundColor: 'gray',
+                                                    borderRadius: 50,
+                                                    padding: 3,
+                                                    zIndex: 1,
+                                                }}
+                                                onPress={() => openDeleteModal(item.uri,'main')}
+                                            >
+                                                <Cross color={'white'} />
+                                            </TouchableOpacity>
+                                        </View>
+                                    )}
+                                    ListFooterComponent={
+                                        mainPhotos.length < 5 ? (
+                                            <TouchableOpacity style={styles.addIconContainer} onPress={() => openMainPhotosModal()}>
+                                                <Plus color={'white'} props={undefined} />
+                                                <Text style={{ marginTop: 4, fontSize: 10, color: 'white' }}>Add more photos</Text>
+                                            </TouchableOpacity>
+                                        ) : null
+                                    }
+                                    contentContainerStyle={{ flexGrow: 1 }}
                                 />
-                            </View>
-                            <View style={{
-                                display: 'flex',
-                                padding: 10,
-                                flexDirection: 'row'
-                            }}>
-                                {/* {mainPhotos.map((photo, index) => (
-                                <Image key={index} source={{ uri: photo.uri }} style={{ width: 100, height: 100 }} />
-                            ))} */}
-                            </View>
-
-                        </View>
-                        <View
-                            style={{
-                                alignItems: 'center',
-                                height: 137,
-                                gap: 8,
-                                paddingHorizontal: 12,
-                                paddingVertical: 16,
-                                borderStyle: 'dashed',
-                                borderWidth: 1,
-                                borderColor: '#86A2BE',
-                                borderRadius: 8,
-                                backgroundColor: 'UI',
-                            }}>
-                            <Text
-                                style={[textStyles.headingH7, {
-                                    color: 'black',
-                                }]}>
-                                Other photos
-                            </Text>
-                            <Text
-                                style={[textStyles.bodyB3, {
-                                    color: '#707371',
-                                }]}>
-                                File format : JPG, PNG
-                            </Text>
-                            <View style={{ width: '42%' }}>
-                                <ButtonWithAutoWidth
-                                    text="  Upload"
-                                    role="iButton"
-                                    component={() => <ArrowUpload />}
-                                    txtcolor="#FFFFFF"
-                                    bgcolor="#0C447D"
-                                    borderColor="#0C447D"
-                                    onPress={() => {
-                                        pickImage(setOtherPhotos);
-                                        //console.log("otherPhotos:",otherPhotos);
+                            ) : (
+                                <View
+                                    style={{
+                                        alignItems: 'center',
+                                        height: 137,
+                                        gap: 8,
+                                        paddingHorizontal: 12,
+                                        paddingVertical: 16,
+                                        borderStyle: 'dashed',
+                                        borderWidth: 1,
+                                        borderColor: '#86A2BE',
+                                        borderRadius: 8,
+                                        backgroundColor: 'UI',
+                                        marginVertical: 4,
                                     }}
-                                />
-                            </View>
+                                >
+                                    <Text
+                                        style={[
+                                            textStyles.headingH7,
+                                            {
+                                                color: 'black',
+                                            },
+                                        ]}
+                                    >
+                                        Main photos
+                                    </Text>
+                                    <Text
+                                        style={[
+                                            textStyles.bodyB3,
+                                            {
+                                                color: '#707371',
+                                            },
+                                        ]}
+                                    >
+                                        File format: JPG, PNG
+                                    </Text>
+                                    <View style={{ width: '42%' }}>
+                                        <ButtonWithAutoWidth
+                                            text="  Upload"
+                                            role="iButton"
+                                            component={() => <ArrowUpload />}
+                                            txtcolor="#FFFFFF"
+                                            bgcolor="#0C447D"
+                                            borderColor="#0C447D"
+                                            onPress={() => openMainPhotosModal()}
+                                        />
+                                    </View>
+                                </View>
+                            )}
 
-                            
+                            {/* Other Photos Section */}
+                            {otherPhotos.length > 0 ? (
+                                <FlatList
+                                    data={otherPhotos}
+                                    keyExtractor={(item, index) => index.toString()}
+                                    numColumns={5}
+                                    renderItem={({ item, index }) => (
+                                        <View style={{ marginRight: 12, position: 'relative' }}>
+                                            <Image
+                                                source={{ uri: item.uri }}
+                                                style={{ width: 56, height: 56, borderRadius: 4 }}
+                                            />
+                                            <TouchableOpacity
+                                                style={{
+                                                    position: 'absolute',
+                                                    top: -5,
+                                                    right: -5,
+                                                    //backgroundColor: '',
+                                                    borderRadius: 50,
+                                                    padding: 3,
+                                                    zIndex: 1,
+                                                }}
+                                                onPress={() => openDeleteModal(item.uri,'other')}
+                                            >
+                                                <Cross color={'white'} />
+                                            </TouchableOpacity>
+                                        </View>
+                                    )}
+                                    ListFooterComponent={
+                                        otherPhotos.length < 5 ? (
+                                            <TouchableOpacity style={styles.addIconContainer} onPress={() => openOtherPhotosModal()}>
+                                                <Plus color={'white'} props={undefined} />
+                                                <Text style={{ marginTop: 4, fontSize: 10, color: 'white' }}>Add more photos</Text>
+                                            </TouchableOpacity>
+                                        ) : null
+                                    }
+                                    contentContainerStyle={{ flexGrow: 1 }}
+                                />
+                            ) : (
+                                <View
+                                    style={{
+                                        alignItems: 'center',
+                                        height: 137,
+                                        gap: 8,
+                                        paddingHorizontal: 12,
+                                        paddingVertical: 16,
+                                        borderStyle: 'dashed',
+                                        borderWidth: 1,
+                                        borderColor: '#86A2BE',
+                                        borderRadius: 8,
+                                        backgroundColor: 'UI',
+                                        marginVertical: 4,
+                                    }}
+                                >
+                                    <Text
+                                        style={[
+                                            textStyles.headingH7,
+                                            {
+                                                color: 'black',
+                                            },
+                                        ]}
+                                    >
+                                        Other photos
+                                    </Text>
+                                    <Text
+                                        style={[
+                                            textStyles.bodyB3,
+                                            {
+                                                color: '#707371',
+                                            },
+
+                                        ]}
+                                    >
+                                        File format: JPG, PNG
+                                    </Text>
+                                    <View style={{ width: '42%' }}>
+                                        <ButtonWithAutoWidth
+                                            text="  Upload"
+                                            role="iButton"
+                                            component={() => <ArrowUpload />}
+                                            txtcolor="#FFFFFF"
+                                            bgcolor="#0C447D"
+                                            borderColor="#0C447D"
+                                            onPress={() => openOtherPhotosModal()}
+                                        />
+                                    </View>
+                                </View>
+                            )}
                         </View>
+
                     </ScrollView>
-                    <View style={{ width: '95%',position:'absolute',top:'46.5%' }}>
+                    <View style={{ width: '95%', position: 'absolute', top: '46.5%' }}>
                         <ButtonWithAutoWidth
                             text="  Upload"
                             role="iButton"
@@ -366,28 +512,28 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                         />
                     </View>
                     <View style={{ gap: 10 }}>
-                        <Text style={[textStyles.headingH6, { color: '#1C1C1C',marginTop:15 }]}>Add new commodity</Text>
+                        <Text style={[textStyles.headingH6, { color: '#1C1C1C', marginTop: 15 }]}>Add new commodity</Text>
                         <View style={{}}>
-                        <DropdownInput
-                            selectedValue={SelectedCommodity}
-                            setSelectedValue={setSelectedCommodity}
-                            items={Commodities.map(c => c.commodity)}
-                            label="Commodity"
-                            placeholder="Commodity"
-                            icon={<Commodity />}
-                        />
+                            <DropdownInput
+                                selectedValue={SelectedCommodity}
+                                setSelectedValue={setSelectedCommodity}
+                                items={Commodities.map(c => c.commodity)}
+                                label="Commodity"
+                                placeholder="Commodity"
+                                icon={<Commodity />}
+                            />
                         </View>
-                        
+
                         <View style={{ gap: 4 }}>
                             <View style={{ borderBottomWidth: 1, borderColor: '#E0E1E1', flexDirection: 'row', height: 62 }}>
                                 <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 80, alignItems: 'center', justifyContent: 'center' }}>
                                     {/* <CheckBox/> */}
-                                    
+
                                 </View>
                                 <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 164, alignItems: 'center', justifyContent: 'center' }}>
                                     <Text style={[textStyles.headingH7, { color: '#000000', width: 92, height: 38, textAlign: 'center' }]}>Available options</Text>
                                 </View>
-                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 164, alignItems: 'center', justifyContent: 'center'}}>
+                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 164, alignItems: 'center', justifyContent: 'center' }}>
                                     <Text style={[textStyles.headingH7, { color: '#000000', width: 90, height: 41, textAlign: 'center' }]}>Set price per day</Text>
                                 </View>
                             </View>
@@ -478,14 +624,75 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                         <Dissmiss />
                     </TouchableOpacity>
                     <View style={styles.optionPosition}>
-                        <TouchableOpacity style={styles.option} onPress={() => { }}>
+                        <TouchableOpacity style={styles.option} onPress={() => {
+                            // Handle the gallery selection
+                            if (photoType === 'main') {
+                                pickImage(setMainPhotos);
+                            } else if (photoType === 'other') {
+                                pickImage(setOtherPhotos);
+                            }
+                            setIsVisible(false); // Close the modal after selecting
+                        }}>
                             <Text style={[textStyles.headingH7, { color: '#1C1C1C' }]}>Gallery</Text>
                             <Text style={[textStyles.bodyB3, { color: '#707371' }]}>Choose an existing file</Text>
                         </TouchableOpacity>
-                        <TouchableOpacity style={styles.option} onPress={() => { }}>
+                        <TouchableOpacity style={styles.option} onPress={() => {
+                            // Handle the camera selection
+                            if (photoType === 'main') {
+                                takePhoto(setMainPhotos);
+                            } else if (photoType === 'other') {
+                                takePhoto(setOtherPhotos);
+                            }
+                            setIsVisible(false); // Close the modal after selecting
+                        }}
+                        >
                             <Text style={[textStyles.headingH7, { color: '#1C1C1C' }]}>Camera</Text>
                             <Text style={[textStyles.bodyB3, { color: '#707371' }]}>Take a picture</Text>
                         </TouchableOpacity>
+                    </View>
+                </View>
+            </Modal>
+
+            <Modal
+                animationType="fade"
+                transparent={true}
+                visible={isDeleteVisible}
+                onRequestClose={() => setIsDeleteVisible(false)}
+            >
+                <View style={styles.modalOverlay1} />
+                <View style={styles.modalContainer1}>
+                    <TouchableOpacity onPress={() => setIsDeleteVisible(false)} style={styles.DissmissBotton1}>
+                        <Dissmiss />
+                    </TouchableOpacity>
+                    <View style={styles.optionPosition1}>
+                        <View style={styles.modalTitle1}>
+                            <Text style={styles.modalText1}>
+                            Are you sure you want to delete the photo?
+                            </Text>
+                            <View style={styles.buttonRow1}>
+                                <View style={styles.buttonHalf1}>
+                                    <ButtonWithAutoWidth
+                                        txtcolor="#07294B"
+                                        borderColor="#07294B"
+                                        text="No"
+                                        role="iButton"
+                                        onPress={() => setIsDeleteVisible(false)}
+                                    />
+                                </View>
+                                <View style={styles.buttonHalf1}>
+                                    <ButtonWithAutoWidth
+                                        role="iButton"
+                                        text="Yes,delete"
+                                        bgcolor="#0C447D"
+                                        borderColor="#0C447D"
+                                        txtcolor="#FFFFFF"
+                                        onPress={() => {
+                                            removeImage()
+                                        }}
+                                    />
+                                </View>
+                            </View>
+                        </View>
                     </View>
                 </View>
             </Modal>
@@ -554,5 +761,83 @@ const styles = StyleSheet.create({
         shadowOpacity: 0.25,
         shadowRadius: 3.84,
         elevation: 5,
+    },
+    addIconContainer: {
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginTop: 8,
+        marginBottom: 4,
+        width: 56,
+        height: 56,
+        backgroundColor: 'gray', // Or your preferred color
+        borderRadius: 4,
+    },
+    modalOverlay: {
+        backgroundColor: '#5E5E5EB2',
+        width: '100%',
+        height: '100%',
+    },
+    modalText: {
+        fontWeight: '500',
+        fontSize: 16,
+        lineHeight: 19.2,
+        color: '#1C1C1C',
+        textAlign: 'center',
+    },
+    modalOverlay1: {
+        backgroundColor: '#5E5E5EB2',
+        width: '100%',
+        height: '100%',
+    },
+    modalContainer1: {
+        width: 330,
+        height: 222,
+        top: 257,
+        left: 16,
+        borderRadius: 8,
+        backgroundColor: '#FFFFFF',
+        position: 'absolute',
+    },
+    DissmissBotton1: {
+        position: 'absolute',
+        width: 24,
+        height: 24,
+        justifyContent: 'center',
+        alignItems: 'center',
+        right: 22,
+        top: 24,
+    },
+    optionPosition1: {
+        top: 70,
+        marginHorizontal: '10%',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    modalTitle1: {
+        top: 36,
+        position: 'absolute',
+        width: 285,
+        height: 38,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    modalText1: {
+        fontWeight: '500',
+        fontSize: 16,
+        lineHeight: 19.2,
+        color: '#1C1C1C',
+        textAlign: 'center',
+    },
+    buttonRow1: {
+        width: '100%',
+        marginHorizontal: '5%',
+        marginVertical: '2%',
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        marginTop: 32,
+    },
+    buttonHalf1: {
+        flexDirection: 'row',
+        width: '48%',
     },
 })

@@ -143,7 +143,7 @@ const AcceptedBookingDetails: React.FC<AcceptedScreenProps> = ({ navigation, rou
             style={textStyles.buttonTextUnderline}
             onPress={() => {
               navigation.navigate('CancelBooking', {
-                bookingId: booking?._id || '',
+                booking: booking,
                 warehouse: warehouse,
               });
             }}>

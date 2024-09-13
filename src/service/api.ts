@@ -17,6 +17,7 @@ import {
   Manager,
   Invoice,
   InvoiceDetails,
+  Notification,
 } from '../types/entities';
 import {getToken} from '../utils/auth';
 import Toast from 'react-native-toast-message';
@@ -1000,6 +1001,23 @@ const InvoiceApi = {
   },
 };
 
+const getNotification = async ()=>{
+  try {
+    const url = `/api/notification`;
+    const response = await api.get<ApiRes<Notification[]>>(url);
+    return response.data.data;
+  } catch (error) {
+    if(error instanceof AxiosError){
+      console.log(error.response?.data.error);
+      throw error.response?.data.error
+    }else{
+      console.log(error);
+      console.log('An error occurred!');
+      throw 'An error occurred!';
+    }
+  }
+}
+
 
 
 export {
@@ -1012,5 +1030,6 @@ export {
   Weighbridge,
   Withdrawalapi,
   DashboardData,
-  DashboardGraph
+  DashboardGraph,
+  getNotification,
 };

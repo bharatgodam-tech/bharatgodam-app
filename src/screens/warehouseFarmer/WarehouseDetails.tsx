@@ -294,13 +294,11 @@ const WarehouseDetails = ({ route }: Props) => {
                                     <Text style={[textStyles.headingH7, { color: '#0C447D' }]}>+15 more</Text>
                                 </View>
                             </View>
-
-
                         </View>
                     </View>
                     <View style={{ height: 244, width: 312, paddingHorizontal: 8, justifyContent: 'space-evenly' }}>
                         <View style={{ height: 19 }}>
-                            <Text style={[textStyles.headingH7, { color: 'black' }]}>Can Store</Text>
+                            <Text style={[textStyles.headingH7, { color: 'black' }]}>Ancillary Services</Text>
                         </View>
                         <View style={{ width: 312, height: 185, justifyContent: 'space-between' }}>
                             <View style={{ flexDirection: 'row' }}>

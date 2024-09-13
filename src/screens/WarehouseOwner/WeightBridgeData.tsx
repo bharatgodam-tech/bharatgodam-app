@@ -5,6 +5,7 @@ import {
   TouchableOpacity,
   View,
   Modal,
+  Dimensions,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
 import HeaderComponent from '../../components/Header';
@@ -37,7 +38,11 @@ type WeightBridgeDataProps = NativeStackScreenProps<
   'New weighbridge data'
 >;
 
-const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation}) => {
+const height = Dimensions.get('window').height;
+
+const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation,route}) => {
+  const {variant = 'inbound'} = route.params;
+  const placeholdertext = variant==='inbound'?'Booking ID' : 'Withdrawal ID'
   const [isClickedCommodity, setIsClickedCommodity] = useState<
     boolean | undefined
   >(false);
@@ -126,9 +131,15 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation}) => {
   };
   const getData = async () => {
     try {
+    console.log(variant);
     let temp = await Booking.get_all_bookings_farmer();
     temp = temp.filter(item => item.isAccepted);
-    temp = temp.filter(item=>!item.isBookingWeighbridgeAdded)
+    if(variant==='outbound'){
+      temp = temp.filter(item=>item.isBookingWithdrawn)
+    }else{
+      temp = temp.filter(item=>!item.isBookingWeighbridgeAdded)
+      //temp = temp.filter(item=>!item.isBookingWithdrawn)
+    }
     console.log(temp[0], 100);
     const tempy: [string, string[]][] = temp.map(item => {
       return [item._id, [item.Commodity[0].name, item.fromDate, item.toDate]];
@@ -140,7 +151,12 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation}) => {
     } catch (error) {
       console.log(error);
     }
-    
+  };
+
+  const handleNavigation = () => {
+    navigation.navigate('New weighbridge data', {
+      variant: variant === 'inbound' ? 'outbound' : 'inbound',
+    });
   };
   const renderText = (item: string, index: number) => {
     const value =
@@ -156,7 +172,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation}) => {
     console.log(99);
     getData();
     setTimeout(getData, 500);
-  }, []);
+  }, [route.params]);
 
   useEffect(()=>{
     const selectedDate = new Date();
@@ -170,6 +186,38 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation}) => {
   return (
     <View style={{backgroundColor: '#FFFFFF', flex: 1}}>
       <HeaderComponent title={'Enter weighbridge data'} />
+      <View style={styles.navigationButtonContainer}>
+          <TouchableOpacity
+            style={
+              variant === 'inbound' ? styles.focusButton : styles.idleButton
+            }
+            disabled={variant === 'inbound' ? true : false}
+            onPress={handleNavigation}>
+            <Text
+              style={
+                variant === 'inbound'
+                  ? styles.buttonText
+                  : styles.buttonTextIdle
+              }>
+              Delivery inbound
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={
+              variant !== 'inbound' ? styles.focusButton : styles.idleButton
+            }
+            disabled={variant !== 'inbound' ? true : false}
+            onPress={handleNavigation}>
+            <Text
+              style={
+                variant !== 'inbound'
+                  ? styles.buttonText
+                  : styles.buttonTextIdle
+              }>
+              Delivery outbound
+            </Text>
+          </TouchableOpacity>
+        </View>
       <View style={{paddingHorizontal: 16, gap: 16}}>
         <View>
           <TouchableOpacity
@@ -187,7 +235,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation}) => {
             }}>
             <View>
               {SelectedCommodity == '' ? null : (
-                <Text style={textStyles.bodyB4}>Booking ID</Text>
+                <Text style={textStyles.bodyB4}>{placeholdertext}</Text>
               )}
               <Text
                 style={
@@ -195,7 +243,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation}) => {
                     ? textStyles.bodyB3
                     : [textStyles.headingH8, {color: 'black'}]
                 }>
-                {SelectedCommodity == '' ? 'Booking ID' : SelectedCommodity}
+                {SelectedCommodity == '' ? placeholdertext : SelectedCommodity}
               </Text>
             </View>
           </TouchableOpacity>
@@ -744,5 +792,39 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingHorizontal: '5%',
+  },
+  navigationButtonContainer: {
+    flexDirection: 'row',
+    width: '95%',
+    height: height * 0.055,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 4,
+    marginBottom:14
+  },
+  focusButton: {
+    width: '47%',
+    height: '100%',
+    backgroundColor: '#0038FF',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 4,
+  },
+  idleButton: {
+    width: '47%',
+    height: '100%',
+    backgroundColor: '#F7F7F7',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  buttonText: {
+    fontFamily: 'Poppins-Regular',
+    color: 'white',
+    fontSize: 16,
+  },
+  buttonTextIdle: {
+    fontFamily: 'Poppins-Regular',
+    color: 'black',
+    fontSize: 16,
   },
 });

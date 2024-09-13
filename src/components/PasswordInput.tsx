@@ -3,6 +3,7 @@ import { View, TextInput, StyleSheet, Text, Alert } from 'react-native';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import EyeOff from '../assets/EyeOff';
 import textStyles from './textStyles';
+import Eye from '../assets/Eye';
 
 interface PhoneInputProps {
     onTextChange?: (text: string) => void;
@@ -52,7 +53,7 @@ const PasswordInput: React.FC<PhoneInputProps> = ({ onTextChange, PlaceHolder })
                     value={text}
                 />
                 <TouchableOpacity style={{ marginRight: 10 }} onPress={() => setSecureText(!secureText)}>
-                    <EyeOff />
+                    {secureText?<EyeOff /> : <Eye/>}
                 </TouchableOpacity>
             </View>
         </View>

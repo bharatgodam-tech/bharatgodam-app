@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet } from 'react-native';
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
     CodeField,
     Cursor,
@@ -19,7 +19,7 @@ import Toast from 'react-native-toast-message';
 const CELL_COUNT = 5;
 
 const VerifyEmail = ({ route }) => {
-    const { token } = route?.params
+    //const { token } = route?.params
     const { email } = route?.params
     const [isVisible, setisVisible] = useState<boolean>(false);
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
@@ -30,6 +30,9 @@ const VerifyEmail = ({ route }) => {
         value: code,
         setValue: setCode,
     });
+    const [seconds, setSeconds] = useState<number>(60);
+    const [canResend, setCanResend] = useState<boolean>(false);
+    const [token, setToken] = useState(route?.params.token)
 
     const handleVerifyEmail = async () => {
         // navigation.navigate('FinishCreatingAccountEmail', { email: email })
@@ -44,19 +47,62 @@ const VerifyEmail = ({ route }) => {
                 navigation.navigate('FinishCreatingAccountEmail', { token: response.data.token, email: email });
             }
         } catch (error) {
-            if(error instanceof AxiosError){
+            if (error instanceof AxiosError) {
                 Toast.show({
-                    type:'error',
-                    text1:"An error occurred",
-                    text2:error?.response?.data.error,
-                 })
-                }else{
-               console.error(error);  
-        }
+                    type: 'error',
+                    text1: "An error occurred",
+                    text2: error?.response?.data.error,
+                })
+            } else {
+                console.error(error);
+            }
             // Handle error if verification fails
             //console.error('Verification failed:', error);
         } finally { setisVisible(false) }
     };
+
+    const handleResendClick = useCallback(() => {
+        setisVisible(true)
+        // navigation.navigate('VerifyEmail', { email: email })
+        authApi.signupByEmail(email)
+            .then(response => {
+                console.log(response, 99)
+                if (response.data) {
+                    console.log(response.data.token, 11)
+                    setToken(response.data.token)
+                }
+            })
+            .catch(error => {
+                console.error(error);
+                if (error instanceof AxiosError) {
+                    Toast.show({
+                        type: 'error',
+                        text1: "An error occurred",
+                        text2: error?.response?.data.error,
+                    })
+                } else {
+                    console.error(error);
+                }
+            });
+        setisVisible(false)
+        // Reset timer
+        setSeconds(60);
+        setCanResend(false);
+    }, []);
+
+
+    useEffect(() => {
+        if (seconds === 0) {
+            setCanResend(true);
+            return;
+        }
+
+        const timer = setInterval(() => {
+            setSeconds(prev => prev - 1);
+        }, 1000);
+
+        return () => clearInterval(timer);
+    }, [seconds]);
 
     return (
         <View style={styles.wrapper}>
@@ -85,7 +131,19 @@ const VerifyEmail = ({ route }) => {
                     )}
                 />
                 <Text style={[textStyles.bodyB3, styles.resendText]}>
-                    You didn't receive the code? Resend
+                    You didn't receive the code?
+                    {canResend ? (
+
+                        <Text onPress={handleResendClick} style={{
+                            color: '#0C447D',
+                            fontWeight: 'bold',
+                            textDecorationLine: 'underline',
+
+                        }}>Resend</Text>
+
+                    ) : (
+                        <Text>{`Resend in ${seconds} secs`}</Text>
+                    )}
                 </Text>
                 <CustomButton
                     role='iButton'

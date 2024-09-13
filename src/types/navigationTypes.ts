@@ -84,7 +84,7 @@ export type RootStackParamList = {
   'Weighbridge details': {
     variant: string;
   };
-  'New weighbridge data': {};
+  'New weighbridge data': {variant ?: string};
   'Owner Dashboard': {};
   'Weight Verification': {};
   Commodities : undefined;
@@ -92,6 +92,7 @@ export type RootStackParamList = {
   Invoices: {
     variant: string;
   };
+  Language : undefined;
 };
 
 

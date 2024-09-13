@@ -80,10 +80,12 @@ export default function HomeMenu(props: HomeMenuProps) {
       return;
     }
 
-    // if(route==='Book warehouse'){
-    //   navigation.navigate('AddWarehouse',{});
-    //   return;
-    // }
+    
+
+    if(route==='Book warehouse'){
+      navigation.navigate('Warehouse',{});
+      return;
+    }
 
     navigation.navigate(route, {});
   };
