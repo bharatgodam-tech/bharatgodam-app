@@ -1,5 +1,5 @@
 import { NavigationData } from '../screens/warehouseFarmer/SearchWarehouse';
-import {FarmerBooking, Warehouse, WithdrawalDetails, addShipping, addShippingParams} from './entities';
+import {FarmerBooking, Invoice, Warehouse, WithdrawalDetails, addShipping, addShippingParams} from './entities';
 
 // navigationTypes.ts
 export type RootStackParamList = {
@@ -92,6 +92,15 @@ export type RootStackParamList = {
   Invoices: {
     variant: string;
   };
+  generateInvoice : {
+    bookingId ?: string
+  },
+  printInvoice : {
+    invoice ?: Invoice
+  }
+  AcceptWithdrawal : {
+    bookingId : string
+  }
   Language : undefined;
 };
 

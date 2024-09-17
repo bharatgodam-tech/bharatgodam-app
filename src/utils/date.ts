@@ -18,6 +18,14 @@ export const convertDate = (dateString: string | number) => {
     return `${day} ${month}`;
   }
 
+  export const ReadDate = (dateString: string | number) => {
+    dateString = String(dateString);
+    const year = Number(dateString.slice(0, 4));
+    const month = Number(dateString.slice(4, 6)) - 1;
+    const day = Number(dateString.slice(6, 8));
+    return `${day}-${month}-${year} `;
+  };
+
   export function convertToReadableTime(time: number): string {
     const timeString = time.toString().padStart(6, '0'); // Ensure the string is 6 digits
     const hours = timeString.slice(0, 2);

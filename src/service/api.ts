@@ -324,6 +324,18 @@ const authApi = {
       throw error;
     }
   },
+
+  DeleteUserProfilePic: async (): Promise<User> => {
+    try {
+      const url = `/api/auth/profile-picture`;
+      const response = await api.delete<ApiRes<User>>(url);
+      console.log(response);
+      
+      return response.data.data;
+    } catch (error) {
+      throw error;
+    }
+  },
 };
 
 // Warehouse API
@@ -943,6 +955,18 @@ const InvoiceApi = {
       throw error;
     }
   },
+  get_all_invoice_and_bill: async (params : any): Promise<Invoice[]> => {
+    console.log(1);
+    const searchParams = new URLSearchParams(params as any).toString();
+    try {
+      const url = `/api/invoice/fetch-invoice-bill`;
+      const response = await api.get<ApiRes<Invoice[]>>(`${url}?${searchParams}`);
+      console.log(response.data.data);
+      return response.data.data;
+    } catch (error) {
+      throw error;
+    }
+  },
   get_invoice_by_invoice_id: async (id: string): Promise<Invoice[]> => {
     try {
       const url = `api/invoice/fetchOne/${id}`;
@@ -982,13 +1006,12 @@ const InvoiceApi = {
   },
   
   create_invoice: async (
-    id: string,
     data: InvoiceDetails,
-  ): Promise<Invoice[]> => {
+  ): Promise<Invoice> => {
     const url = `api/invoice/onboard`;
     console.log(data)
     try {
-      const res = await api.post<ApiRes<Invoice[]>>(url, data);
+      const res = await api.post<ApiRes<Invoice>>(url, data);
       return res.data.data;
     } catch (err) {
       Toast.show({
@@ -1005,6 +1028,8 @@ const getNotification = async ()=>{
   try {
     const url = `/api/notification`;
     const response = await api.get<ApiRes<Notification[]>>(url);
+    console.log(response.data.data);
+    
     return response.data.data;
   } catch (error) {
     if(error instanceof AxiosError){
@@ -1016,6 +1041,18 @@ const getNotification = async ()=>{
       throw 'An error occurred!';
     }
   }
+}
+
+export const Mark_as_read = async(id : string)=>{
+   try {
+    const url = `/api/notification/update-status?id=${id}`
+    const response = await api.patch<ApiRes<Notification[]>>(url,{
+        messageStatus: "read"
+    });
+    return response.data.data;
+   } catch (error) {
+    throw error
+   }
 }
 
 

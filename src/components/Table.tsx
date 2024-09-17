@@ -1,8 +1,9 @@
-import {StyleSheet, Text, View, ScrollView, Dimensions} from 'react-native';
+import { StyleSheet, Text, View, ScrollView, Dimensions } from 'react-native';
 import React from 'react';
-import {TouchableOpacity} from 'react-native-gesture-handler';
+import { TouchableOpacity } from 'react-native-gesture-handler';
 import Dropdown from '../assets/Dropdown';
-import {useNavigation, NavigationProp} from '@react-navigation/native';
+import { useNavigation, NavigationProp } from '@react-navigation/native';
+import InvoiceDropdown from './InvoiceDropdown';
 
 const width = Dimensions.get('window').width;
 
@@ -15,30 +16,51 @@ interface TableProps {
   action?: boolean;
   expiry?: number;
   grading?: number;
-  invoiceAction?:boolean
+  invoiceAction?: boolean
 }
+
+
+
+
 export default function Table(props: TableProps) {
   //console.log(props.invoiceAction);
-  
+
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
   const data = props.data;
   const heading = props.heading;
-  const height = data.length === 0 ? props.height*.1 :props.height * ((data.length+1) * 0.1)
-  const proportion = data.length === 0 ? 100 : 100 / (data.length+1)
-  const handleAction = (data:(string | boolean | undefined)[]) => {
-    navigation.navigate("Action",{"data":data})
+  const height = data.length === 0 ? props.height * .1 : props.height * ((data.length + 1) * 0.1)
+  const proportion = data.length === 0 ? 100 : 100 / (data.length + 1)
+  const handleAction = (data: (string | boolean | undefined)[]) => {
+    navigation.navigate("Action", { "data": data })
   }
+
+  const handleInvoiceOptionSelect = (selectedOption: string) => {
+    switch (selectedOption) {
+      case 'Generate Bill':
+        console.log(selectedOption);
+        break;
+      case 'Generate Invoice':
+        navigation.navigate('generateInvoice',{"bookingId" : data.at(0)})
+        break;
+      case 'Download Invoice':
+        console.log(selectedOption);
+        break;
+      default:
+        console.log('Unknown invoice action selected');
+    }
+  };
+  
   return (
     <ScrollView
-      style={[styles.container, {height: height}]}
-      contentContainerStyle={{flexDirection: 'column'}}
+      style={[styles.container, { height: height }]}
+      contentContainerStyle={{ flexDirection: 'column' }}
       horizontal={true}
       showsVerticalScrollIndicator={true}>
-      <View style={[styles.headingContainer,{height:`${proportion}%`}]}>
+      <View style={[styles.headingContainer, { height: `${proportion}%` }]}>
         {heading.map((item, index) => {
           return (
             <View style={styles.heading}>
-              <Text style={index === 7 && props.action ? styles.heading2 : index===8 && props.invoiceAction ? styles.heading2  : styles.heading1}>
+              <Text style={index === 7 && props.action ? styles.heading2 : index === 8 && props.invoiceAction ? styles.heading2 : styles.heading1}>
                 {item}
               </Text>
             </View>
@@ -47,9 +69,9 @@ export default function Table(props: TableProps) {
       </View>
       {data.map(item => {
         return (
-          <View style={[styles.rowContainer,{height:`${proportion}%`}]}>
+          <View style={[styles.rowContainer, { height: `${proportion}%` }]}>
             {item.map((items, index) => {
-              if (index === item.length-1){
+              if (index === item.length - 1) {
                 return
               }
               return (
@@ -60,8 +82,8 @@ export default function Table(props: TableProps) {
                         items === 'Accepted'
                           ? styles.accept
                           : items === 'Rejected'
-                          ? styles.reject
-                          : styles.action
+                            ? styles.reject
+                            : styles.action
                       }
                       onPress={() => handleAction(item)}
                       disabled={items !== 'Action' && true}>
@@ -74,36 +96,23 @@ export default function Table(props: TableProps) {
                       {items === 'Action' && <Dropdown color={'white'} />}
                     </TouchableOpacity>
                   ) : (index === 8 && props.invoiceAction) ? (
-                    <TouchableOpacity
-                      style={
-                        items === 'Accepted'
-                          ? styles.accept
-                          : items === 'Rejected'
-                          ? styles.reject
-                          : styles.action
-                      }
-                      onPress={() => handleAction(item)}
-                      disabled={items !== 'Action' && true}>
-                      <Text
-                        style={
-                          items === 'Action' ? styles.text2 : styles.text3
-                        }>
-                        {items}
-                      </Text>
-                      {items === 'Action' && <Dropdown color={'white'} />}
-                    </TouchableOpacity>
+                    <View style={{ position: 'relative' }}>
+                    <InvoiceDropdown
+                      onSelect={(selectedOption) => handleInvoiceOptionSelect(selectedOption)}
+                    />
+                  </View>
                   ) : (
                     <Text
                       style={
                         index === props.commodity
                           ? styles.commodity
                           : index === props.weight
-                          ? styles.weight
-                          : index === props.expiry 
-                          ? styles.expiry
-                          : index === props.grading
-                          ? styles.grading
-                          : styles.text1
+                            ? styles.weight
+                            : index === props.expiry
+                              ? styles.expiry
+                              : index === props.grading
+                                ? styles.grading
+                                : styles.text1
                       }>
                       {items}
                     </Text>
@@ -217,7 +226,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: 8,
   },
-  expiry:{
+  expiry: {
     fontFamily: 'NotoSerif-Regular',
     color: 'black',
     fontSize: 14,
@@ -226,7 +235,7 @@ const styles = StyleSheet.create({
     padding: 4,
     borderRadius: 10,
   },
-  grading:{
+  grading: {
     fontFamily: 'NotoSerif-Regular',
     color: 'black',
     fontSize: 14,

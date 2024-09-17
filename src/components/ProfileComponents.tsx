@@ -8,6 +8,7 @@ import Delete from '../assets/Delete';
 import * as Imagepicker from 'react-native-image-picker' 
 import { UpdateProfilePicture } from '../service/fileupload';
 import Toast from 'react-native-toast-message';
+import { authApi } from '../service/api';
 
 type FileType = {
     uri: string;
@@ -91,12 +92,24 @@ const CameraModal: React.FC<CameraModalProps> = (props) => {
     };
 
     // Function to delete photos
-    const deletePhoto = () => {
-        props.exitCallBack()
+    const deletePhoto = async() => {
+        try {
+        const response = await authApi.DeleteUserProfilePic()
+        console.log(response);
         Toast.show({
             type: 'info',
             text1: "Image deleted",
         })
+        } catch (error : any) {
+            console.log(error.response.data.error);
+            Toast.show({
+                type: 'error',
+                text1: "Oops!",
+                text2: error.response.data.error,
+            })
+        }
+        
+        props.exitCallBack()
     };
 
     // Function to handle image upload

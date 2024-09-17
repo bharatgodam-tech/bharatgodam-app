@@ -46,6 +46,9 @@ import CommodityDetails from '../WarehouseOwner/Commodities';
 import InvoiceScreen from '../WarehouseOwner/invoices';
 import Language from '../../assets/Language';
 import Languages from '../warehouseFarmer/Languages';
+import Invoice from '../warehouseFarmer/invoice';
+import GenerateInvoice from '../warehouseFarmer/GenerateInvoice';
+import AcceptWithdrawal from '../warehouseFarmer/AcceptWithdrawal';
 
 const Stack = createStackNavigator<RootStackParamList>();
 
@@ -132,7 +135,9 @@ const UserStack = () => {
       <Stack.Screen name="Commodities" component={CommodityDetails} />
       <Stack.Screen name="Invoices" component={InvoiceScreen} />
       <Stack.Screen name="Language" component={Languages} />
-      
+      <Stack.Screen name="printInvoice" component={Invoice} />
+      <Stack.Screen name="generateInvoice" component={GenerateInvoice} />
+      <Stack.Screen name="AcceptWithdrawal" component={AcceptWithdrawal} />
     </Stack.Navigator>
   );
 };

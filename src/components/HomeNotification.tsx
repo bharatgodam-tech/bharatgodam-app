@@ -3,6 +3,10 @@ import React, { useEffect, useState } from 'react';
 import Cross from '../assets/Cross'; // Ensure you have a cross icon component
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { cacheNotifications, fetchNotificationsFromAPI, getCachedNotifications } from '../utils/Notification';
+import { getNotification, Mark_as_read } from '../service/api';
+import { Notification } from '../types/entities';
+import { NavigationProp, useNavigation } from '@react-navigation/native';
+import { RootStackParamList } from '../types/navigationTypes';
 
 EStyleSheet.build({ $rem: Dimensions.get('window').width / 380 });
 
@@ -11,26 +15,22 @@ interface HomeMenuProps {
   title?: string;
 }
 
-interface Notification {
-  title?: string;
-  content: string;
-  read: boolean;
-  time: string;
-}
+// interface Notification {
+//   title?: string;
+//   content: string;
+//   read: boolean;
+//   time: string;
+// }
 
 export default function HomeNotification(props: HomeMenuProps) {
+  const navigation = useNavigation<NavigationProp<RootStackParamList>>()
   // Dummy data
-  const dummyNotifications: Notification[] = [
-    { title: 'Account Created', content: 'Your account has been created', read: true, time: '2 days ago' },
-  ];
 
-  const [notificationAll, setNotificationAll] = useState<Notification[]>(dummyNotifications);
+  const [notificationAll, setNotificationAll] = useState<Notification[]>([]);
   const [currentPage, setCurrentPage] = useState<string>('All');
-  const [modalVisible, setModalVisible] = useState(false);
-  const [selectedNotification, setSelectedNotification] = useState<Notification | null>(null);
 
-  const notificationRead = notificationAll.filter(item => item.read);
-  const notificationUnRead = notificationAll.filter(item => !item.read);
+  const notificationRead = notificationAll.filter(item => item.messageStatus === 'read');
+  const notificationUnRead = notificationAll.filter(item => item.messageStatus === 'unread');
 
   const handleAll = () => {
     setCurrentPage('All');
@@ -45,16 +45,25 @@ export default function HomeNotification(props: HomeMenuProps) {
   };
 
   const handleNotificationPress = async (notification: Notification) => {
-    setSelectedNotification(notification);
-    setModalVisible(true);
-    if (!notification.read) {
-      const updatedNotifications = notificationAll.map(n =>
-        n === notification ? { ...n, read: true } : n
-      );
-  
-      // Mark as read
-      setNotificationAll(updatedNotifications);
-      await cacheNotifications(updatedNotifications)
+    if (notification.messageStatus === 'unread') {
+      try {
+        const response = await Mark_as_read(notification._id)
+        await fetchNotifications()
+        console.log('Message marked as unread');
+      } catch (error) {
+        console.log(error);
+      }
+    }
+
+    if(notification.message.includes("Grading and expiry date confirmation for your booking")){
+      const bookingIdRegex = /BK-[0-9]+/;
+      const match = notification.message.match(bookingIdRegex);
+       if(match){
+       console.log(match);
+        const bookingId = match[0];
+        props.exitCallBack();
+        navigation.navigate('AcceptWithdrawal',{bookingId})
+       }
     }
   };
 
@@ -64,27 +73,16 @@ export default function HomeNotification(props: HomeMenuProps) {
 
   const fetchNotifications = async () => {
     try {
-      const cachedNotifications = await getCachedNotifications();
-      if (cachedNotifications&&cachedNotifications.length > 0) {
-        setNotificationAll(cachedNotifications);
-      } else {
-        const notifications = await fetchNotificationsFromAPI(cachedNotifications||dummyNotifications);
-        if (notifications.length > 0) {
-          setNotificationAll(notifications);
-          await cacheNotifications(notifications);
-        }
-      }
-    } catch (error) {
+      const response = await getNotification();
+      setNotificationAll(response)
+    } catch (error : any) {
+      console.log(error.response.data.error);
       console.error('Failed to fetch notifications', error);
-      //Alert.alert('Error', 'Failed to fetch notifications.');
     }
   };
 
 
-  const closeModal = () => {
-    setModalVisible(false);
-    setSelectedNotification(null);
-  };
+  
 
   return (
     <View style={styles.notificationContainer}>
@@ -142,41 +140,19 @@ export default function HomeNotification(props: HomeMenuProps) {
             </Text>
           </TouchableOpacity>
         </View>
-        <FlatList
+        {notificationAll.length > 0 && <FlatList
           data={currentPage === 'All' ? notificationAll : currentPage === 'UnRead' ? notificationUnRead : notificationRead}
           renderItem={({ item }) => (
             <TouchableOpacity
-              style={item.read ? styles.notificationRead : styles.notificationUnRead}
+              style={item.messageStatus === 'read' ? styles.notificationRead : styles.notificationUnRead}
               onPress={() => handleNotificationPress(item)}
             >
-              <Text style={styles.notificationTitle}>{item.title}</Text>
-              <Text style={styles.notificationsTime}>{item.time}</Text>
+              <Text style={styles.notificationTitle}>{item.message}</Text>
+              <Text style={styles.notificationsTime}>{item.createdAt}</Text>
             </TouchableOpacity>
           )}
-        />
+        />}
       </View>
-      {modalVisible && selectedNotification && (
-        <Modal
-          visible={modalVisible}
-          transparent={true}
-          onRequestClose={closeModal}
-          animationType="slide"
-        >
-          <View style={styles.modalContainer}>
-            <TouchableOpacity
-              style={styles.closeButton}
-              onPress={closeModal}
-            >
-              <Cross size={30} color="#fff" />
-            </TouchableOpacity>
-            <View style={styles.modalContent}>
-              <Text style={styles.modalTitle}>{selectedNotification.title}</Text>
-              <Text style={styles.modalText}>{selectedNotification.content}</Text>
-              <Text style={styles.modalTime}>{selectedNotification.time}</Text>
-            </View>
-          </View>
-        </Modal>
-      )}
     </View>
   );
 }
