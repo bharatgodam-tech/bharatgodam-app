@@ -1011,6 +1011,8 @@ const InvoiceApi = {
     console.log(data)
     try {
       const res = await api.post<ApiRes<Invoice>>(url, data);
+      console.log(res.data);
+      
       return res.data.data;
     } catch (err) {
       Toast.show({

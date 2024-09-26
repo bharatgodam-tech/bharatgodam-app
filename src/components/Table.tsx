@@ -33,16 +33,18 @@ export default function Table(props: TableProps) {
   const handleAction = (data: (string | boolean | undefined)[]) => {
     navigation.navigate("Action", { "data": data })
   }
-
-  const handleInvoiceOptionSelect = (selectedOption: string) => {
+  const handleInvoiceOptionSelect = (selectedOption: string,rowIndex : number) => {
+    const temp_data = data[rowIndex]
+    
     switch (selectedOption) {
       case 'Generate Bill':
         console.log(selectedOption);
         break;
       case 'Generate Invoice':
-        navigation.navigate('generateInvoice',{"bookingId" : data.at(0)})
+        navigation.navigate('generateInvoice',{"bookingId" : temp_data.at(0)})
         break;
       case 'Download Invoice':
+        navigation.navigate('printInvoice',{"invoice" : temp_data.at(-1)})
         console.log(selectedOption);
         break;
       default:
@@ -67,7 +69,7 @@ export default function Table(props: TableProps) {
           );
         })}
       </View>
-      {data.map(item => {
+      {data.map((item,Rowindex) => {
         return (
           <View style={[styles.rowContainer, { height: `${proportion}%` }]}>
             {item.map((items, index) => {
@@ -98,7 +100,7 @@ export default function Table(props: TableProps) {
                   ) : (index === 8 && props.invoiceAction) ? (
                     <View style={{ position: 'relative' }}>
                     <InvoiceDropdown
-                      onSelect={(selectedOption) => handleInvoiceOptionSelect(selectedOption)}
+                      onSelect={(selectedOption) => handleInvoiceOptionSelect(selectedOption,Rowindex)}
                     />
                   </View>
                   ) : (

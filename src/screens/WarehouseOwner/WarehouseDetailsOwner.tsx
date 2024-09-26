@@ -64,7 +64,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
     const [warehouselogo, setWarehouselogo] = useState<FileType[]>([]);
     const [photoType, setPhotoType] = useState<'main' | 'other' | null>(null);
     const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
-    const [selectedBank,setSelectedBank] = useState<string[]|[]|"">([])
+    const [selectedBank, setSelectedBank] = useState<string[] | [] | "">([])
     // Function to open modal for mainPhotos
     const openMainPhotosModal = () => {
         setPhotoType('main');
@@ -78,12 +78,12 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
     };
 
 
-    const pickImage = async (setImages: React.Dispatch<React.SetStateAction<FileType[]>>,limit?:number) => {
+    const pickImage = async (setImages: React.Dispatch<React.SetStateAction<FileType[]>>, limit?: number) => {
         console.log(limit);
-        
+
         let result = await Imagepicker.launchImageLibrary({
             mediaType: 'photo',
-            selectionLimit: limit||5
+            selectionLimit: limit || 5
         });
 
         if (!result.didCancel && result.assets) {
@@ -121,7 +121,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
             setMainPhotos((prevPhotos) => prevPhotos.filter(photo => photo.uri !== selectedPhoto));
         } else if (photoType === 'other') {
             setOtherPhotos((prevPhotos) => prevPhotos.filter(photo => photo.uri !== selectedPhoto));
-        }else{
+        } else {
             setWarehouselogo([])
         }
         setIsDeleteVisible(false);
@@ -181,7 +181,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
         { bank: 'Punjab National Bank', code: 'PNB', iso: 'PNB1' },
         // { bank: 'Bank of Baroda', code: 'BOB', iso: 'BOB1' },
     ];
-    
+
 
     const handleMenu = () => {
         setMenu(!menu);
@@ -286,13 +286,6 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
         }
     };
 
-    useEffect(() => {
-        console.log("otherPhotos updated:", otherPhotos);
-    }, [otherPhotos]);
-
-    useEffect(() => {
-        console.log("MainPhotos updated:", mainPhotos);
-    }, [otherPhotos]);
 
     const handleNotification = () => {
         setNotification(!notification);
@@ -350,7 +343,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                     <ScrollView style={{ gap: 16, marginTop: 24 }}>
                         <Text style={[textStyles.headingH6_5, { color: '#1C1C1C' }]}>warehouse Logo</Text>
                         <View>
-                            {/* Main Photos Section */}
+                            {/* Warehouse Logo Section */}
                             {warehouselogo.length > 0 ? (
                                 <FlatList
                                     data={warehouselogo}
@@ -425,8 +418,8 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                                             bgcolor="#0C447D"
                                             borderColor="#0C447D"
                                             onPress={() => {
-                                            setPhotoType(null);
-                                            setIsVisible(true);
+                                                setPhotoType(null);
+                                                setIsVisible(true);
                                             }}
                                         />
                                     </View>
@@ -617,7 +610,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                         </View>
 
                     </ScrollView>
-                    <View style={{ width: '95%',marginTop:'3%'}}>
+                    <View style={{ width: '95%', marginTop: '3%' }}>
                         <ButtonWithAutoWidth
                             text="  Upload"
                             role="iButton"
@@ -632,24 +625,24 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                             }}
                         />
                     </View>
-                    <View style={{marginTop:10}}>
-                    <Text style={[textStyles.headingH6, { color: '#1C1C1C', marginTop: 15,textAlign:'left',marginBottom:10,fontWeight:'600' }]}>Select Banks</Text>
-                    <DropdownInput
-                                selectedValue={selectedBank}
-                                setSelectedValue={setSelectedBank}
-                                items={IndianBanks.map(i => i.bank)}
-                                label="Select Banks"
-                                placeholder="Select Banks"
-                                //icon={<Commodity />}
-                                checkbox={true}
-                    />
+                    <View style={{ marginTop: 10 }}>
+                        <Text style={[textStyles.headingH6, { color: '#1C1C1C', marginTop: 15, textAlign: 'left', marginBottom: 10, fontWeight: '600' }]}>Select Banks</Text>
+                        <DropdownInput
+                            selectedValue={selectedBank}
+                            setSelectedValue={setSelectedBank}
+                            items={IndianBanks.map(i => i.bank)}
+                            label="Select Banks"
+                            placeholder="Select Banks"
+                            //icon={<Commodity />}
+                            checkbox={true}
+                        />
                     </View>
-                    {selectedBank!==""&&selectedBank.length>0&&selectedBank.map((item,index)=>{
+                    {selectedBank !== "" && selectedBank.length > 0 && selectedBank.map((item, index) => {
                         console.log(selectedBank);
-                        if(item===''){
+                        if (item === '') {
                             return null;
                         }
-                        return(
+                        return (
                             <View key={index} style={{
                                 width: '100%',
                                 borderRadius: 8,
@@ -658,15 +651,15 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                                 flexDirection: 'row',
                                 alignItems: 'center',
                                 //marginVertical: 9,
-                              }}>
-                <CustomCheckBox
-                 style={{marginLeft:10}}
-                 value={true} 
-                // onPress={() => handleCheckboxPress(item)} // Handle toggle
-               />
-              <Text style={{ fontWeight: 'bold', paddingLeft: 8, color: "black" }}>
-                {item}
-              </Text>
+                            }}>
+                                <CustomCheckBox
+                                    style={{ marginLeft: 10 }}
+                                    value={true}
+                                // onPress={() => handleCheckboxPress(item)} // Handle toggle
+                                />
+                                <Text style={{ fontWeight: 'bold', paddingLeft: 8, color: "black" }}>
+                                    {item}
+                                </Text>
                             </View>
                         )
                     })}
@@ -747,13 +740,13 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                         </View>
 
 
-                        <View style={{ flexDirection: 'row', justifyContent: 'space-between',marginBottom:'10%',marginTop:'2%' }}>
+                        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: '10%', marginTop: '2%' }}>
 
                             <View style={{ width: '48%' }}>
                                 <ButtonWithAutoWidth role='iButton' text='Cancel' borderColor='#07294B' txtcolor='#07294B' onPress={() => navigation.goBack()} />
                             </View>
                             <View style={{ width: '48%' }}>
-                                <ButtonWithAutoWidth role='iButton' text='Save' bgcolor='#0C447D' borderColor='#0C447D' txtcolor='#FFFFFF' onPress={handleBulkAddCommodities} disabled={SelectedCommodity===''}/>
+                                <ButtonWithAutoWidth role='iButton' text='Save' bgcolor='#0C447D' borderColor='#0C447D' txtcolor='#FFFFFF' onPress={handleBulkAddCommodities} disabled={SelectedCommodity === ''} />
                             </View>
                         </View>
                     </View>
@@ -792,20 +785,20 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                                 pickImage(setMainPhotos);
                             } else if (photoType === 'other') {
                                 pickImage(setOtherPhotos);
-                            }else{
-                                
-                                pickImage(setWarehouselogo,1)
+                            } else {
+
+                                pickImage(setWarehouselogo, 1)
                             }
                             setIsVisible(false); // Close the modal after selecting
                         }}>
-                            <View style={{marginRight:10}}>
-                                <Gallery/>
+                            <View style={{ marginRight: 10 }}>
+                                <Gallery />
                             </View>
                             <View>
-                            <Text style={[textStyles.headingH7, { color: '#1C1C1C' }]}>Gallery</Text>
-                            <Text style={[textStyles.bodyB3, { color: '#707371' }]}>Choose an existing file</Text>
+                                <Text style={[textStyles.headingH7, { color: '#1C1C1C' }]}>Gallery</Text>
+                                <Text style={[textStyles.bodyB3, { color: '#707371' }]}>Choose an existing file</Text>
                             </View>
-                            
+
                         </TouchableOpacity>
                         <TouchableOpacity style={styles.option} onPress={() => {
                             // Handle the camera selection
@@ -813,18 +806,18 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                                 takePhoto(setMainPhotos);
                             } else if (photoType === 'other') {
                                 takePhoto(setOtherPhotos);
-                            }else{
+                            } else {
                                 takePhoto(setWarehouselogo)
                             }
                             setIsVisible(false); // Close the modal after selecting
                         }}
                         >
-                            <View style={{marginRight:10}}>
-                                <TakePhoto/>
+                            <View style={{ marginRight: 10 }}>
+                                <TakePhoto />
                             </View>
                             <View>
-                            <Text style={[textStyles.headingH7, { color: '#1C1C1C' }]}>Camera</Text>
-                            <Text style={[textStyles.bodyB3, { color: '#707371' }]}>Take a Photo</Text>
+                                <Text style={[textStyles.headingH7, { color: '#1C1C1C' }]}>Camera</Text>
+                                <Text style={[textStyles.bodyB3, { color: '#707371' }]}>Take a Photo</Text>
                             </View>
                         </TouchableOpacity>
                     </View>
@@ -922,8 +915,8 @@ const styles = StyleSheet.create({
         borderRadius: 8,
         height: 55,
         //justifyContent: 'center',
-        alignItems:'center',
-        flexDirection:'row'
+        alignItems: 'center',
+        flexDirection: 'row'
         // backgroundColor: 'pink',
     },
     commodityScrollView: {

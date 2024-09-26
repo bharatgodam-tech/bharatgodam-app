@@ -7,12 +7,13 @@ import {
   Text,
   View,
 } from 'react-native';
-import React, { FC } from 'react';
+import React, { FC, useEffect, useState } from 'react';
 import HeaderComponent from '../../components/Header';
 import CustomButton from '../../components/CustomButton';
 import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types';
 import { RootStackParamList } from '../../types/navigationTypes';
-import { convertDate } from '../../utils/date';
+import { convertDate, formatDate, ReadDate } from '../../utils/date';
+import { InvoiceApi } from '../../service/api';
 
 const { width, height } = Dimensions.get('window');
 
@@ -24,44 +25,56 @@ type InvoiceProps = NativeStackScreenProps<RootStackParamList, 'printInvoice'>;
 
 const Invoice: FC<InvoiceProps> = ({ navigation, route }) => {
   const { invoice } = route.params
+  console.log("Invoice : ",invoice);
+  const [invoiceData,setInvoice] = useState(null)
+  
   const handlePrintInvoice = async (): Promise<void> => {
     // Implement the print invoice functionality here
   };
+  
+  useEffect(()=>{
+    const getdata = async()=>{
+      const response =await  InvoiceApi.get_invoice_by_invoice_id(invoice||'')
+      console.log(response[0], 99);
+      setInvoice(response[0])
+    }
+    getdata()
+  },[route.params])
 
-  const bookingPaymentDetails: BookingPaymentDetail[] = [
+  const bookingPaymentDetails: BookingPaymentDetail[] = invoiceData?[
     {
-      name: `Storage cost : 30 days (April 21 - May 21) for ${invoice?.bookingId.requestcapacity} MT / ${invoice?.bookingId.noOfbags} (${invoice?.bookingId.bagSize})`,
-      price: (invoice?.bookingId.total_price)?.toString()||'',
+      name: `Storage cost : 30 days (April 21 - May 21) for ${invoiceData?.bookingId.requestcapacity} MT / ${invoiceData?.bookingId.noOfbags} (${invoiceData?.bookingId.bagSize})`,
+      price: (invoiceData?.bookingId.total_price.toString()),
     },
     {
       name: 'Transportation charge for 30 km',
-      price: '₹ ' + invoice?.transportation_charge,
+      price: '₹ ' + invoiceData?.transportation_charge,
     },
     {
       name: 'Service cost',
-      price: '₹' + invoice?.service_cost,
+      price: '₹' + invoiceData?.service_cost,
     },
     {
       name: 'Fumigation/grading charges',
-      price: '₹ ' + invoice?.grading_charge,
+      price: '₹ ' + invoiceData?.grading_charge,
     },
     {
       name: 'Expiry date monitoring changes',
-      price: '₹ '+invoice?.expirydate_charge,
+      price: '₹ '+invoiceData?.expirydate_charge,
     },
-  ];
+  ]:[];
 
   return (
     <SafeAreaView style={styles.safeArea}>
       <HeaderComponent title="Invoice" />
-      <ScrollView>
+      {invoiceData&&<ScrollView>
         <View style={styles.container}>
           <View style={styles.invoiceContainer}>
             <View style={styles.rowSpaceBetween}>
               <View>
-                <Text style={styles.sectionTitle}>INVOICE {invoice?.invoice_no}</Text>
+                <Text style={styles.sectionTitle}>INVOICE {invoiceData?.invoice_no}</Text>
                 <Text style={styles.regularText}>
-                  Invoice date: {invoice?.updatedAt}
+                  Invoice date: {formatDate(invoiceData?.updatedAt)}
                 </Text>
               </View>
               <Image
@@ -73,7 +86,7 @@ const Invoice: FC<InvoiceProps> = ({ navigation, route }) => {
               <Text style={styles.header5}>From</Text>
               <Text style={styles.regularText}>
                 {
-                  `${invoice?.bookingId.user.firstname}, Gujarat-388001 \nIndia \n+91 9082994158 \nbharatgodam.techsolutions@gmail.com`
+                  `${invoiceData?.bookingId.user.firstName}, Gujarat-388001 \nIndia \n+91 9082994158 \nbharatgodam.techsolutions@gmail.com`
                 }
               </Text>
             </View>
@@ -104,7 +117,7 @@ const Invoice: FC<InvoiceProps> = ({ navigation, route }) => {
             <View style={styles.totalPaidContainer}>
               <View style={styles.twoColRow}>
                 <Text style={styles.header3}>Total paid</Text>
-                <Text style={styles.header3}> ₹ {invoice?.bookingId.total_price||0 + 400} </Text>
+                <Text style={styles.header3}> ₹ {invoiceData?.bookingId.total_price||0 + 400} </Text>
               </View>
             </View>
             <View style={styles.additionalInfoContainer}>
@@ -112,11 +125,11 @@ const Invoice: FC<InvoiceProps> = ({ navigation, route }) => {
                 <Text style={styles.additionalInfoLabel}>
                   Estimated truck arrival date
                 </Text>
-                <Text style={styles.additionalInfoValue}>{convertDate(invoice?.bookingId.fromDate||0 + 3)}</Text>
+                <Text style={styles.additionalInfoValue}>{convertDate(invoiceData?.bookingId.fromDate||0 + 3)}</Text>
               </View>
               <View style={styles.twoColRow}>
                 <Text style={styles.additionalInfoLabel}>Tracking ID</Text>
-                <Text style={styles.additionalInfoValue}>{invoice?.trackingid}</Text>
+                <Text style={styles.additionalInfoValue}>{invoiceData?.trackingid}</Text>
               </View>
             </View>
           </View>
@@ -129,7 +142,7 @@ const Invoice: FC<InvoiceProps> = ({ navigation, route }) => {
             onPress={handlePrintInvoice}
           />
         </View>
-      </ScrollView>
+      </ScrollView>}
     </SafeAreaView>
   );
 };
