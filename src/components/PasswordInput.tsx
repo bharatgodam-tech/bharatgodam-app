@@ -47,7 +47,6 @@ const PasswordInput: React.FC<PhoneInputProps> = ({ onTextChange, PlaceHolder })
                     style={[styles.input, textStyles.bodyB3]}
                     placeholder={PlaceHolder || "Password" }//"Password"
                     placeholderTextColor='#696969'
-                    // keyboardType="phone-pad"
                     secureTextEntry={secureText}
                     onChangeText={handleTextChange}
                     value={text}

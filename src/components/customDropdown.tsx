@@ -2,6 +2,9 @@ import React, { ReactNode, useState } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, StyleProp, ViewStyle, TextStyle } from 'react-native';
 import textStyles from './textStyles';
 import Dropdown from '../assets/Dropdown';
+import { Checkbox } from 'react-native-paper';
+import CheckBox from './CheckBox';
+import CustomCheckBox from './customCheckBox';
 
 const sharedScrollViewStyle: ViewStyle = {
   backgroundColor: 'white',
@@ -30,6 +33,7 @@ interface DropdownInputProps {
   icon?: ReactNode;
   width?: string | number; // Allow both string (percentage) and number (pixels) types
   height?: string | number;
+  checkbox?:boolean
 }
 
 const DropdownInput: React.FC<DropdownInputProps> = ({
@@ -42,9 +46,20 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
   onpress,
   width = '100%', // Default width to 100%
   icon,
-  height=60
+  height=60,
+  checkbox=false,
 }) => {
   const [isClicked, setIsClicked] = useState(false);
+
+  const selectedValues = Array.isArray(selectedValue) ? selectedValue : [selectedValue];
+
+  const handleCheckboxPress = (item: string) => {
+    if (selectedValues.includes(item)) {
+      setSelectedValue(selectedValues.filter(value => value !== item)); // Remove from selected values
+    } else {
+      setSelectedValue([...selectedValues, item]); // Add to selected values
+    }
+  };
 
   return (
     <View style={{
@@ -78,7 +93,7 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
         <View style={{
           flex: 1
         }}>
-          {selectedValue === '' ? null : (
+          {selectedValue === '' ? null :checkbox?null: (
             <Text style={textStyles.bodyB4}>{label}</Text>
           )}
           <Text
@@ -88,7 +103,8 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
                 : [textStyles.headingH8, { color: 'black' }]
             }
           >
-            {selectedValue === '' ? placeholder : selectedValue}
+            {selectedValue === ''||checkbox ? placeholder : selectedValue}
+            {/* {checkbox&&placeholder} */}
           </Text>
         </View>
         <View style={{ marginHorizontal: 10 }}>
@@ -107,15 +123,28 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
                 width: '100%',
                 borderRadius: 8,
                 height: 50,
-                justifyContent: 'center',
+                justifyContent: 'flex-start',
+                flexDirection: 'row',
+                alignItems: 'center',
                 //marginVertical: 9,
               }}
               onPress={() => {
-                setSelectedValue(item);
-                setIsClicked(false);
+                if(checkbox){
+                  handleCheckboxPress(item);
+                }else{
+                  setSelectedValue(item);
+                  setIsClicked(false);
+                }
               }}
             >
-              <Text style={{ fontWeight: 'bold', paddingLeft: 20, color: "black" }}>
+              {checkbox && (
+                 <CustomCheckBox
+                 style={{marginLeft:10}}
+                 value={selectedValues.includes(item)} 
+                 onPress={() => handleCheckboxPress(item)} // Handle toggle
+               />
+              )}
+              <Text style={{ fontWeight: 'bold', paddingLeft: 8, color: "black" }}>
                 {item}
               </Text>
             </TouchableOpacity>

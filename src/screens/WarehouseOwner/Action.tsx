@@ -1,5 +1,5 @@
 import {StyleSheet, Text, View, TouchableOpacity, Modal} from 'react-native';
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import Back from '../../assets/Back';
 import Cross from '../../assets/Cross';
 
@@ -15,10 +15,12 @@ type ActionProps = NativeStackScreenProps<RootStackParamList, 'Action'>;
 
 const Action: React.FC<ActionProps> = ({route, navigation}) => {
   const [toggleReject, setToggleReject] = useState<boolean>(false);
+  const [updatedData, setUpdatedData] = useState<string[]>([]);
   const token = useSelector((state: RootState) => state.user.token);
   const heading = [
     'Warehouse',
     'Customer name',
+    'Email id',
     'Commodity',
     'Start date',
     'End date',
@@ -27,11 +29,39 @@ const Action: React.FC<ActionProps> = ({route, navigation}) => {
   ];
 
   const {data} = route.params;
+
+
+  useEffect(() => {
+    const fetchuser = async () => {
+      try {
+        const booking = await Booking.get_bookings_by_booking_id(data.at(-1));
+        
+        if (booking) {
+          const userEmail = booking.user.email||"";
+          const newData = [...data];
+          if (newData[2] !== userEmail) {
+            newData.splice(2, 0, userEmail || "");
+          }
+          setUpdatedData(newData);
+        } else {
+          console.error('No user email found in booking');
+        }
+      } catch (error) {
+        console.error('Error fetching user:', error);
+      }
+    };
+    
+    fetchuser();
+  }, [data]);
+
+  
+
+
   const renderText = (item: string, index: number) => {
     return (
       <View style={styles.requestTextContainer}>
         <Text style={styles.desc}>{item}</Text>
-        <Text style={styles.value}>{data[index]}</Text>
+        <Text style={styles.value}>{updatedData[index]}</Text>
       </View>
     );
   };
@@ -79,7 +109,7 @@ const Action: React.FC<ActionProps> = ({route, navigation}) => {
         <Text style={styles.heading}>Request to book warehouse </Text>
       </View>
       <View style={styles.requestContainer}>
-        {heading.map((item, index) => renderText(item, index))}
+        {updatedData.length>0&&heading.map((item, index) => renderText(item, index))}
         <View style={styles.buttonContainer}>
           <TouchableOpacity style={styles.reject} onPress={handleReject}>
             <Text style={styles.rejectText}>Reject</Text>
@@ -149,7 +179,7 @@ const styles = StyleSheet.create({
     padding: '5%',
   },
   requestTextContainer: {
-    height: '12%',
+    height: '10.5%',
     flexDirection: 'row',
   },
   desc: {

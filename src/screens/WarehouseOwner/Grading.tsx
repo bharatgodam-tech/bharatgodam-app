@@ -19,6 +19,7 @@ import { ScrollView } from 'react-native'
 import Dropdown from '../../assets/Dropdown'
 import { GradeAndDeposit } from '../../service/api'
 import Toast from 'react-native-toast-message'
+import { validateFullName } from '../../utils/ValidateFunctions'
 
 interface DateObject {
     dateString: string;
@@ -36,9 +37,14 @@ interface Document {
     uri: string;
 }
 
+interface Errors {
+    nameError: string;
+    emailError: string;
+}
+
 const Grading = ({ route }) => {
     const { id } = route?.params
-    console.log(id,99)
+    console.log(id, 99)
     const [isClickedCommodity, setIsClickedCommodity] = useState<boolean | undefined>(false);
     const [SelectedCommodity, setSelectedCommodity] = useState<string>('');
     const [SelectedGrade, setSelectedGrade] = useState<string>('');
@@ -56,6 +62,11 @@ const Grading = ({ route }) => {
         'Damaged grains (% by  weight)': '',
         'Immature and shrivelled grains (% by  weight)': '',
         'Weevilled grains (% by  weight)': '',
+    });
+
+    const [errors, setErrors] = useState<Errors>({
+        nameError: '',
+        emailError: '',
     });
 
     const Overall_grade = [
@@ -89,17 +100,27 @@ const Grading = ({ route }) => {
     };
 
     const hendleSubmit = async () => {
+        const nError = validateFullName(inputs['Assayer name']);
+
+        setErrors({
+            nameError: nError,
+            emailError: '',
+        });
+
+        if (nError) {
+            return;
+        }
         try {
-            await GradeAndDeposit.add_grade(id, inputs['Assayer name'], ExpiryDate?.dateString, inputs['Foreign matter (%  by weight)'], inputs['Other food grains (% by  weight)'], inputs['Other wheat (% by  weight)'], inputs['Damaged grains (% by  weight)'],inputs['Immature and shrivelled grains (% by  weight)'],inputs['Weevilled grains (% by  weight)'], SelectedGrade);
-            navigation.navigate('Dashboard',{})
-            
-        } catch (error) {
+            await GradeAndDeposit.add_grade(id, inputs['Assayer name'], ExpiryDate?.dateString, inputs['Foreign matter (%  by weight)'], inputs['Other food grains (% by  weight)'], inputs['Other wheat (% by  weight)'], inputs['Damaged grains (% by  weight)'], inputs['Immature and shrivelled grains (% by  weight)'], inputs['Weevilled grains (% by  weight)'], SelectedGrade);
+            navigation.navigate('Dashboard', {})
+
+        } catch (error: any) {
             console.error(error.response?.data.error);
             Toast.show({
-                text1:"AN errror occured",
-                text2:error.response?.data?.error,
-                type:'error',
-                visibilityTime:4000
+                text1: "AN errror occured",
+                text2: error.response?.data?.error,
+                type: 'error',
+                visibilityTime: 4000
             })
         }
     }
@@ -112,7 +133,7 @@ const Grading = ({ route }) => {
                     console.log(response.data.data, 10189897987);
                     setData(response.data.data)
                 }
-            } catch (error) {
+            } catch (error: any) {
                 console.error(error.response.data);
             }
         }
@@ -154,6 +175,9 @@ const Grading = ({ route }) => {
                     <View style={{ borderWidth: 1, borderRadius: 7, borderColor: '#707371' }}>
                         <CustomInputText PlaceHolder="Assayer name" onTextChange={handleTextChange('Assayer name')} />
                     </View>
+                    {errors.nameError && (
+                        <Text style={styles.errorText}>{errors.nameError}</Text>
+                    )}
                     <View
                         style={{
                             width: '100%',
@@ -336,7 +360,7 @@ const Grading = ({ route }) => {
                                         setSelectedGrade(item.backend);
                                         setIsClickedCommodity(!isClickedCommodity);
                                     }}>
-                                    <Text style={{ fontWeight: 'bold', paddingLeft: 20,color:'black' }}>
+                                    <Text style={{ fontWeight: 'bold', paddingLeft: 20, color: 'black' }}>
                                         {item.Grade}
                                     </Text>
                                 </TouchableOpacity>
@@ -351,7 +375,7 @@ const Grading = ({ route }) => {
                     </View>
                     <Text style={[textStyles.bodyB3, { color: '#1C1C1C' }]}>The above mentioned information will be sent to the farmer/trader/FPOs for acknowledgement.</Text>
                     <CustomButton
-                        text="Save deposit"
+                        text="Send Acknowledgement"
                         txtcolor="#FFFFFF"
                         bgcolor="#0C447D"
                         borderColor="#0C447D"
@@ -406,5 +430,10 @@ const styles = StyleSheet.create({
         shadowOpacity: 0.25,
         shadowRadius: 3.84,
         elevation: 5,
+    },
+    errorText: {
+        color: '#CC0000',
+        fontFamily: 'NotoSerif-Regular',
+        fontSize: 12,
     },
 })

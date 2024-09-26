@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native'
+import { Alert, Linking, StyleSheet, Text, View } from 'react-native'
 import React from 'react'
 import HeaderComponent from '../../components/Header'
 import textStyles from '../../components/textStyles'
@@ -6,7 +6,6 @@ import Location from '../../assets/Location'
 import CustomButton from '../../components/CustomButton'
 import Call from '../../assets/Call'
 import { TouchableOpacity } from 'react-native-gesture-handler'
-import { NavigationProp, useNavigation } from '@react-navigation/native'
 import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types'
 import { RootStackParamList } from '../../types/navigationTypes'
 type SearchScreenProps = NativeStackScreenProps<
@@ -17,8 +16,26 @@ type SearchScreenProps = NativeStackScreenProps<
 const RejectedBookingDetails: React.FC<SearchScreenProps> = ({navigation,route}) => {
 
     //const navigation = useNavigation<NavigationProp<Record<string, object>>>();
-    const booking = route.params.booking
+    const {booking} = route.params
     console.log("booking : ",booking);
+
+    const makePhoneCall = async (number : string)  => {
+        console.log('makePhoneCall');
+        try {
+          const supported = await Linking.canOpenURL(`tel:${number}`);
+          console.log('makePhoneCall2');
+          if (supported) {
+            Linking.openURL(`tel:${number}`);
+          } else {
+            Alert.alert(
+              'Unable to open phone app',
+              'This feature does not work in the simulator. Please try on a physical device.',
+            );
+          }
+        } catch (error) {
+          console.log('makePhoneCall error: ', error);
+        }
+      };
     
     return (
         <View style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
@@ -47,7 +64,9 @@ const RejectedBookingDetails: React.FC<SearchScreenProps> = ({navigation,route})
                 </View>
                 <View style={{ gap: 8, flexDirection: 'row' }}>
                     <Text style={[textStyles.bodyB3, { color: '#1C1C1C', }]}>For further inquiries,</Text>
-                    <View style={{ flexDirection: 'row', gap: 8 }}><Call /><TouchableOpacity><Text style={[textStyles.buttonTextUnderline,]}>+915d4df66666</Text></TouchableOpacity></View>
+                    <View style={{ flexDirection: 'row', gap: 8 }}><Call /><TouchableOpacity onPress={()=>{
+                        makePhoneCall(`+91${booking?.warehouse.mobile_number}`)
+                    }}><Text style={[textStyles.buttonTextUnderline,]}>+91{booking?.warehouse.mobile_number}</Text></TouchableOpacity></View>
                 </View>
             </View>
         </View>

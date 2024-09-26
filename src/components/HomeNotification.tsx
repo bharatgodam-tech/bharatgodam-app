@@ -2,11 +2,13 @@ import { Text, View, TouchableOpacity, Dimensions, FlatList, Modal, StyleSheet }
 import React, { useEffect, useState } from 'react';
 import Cross from '../assets/Cross'; // Ensure you have a cross icon component
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { cacheNotifications, fetchNotificationsFromAPI, getCachedNotifications } from '../utils/Notification';
+//import { cacheNotifications, fetchNotificationsFromAPI, getCachedNotifications } from '../utils/Notification';
 import { getNotification, Mark_as_read } from '../service/api';
 import { Notification } from '../types/entities';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
 import { RootStackParamList } from '../types/navigationTypes';
+import { convertDate } from '../utils/Notification';
+import { timeAgo } from '../utils/date';
 
 EStyleSheet.build({ $rem: Dimensions.get('window').width / 380 });
 
@@ -74,6 +76,7 @@ export default function HomeNotification(props: HomeMenuProps) {
   const fetchNotifications = async () => {
     try {
       const response = await getNotification();
+      
       setNotificationAll(response)
     } catch (error : any) {
       console.log(error.response.data.error);
@@ -109,11 +112,11 @@ export default function HomeNotification(props: HomeMenuProps) {
               }>
               All
             </Text>
-            <View style={styles.notificationOptionCountContainer}>
+            {notificationUnRead.length>0&&<View style={styles.notificationOptionCountContainer}>
               <Text style={styles.notificationOptionCount}>
                 {notificationUnRead.length}
               </Text>
-            </View>
+            </View>}
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.notificationOptions}
@@ -148,7 +151,7 @@ export default function HomeNotification(props: HomeMenuProps) {
               onPress={() => handleNotificationPress(item)}
             >
               <Text style={styles.notificationTitle}>{item.message}</Text>
-              <Text style={styles.notificationsTime}>{item.createdAt}</Text>
+              <Text style={styles.notificationsTime}>{timeAgo(new Date(item.createdAt))}</Text>
             </TouchableOpacity>
           )}
         />}

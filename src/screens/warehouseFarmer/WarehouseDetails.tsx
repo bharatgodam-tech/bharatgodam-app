@@ -1,4 +1,5 @@
 import { Image, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Share as RNShare } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth';
 import Dissmiss from '../../assets/Dissmiss';
@@ -9,7 +10,7 @@ import Like from '../../assets/Like';
 import Share from '../../assets/Share';
 import textStyles from '../../components/textStyles';
 import Location from '../../assets/Location';
-import Commodity from '../../assets/Commodity';
+//import Commodity from '../../assets/Commodity';
 //import { Calendar } from 'react-native-calendars';
 import Calender from '../../assets/Calender';
 import Weight from '../../assets/Weight';
@@ -30,6 +31,7 @@ import Dropdown from '../../assets/Dropdown';
 import Dropup from '../../assets/Dropup';
 import SearchWarehouseModal from '../../components/BookWarehouseModal';
 import Crop from '../../assets/Crop';
+import Commodity from '../../assets/Commodity';
 //import Warehouse from '../WarehouseOwner/Warehouse';
 
 type WarehouseDetailsRouteProp = RouteProp<RootStackParamList, 'WarehouseDetails'>;
@@ -93,6 +95,7 @@ const WarehouseDetails = ({ route }: Props) => {
     const [isDropdown, setIsDropdown] = useState<boolean | undefined>(false);
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
     const [kycStatus, setKycStatus] = useState<boolean>(false);
+    const [liked,setLiked] = useState<boolean>(false);
 
     useEffect(() => {
         const fetchKycStatus = async () => {
@@ -110,6 +113,33 @@ const WarehouseDetails = ({ route }: Props) => {
 
     const photos = [...warehouse.main_photo, ...warehouse.other_photo];
 
+    const onShare = async () => {
+        try {
+          const result = await RNShare.share({
+            message: `Check out this warehouse:
+      
+      Warehouse Name: ${warehouse.warehouse_name}
+      Location: ${warehouse.locality_area,warehouse.city}
+      Available Commodities: ${warehouse.Commodity.map((commodity) => commodity.name).join(', ')}
+      
+      For more details, contact:${warehouse.mobile_number}`
+          });
+      
+          if (result.action === RNShare.sharedAction) {
+            console.log('Warehouse details shared');
+          } else if (result.action === RNShare.dismissedAction) {
+            console.log('Share dismissed');
+          }
+        } catch (error) {
+          console.error('Error sharing warehouse details: ', error);
+        }
+      };
+
+      const handleLiked = ()=>{
+        setLiked(!liked)
+      }
+      
+
 
     return (
         <View style={styles.container}>
@@ -117,13 +147,13 @@ const WarehouseDetails = ({ route }: Props) => {
                 title={''}
                 component={() => (
                     <View style={styles.headerIcons}>
-                        <TouchableOpacity style={styles.iconButton}>
+                        {/* <TouchableOpacity style={styles.iconButton}>
                             <Search props={undefined} color={'#212121'} />
+                        </TouchableOpacity> */}
+                        <TouchableOpacity style={styles.iconButton} onPress={handleLiked}>
+                            <Like fill={liked?'red':'none'}/>
                         </TouchableOpacity>
-                        <TouchableOpacity style={styles.iconButton}>
-                            <Like />
-                        </TouchableOpacity>
-                        <TouchableOpacity style={styles.iconButton}>
+                        <TouchableOpacity style={styles.iconButton} onPress={onShare}>
                             <Share />
                         </TouchableOpacity>
                     </View>
@@ -136,7 +166,7 @@ const WarehouseDetails = ({ route }: Props) => {
                 <View style={styles.customView1}>
                     <View style={styles.customView3}>
                         <View ><Text style={[textStyles.headingH6_5, { color: 'black' }]}>{warehouse.warehouse_name}</Text></View>
-                        <View style={{ flexDirection: 'row', alignItems: 'center' }} ><View style={{ padding: 5 }}><Location /></View><View style={{ flexDirection: 'column' }}><Text style={[textStyles.bodyB3, { width: 'auto', color: 'black' }]}>{warehouse.locality_area}</Text><Text style={[textStyles.bodyB4, { color: '#0038FF' }]}>View on map</Text></View></View>
+                        <View style={{ flexDirection: 'row', alignItems: 'center' }} ><View style={{ padding: 5 }}><Location /></View><View style={{ flexDirection: 'column' }}><Text style={[textStyles.bodyB3, { width: 'auto', color: 'black' }]}>{warehouse.locality_area}</Text></View></View>
                         <View style={{ flexDirection: 'row' }} ><Text style={[textStyles.bodyB3, { color: 'black' }]}>Available capacity :</Text><Text style={[textStyles.bodyBoldB3, { color: 'black' }]}> {warehouse.remainingCapacity} MT</Text></View>
                         <View style={{ flexDirection: 'row' }} ><Text style={[textStyles.bodyB3, { color: 'black' }]}>Total capacity :</Text><Text style={[textStyles.bodyBoldB3, { color: 'black' }]}> {warehouse.total_capacity} MT</Text></View>
                     </View>

@@ -48,6 +48,8 @@ const NewDeposit = () => {
     if (date === ""){
         return ""
     }
+    console.log(date);
+    
 const parts = date.split(" ");
 const day = parts[0].padStart(2,"0");
 const month = parts[1];
@@ -61,7 +63,7 @@ const months:{[key:string]:string} = {
   "Jun": "06",
   "Jul": "07",
   "Aug": "08",
-  "Sep": "09",
+  "Sept": "09",
   "Oct": "10",
   "Nov": "11",
   "Dec": "12"

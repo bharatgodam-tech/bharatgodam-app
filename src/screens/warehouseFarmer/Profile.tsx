@@ -1,5 +1,5 @@
-import { StyleSheet, Text, View, TouchableOpacity, Modal,Image } from 'react-native';
-import React, { ReactNode, useEffect, useState } from 'react';
+import { StyleSheet, Text, View, TouchableOpacity, Modal,Image, Pressable } from 'react-native';
+import React, { ReactNode, useEffect, useRef, useState } from 'react';
 import NavBar from '../../components/NavBar';
 import {
   Verified,
@@ -18,6 +18,7 @@ import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/nati
 import { RootStackParamList } from '../../types/navigationTypes';
 import { authApi } from '../../service/api';
 import { User } from '../../types/entities';
+import { Animated } from 'react-native';
 
 type ProfileProps = NativeStackScreenProps<RootStackParamList, 'Profile'>;
 
@@ -29,6 +30,27 @@ const Profile: React.FC<ProfileProps> = ({ navigation }) => {
   const token = useSelector((state : RootState) => state.user.token);
   const variant = useSelector((state: RootState) => state.user.role);
   const [camera, setCamera] = useState(false);
+  const [isModalVisible, setModalVisible] = useState(false);
+  const scaleAnim = useRef(new Animated.Value(0)).current;
+
+  const handleImagePress = () => {
+    setModalVisible(true);
+    Animated.spring(scaleAnim, {
+      toValue: 1, // Fully scaled when modal opens
+      useNativeDriver: true,
+    }).start();
+  };
+
+  // Function to close the modal with shrink animation
+  const closeModal = () => {
+    Animated.timing(scaleAnim, {
+      toValue: 0, // Shrink down when closing
+      duration: 300, // Duration of the shrinking animation
+      useNativeDriver: true,
+    }).start(() => {
+      setModalVisible(false); // Close modal after animation finishes
+    });
+  };
 
   const fetchUser = async () => {
     const response = await authApi.getUserProfile();
@@ -83,7 +105,7 @@ const Profile: React.FC<ProfileProps> = ({ navigation }) => {
       <View style={styles.basicInfoContainer}>
         <View style={styles.photoContainer}>
           {user.profilePicture
-            ? <Image source={{ uri: user.profilePicture }} style={styles.photo}/> : <Profiles filled={true} fill={true} color={'#545554'} />}
+            ? <TouchableOpacity onPress={handleImagePress}><Image source={{ uri: user.profilePicture }} style={styles.photo}/></TouchableOpacity> : <Profiles filled={true} fill={true} color={'#545554'} />}
           <TouchableOpacity
             style={styles.cameraIconContainer}
             onPress={handleCamera}>
@@ -131,6 +153,25 @@ const Profile: React.FC<ProfileProps> = ({ navigation }) => {
       <NavBar current="Profile" />
       <Modal visible={camera} transparent={true}>
         <CameraModal exitCallBack={handleUploadComplete} />
+      </Modal>
+      <Modal
+        visible={isModalVisible}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={closeModal}>
+        <View style={styles.modalContainer}>
+          {/* <TouchableOpacity style={styles.modalCloseArea} onPress={closeModal}>
+            <Image source={{ uri: user.profilePicture }} style={styles.enlargedPhoto} />
+          </TouchableOpacity> */}
+          <Pressable style={styles.modalOverlay} onPress={closeModal}>
+            {/* Empty pressable background to capture touches outside the modal */}
+          </Pressable>
+
+          {/* Centered image inside the modal */}
+          <Animated.View style={[styles.modalContent, { transform: [{ scale: scaleAnim }] }]}>
+            <Image source={{ uri: user.profilePicture }} style={styles.enlargedPhoto} />
+          </Animated.View>
+        </View>
       </Modal>
     </View>
   );
@@ -259,5 +300,35 @@ const styles = StyleSheet.create({
   documentSize: {
     fontFamily: 'Noto-Serif-Regular',
     color: '#707371',
+  },
+  modalContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    //backgroundColor: 'rgba(0, 0, 0, 0.8)', // Semi-transparent background
+  },
+  modalOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.8)', // Semi-transparent background
+  },
+  modalContent: {
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  enlargedPhoto: {
+    width: 300, // Larger size for modal image
+    height: 300,
+    borderRadius: 150,
+    borderWidth:5,
+    borderColor: '#fff'
+  },
+  modalCloseArea: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });

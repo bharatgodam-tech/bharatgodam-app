@@ -327,10 +327,9 @@ const authApi = {
 
   DeleteUserProfilePic: async (): Promise<User> => {
     try {
-      const url = `/api/auth/profile-picture`;
+      const url = `/api/auth/profile-picture/delete`;
       const response = await api.delete<ApiRes<User>>(url);
       console.log(response);
-      
       return response.data.data;
     } catch (error) {
       throw error;
@@ -1029,7 +1028,6 @@ const getNotification = async ()=>{
     const url = `/api/notification`;
     const response = await api.get<ApiRes<Notification[]>>(url);
     console.log(response.data.data);
-    
     return response.data.data;
   } catch (error) {
     if(error instanceof AxiosError){

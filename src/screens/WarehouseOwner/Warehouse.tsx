@@ -141,16 +141,16 @@ const Warehouse = ({route}) => {
                         {item.warehouse_name}
                       </Text>
                     </View>
-                    <View style={{flexDirection: 'row', gap: 8}}>
+                    <View style={{flexDirection: 'row', gap: 4}}>
                       <View style={{padding: 5}}>
                         <Location />
                       </View>
                       <Text
                         style={[
                           textStyles.bodyB3,
-                          {color: 'black', width: 82, textAlign: 'center'},
+                          {color: 'black',textAlign: 'center'},
                         ]}>
-                        {item.locality_area} {item.landmark} {item.city}{' '}
+                        {item.locality_area}{'\n'}{item.city}{'\n'}
                         {item.State}
                       </Text>
                     </View>
