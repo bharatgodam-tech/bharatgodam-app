@@ -102,6 +102,16 @@ export default function HomeMenu(props: HomeMenuProps) {
     ['Language', <Language />, styles.shift2],
     ['Log out', <Logout />, {}, styles.menuLogout],
   ];
+
+  const MenuPledge: MenuOption[] = [
+    // ['My Bookings', <MyBookings />, styles.shift1],
+    // ['Loan', <Loan />, styles.shift1],
+    // ['Wishlist', <WishList />, styles.shift1],
+    // ['Withdrawal', <Withdrawal />, styles.shift1],
+    // ['Invoices', <Invoices />, styles.shift2],
+    ['Language', <Language />, styles.shift2],
+    ['Log out', <Logout />, {}, styles.menuLogout],
+  ];
   const MenuOwnerOptions: MenuOption[] = [
     ['Add warehouse', <Add />],
     ['Add Manager', <AddManager />,  styles.shift2],
@@ -163,6 +173,38 @@ export default function HomeMenu(props: HomeMenuProps) {
     <View style={styles.menuContainer}>
       <View style={styles.menu}>
         {variant === 'user' && (
+          <>
+            <View style={styles.menuHeaderContainer}>
+              <View style={styles.menuHeader}>
+                <View style={styles.menuHeaderButton}>
+                  <User />
+                  <CustomText translationKey={name} style={styles.menuHeaderText}/>
+                </View>
+                <TouchableOpacity onPress={props.exitCallBack}>
+                  <Cross />
+                </TouchableOpacity>
+              </View>
+            </View>
+            <View style={styles.menus}>
+              {MenuOptions.map(item => {
+                const logout =
+                  item[3] === styles.menuLogout ? styles.menuLogout : {};
+                return (
+                  <>
+                    <TouchableOpacity
+                      style={[styles.menuOptions, item[2]]}
+                      onPress={() => handleNavigation(item[0])}>
+                      {item[1]}
+                      <CustomText translationKey={item[0]} style={[styles.menuOptionText, logout]}/>
+                    </TouchableOpacity>
+                  </>
+                );
+              })}
+            </View>
+          </>
+        )}
+
+{variant === 'pledge' && (
           <>
             <View style={styles.menuHeaderContainer}>
               <View style={styles.menuHeader}>

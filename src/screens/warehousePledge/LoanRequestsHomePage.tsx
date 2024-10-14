@@ -2,30 +2,43 @@ import {
   Alert,
   Dimensions,
   FlatList,
+  Modal,
   SafeAreaView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, {useState, useEffect} from 'react';
+import React, { useState, useEffect } from 'react';
 import textStyles from '../../components/textStyles';
-import {CommonActions, useNavigation} from '@react-navigation/native';
-import {getLoanRequests} from '../../service/api';
-import {removeToken} from '../../utils/auth';
-import {setRole, setToken, updateLoggedIn} from '../../redux/slices/user';
-import {useDispatch} from 'react-redux';
+import { CommonActions, useNavigation } from '@react-navigation/native';
+import { getLoanRequests } from '../../service/api';
+import { removeToken } from '../../utils/auth';
+import { setRole, setToken, updateLoggedIn } from '../../redux/slices/user';
+import { useDispatch } from 'react-redux';
 import MobileLogo from '../../assets/MobileLogo';
 import Menu from '../../assets/Menu';
 import Logout from '../../assets/Logout';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import HomeHeader from '../../components/HomeHeader';
+import HomeMenu from '../../components/HomeMenu';
+import HomeNotification from '../../components/HomeNotification';
 
-const {width} = Dimensions.get('window');
+const { width } = Dimensions.get('window');
 
 const LoanRequestsHomePage = () => {
   const dispatch = useDispatch();
   const navigation = useNavigation();
   const [loanRequests, setLoanRequests] = useState([]);
+  const [menu, setMenu] = useState<boolean>(false);
+  const [notification, setNotification] = useState<boolean>(false);
+
+  const handleMenu = () => {
+    setMenu(!menu);
+  };
+  const handleNotification = () => {
+    setNotification(!notification);
+  };
 
   const fetchLoanRequests = async () => {
     try {
@@ -48,42 +61,42 @@ const LoanRequestsHomePage = () => {
       },
       {
         text: 'Yes',
-      onPress: async () => {
-      await AsyncStorage.clear();
-      await dispatch(setToken(''));
-      await dispatch(setRole(''));
-      await dispatch(updateLoggedIn(false));
-      navigation.navigate('LoginAs');
-      return;
+        onPress: async () => {
+          await AsyncStorage.clear();
+          dispatch(setToken(''));
+          dispatch(setRole(''));
+          dispatch(updateLoggedIn(false));
+          navigation.navigate('LoginAs');
+          return;
         },
       },
     ]);
   }
 
-  const renderLoanRequestItem = ({item}) => (
+  const renderLoanRequestItem = ({ item }) => (
     <View style={styles.loanRequestCard}>
       <View style={styles.headerContainer}>
-        <Text style={[textStyles.bodyBoldB3, {color: '#1C1C1C'}]}>
+        <Text style={[textStyles.bodyBoldB3, { color: '#1C1C1C' }]}>
           {`${item.Name}`}
         </Text>
         <TouchableOpacity
-          onPress={() => navigation.navigate('LoanRequest', {item})}>
+          onPress={() => navigation.navigate('LoanRequest', { item })}>
           <Text style={[textStyles.buttonTextUnderline]}>View details</Text>
         </TouchableOpacity>
       </View>
-      <Text style={[textStyles.bodyB4, {color: '#989E9A'}]}>{item.time}</Text>
+      <Text style={[textStyles.bodyB4, { color: '#989E9A' }]}>{item.time}</Text>
       {renderDetailRow('Commodity', item.commodity)}
       {renderDetailRow('Warehouse name', item.warehouseName)}
       {renderDetailRow('Loan amount', item.loanAmount)}
       <View style={styles.buttonsContainer}>
         <TouchableOpacity
           onPress={() =>
-            navigation.navigate('RejectLoan', {loanId: item.loanId})
+            navigation.navigate('RejectLoan', { loanId: item.loanId })
           }
           style={[
             styles.reject,
             (item.status.isLoanApproved || item.status.isLoanRejected) &&
-              styles.disabledContainer,
+            styles.disabledContainer,
           ]}
           activeOpacity={0.7}
           disabled={item.status.isLoanApproved || item.status.isLoanRejected}>
@@ -91,19 +104,19 @@ const LoanRequestsHomePage = () => {
             style={[
               styles.rejectText,
               (item.status.isLoanApproved || item.status.isLoanRejected) &&
-                styles.disabledText,
+              styles.disabledText,
             ]}>
             Reject
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
           onPress={() =>
-            navigation.navigate('AcceptLoan', {loanId: item.loanId})
+            navigation.navigate('AcceptLoan', { loanId: item.loanId })
           }
           style={[
             styles.accept,
             (item.status.isLoanApproved || item.status.isLoanRejected) &&
-              styles.disabledContainer,
+            styles.disabledContainer,
           ]}
           activeOpacity={0.7}
           disabled={item.status.isLoanApproved || item.status.isLoanRejected}>
@@ -111,7 +124,7 @@ const LoanRequestsHomePage = () => {
             style={[
               styles.acceptText,
               (item.status.isLoanApproved || item.status.isLoanRejected) &&
-                styles.disabledText,
+              styles.disabledText,
             ]}>
             Accept
           </Text>
@@ -122,14 +135,14 @@ const LoanRequestsHomePage = () => {
 
   const renderDetailRow = (label, value) => (
     <View style={styles.detailRow}>
-      <View style={{width: '50%', alignItems: 'flex-start'}}>
-        <Text style={[textStyles.bodyTable, {color: '#1C1C1C'}]}>{label}</Text>
+      <View style={{ width: '50%', alignItems: 'flex-start' }}>
+        <Text style={[textStyles.bodyTable, { color: '#1C1C1C' }]}>{label}</Text>
       </View>
-      <View style={{width: '50%', alignItems: 'flex-start'}}>
+      <View style={{ width: '50%', alignItems: 'flex-start' }}>
         <Text
           style={[
             textStyles.bodyBoldB3,
-            {color: '#1C1C1C', fontFamily: 'NotoSerif-SemiBold'},
+            { color: '#1C1C1C', fontFamily: 'NotoSerif-SemiBold' },
           ]}>
           {value}
         </Text>
@@ -143,17 +156,12 @@ const LoanRequestsHomePage = () => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={{height: '14%'}}>
-        <View style={[styles.headerInnerContainer, {height: '25%'}]}>
-          <TouchableOpacity>
-            <Menu />
-          </TouchableOpacity>
-          <MobileLogo />
-          <TouchableOpacity onPress={logout}>
-            <Logout />
-          </TouchableOpacity>
-        </View>
-        <Text style={[textStyles.headingH6, {color: '#000'}]}>
+      <View style={{ height: '14%' }}>
+        <HomeHeader
+          menuCallBack={handleMenu}
+          notificationCallBack={handleNotification}
+        />
+        <Text style={[textStyles.headingH6, { color: '#000' }]}>
           Loan requests
         </Text>
       </View>
@@ -162,6 +170,15 @@ const LoanRequestsHomePage = () => {
         renderItem={renderLoanRequestItem}
         keyExtractor={(item, index) => index.toString()}
       />
+
+      <Modal visible={menu} transparent={true}>
+        <HomeMenu exitCallBack={handleMenu} />
+      </Modal>
+      <Modal visible={notification} transparent={true}>
+        <HomeNotification
+          exitCallBack={handleNotification}
+        />
+      </Modal>
     </SafeAreaView>
   );
 };

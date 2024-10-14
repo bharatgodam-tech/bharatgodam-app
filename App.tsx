@@ -56,7 +56,7 @@ const AppContent: React.FC = () => {
             role === 'Pledge' ? (
               <PledgeStack />
             ) : (
-              <AdminStack />
+              <UserStack />
             )
           ) : (
             <AuthStack />
