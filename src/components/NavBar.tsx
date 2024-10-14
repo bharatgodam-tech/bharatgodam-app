@@ -8,6 +8,7 @@ import DashBoard from '../assets/DashBoard';
 import {RootState} from '../redux/store';
 import {useNavigation, NavigationProp} from '@react-navigation/native';
 import {useSelector} from 'react-redux';
+import CustomText from './Customtext';
 
 interface NavBarProps {
   current: string;
@@ -49,9 +50,7 @@ export default function NavBar(props: NavBarProps) {
         disabled={condition}
         onPress={() => returnNavigationFunction(navElement[1])}>
         <Icon selected={condition} filled={condition} />
-        <Text style={condition ? styles.navTextCurrent : styles.navText}>
-          {navElement[1]}
-        </Text>
+        <CustomText translationKey={navElement[1]} style={condition ? styles.navTextCurrent : styles.navText}/>
       </TouchableOpacity>
     );
   };

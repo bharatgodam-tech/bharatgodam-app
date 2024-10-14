@@ -57,3 +57,19 @@ export function timeAgo(date: Date): string {
 }
 
 
+export function formatDateIntoDD_MM_YYYY(dateInput: number) {
+  const dateInputString = String(dateInput);
+
+  const year = dateInputString.slice(0, 4);
+  const month = dateInputString.slice(4, 6);
+  const day = dateInputString.slice(6, 8);
+
+  const months = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+  ];
+
+  return `${day} ${months[parseInt(month, 10) - 1]} ${year}`;
+}
+
+

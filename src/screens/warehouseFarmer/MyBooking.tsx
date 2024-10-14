@@ -26,6 +26,7 @@ import { useSelector } from 'react-redux';
 import { Booking, authApi } from '../../service/api';
 import { Bookings, FarmerBooking} from '../../types/entities';
 import { formatDate } from '../../utils/date';
+import { useTranslation } from 'react-i18next';
 
 const {width, height} = Dimensions.get('window');
 
@@ -77,6 +78,7 @@ const MyBooking = () => {
     const [notification, setNotification] = useState<boolean>(false);
     const [selectedButton, setSelectedButton] = useState(true);
     const [selectedStatusButton, setSelectedStatusButton] = useState('Accepted');
+    const {t} = useTranslation();
     
     const fetchBookings = async()=>{
         const response = await Booking.get_all_bookings_farmer();
@@ -306,7 +308,7 @@ const MyBooking = () => {
       />
       <View style={styles.content}>
         <Text style={[textStyles.headingH6, {color: 'black'}]}>
-          My bookings
+          {t("My bookings")}
         </Text>
         {selectedButton == false ? (
           <></>
@@ -344,7 +346,7 @@ const MyBooking = () => {
                     },
                   ]}
                   onPress={() => handlePressStatus('Accepted')}>
-                  Accepted
+                  {t("Accepted")}
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
@@ -372,7 +374,7 @@ const MyBooking = () => {
                     },
                   ]}
                   onPress={() => handlePressStatus('Pending')}>
-                  Pending
+                  {t("Pending")}
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
@@ -400,7 +402,7 @@ const MyBooking = () => {
                     },
                   ]}
                   onPress={() => handlePressStatus('Rejected')}>
-                  Rejected
+                  {t("Rejected")}
                 </Text>
               </TouchableOpacity>
             </View>

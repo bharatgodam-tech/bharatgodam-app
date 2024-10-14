@@ -102,6 +102,7 @@ export type RootStackParamList = {
     bookingId : string
   }
   Language : undefined;
+  //WeightVerification : undefined
 };
 
 

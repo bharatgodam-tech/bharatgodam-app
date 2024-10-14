@@ -5,6 +5,7 @@ import Dropdown from '../assets/Dropdown';
 import { Checkbox } from 'react-native-paper';
 import CheckBox from './CheckBox';
 import CustomCheckBox from './customCheckBox';
+import CustomText from './Customtext';
 
 const sharedScrollViewStyle: ViewStyle = {
   backgroundColor: 'white',
@@ -94,18 +95,16 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
           flex: 1
         }}>
           {selectedValue === '' ? null :checkbox?null: (
-            <Text style={textStyles.bodyB4}>{label}</Text>
+            <CustomText translationKey={label} style={textStyles.bodyB4}/>
           )}
-          <Text
+          <CustomText
+            translationKey={selectedValue === ''||checkbox ? placeholder : selectedValue}
             style={
               selectedValue === ''
                 ? textStyles.bodyB3 as StyleProp<TextStyle>
                 : [textStyles.headingH8, { color: 'black' }]
             }
-          >
-            {selectedValue === ''||checkbox ? placeholder : selectedValue}
-            {/* {checkbox&&placeholder} */}
-          </Text>
+          />
         </View>
         <View style={{ marginHorizontal: 10 }}>
           <Dropdown/>
@@ -144,9 +143,7 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
                  onPress={() => handleCheckboxPress(item)} // Handle toggle
                />
               )}
-              <Text style={{ fontWeight: 'bold', paddingLeft: 8, color: "black" }}>
-                {item}
-              </Text>
+              <CustomText translationKey={item} style={{ fontWeight: 'bold', paddingLeft: 8, color: "black" }}/>
             </TouchableOpacity>
           ))}
         </ScrollView>

@@ -277,6 +277,17 @@ export interface InvoiceDetails {
   estimated_truck_arrival: string;
 }
 
+export interface BillDetails {
+  bookingId: string;
+  transportation_charge: number;
+  service_cost: number;
+  grading_charge: number;
+  expirydate_charge: number;
+  partial_payment : number;
+}
+
+
+
 export interface Notification extends MongoDocument{
   userId: string;
   message: string;

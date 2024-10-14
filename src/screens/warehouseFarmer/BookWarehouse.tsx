@@ -29,6 +29,7 @@ import {
   import {AxiosError} from 'axios';
   import Layout from '../../layouts/layout';
   import Dismiss from '../../assets/Dissmiss';
+import { useTranslation } from 'react-i18next';
   
   interface DateObject {
     dateString: string;
@@ -66,6 +67,8 @@ import {
     const [menu, setMenu] = useState<boolean>(false);
     const [notification, setNotification] = useState<boolean>(false);
     const [isVisible, setIsVisible] = useState<boolean | undefined>(false);
+
+    const {t} = useTranslation();
   
     const handleMenu = () => {
       setMenu(!menu);
@@ -218,7 +221,7 @@ import {
                   </View>
                   <View>
                     {endDate == null ? null : (
-                      <Text style={textStyles.bodyB4}>End date</Text>
+                      <Text style={textStyles.bodyB4}>{t("End date")}</Text>
                     )}
                     {/* <Text style={textStyles.bodyB4}>End date</Text> */}
                     <Text
@@ -271,7 +274,7 @@ import {
                   <Commodity />
                 </View>
                 <View>
-                  <Text style={textStyles.bodyB4}>Commodity</Text>
+                  <Text style={textStyles.bodyB4}>{t("Commodity")}</Text>
                   <Text
                     style={
                       SelectedCommodity == ''
@@ -343,7 +346,7 @@ import {
                     justifyContent: 'center',
                   }}
                   onPress={() => {}}>
-                  <Text style={textStyles.bodyB4}>Unit</Text>
+                  <Text style={textStyles.bodyB4}>{t("Unit")}</Text>
                   <Text
                     style={
                       SelectedUnit == ''
@@ -401,7 +404,7 @@ import {
                     <Bag />
                   </View>
                   <CustomInputText
-                    PlaceHolder="No. of bags"
+                    PlaceHolder="No of bags"
                     txt={Bookingdata.numberOfBags?.toLocaleString()}
                     readonly={true}
                   />

@@ -10,6 +10,7 @@ import BookingDetails from "../../components/BookingDetails";
 import OrderTracking from "../../components/Transition";
 import Commodity from "../../assets/Commodity";
 import textStyles from "../../components/textStyles";
+import DropdownInput from "../../components/customDropdown";
 
 type TransitionScreenProps = NativeStackScreenProps<
     RootStackParamList,
@@ -38,6 +39,7 @@ const TransitionScreen: React.FC<TransitionScreenProps> = () => {
     return (
         <View>
             <HeaderComponent title="Transition" />
+
 
             <TouchableOpacity
                 style={{

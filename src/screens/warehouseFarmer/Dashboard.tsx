@@ -21,6 +21,8 @@ import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native
 import {RootStackParamList} from '../../types/navigationTypes';
 import {DashboardData} from '../../service/api';
 import Toast from 'react-native-toast-message';
+import CustomText from '../../components/Customtext';
+import { useTranslation } from 'react-i18next';
 
 const height = Dimensions.get('window').height;
 type DashboardProps = NativeStackScreenProps<RootStackParamList, 'Dashboard'>;
@@ -39,6 +41,8 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
   const [notification, setNotification] = useState<boolean>(false);
   const [range, setRange] = useState('Last 3 months');
   const [toggleRange, setToggleRange] = useState(false);
+  const {t } = useTranslation();
+
   const rangeOptions = [
     'Today',
     'This week',
@@ -77,14 +81,14 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
       <TouchableOpacity
         style={styles.dropDownOptions}
         onPress={() => handleRange(option)}>
-        <Text style={styles.dropDownText}>{option}</Text>
+        <CustomText translationKey={option} style={styles.dropDownText}/>
       </TouchableOpacity>
     );
   };
   const renderDashboardOptions = (options: string[],index:number) => {
     return (
       <View style={[styles.dashboardOption, {backgroundColor: options[1]}]}>
-        <Text style={styles.dashboardOptionText}>{options[0]}</Text>
+        <CustomText translationKey={options[0]} style={styles.dashboardOptionText}/>
         <Text style={styles.dashboardOptionNumber}>{data[index]}</Text>
       </View>
     );
@@ -151,12 +155,12 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
                 menuCallBack={handleMenu}
                 notificationCallBack={handleNotification}
               />
-              <Text style={styles.heading}>My bookings</Text>
+              <Text style={styles.heading}>{t("My bookings")}</Text>
             </>
           )}
 
           <View style={styles.dropDownContainer}>
-            <Text style={styles.bookings}>Bookings</Text>
+            <Text style={styles.bookings}>{t("Bookings")}</Text>
             <TouchableOpacity
               onPress={handleToggleRange}
               style={styles.dropDownButton}>

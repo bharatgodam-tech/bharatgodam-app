@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import Ticked from '../assets/Ticked';
+import CustomText from './Customtext';
 
 
 
@@ -42,13 +43,11 @@ const OrderTracking: React.FC<OrderTrackingProps> = ({
             <View style={[styles.circle, status.completed && styles.circleCompleted]}>
               {status.completed && <Ticked size={20}/>}
             </View>
-            <Text style={[
+            <CustomText translationKey={status.label} style={[
               styles.statusText,
               status.completed && styles.statusTextCompleted,
               isLastCompleted && styles.statusTextActive
-            ]}>
-              {status.label}
-            </Text>
+            ]}/>
           </View>
         );
       })}

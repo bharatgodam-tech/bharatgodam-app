@@ -29,17 +29,17 @@ type InvoiceProps = NativeStackScreenProps<RootStackParamList, 'generateInvoice'
 
 
 const GenerateInvoice: React.FC<InvoiceProps> = ({ navigation, route }) => {
-  const { bookingId } = route.params;
+  const { bookingId,type } = route.params;
   console.log("Booking : ", bookingId);
 
   const [servicecost, setServicecost] = useState('');
   const [booking, setBooking] = useState<FarmerBooking|null>(null);
   const [fumigationCharge, setFumigationCharge] = useState('');
+  const [partialPay, setpartialPay] = useState('');
   const [expiryDateMonitoringChange, setExpiryDateMonitoringChange] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const handleGenerateInvoice = async () => {
     try {
-
       const invoice = await InvoiceApi.create_invoice({
         bookingId: bookingId || '',
         invoice_due_date: ReadDate(booking.toDate + 2),
@@ -48,6 +48,23 @@ const GenerateInvoice: React.FC<InvoiceProps> = ({ navigation, route }) => {
         grading_charge: 100,
         expirydate_charge: parseInt(expiryDateMonitoringChange),
         estimated_truck_arrival: ReadDate(booking.fromDate + 2),
+      })
+      navigation.goBack()
+    } catch (error) {
+      console.log(error);
+    }
+    //navigation.navigate('printInvoice',{invoiceId:invoice_id})
+  };
+
+  const handleGenerateBill = async () => {
+    try {
+      const invoice = await InvoiceApi.create_bill({
+        bookingId: bookingId || '',
+        transportation_charge: 100,
+        service_cost: parseInt(servicecost),
+        grading_charge: 100,
+        expirydate_charge: parseInt(expiryDateMonitoringChange),
+        partial_payment: parseInt(partialPay)
       })
       navigation.goBack()
     } catch (error) {
@@ -95,7 +112,7 @@ const GenerateInvoice: React.FC<InvoiceProps> = ({ navigation, route }) => {
     },
     {
       key: 'Pending amount',
-      value: '₹ 2,500',
+      value: '₹'+  booking.pending_price,
     },
   ] :[];
 
@@ -130,7 +147,7 @@ const GenerateInvoice: React.FC<InvoiceProps> = ({ navigation, route }) => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <HeaderComponent title={'Generate invoice'} />
+      <HeaderComponent title={type?'Generate Bill':'Generate invoice'} />
       {booking&&
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -141,7 +158,7 @@ const GenerateInvoice: React.FC<InvoiceProps> = ({ navigation, route }) => {
           <View style={styles.contentWrapper}>
             <View style={styles.bookingIdContainer}>
               <Text style={styles.bookingIdText}>Booking ID</Text>
-              <Text style={styles.bookingId}>#244465</Text>
+              <Text style={styles.bookingId}>{booking.bookingId}</Text>
             </View>
             <View style={styles.invoiceContainer}>
               <View style={{ marginVertical: 12 }}>
@@ -163,6 +180,14 @@ const GenerateInvoice: React.FC<InvoiceProps> = ({ navigation, route }) => {
                 ))}
               </View>
             </View>
+            {type &&<View style={styles.inputWrapper}>
+              <CustomInputText
+                PlaceHolder="Partial Payment"
+                txt={servicecost}
+                onTextChange={setpartialPay}
+                keyboard="numeric"
+              />
+            </View>}
             <View style={styles.inputWrapper}>
               <CustomInputText
                 PlaceHolder="Service cost"
@@ -197,11 +222,17 @@ const GenerateInvoice: React.FC<InvoiceProps> = ({ navigation, route }) => {
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
-                onPress={handleGenerateInvoice}
+                onPress={()=>{
+                  if(type){
+                    handleGenerateBill();
+                  }else{
+                    handleGenerateInvoice();
+                  }
+                }}
                 style={[styles.accept, { backgroundColor: '#0C447D' }]}
                 activeOpacity={0.7}>
                 <Text style={[styles.acceptText, { color: '#FFFFFF' }]}>
-                  Generate invoice
+                  {type?"Generate invoice":"Generate bill"}
                 </Text>
               </TouchableOpacity>
             </View>

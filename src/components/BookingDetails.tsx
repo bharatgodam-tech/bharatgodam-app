@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { FarmerBooking } from '../types/entities';
+import CustomText from './Customtext';
 
 interface BookingDetailsProps {
   booking: FarmerBooking;
@@ -30,10 +31,10 @@ const BookingDetails: React.FC<BookingDetailsProps> = ({ booking }) => {
 const DetailRow: React.FC<{ label: string; value: string }> = ({ label, value }) => (
   <View style={styles.detailRow}>
     <View style={styles.labelContainer}>
-      <Text style={[styles.bodyTable, styles.labelText]}>{label}</Text>
+      <CustomText translationKey={label} style={[styles.bodyTable, styles.labelText]}/>
     </View>
     <View style={styles.valueContainer}>
-      <Text style={[styles.headingH8, styles.valueText]}>{value}</Text>
+      <CustomText translationKey={value} style={[styles.headingH8, styles.valueText]}/>
     </View>
   </View>
 );

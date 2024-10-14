@@ -9,6 +9,8 @@ import {
   TextInputProps,
 } from 'react-native';
 import textStyles from './textStyles';
+import CustomText from './Customtext';
+import { useTranslation } from 'react-i18next';
 
 interface PhoneInputProps extends TextInputProps{
   onTextChange?: (text: string) => void;
@@ -54,12 +56,14 @@ const CustomInputText: React.FC<PhoneInputProps> = ({
     inputRef.current?.focus();
   };
 
+  const {t} = useTranslation();
+
   return (
     <TouchableOpacity style={styles.container} onPress={handlePress}>
       {Component && <Component />}
       <View style={styles.inputContainer}>
         {text !== '' && (
-          <Text style={[textStyles.bodyB4, styles.text]}>{PlaceHolder}</Text>
+          <CustomText translationKey={PlaceHolder||""} style={[textStyles.bodyB4, styles.text]}/>
         )}
         <TextInput
         
@@ -69,16 +73,16 @@ const CustomInputText: React.FC<PhoneInputProps> = ({
             text === '' ? textStyles.bodyB3 : textStyles.headingH8,
             {color: "black"},
           ]}
-          placeholder={PlaceHolder}
+          placeholder={t(PlaceHolder||"")}
           onFocus={() => setIsFocused(true)}
           keyboardType={keyboard}
           placeholderTextColor="gray"
           onChangeText={handleTextChange}
-          value={text || txt}
+          value={t(text) || t(txt||"")}
           {...props}
         />
       </View>
-      {metrics && text !== '' && <Text style={styles.metrics}>{metrics}</Text>}
+      {metrics && text !== '' && <CustomText translationKey={metrics} style={styles.metrics}/>}
     </TouchableOpacity>
   );
 };

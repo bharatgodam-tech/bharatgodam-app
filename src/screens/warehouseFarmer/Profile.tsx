@@ -23,11 +23,11 @@ import { Animated } from 'react-native';
 type ProfileProps = NativeStackScreenProps<RootStackParamList, 'Profile'>;
 
 type Documents = [string, string, ReactNode];
-const Profile: React.FC<ProfileProps> = ({ navigation }) => {
+export const Profile: React.FC<ProfileProps> = ({ navigation }) => {
 
   const [user, setUser] = useState<Partial<User>>({});
   const [status,setStatus] = useState(true)
-  const token = useSelector((state : RootState) => state.user.token);
+  const role = useSelector((state : RootState) => state.user.role);
   const variant = useSelector((state: RootState) => state.user.role);
   const [camera, setCamera] = useState(false);
   const [isModalVisible, setModalVisible] = useState(false);
@@ -150,7 +150,7 @@ const Profile: React.FC<ProfileProps> = ({ navigation }) => {
         </View>
         {documents.map(item => renderDocuments(item, user))}
       </View>
-      <NavBar current="Profile" />
+      {role!=='Pledge'&&<NavBar current="Profile" />}
       <Modal visible={camera} transparent={true}>
         <CameraModal exitCallBack={handleUploadComplete} />
       </Modal>
@@ -177,7 +177,7 @@ const Profile: React.FC<ProfileProps> = ({ navigation }) => {
   );
 };
 
-export default Profile;
+
 
 const styles = StyleSheet.create({
   container: {

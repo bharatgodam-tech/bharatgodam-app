@@ -107,6 +107,8 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
     const tempy:WithdrawalDetails = StaticData[depositId.indexOf(option)]
     //console.log(tempy,22)
     const temp:WithdrawalDetails = await Booking.get_bookings_by_booking_id(tempy.bookingId._id)
+    console.log(temp,10000);
+    
     const user_id = tempy.bookingId.user
     console.log("condition : ",user_id === tempy.User)
     setCondition(user_id === tempy.User)
@@ -114,7 +116,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
     
     // console.log(user_id,102)
     const userDetails = await authApi.getUser(user_id)
-    // console.log(userDetails)
+    console.log(userDetails)
     setPhone(userDetails.phone)
     setData([
       userDetails.firstName,
@@ -156,21 +158,36 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
     setWithdrawalValue(value);
   };
   const handleWithdrawalRequest = async() => {
+    if(data.length<1){
+     Toast.show({
+       type: 'error',
+       text1: 'User Does Not exist',
+     })
+     return;
+    }
     console.log("Payload :",payload)
-    const payloadWithWithdrawalStatus = {
-      ...payload,
-      commodity: payload.commodity.map(item => ({
-        ...item,
-        quantity: withdrawal === 'Partial withdrawal' ? withdrawalValue : (variant !== "user" || condition) ? data[7].split(" ")[0] : data[4].split(" ")[0]  
-      })),
-      withdrawlStatus: withdrawal === 'Partial withdrawal' ? 'partial' : 'full'
-    };
-    await Withdrawalapi.add_shipping(payloadWithWithdrawalStatus,params)
-    navigation.navigate('Dashboard')
-    Toast.show({
-      type: 'success',
-      text1: 'Withdrawal is done',
-    });
+    try {
+      const payloadWithWithdrawalStatus = {
+        ...payload,
+        commodity: payload.commodity.map(item => ({
+          ...item,
+          quantity: withdrawal === 'Partial withdrawal' ? withdrawalValue : (variant !== "user" || condition) ? data[7].split(" ")[0] : data[4].split(" ")[0]  
+        })),
+        withdrawlStatus: withdrawal === 'Partial withdrawal' ? 'partial' : 'full'
+      };
+      await Withdrawalapi.add_shipping(payloadWithWithdrawalStatus,params)
+      navigation.navigate('Dashboard')
+      Toast.show({
+        type: 'success',
+        text1: 'Withdrawal is done',
+      });
+    } catch (error : any) {
+      Toast.show({
+        type: 'error',
+        text1: 'Something went wrong',
+        text2: error.response.data.error
+      })
+    }
   }
   const handleotp = async() => {
     setOtp(!otp);
@@ -207,8 +224,12 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
           styles.dropDownOptions,
           deposite && {height: height*0.07},
         ]}
-        onPress={() =>
+        onPress={() =>{
+          // if(data.length<1){
+          //   return null
+          // }
           deposite ? handleSearch(option) : handleWithdrawal(option)
+        }
         }>
         <Text style={styles.dropDownText}>{option}</Text>
       </TouchableOpacity>
@@ -331,7 +352,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
           {withdrawalOptions.map(option => renderDropdownOptions(option))}
         </View>
       )}
-      {withdrawal === 'Partial withdrawal' && (
+      {withdrawal === 'Partial withdrawal' && data.length>0 && (
         <View style={[styles.sortby, {marginTop: 16}]}>
           <CustomInputText
             PlaceHolder="Weight to be withdrawn"

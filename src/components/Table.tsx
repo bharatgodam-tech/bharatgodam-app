@@ -4,6 +4,7 @@ import { TouchableOpacity } from 'react-native-gesture-handler';
 import Dropdown from '../assets/Dropdown';
 import { useNavigation, NavigationProp } from '@react-navigation/native';
 import InvoiceDropdown from './InvoiceDropdown';
+import CustomText from './Customtext';
 
 const width = Dimensions.get('window').width;
 
@@ -38,7 +39,7 @@ export default function Table(props: TableProps) {
     
     switch (selectedOption) {
       case 'Generate Bill':
-        console.log(selectedOption);
+        navigation.navigate('generateInvoice',{"bookingId" : temp_data.at(0),"type":"bill"})
         break;
       case 'Generate Invoice':
         navigation.navigate('generateInvoice',{"bookingId" : temp_data.at(0)})
@@ -62,9 +63,7 @@ export default function Table(props: TableProps) {
         {heading.map((item, index) => {
           return (
             <View style={styles.heading}>
-              <Text style={index === 7 && props.action ? styles.heading2 : index === 8 && props.invoiceAction ? styles.heading2 : styles.heading1}>
-                {item}
-              </Text>
+              <CustomText translationKey={item} style={index === 7 && props.action ? styles.heading2 : index === 8 && props.invoiceAction ? styles.heading2 : styles.heading1}/>
             </View>
           );
         })}
@@ -89,12 +88,11 @@ export default function Table(props: TableProps) {
                       }
                       onPress={() => handleAction(item)}
                       disabled={items !== 'Action' && true}>
-                      <Text
+                      <CustomText
+                        translationKey={items||""}
                         style={
                           items === 'Action' ? styles.text2 : styles.text3
-                        }>
-                        {items}
-                      </Text>
+                        }/>
                       {items === 'Action' && <Dropdown color={'white'} />}
                     </TouchableOpacity>
                   ) : (index === 8 && props.invoiceAction) ? (
@@ -104,7 +102,8 @@ export default function Table(props: TableProps) {
                     />
                   </View>
                   ) : (
-                    <Text
+                    <CustomText
+                     translationKey={items||""}
                       style={
                         index === props.commodity
                           ? styles.commodity
@@ -115,9 +114,7 @@ export default function Table(props: TableProps) {
                               : index === props.grading
                                 ? styles.grading
                                 : styles.text1
-                      }>
-                      {items}
-                    </Text>
+                      }/>
                   )}
                 </View>
               );

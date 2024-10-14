@@ -10,6 +10,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScrollView } from 'react-native-gesture-handler';
 import Dropdown from '../../assets/Dropdown';
 import Dropup from '../../assets/Dropup';
+import CustomText from '../../components/Customtext';
 
 type AcceptedScreenProps = NativeStackScreenProps<
   RootStackParamList,
@@ -38,10 +39,10 @@ const AcceptedBookingDetails: React.FC<AcceptedScreenProps> = ({ navigation, rou
   const DetailRow = ({ label, value, isGrading = false}: DetailRowProps) => (
     <View style={styles.detailRow}>
       <View style={styles.detailLabel}>
-        <Text style={[textStyles.bodyTable, styles.detailText]}>{label}</Text>
+        <CustomText translationKey={label} style={[textStyles.bodyTable, styles.detailText]}/>
       </View>
       <View style={[styles.detailValue, isGrading && { backgroundColor: "#C8FFF5" }]}>
-        <Text style={[textStyles.headingH8, styles.detailText]}>{value}</Text>
+        <CustomText translationKey={value} style={[textStyles.headingH8, styles.detailText]}/>
         {isGrading && <TouchableOpacity onPress={() => {
           setIsdropdown(!Isdropdown)
         }}>
@@ -55,7 +56,7 @@ const AcceptedBookingDetails: React.FC<AcceptedScreenProps> = ({ navigation, rou
     { label: 'Booking ID', value: booking?.bookingId||booking?._id || 'N/A' },
     { label: 'Commodity', value: booking?.Commodity[0]?.name || 'N/A' },
     { label: 'Requested capacity', value: `${booking?.totalWeight || 'N/A'} MT` },
-    { label: 'Start date', value: convertDate(booking?.fromDate) || 'N/A' },
+    { label: 'Start Date', value: convertDate(booking?.fromDate) || 'N/A' },
     { label: 'End date', value: convertDate(booking?.toDate) || 'N/A' },
     { label: 'Truck type', value: '10 MT capacity truck' },
     { label: 'Truck Arrival Time', value: convertDate(booking?.fromDate + 1) },

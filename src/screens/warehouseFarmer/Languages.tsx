@@ -10,6 +10,7 @@ import {
   import HeaderComponent from '../../components/Header';
   import BlueTick from '../../assets/BlueTick';
   import AsyncStorage from '@react-native-async-storage/async-storage';
+import i18n from '../../i18n/i18n';
   
   const Languages = () => {
     const [selectedLanguage, setSelectedLanguage] = useState('');
@@ -17,40 +18,39 @@ import {
     const languages = [
       {displayName: 'English', languageCode: 'en'},
       {displayName: 'हिन्दी', languageCode: 'hi'},
-      // {displayName: 'বাংলা', languageCode: 'bn'},
-      // {displayName: 'తెలుగు', languageCode: 'te'},
+      {displayName: 'తెలుగు', languageCode: 'te'},
       {displayName: 'मराठी', languageCode: 'mr'},
-      // {displayName: 'தமிழ்', languageCode: 'ta'},
+      {displayName: 'தமிழ்', languageCode: 'ta'},
       {displayName: 'ગુજરાતી', languageCode: 'gu'},
-      // {displayName: 'ಕನ್ನಡ', languageCode: 'kn'},
-      // {displayName: 'മലയാളം', languageCode: 'ml'},
-      // {displayName: 'ਪੰਜਾਬੀ', languageCode: 'pa'},
-      // {displayName: 'ଓଡ଼ିଆ', languageCode: 'or'},
+      {displayName: 'ಕನ್ನಡ', languageCode: 'kn'},
     ];
   
-    const changeLanguage = async (languageCode : string) => {
+    const changeLanguage = async (languageCode: string) => {
       try {
-        setSelectedLanguage(languageCode);
-        await AsyncStorage.setItem('lang', languageCode);
+          await AsyncStorage.setItem('lang', languageCode); 
+          i18n.changeLanguage(languageCode); 
+          setSelectedLanguage(languageCode);
       } catch (error) {
-        console.error('Failed to change language or save to storage', error);
+          console.error('Failed to change language or save to storage', error);
       }
-    };
-  
-    const getSavedLanguage = async () => {
+  };
+
+  const getSavedLanguage = async () => {
       try {
-        const savedLanguage = await AsyncStorage.getItem('lang');
-        console.log('savedLanguage', savedLanguage);
-        if (savedLanguage) {
-          setSelectedLanguage(savedLanguage);
-        }
+          const savedLanguage = await AsyncStorage.getItem('lang');
+          console.log('savedLanguage', savedLanguage);
+          if (savedLanguage) {
+              setSelectedLanguage(savedLanguage);
+          }else{
+            setSelectedLanguage('en');
+          }
       } catch (error) {
-        console.error(
-          'Failed to fetch the selected language from storage',
-          error,
-        );
+          console.error(
+              'Failed to fetch the selected language from storage',
+              error,
+          );
       }
-    };
+  };
   
     useEffect(() => {
       getSavedLanguage();

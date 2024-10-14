@@ -30,6 +30,7 @@ import getAddressFromLocation from '../../utils/Location';
 import { Warehouse } from '../../types/entities';
 import DropdownInput from '../../components/customDropdown';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
 
 interface DateObject {
   dateString: string;
@@ -75,6 +76,8 @@ const SearchWarehouse = () => {
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
   const [allFieldsFilled, setAllFieldsFilled] = useState<boolean>(false);
+  const {t} = useTranslation();
+
   const handleMenu = () => {
     setMenu(!menu);
   };
@@ -207,7 +210,7 @@ const handlePressedStartDate = () => {
         <View style={styles.content}>
           <View style={styles.SearchContainer}>
             <Text style={[textStyles.bodyB3, { color: 'black', left: -9 }]}>
-              Look for the available warehouses in 30 km radius
+              {t("Look for the available warehouses in 30 km radius")}
             </Text>
             <View
               style={{
@@ -256,7 +259,7 @@ const handlePressedStartDate = () => {
                 </View>
                 <View>
                   {startDate == null ? null : (
-                    <Text style={textStyles.bodyB4}>Start Date</Text>
+                    <Text style={textStyles.bodyB4}>{t("Start Date")}</Text>
                   )}
                   <Text
                     style={
@@ -264,7 +267,7 @@ const handlePressedStartDate = () => {
                         ? textStyles.bodyB3
                         : [textStyles.headingH8, { color: 'black' }]
                     }>
-                    {startDate == null ? 'Start Date' : startDate.dateString}
+                    {startDate == null ? t('Start Date') : startDate.dateString}
                   </Text>
                 </View>
               </TouchableOpacity>
@@ -288,7 +291,7 @@ const handlePressedStartDate = () => {
                 </View>
                 <View>
                   {endDate == null ? null : (
-                    <Text style={textStyles.bodyB4}>End date</Text>
+                    <Text style={textStyles.bodyB4}>{t("End date")}</Text>
                   )}
                   {/* <Text style={textStyles.bodyB4}>End date</Text> */}
                   <Text
@@ -297,7 +300,7 @@ const handlePressedStartDate = () => {
                         ? textStyles.bodyB3
                         : [textStyles.headingH8, { color: 'black' }]
                     }>
-                    {endDate == null ? 'End date' : endDate.dateString}
+                    {endDate == null ? t('End date') : endDate.dateString}
                   </Text>
                 </View>
               </TouchableOpacity>

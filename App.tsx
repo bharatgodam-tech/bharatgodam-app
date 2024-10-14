@@ -10,41 +10,60 @@ import { updateLoggedIn } from './src/redux/slices/user';
 import { getToken } from './src/utils/auth';
 import Toast from 'react-native-toast-message';
 import SplashScreen from './src/screens/splash';
+import PledgeStack from './src/screens/navigation/PledgeStack';
+import { I18nextProvider } from 'react-i18next';
+import i18n from './src/i18n/i18n';
+import { initializeI18n } from './src/i18n/i18n';
+import AdminStack from './src/screens/navigation/AdminStack';
 
 const AppContent: React.FC = () => {
   const dispatch = useDispatch();
   const loggedIn = useSelector((state: RootState) => state.user.loggedIn);
+  const role = useSelector((state: RootState) => state.user.role);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
         const storedData = await getToken();
-        console.log(storedData,102)
+        await initializeI18n();
+        console.log(storedData, 102)
         if (storedData !== null) {
           dispatch(updateLoggedIn(true));
         }
+        
+        
       } catch (error) {
         console.error('Error fetching data', error);
       } finally {
         setTimeout(() => {
           setLoading(false);
         }, 3000);
-      }      
+      }
     };
     fetchData();
   }, [dispatch]);
 
   if (loading) {
-    return <SplashScreen/>;  
+    return <SplashScreen />;
   }
 
   return (
     <SafeAreaProvider>
-      <NavigationContainer>
-        {loggedIn ? <UserStack /> : <AuthStack />}
-        <Toast />
-      </NavigationContainer>
+      <I18nextProvider i18n={i18n}>
+        <NavigationContainer>
+          {loggedIn ? (
+            role === 'Pledge' ? (
+              <PledgeStack />
+            ) : (
+              <AdminStack />
+            )
+          ) : (
+            <AuthStack />
+          )}
+          <Toast />
+        </NavigationContainer>
+      </I18nextProvider>
     </SafeAreaProvider>
   );
 };

@@ -19,7 +19,7 @@ import NavBar from '../../components/NavBar';
 import Next from '../../assets/Next';
 import Prev from '../../assets/Prev';
 import { convertDate } from '../../utils/date';
-import { Booking, InvoiceApi, authApi } from '../../service/api';
+import { Booking, InvoiceApi, authApi, warehouseApi } from '../../service/api';
 import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types';
 import { RootStackParamList } from '../../types/navigationTypes';
 import { ActivityIndicator } from 'react-native-paper';
@@ -139,53 +139,97 @@ const InvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => {
   const getData = async (variant: string) => {
     try {
       setLoading(true);
+  
       let temp = await InvoiceApi.get_all_invoice();
+      let temp1 = await Booking.get_all_bookings_farmer();
+  
+      let dataSource = [];
+  
       if (variant === 'accepted') {
-        temp = temp.filter(item => item.status === 'paid');
+        
+        for (const item of temp) {
+          let user;
+        try {
+          user = await authApi.getUser(item.User);
+          if (user.role === "manager") {
+            user.firstName = user.name
+          }
+        } catch (userError: any) {
+          console.error(`Error fetching user: ${item.User}`, userError.response.data.error);
+          user = { firstName: 'Unknown User' }; // Default value for missing user
+        }
+        const warehouse =await warehouseApi.getWarehouseById(item.bookingId.warehouse)
+          const action = 'View';
+          const data = [
+            item.bookingId._id,
+            item.invoice_no,
+            user.firstName,
+            item.bookingId.Commodity[0].name,
+            warehouse?.warehouse_name || '',
+            convertDate(item.bookingId.toDate),
+            '₹ ' + item.bookingId.total_price,
+            '₹ ' + "0",
+            action,
+            item._id,
+          ];
+  
+          dataSource.push(data);
+        }
       } else {
-        temp = temp.filter(item => item.status !== 'paid');
+        // Use 'for...of' loop for temp1 (bookings)
+        console.log(temp1[0]);
+        console.log(temp1[93]);
+        
+        
+        for (const booking of temp1) {
+          
+          const action = 'Action';
+          let user;
+          try {
+            user = await authApi.getUser(booking.user);
+            if (user.role === "manager") {
+              user.firstName = user.name
+            }
+          } catch (userError: any) {
+            console.error(`Error fetching user: ${booking.user}`, userError.response.data.error);
+            user = { firstName: 'Unknown User' }; // Default value for missing user
+          }
+          const data = [
+            booking._id,
+            '',  // No invoice number in bookings
+            user.firstName,
+            booking.Commodity[0].name,
+            booking.warehouse?.warehouse_name || '',
+            convertDate(booking.toDate),
+            '₹ ' + booking.total_price,
+            '₹ ' + booking?.pending_price || booking.total_price,
+            action,
+            '',  // No invoice _id in bookings
+          ];
+  
+          dataSource.push(data);
+        }
       }
-      const tempy = [];
-      for (const item of temp) {
-        const action = item.status === 'paid'
-          ? 'View' : 'Action';
-
-        //let price = item.total_price ? Math.round(item.total_price) : 0;
-        const data = [
-          item?.bookingId._id,
-          item.invoice_no,
-          item.bookingId.user.firstName,
-          item.bookingId.Commodity[0].name,
-          item.bookingId.warehouse.warehouse_name || '',
-          convertDate(item.bookingId.toDate),
-          '₹ ' + item.bookingId.total_price,
-          '₹ ' + item.bookingId.total_price,
-          action,
-          item._id,
-        ];
-
-        //console.log(data[4]);
-
-        tempy.push(data);
-      }
-      const max = tempy.length >= 10 ? 10 : tempy.length;
-      const condition = tempy.length >= 10;
+  
+      const max = dataSource.length >= 10 ? 10 : dataSource.length;
+      const condition = dataSource.length >= 10;
       setFront(condition);
       setMax(max);
-      setMin(0)
-      setStaticData(tempy);
-      setData(tempy.slice(0, max));
+      setMin(0);
+      setStaticData(dataSource);
+      setData(dataSource.slice(0, max));
       setReload(false);
+  
     } catch (error) {
       console.error(error);
     } finally {
       setLoading(false);
     }
   };
-
+  
+  
   useEffect(() => {
     getData(variant);
-    //setTimeout(getData(variant), 500);
   }, [route.params]);
 
   return (
@@ -292,7 +336,6 @@ const InvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => {
         <Modal visible={notification} transparent={true}>
           <HomeNotification
             exitCallBack={handleNotification}
-            Notification={[]}
           />
         </Modal>
       </ScrollView>

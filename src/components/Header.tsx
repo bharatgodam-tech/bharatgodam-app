@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import Back from '../assets/Back';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
+import CustomText from './Customtext';
 
 interface HeaderComponentProps {
   component?: React.FC;
@@ -14,11 +15,15 @@ const HeaderComponent: React.FC<HeaderComponentProps> = ({ title, onPressBack, c
   return (
     <View style={styles.container}>
       <TouchableOpacity style={styles.backButton} onPress={() => {
+        if(onPressBack){
+          onPressBack();
+        }else{
         navigation.goBack();
+        }
       }}>
         <Back />
       </TouchableOpacity>
-      <Text style={styles.title}>{title}</Text>
+      <CustomText translationKey={title} style={styles.title}/>
       {Component && <Component />}
       {/* Add any additional header content here */}
     </View>

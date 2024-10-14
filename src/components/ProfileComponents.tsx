@@ -9,6 +9,7 @@ import * as Imagepicker from 'react-native-image-picker'
 import { UpdateProfilePicture } from '../service/fileupload';
 import Toast from 'react-native-toast-message';
 import { authApi } from '../service/api';
+import CustomText from './Customtext';
 
 type FileType = {
     uri: string;
@@ -145,8 +146,8 @@ const CameraModal: React.FC<CameraModalProps> = (props) => {
                     >
                         {item[2]}
                         <View>
-                            <Text style={styles.cameraOptionText}>{item[0]}</Text>
-                            <Text style={styles.cameraOptionDesc}>{item[1]}</Text>
+                            <CustomText translationKey={item[0]} style={styles.cameraOptionText}/>
+                            <CustomText translationKey={item[1]} style={styles.cameraOptionDesc}/>
                         </View>
                     </TouchableOpacity>
                 ))}

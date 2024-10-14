@@ -34,6 +34,9 @@ import { setToken, setRole } from '../redux/slices/user';
 import { updateLoggedIn } from '../redux/slices/user';
 import { RootState } from '../redux/store';
 import { useNavigation, NavigationProp } from '@react-navigation/native';
+import CustomText from './Customtext';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { RootStackParamList } from '../types/navigationTypes';
 
 interface HomeMenuProps {
   exitCallBack: () => void;
@@ -58,32 +61,32 @@ export default function HomeMenu(props: HomeMenuProps) {
   const dispatch = useDispatch();
   const variant = useSelector((state: RootState) => state.user.role);
   const name = useSelector((state: RootState) => state.user.name);
-  const navigation = useNavigation<NavigationProp<Record<string, object>>>();
+  const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const handleNavigation = async (route: any) => {
     props.exitCallBack();
     if (route === 'Log out') {
-      await removeToken();
+      await AsyncStorage.clear();
       dispatch(setToken(''));
       dispatch(setRole(''));
       dispatch(updateLoggedIn(false));
-      navigation.navigate('LoginAs', {});
+      navigation.navigate('LoginAs');
       return;
     }
     if (route === 'Withdrawal' && variant !== 'user') {
       console.log(1001);
-      navigation.navigate('WithdrawalData', {});
+      navigation.navigate('WithdrawalData',{});
       return;
     }
 
     if(route==='Add warehouse'){
-      navigation.navigate('AddWarehouse',{});
+      navigation.navigate('AddWarehouse');
       return;
     }
 
     
 
     if(route==='Book warehouse'){
-      navigation.navigate('Warehouse',{});
+      navigation.navigate('Warehouse');
       return;
     }
 
@@ -121,7 +124,7 @@ export default function HomeMenu(props: HomeMenuProps) {
       ['New deposit', 'Pending transactions', 'Grading and expiry details'],
     ],
     ['Owner Dashboard',<DashBoard/>,styles.shift1],
-    //['Weight Verification',<WeightVerification/>,styles.shift1],
+    ['Weight Verification',<WeightVerification/>,styles.shift1],
     ["Transition history",<TransactionHistory/>,styles.shift2],
     ['Withdrawal', <Withdrawal />, styles.shift1],
     ['Invoices', <Invoices />, styles.shift2],
@@ -165,7 +168,7 @@ export default function HomeMenu(props: HomeMenuProps) {
               <View style={styles.menuHeader}>
                 <View style={styles.menuHeaderButton}>
                   <User />
-                  <Text style={styles.menuHeaderText}>{name}</Text>
+                  <CustomText translationKey={name} style={styles.menuHeaderText}/>
                 </View>
                 <TouchableOpacity onPress={props.exitCallBack}>
                   <Cross />
@@ -182,9 +185,7 @@ export default function HomeMenu(props: HomeMenuProps) {
                       style={[styles.menuOptions, item[2]]}
                       onPress={() => handleNavigation(item[0])}>
                       {item[1]}
-                      <Text style={[styles.menuOptionText, logout]}>
-                        {item[0]}
-                      </Text>
+                      <CustomText translationKey={item[0]} style={[styles.menuOptionText, logout]}/>
                     </TouchableOpacity>
                   </>
                 );
@@ -219,9 +220,7 @@ export default function HomeMenu(props: HomeMenuProps) {
                         !item[4] && handleNavigation(item[0]);
                       }}>
                       {item[1]}
-                      <Text style={[styles.menuOptionText, logout]}>
-                        {item[0]}
-                      </Text>
+                      <CustomText translationKey={item[0]} style={[styles.menuOptionText, logout]}/>
                       {item[4] && <Dropdown />}
                     </TouchableOpacity>
                     {visible &&
@@ -230,9 +229,8 @@ export default function HomeMenu(props: HomeMenuProps) {
                         <TouchableOpacity
                           style={styles.dropDownOption}
                           onPress={() => handleNavigation(item)}>
-                          <Text style={[styles.menuOptionText, { flexGrow: 0 }]}>
-                            {item}
-                          </Text>
+                          <CustomText translationKey={item} style={[styles.menuOptionText, { flexGrow: 0 }]}/>
+                           
                         </TouchableOpacity>
                       ))}
                   </>
@@ -270,9 +268,8 @@ export default function HomeMenu(props: HomeMenuProps) {
                         !item[4] && handleNavigation(item[0]);
                       }}>
                       {item[1]}
-                      <Text style={[styles.menuOptionText, logout]}>
-                        {item[0]}
-                      </Text>
+                      <CustomText translationKey={item[0]} style={[styles.menuOptionText, logout]}/>
+                        
                       {item[4] && <Dropdown />}
                     </TouchableOpacity>
                     {visible &&
@@ -281,9 +278,7 @@ export default function HomeMenu(props: HomeMenuProps) {
                         <TouchableOpacity
                           style={styles.dropDownOption}
                           onPress={() => handleNavigation(item)}>
-                          <Text style={[styles.menuOptionText, { flexGrow: 0 }]}>
-                            {item}
-                          </Text>
+                          <CustomText translationKey={item} style={[styles.menuOptionText, { flexGrow: 0 }]}/>
                         </TouchableOpacity>
                       ))}
                   </>

@@ -49,7 +49,14 @@ const Home = () => {
         try {
             const response = await authApi.LOGIN_WITH_EMAIL(Email, Pass);
             if (response.data) {
-                const role = response.data.data.role === "Farmer" ? "user" :response.data.data.role === "manager"?"manager": "owner";
+                const role =
+                response.data.data.role === 'Farmer'
+                  ? 'user'
+                  : response.data.data.role === 'manager'
+                  ? 'manager'
+                  : response.data.data.role === 'Pledge'
+                  ? 'Pledge'
+                  : 'owner';
                 const name = response.data.data.role === "manager"?response.data.data.name:response.data.data.firstName
                 const token = response.data.token
                 

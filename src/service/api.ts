@@ -18,6 +18,7 @@ import {
   Invoice,
   InvoiceDetails,
   Notification,
+  BillDetails,
 } from '../types/entities';
 import {getToken} from '../utils/auth';
 import Toast from 'react-native-toast-message';
@@ -307,11 +308,15 @@ const authApi = {
   },
 
   getUser: async (user_id: string): Promise<User> => {
+    console.log(user_id);
+    
     try {
       const url = `api/auth/fetch/${user_id}`;
       const response = await api.get<ApiRes<User>>(url);
       return response.data.data;
-    } catch (error) {
+    } catch (error : any) {
+      console.log(error.response.data.error);
+      
       throw error;
     }
   },
@@ -606,6 +611,8 @@ const GradeAndDeposit = {
       const url = `/api/deposit/`;
       const response = await api.get<ApiResponse>(url);
       console.log(response.data.data,100)
+      console.log(response);
+      
       return response.data.data;
     } catch (error) {
       console.log(11)
@@ -656,11 +663,14 @@ const Booking = {
     }
   },
   get_bookings_by_booking_id: async (id: string): Promise<FarmerBooking[]> => {
+    console.log(id);
+    
     try {
       const url = `api/booking/booking/${id}`;
       const response = await api.get<ApiRes<FarmerBooking[]>>(url);
       return response.data.data;
-    } catch (error) {
+    } catch (error : any) {
+      console.log(error);
       throw error;
     }
   },
@@ -1023,6 +1033,26 @@ const InvoiceApi = {
       throw err;
     }
   },
+
+  create_bill: async (
+    data: BillDetails,
+  ): Promise<Invoice> => {
+    const url = `api/invoice/onboard`;
+    console.log(data)
+    try {
+      const res = await api.post<ApiRes<Invoice>>(url, data);
+      console.log(res.data);
+      
+      return res.data.data;
+    } catch (err) {
+      Toast.show({
+        type:"error",
+        text1:"Oops",
+        text2:(err as AxiosError<ErrorResponse>).response?.data?.error
+      })
+      throw err;
+    }
+  },
 };
 
 const getNotification = async ()=>{
@@ -1055,6 +1085,134 @@ export const Mark_as_read = async(id : string)=>{
    }
 }
 
+const applyLoan = async (body) => {
+  try {
+    const url = '/api/loan/apply';
+    const response = await api.post<ApiRes<any>>(url, body);
+    return response;
+  } catch (error) {
+    if (error instanceof AxiosError) {
+      console.log(error.response?.data.error);
+      Toast.show({
+        type:'error',
+        text1:'oops!',
+        text2:error.response?.data.error
+      })
+      throw error.response?.data.error;
+    } else {
+      console.log(error);
+      console.log('An error occurred!');
+      throw 'An error occurred!';
+    }
+  }
+};
+
+const getLoansSummary = async () => {
+  try {
+    const url = '/api/loan/get-loan-summary';
+    const response = await api.get<ApiRes<any>>(url);
+    return response.data;
+  } catch (error) {
+    if (error instanceof AxiosError) {
+      console.log(error.response?.data.error);
+      throw error.response?.data.error;
+    } else {
+      console.log(error);
+      console.log('An error occurred!');
+      throw 'An error occurred!';
+    }
+  }
+};
+
+const getLoansStatus = async () => {
+  try {
+    const url = '/api/loan/get-loan-status';
+    const response = await api.get<ApiRes<any>>(url);
+    return response.data;
+  } catch (error) {
+    if (error instanceof AxiosError) {
+      console.log(error.response?.data.error);
+      throw error.response?.data.error;
+    } else {
+      console.log(error);
+      console.log('An error occurred!');
+      throw 'An error occurred!';
+    }
+  }
+};
+
+const getLoanRequests = async () => {
+  try {
+    const url = '/api/loan/all-loans';
+    const response = await api.get<ApiRes<any>>(url);
+    return response.data;
+  } catch (error) {
+    if (error instanceof AxiosError) {
+      console.log(error.response?.data.error);
+      throw error.response?.data.error;
+    } else {
+      console.log(error);
+      console.log('An error occurred!');
+      throw 'An error occurred!';
+    }
+  }
+};
+
+const rejectLoanRequests = async (body, loanId : string) => {
+  try {
+    const url = `/api/loan/reject-loan/${loanId}`;
+    const response = await api.put<ApiRes<any>>(url, body);
+    return response.data;
+  } catch (error) {
+    if (error instanceof AxiosError) {
+      console.log(error.response?.data.error);
+      throw error.response?.data.error;
+    } else {
+      console.log(error);
+      console.log('An error occurred!');
+      throw 'An error occurred!';
+    }
+  }
+};
+
+const acceptLoanRequests = async (body, loanId : string) => {
+  try {
+    const url = `/api/loan/accept-loan/${loanId}`;
+    const response = await api.put<ApiRes<any>>(url, body);
+    return response.data;
+  } catch (error) {
+    if (error instanceof AxiosError) {
+      console.log(error.response?.data.error);
+      throw error.response?.data.error;
+    } else {
+      console.log(error);
+      console.log('An error occurred!');
+      throw 'An error occurred!';
+    }
+  }
+};
+
+const SendMlmessage = async (bookingId : string) => {
+  try {
+    const url = `/api/shipping/fetch-booking`;
+    const response = await api.post<ApiRes<any>>(url,{
+       "bookingId":bookingId
+    });
+    return response.data;
+  } catch (error) {
+    if (error instanceof AxiosError) {
+      console.log(error.response?.data.message);
+      throw error.response?.data.message;
+    } else {
+      console.log(error);
+      console.log('An error occurred!');
+      throw 'An error occurred!';
+    }
+  }
+};
+
+
+
 
 
 export {
@@ -1069,4 +1227,11 @@ export {
   DashboardData,
   DashboardGraph,
   getNotification,
+  applyLoan,
+  getLoansSummary,
+  getLoansStatus,
+  getLoanRequests,
+  rejectLoanRequests,
+  acceptLoanRequests,
+  SendMlmessage
 };

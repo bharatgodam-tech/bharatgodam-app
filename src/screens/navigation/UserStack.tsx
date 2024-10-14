@@ -6,7 +6,7 @@ import SearchResult from '../warehouseFarmer/SearchResult';
 import WarehouseDetails from '../warehouseFarmer/WarehouseDetails';
 import Filter from '../warehouseFarmer/Filter';
 import KycFarmer from '../warehouseFarmer/KycFarmer';
-import Profile from '../warehouseFarmer/Profile';
+import {Profile} from '../warehouseFarmer/Profile';
 import BookWarehouse from '../warehouseFarmer/BookWarehouse';
 import MyBooking from '../warehouseFarmer/MyBooking';
 import CancelBooking from '../warehouseFarmer/CancelBooking';
@@ -32,7 +32,12 @@ import Grading from '../WarehouseOwner/Grading';
 import GradingDetails from '../WarehouseOwner/GradingDetails';
 import WithdrawalData from '../WarehouseOwner/WithdrawalData';
 import WeighbridgeDetails from '../WarehouseOwner/WeighbridgeDetails';
-import {updateLoggedIn, setRole, setToken, setName} from '../../redux/slices/user';
+import {
+  updateLoggedIn,
+  setRole,
+  setToken,
+  setName,
+} from '../../redux/slices/user';
 import {useDispatch} from 'react-redux';
 import WarehouseOwner from '../WarehouseOwner/OwnerDashboard';
 import WeightVerification from '../WarehouseOwner/WeightVerification';
@@ -43,12 +48,25 @@ import EditManager from '../WarehouseOwner/EditManager';
 import ListManager from '../WarehouseOwner/ListManager';
 import TransitionScreen from '../warehouseFarmer/TransitionScreen';
 import CommodityDetails from '../WarehouseOwner/Commodities';
-import InvoiceScreen from '../WarehouseOwner/invoices';
-import Language from '../../assets/Language';
 import Languages from '../warehouseFarmer/Languages';
+import Loan from '../warehouseFarmer/PostHarvestLoanFacility/Loan';
+import ApplyLoan from '../warehouseFarmer/PostHarvestLoanFacility/ApplyLoan';
+import LoanSummary from '../warehouseFarmer/PostHarvestLoanFacility/LoanSummary';
+import LoanStatus from '../warehouseFarmer/PostHarvestLoanFacility/LoanStatus';
+import InvoiceScreen from '../WarehouseOwner/invoices';
 import Invoice from '../warehouseFarmer/invoice';
 import GenerateInvoice from '../warehouseFarmer/GenerateInvoice';
 import AcceptWithdrawal from '../warehouseFarmer/AcceptWithdrawal';
+import OwnerDashboard from '../WarehouseOwner/OwnerDashboard';
+import WarehouseDetailsDashboard from '../WarehouseOwner/WarehouseDetailsDashboard';
+import LoansSummary from '../warehouseFarmer/PostHarvestLoanFacility/LoansSummary';
+import AllLoansStatus from '../warehouseFarmer/PostHarvestLoanFacility/AllLoansStatus';
+import LoanRequestsHomePage from '../warehousePledge/LoanRequestsHomePage';
+import AcceptLoan from '../warehousePledge/AcceptLoan';
+import RejectLoan from '../warehousePledge/RejectLoan';
+import LoanRequest from '../warehousePledge/LoanRequest';
+import LoanRequestsTabel from '../warehousePledge/LoanRequestsTabel';
+import weight_verification from '../WarehouseOwner/weight_verification';
 
 const Stack = createStackNavigator<RootStackParamList>();
 
@@ -65,7 +83,7 @@ const UserStack = () => {
         dispatch(updateLoggedIn(true));
         dispatch(setRole(role));
         dispatch(setToken(token));
-        dispatch(setName(name))
+        dispatch(setName(name));
       } catch (error) {
         console.error('Error fetching data', error);
       } finally {
@@ -117,7 +135,10 @@ const UserStack = () => {
       <Stack.Screen name="Action" component={Action} />
       <Stack.Screen name="Reasons" component={Reasons} />
       <Stack.Screen name="New deposit" component={NewDeposit} />
-      <Stack.Screen name="Pending transactions" component={PendingTransitions} />
+      <Stack.Screen
+        name="Pending transactions"
+        component={PendingTransitions}
+      />
       <Stack.Screen name="Grading" component={Grading} />
       <Stack.Screen
         name="Grading and expiry details"
@@ -127,17 +148,40 @@ const UserStack = () => {
       <Stack.Screen name="WithdrawalData" component={WithdrawalData} />
       <Stack.Screen name="Weighbridge details" component={WeighbridgeDetails} />
       <Stack.Screen name="New weighbridge data" component={WeightBridgeData} />
-      {/* <Stack.Screen name="Owner Dashboard" component={WarehouseOwner} /> */}
-      <Stack.Screen name="Weight Verification" component={WeightVerification} />
+      <Stack.Screen name="Owner Dashboard" component={OwnerDashboard} />
+      <Stack.Screen
+        name="WarehouseDetailsDashboard"
+        component={WarehouseDetailsDashboard}
+      />
+      <Stack.Screen name="Weight Verification" component={weight_verification} />
       <Stack.Screen name="Add Manager" component={EditManager} />
       <Stack.Screen name="ListManager" component={ListManager} />
       <Stack.Screen name="Transition history" component={TransitionScreen} />
       <Stack.Screen name="Commodities" component={CommodityDetails} />
-      <Stack.Screen name="Invoices" component={InvoiceScreen} />
       <Stack.Screen name="Language" component={Languages} />
       <Stack.Screen name="printInvoice" component={Invoice} />
       <Stack.Screen name="generateInvoice" component={GenerateInvoice} />
       <Stack.Screen name="AcceptWithdrawal" component={AcceptWithdrawal} />
+      <Stack.Screen name="Invoices" component={InvoiceScreen} />
+
+      {/* loan screens */}
+      <Stack.Screen name="Loan" component={Loan} />
+      <Stack.Screen name="ApplyLoan" component={ApplyLoan} />
+      <Stack.Screen name="LoanStatus" component={LoanStatus} />
+      <Stack.Screen name="LoanSummary" component={LoanSummary} />
+      <Stack.Screen name="LoansSummary" component={LoansSummary} />
+      <Stack.Screen name="AllLoansStatus" component={AllLoansStatus} />
+
+      {/* pledge screens */}
+      <Stack.Screen
+        name="LoanRequestsHomePage"
+        component={LoanRequestsHomePage}
+      />
+      <Stack.Screen name="AcceptLoan" component={AcceptLoan} />
+      <Stack.Screen name="RejectLoan" component={RejectLoan} />
+      <Stack.Screen name="LoanRequest" component={LoanRequest} />
+      <Stack.Screen name="LoanRequestsTabel" component={LoanRequestsTabel} />
+      {/* <Stack.Screen name='Weight Verification' component={weight_verification}/> */}
     </Stack.Navigator>
   );
 };

@@ -1,5 +1,6 @@
 import { Dimensions, StyleSheet, Text, TextStyle, TouchableOpacity, View } from 'react-native';
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 const { width, height } = Dimensions.get('window');
 
@@ -17,6 +18,7 @@ interface CustomButtonProps {
 }
 
 const CustomButton: React.FC<CustomButtonProps> = ({ text, onPress, bgcolor, txtcolor, marginT, marginB, borderColor, role, component: Component, disabled }) => {
+    const { t } = useTranslation();
     return (
         <TouchableOpacity
             style={[
@@ -29,7 +31,7 @@ const CustomButton: React.FC<CustomButtonProps> = ({ text, onPress, bgcolor, txt
         >
             {Component && <Component />}
             <Text style={[styles.text, { color: txtcolor }, disabled && styles.disabledText]}>
-                {text}
+                {t(text||"")}
                 {(() => {
                     if (role === 'phone') {
                         return " with mobile number";
