@@ -55,12 +55,15 @@ const AppContent: React.FC = () => {
           {loggedIn ? (
             role === 'Pledge' ? (
               <PledgeStack />
-            ) : (
+            ) : role === 'Admin' ? (
+              <AdminStack />
+            ):(
               <UserStack />
             )
           ) : (
             <AuthStack />
           )}
+          
           <Toast />
         </NavigationContainer>
       </I18nextProvider>

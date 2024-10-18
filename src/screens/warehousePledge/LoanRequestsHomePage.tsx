@@ -156,11 +156,11 @@ const LoanRequestsHomePage = () => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={{ height: '14%' }}>
-        <HomeHeader
+      <HomeHeader
           menuCallBack={handleMenu}
           notificationCallBack={handleNotification}
         />
+      <View style={{ height: '7%'}}>
         <Text style={[textStyles.headingH6, { color: '#000' }]}>
           Loan requests
         </Text>

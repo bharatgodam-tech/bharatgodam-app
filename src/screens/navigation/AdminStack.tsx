@@ -19,6 +19,13 @@ import Dashboard from '../warehouseFarmer/Dashboard';
 
 import {RootStackParamList} from '../../types/navigationTypes';
 import UserTable from '../admin/UserTable';
+import Bank_table from '../admin/BankTable';
+import Warehouse_table from '../admin/Warehouse_Table';
+import Commodity_table from '../admin/Commodity_Table';
+import AddBank from '../admin/Add_bank';
+import AddUser from '../admin/Add_user';
+import AddWarehouse from '../admin/AddWarehouse';
+import Transition_Table from '../admin/TransitionDetails';
 
 
 const Stack = createStackNavigator<RootStackParamList>();
@@ -26,26 +33,16 @@ const Stack = createStackNavigator<RootStackParamList>();
 const AdminStack = () => {
   return (
     <Stack.Navigator
-      initialRouteName="Home"
+      initialRouteName="User and KYC details"
       screenOptions={{headerShown: false}}>
-      <Stack.Screen name="Home" component={UserTable} />
-      <Stack.Screen name="LoginMob" component={LoginMobScreen} />
-      <Stack.Screen name="LoginOTP" component={LoginOTPScreen} />
-      <Stack.Screen name="LoginEmail" component={LoginScreen} />
-      <Stack.Screen name="FinishCreatingAccountPhone" component={Register} />
-      <Stack.Screen
-        name="FinishCreatingAccountEmail"
-        component={FinishWithEmail}
-      />
-      <Stack.Screen name="SelectRole" component={ChooseRoleScreen} />
-      <Stack.Screen name="SignupMob" component={SignUpMob} />
-      <Stack.Screen name="SignupEmail" component={SignUpEmail} />
-      <Stack.Screen name="VerifyEmail" component={VerifyEmail} />
-      <Stack.Screen name="VerifyMob" component={VerifyMob} />
-      <Stack.Screen name="ResetPassword" component={ResetPassword} />
-      <Stack.Screen name="ResetOtp" component={ResetOtp} />
-      <Stack.Screen name="ResetAndLogin" component={ResetAndLogin} />
-      <Stack.Screen name="Dashboard" component={Dashboard} />
+      <Stack.Screen name="User and KYC details " component={UserTable} />
+      <Stack.Screen name="Bank User details" component={Bank_table} />
+      <Stack.Screen name="Warehouses" component={Warehouse_table} />
+      <Stack.Screen name="Commodities" component={Commodity_table} />
+      <Stack.Screen name="AddBank" component={AddBank} />
+      <Stack.Screen name="AddUser" component={AddUser} />
+      <Stack.Screen name="Addwarehouse" component={AddWarehouse} />
+      <Stack.Screen name="Transition details" component={Transition_Table} />
     </Stack.Navigator>
   );
 };

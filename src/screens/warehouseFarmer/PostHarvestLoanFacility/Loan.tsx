@@ -8,7 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import HomeHeader from '../../../components/HomeHeader';
 import {useNavigation} from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
@@ -16,6 +16,10 @@ import HomeMenu from '../../../components/HomeMenu';
 import HomeNotification from '../../../components/HomeNotification';
 import {Image} from 'react-native';
 import ApplyLoan from '../../../assets/applyloan';
+import { getLoansSummary } from '../../../service/api';
+import NavBar from '../../../components/NavBar';
+import { CodeField, Cursor, useBlurOnFulfill, useClearByFocusCell } from 'react-native-confirmation-code-field';
+import Cross from '../../../assets/Cross';
 
 const height = Dimensions.get('window').height;
 const width = Dimensions.get('window').width;
@@ -24,13 +28,47 @@ const Loan = () => {
   const navigation = useNavigation();
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
-  const appliedForLoan = true;
+  const [loans, setLoans] = useState([]);
+  const [total,setTotal] = useState('')
+  
+  const appliedForLoan = loans.length>0;
   const handleMenu = () => {
     setMenu(!menu);
   };
   const handleNotification = () => {
     setNotification(!notification);
   };
+
+  const fetchLoansSummary = async () => {
+    try {
+      const res = await getLoansSummary();
+      setLoans(res.data.loans);
+    } catch (error) {
+      console.log('Error while fetching loan summary');
+    }
+  };
+
+  useEffect(()=>{
+    fetchLoansSummary();
+  },[])
+
+  
+
+ 
+
+  const getTotal = () => {
+    if (loans.length > 0) {
+      const amount = loans.reduce((acc, item) => acc + item.totalAmount, 0);
+      setTotal(amount.toString());
+      console.log(amount);
+    } else {
+      console.log("No loans available to sum up");
+    }
+  };
+
+  useEffect(()=>{
+    getTotal();
+  },[loans])
 
   const tabsData = [
     {
@@ -72,7 +110,7 @@ const Loan = () => {
             occupy={true}
           />
           <>
-            {appliedForLoan ? (
+            {!appliedForLoan ? (
               <View style={[styles.applyLoanContainer, styles.transparentBg]}>
                 <View style={{alignItems: 'center'}}>
                   <Text style={styles.bodyBoldB2}>
@@ -94,7 +132,8 @@ const Loan = () => {
               <>
                 <View style={styles.heroSectionSecondCotainer}>
                   <Text style={[styles.tabTitle, styles.princeText]}>
-                    ₹ 2,000
+                    ₹ {total}
+                    
                   </Text>
                   <Text style={styles.bodyText}>
                     {
@@ -104,7 +143,7 @@ const Loan = () => {
                   <TouchableOpacity
                     style={styles.applyLoanButton}
                     onPress={() => {
-                      navigation.navigate('LoanSummary');
+                      navigation.navigate('LoansSummary');
                     }}>
                     <Text style={styles.buttonText}>View details</Text>
                   </TouchableOpacity>
@@ -133,9 +172,11 @@ const Loan = () => {
       <Modal visible={menu} transparent={true}>
         <HomeMenu exitCallBack={handleMenu} />
       </Modal>
+      
       <Modal visible={notification} transparent={true}>
-        <HomeNotification exitCallBack={handleNotification} Notification={[]} />
+        <HomeNotification exitCallBack={handleNotification} />
       </Modal>
+      <NavBar current='Warehouse'/>
     </View>
   );
 };
@@ -152,6 +193,7 @@ const styles = StyleSheet.create({
     color: 'white',
     fontSize: 16,
   },
+  
   applyLoanButton: {
     width: 152,
     height: 48,
@@ -236,5 +278,6 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     justifyContent: 'center',
   },
+  
   princeText: {fontSize: 20, lineHeight: 24, color: '#1C1C1C'},
 });

@@ -48,6 +48,8 @@ const Home = () => {
         setisVisible(true)
         try {
             const response = await authApi.LOGIN_WITH_EMAIL(Email, Pass);
+            console.log(response);
+            
             if (response.data) {
                 const role =
                 response.data.data.role === 'Farmer'
@@ -56,11 +58,16 @@ const Home = () => {
                   ? 'manager'
                   : response.data.data.role === 'Pledge'
                   ? 'Pledge'
+                  : response.data.data.role === 'admin'
+                  ? 'Admin'
                   : 'owner';
                 const name = response.data.data.role === "manager"?response.data.data.name:response.data.data.firstName
                 const token = response.data.token
                 
                 console.log("Token in login screen",token);
+                console.log(response.data.data.role);
+
+                
                
                 console.log(role);
                 

@@ -1,6 +1,7 @@
 import {
   Dimensions,
   Image,
+  Modal,
   SafeAreaView,
   ScrollView,
   StyleSheet,
@@ -25,6 +26,10 @@ import CheckBox from '../../../components/CheckBox';
 import CustomCheckBox from '../../../components/customCheckBox';
 import Toast from 'react-native-toast-message';
 import { useNavigation } from '@react-navigation/native';
+import { CodeField, Cursor, useBlurOnFulfill, useClearByFocusCell } from 'react-native-confirmation-code-field';
+import Cross from '../../../assets/Cross';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../../redux/store';
 
 
 const {width, height} = Dimensions.get('window');
@@ -43,12 +48,23 @@ const ApplyLoan = () => {
   const [SelectedBooking, setSelectedBooking] = useState<FarmerBooking | null>(
     null,
   );
+  const [otp, setOtp] = useState(false);
+  const [verifyOtp, setVerifyOtp] = useState(false);
+  const [code, setCode] = useState('');
+  const ref = useBlurOnFulfill({value: code, cellCount: 4});
+  const [props, getCellOnLayoutHandler] = useClearByFocusCell({
+    value: code,
+    setValue: setCode,
+  });
   //const[SelectedBookingId, setSelectedBookingId] = useState()
 
   const fetchBookings = async () => {
     const response = await Booking.get_all_bookings_farmer();
     setbookings(response);
   };
+
+  const role = useSelector((state : RootState) => state.user.role);
+
 
   useEffect(() => {
     fetchBookings();
@@ -221,11 +237,74 @@ const ApplyLoan = () => {
           txtcolor="#FFFFFF"
           bgcolor="#0C447D"
           borderColor="#0C447D"
-          onPress={handleSendRequest}
+          onPress={
+            ()=>{
+              if(role==='user'){
+                handleSendRequest()
+              }else{
+                setVerifyOtp(true)
+              }
+            }
+          }
           disabled={!allFieldsFilled}
         />
       </ScrollView>
-
+      <Modal transparent={true} visible={verifyOtp}>
+        <TouchableOpacity
+          style={styles.modalContainer}
+          onPress={() => setVerifyOtp(!verifyOtp)}>
+          <View style={[styles.modalInnerContainer, {height: '40%'}]}>
+            <TouchableOpacity
+              style={{alignItems: 'flex-end'}}
+              onPress={() => setVerifyOtp(!verifyOtp)}>
+              <Cross />
+            </TouchableOpacity>
+            <Text style={[styles.selectedText, {textAlign: 'center'}]}>
+              Verify OTP
+            </Text>
+            <Text style={styles.otpPrompt}>
+              Enter the 4 digit code sent to farmer/trader/FPOs in sms
+            </Text>
+            <CodeField
+              ref={ref}
+              {...props}
+              value={code}
+              onChangeText={setCode}
+              cellCount={4}
+              rootStyle={styles.codeFieldRoot}
+              keyboardType="number-pad"
+              textContentType="oneTimeCode"
+              renderCell={({index, symbol, isFocused}) => (
+                <Text
+                  key={index}
+                  style={[styles.cell, isFocused && styles.focusCell]}
+                  onLayout={getCellOnLayoutHandler(index)}>
+                  {symbol || (isFocused ? <Cursor /> : null)}
+                </Text>
+              )}
+            />
+            {code.length === 4 ? (
+              <TouchableOpacity style={styles.OTPButton}>
+                <Text
+                  style={styles.acceptText}
+                  onPress={()=>{
+                    setVerifyOtp(false);
+                    handleSendRequest();
+                  }}>
+                  Verify OTP
+                </Text>
+              </TouchableOpacity>
+            ) : (
+              <TouchableOpacity
+                style={[styles.OTPButton, {backgroundColor: '#989E9A'}]}>
+                <Text style={[styles.rejectText, {color: 'black'}]} disabled>
+                  Verify OTP
+                </Text>
+              </TouchableOpacity>
+            )}
+          </View>
+        </TouchableOpacity>
+      </Modal>
     </SafeAreaView>
   );
 };
@@ -347,4 +426,56 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     backgroundColor: 'white',
   },
+  codeFieldRoot: {
+    marginTop: 20,
+  },
+  cell: {
+    width: 64,
+    height: 72,
+    color: '#1C1C1C',
+    lineHeight: 69,
+    fontSize: 24,
+    textAlign: 'center',
+    backgroundColor: '#CEDAE5',
+    borderRadius: 10,
+  },
+  focusCell: {
+    borderColor: '#000',
+  },
+  otpPrompt: {color: 'black', fontSize: 14, fontFamily: 'NotoSerif-Regular'},
+  OTPButton: {
+    width: '50%',
+    height: '20%',
+    backgroundColor: '#07294B',
+    alignSelf: 'center',
+    marginTop: 16,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  acceptText: {
+    color: 'white',
+    fontFamily: 'Poppins-SemiBold',
+    fontSize: 16,
+  },
+  rejectText: {
+    color: '#07294B',
+    fontFamily: 'Poppins-SemiBold',
+    fontSize: 16,
+  },
+  modalContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+  },
+  modalInnerContainer: {
+    width: '90%',
+    height: '25%',
+    backgroundColor: 'white',
+    borderWidth: 1,
+    borderRadius: 8,
+    padding: '5%',
+  },
+  selectedText: {color: 'black', fontFamily: 'Poppins-SemiBold', fontSize: 16},
 });

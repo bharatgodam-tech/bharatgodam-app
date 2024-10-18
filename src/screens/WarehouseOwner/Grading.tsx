@@ -111,6 +111,7 @@ const Grading = ({ route }) => {
             return;
         }
         try {
+            console.log(inputs);
             await GradeAndDeposit.add_grade(id, inputs['Assayer name'], ExpiryDate?.dateString, inputs['Foreign matter (%  by weight)'], inputs['Other food grains (% by  weight)'], inputs['Other wheat (% by  weight)'], inputs['Damaged grains (% by  weight)'], inputs['Immature and shrivelled grains (% by  weight)'], inputs['Weevilled grains (% by  weight)'], SelectedGrade);
             navigation.navigate('Dashboard', {})
 

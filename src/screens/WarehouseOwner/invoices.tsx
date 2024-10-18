@@ -8,7 +8,7 @@ import {
   Dimensions,
 } from 'react-native';
 import React, { useEffect, useState, useCallback } from 'react';
-import Table from '../../components/Table';
+import Table from '../../components/Admin_Table';
 import HomeHeader from '../../components/HomeHeader';
 import HomeMenu from '../../components/HomeMenu';
 import HomeNotification from '../../components/HomeNotification';
@@ -25,6 +25,9 @@ import { RootStackParamList } from '../../types/navigationTypes';
 import { ActivityIndicator } from 'react-native-paper';
 import CustomModal from '../../components/LoadingModal';
 import HeaderComponent from '../../components/Header';
+import textStyles from '../../components/textStyles';
+import Upload from '../../assets/Upload';
+import InvoiceDropdown from '../../components/InvoiceDropdown';
 
 type BookingsProps = NativeStackScreenProps<RootStackParamList, 'Invoices'>;
 
@@ -54,10 +57,27 @@ const InvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => {
     'Action',
   ];
 
-  // if (variant === 'accepted') {
-  //   heading.pop();
-  //   heading = ['Booking ID', ...heading];
-  // }
+  if (variant === 'accepted') {
+    heading = [...heading,''];
+  }
+
+  const handleInvoiceOptionSelect = (selectedOption: string,item:any) => {
+    
+    switch (selectedOption) {
+      case 'Generate Bill':
+        navigation.navigate('generateInvoice',{"bookingId" : item._id,"type":"bill"})
+        break;
+      case 'Generate Invoice':
+        navigation.navigate('generateInvoice',{"bookingId" : item._id})
+        break;
+      case 'Download Invoice':
+        //navigation.navigate('printInvoice',{"invoice" : temp_data.at(-1)})
+        console.log(selectedOption);
+        break;
+      default:
+        console.log('Unknown invoice action selected');
+    }
+  };
 
   const [Staticdata, setStaticData] = useState<(string | boolean)[][]>([]);
   const [data, setData] = useState<(string | boolean)[][]>([]);
@@ -142,6 +162,8 @@ const InvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => {
   
       let temp = await InvoiceApi.get_all_invoice();
       let temp1 = await Booking.get_all_bookings_farmer();
+
+      temp1 = temp1.filter((item)=>item.isBookingDeposited)
   
       let dataSource = [];
   
@@ -161,7 +183,7 @@ const InvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => {
         const warehouse =await warehouseApi.getWarehouseById(item.bookingId.warehouse)
           const action = 'View';
           const data = [
-            item.bookingId._id,
+            item.bookingId.bookingId||item.bookingId.bookingId,
             item.invoice_no,
             user.firstName,
             item.bookingId.Commodity[0].name,
@@ -169,7 +191,14 @@ const InvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => {
             convertDate(item.bookingId.toDate),
             '₹ ' + item.bookingId.total_price,
             '₹ ' + "0",
-            action,
+            <TouchableOpacity onPress={()=>navigation.navigate('printInvoice',{"invoice" : item._id})}>
+              <Text style={textStyles.buttonTextUnderline}>
+                View
+              </Text>
+            </TouchableOpacity>,
+            <TouchableOpacity onPress={()=>navigation.navigate('printInvoice',{"invoice" : item._id})}>
+            <Upload/>
+          </TouchableOpacity>,
             item._id,
           ];
   
@@ -195,7 +224,7 @@ const InvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => {
             user = { firstName: 'Unknown User' }; // Default value for missing user
           }
           const data = [
-            booking._id,
+            booking.bookingId||booking._id,
             '',  // No invoice number in bookings
             user.firstName,
             booking.Commodity[0].name,
@@ -203,8 +232,10 @@ const InvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => {
             convertDate(booking.toDate),
             '₹ ' + booking.total_price,
             '₹ ' + booking?.pending_price || booking.total_price,
-            action,
-            '',  // No invoice _id in bookings
+            <InvoiceDropdown onSelect={(selectedOption)=>{
+              handleInvoiceOptionSelect(selectedOption,booking)
+            }}/>,
+            '',  
           ];
   
           dataSource.push(data);
@@ -300,7 +331,6 @@ const InvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => {
           data={data}
           commodity={3}
           weight={variant === 'accepted' ? 8 : 9}
-          invoiceAction={variant === 'accepted' ? false : true}
         />
 
         <View style={styles.navigationContainer}>

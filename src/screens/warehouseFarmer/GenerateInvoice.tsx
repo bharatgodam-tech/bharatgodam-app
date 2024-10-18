@@ -147,7 +147,7 @@ const GenerateInvoice: React.FC<InvoiceProps> = ({ navigation, route }) => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <HeaderComponent title={type?'Generate Bill':'Generate invoice'} />
+      <HeaderComponent title={type?'Update Billing':'Generate invoice'} />
       {booking&&
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -232,7 +232,7 @@ const GenerateInvoice: React.FC<InvoiceProps> = ({ navigation, route }) => {
                 style={[styles.accept, { backgroundColor: '#0C447D' }]}
                 activeOpacity={0.7}>
                 <Text style={[styles.acceptText, { color: '#FFFFFF' }]}>
-                  {type?"Generate invoice":"Generate bill"}
+                  {type?"Update Billing":"Generate invoice"}
                 </Text>
               </TouchableOpacity>
             </View>

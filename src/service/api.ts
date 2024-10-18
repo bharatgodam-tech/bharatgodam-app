@@ -585,7 +585,11 @@ const GradeAndDeposit = {
     grade: string,
   ): Promise<AxiosResponse<ApiResponse>> => {
     try {
+      console.log(id,assignerName,gradeDate,otherFoodGrain,other,foreignMatter,damagedGrain,grade,immatureGrain,weevilledGrain,2020);
+      
       const url = `/api/grade/add/${id}`;
+      console.log(url);
+      
       const response = await api.put<ApiResponse>(url, {
         assignerName: assignerName,
         gradeDate: gradeDate,
@@ -603,6 +607,9 @@ const GradeAndDeposit = {
       console.log(response.data.message);
       return response.data.message;
     } catch (error) {
+      if(error instanceof AxiosError){
+        console.log(error.response?.data);
+      }
       throw error;
     }
   },
@@ -1053,6 +1060,30 @@ const InvoiceApi = {
       throw err;
     }
   },
+
+  get_all_invoice_farmer : async()=>{
+    const url = '/api/invoice/farmer-invoices'
+    try {
+      const res = await api.get(url);
+      
+      
+      return res.data.invoices
+    } catch (error : any) {
+      console.log(error.response.data.error);
+      
+    }
+  },
+  get_all_bills_farmer : async()=>{
+    const url = '/api/invoice/farmer-bills'
+    try {
+      const res = await api.get(url);
+      console.log(res);
+      return res.data.invoices
+    } catch (error : any) {
+      console.log(error.response.data.error);
+      
+    }
+  }
 };
 
 const getNotification = async ()=>{
@@ -1211,6 +1242,58 @@ const SendMlmessage = async (bookingId : string) => {
   }
 };
 
+const getallusers = async ()=>{
+  const url = '/api/admin/getAll/users'
+
+  try{
+  const response = await api.get<ApiRes<User[]>>(url);
+      return response.data.data;
+    } catch (error : any) {
+      console.log(error.response.data.error);
+      
+      throw error;
+    }
+}
+
+const getallWarehouses = async ()=>{
+  const url = '/api/admin/fetchAll-warehouses'
+
+  try{
+  const response = await api.get<ApiRes<Warehouse[]>>(url);
+      return response.data.data;
+    } catch (error : any) {
+      console.log(error.response.data.error);
+      throw error;
+    }
+}
+
+const getallBankUsers = async ()=>{
+  const url = '/api/loan/get-bank-user-details'
+
+  try{
+  const response = await api.get<ApiRes<User[]>>(url);
+      return response.data.data;
+    } catch (error : any) {
+      console.log(error.response.data.error);
+      throw error;
+    }
+}
+
+const verifyKYC = async (userId : string)=>{
+  const url = '/api/admin/verify-kyc'
+
+  try{
+  const response = await api.post<ApiRes<User[]>>(url,{
+   userId,
+   documentType:"pancard"
+  });
+      return response.data.data;
+    } catch (error : any) {
+      console.log(error.response.data.error);
+      throw error;
+    }
+}
+
 
 
 
@@ -1233,5 +1316,9 @@ export {
   getLoanRequests,
   rejectLoanRequests,
   acceptLoanRequests,
-  SendMlmessage
+  SendMlmessage,
+  getallusers,
+  getallWarehouses,
+  getallBankUsers,
+  verifyKYC
 };

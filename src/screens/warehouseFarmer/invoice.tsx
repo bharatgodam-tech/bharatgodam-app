@@ -86,7 +86,7 @@ const Invoice: FC<InvoiceProps> = ({ navigation, route }) => {
               <Text style={styles.header5}>From</Text>
               <Text style={styles.regularText}>
                 {
-                  `${invoiceData?.bookingId.user.firstName}, Gujarat-388001 \nIndia \n+91 9082994158 \nbharatgodam.techsolutions@gmail.com`
+                  `Raunak, Gujarat-388001 \nIndia \n+91 9082994158 \nbharatgodam.techsolutions@gmail.com`
                 }
               </Text>
             </View>

@@ -6,9 +6,10 @@ import {
   Modal,
   TextInput,
   Dimensions,
+  Image,
 } from 'react-native';
 import React, { useEffect, useState, useCallback } from 'react';
-import Table from '../../components/Table';
+import Table from '../../components/Admin_Table';
 import HomeHeader from '../../components/HomeHeader';
 import HomeMenu from '../../components/HomeMenu';
 import HomeNotification from '../../components/HomeNotification';
@@ -19,18 +20,20 @@ import NavBar from '../../components/NavBar';
 import Next from '../../assets/Next';
 import Prev from '../../assets/Prev';
 import { convertDate } from '../../utils/date';
-import { Booking, authApi } from '../../service/api';
+import { Booking, authApi, getallusers, verifyKYC } from '../../service/api';
 import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types';
 import { RootStackParamList } from '../../types/navigationTypes';
 import { ActivityIndicator } from 'react-native-paper';
 import CustomModal from '../../components/LoadingModal';
 import textStyles from '../../components/textStyles';
+import Dropdown_btn from '../../components/Dropdown_btn';
+import Toast from 'react-native-toast-message';
 
-type BookingsProps = NativeStackScreenProps<RootStackParamList, 'Bookings'>;
+
 
 const height = Dimensions.get('window').height;
 
-const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
+const User_table = ({ route }) => {
   //const { variant } = route.params;
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
@@ -43,25 +46,16 @@ const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
   const [reload, setReload] = useState(true);
   const [loading, setLoading] = useState(true);
   //const SortcontainerHeight = variant === 'accepted' ? '650%' : '850%';
-  const rangeOptions = [
-    'Start date',
-    'End date',
-    'commodity type',
-    'Customer name : A to Z',
-    'Customer name : Z to A',
-    'Total weight : Low to high',
-    'Total weight : High to low',
-    [] ,
-  ];
+
   let heading = [
-    'Warehouse',
-    'Customer name',
-    'Commodity',
-    'Start date',
-    'End date',
-    'Total weight',
-    'Total amount',
-    'Action',
+    'Profile',
+    'Name',
+    'Role',
+    'Aadhar',
+    'GST',
+    'PAN',
+    'Verify',
+    'Active',
   ];
   // if (variant === 'accepted') {
   //   heading.pop();
@@ -77,84 +71,33 @@ const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
     setNotification(!notification);
   };
   // handle search logic here
-  const handleSearch = () => {
-    if (!search || search === '') {
-      setData(Staticdata.slice(min, max));
-      return;
+
+
+  const handleSelect = async (option: string,userId : string) => {
+    if(option==='Verify'){
+      try{
+        const res = await verifyKYC(userId);
+        Toast.show({
+          type:'success',
+          text1: 'Success',
+          text2: 'KYC verified successfully',
+        })
+        getData();
+      }catch(error : any){
+          Toast.show({
+            type: 'error',
+            text1: 'Oops!',
+            text2: error.response.data.error||'An error occurred while verifying KYC',
+          })
+      }
+      
+    }else{
+      console.log(option);
+      console.log(userId);
     }
-    const filteredData = Staticdata.filter(item =>
-      item.some(val =>
-        String(val).toLowerCase().includes(search.toLowerCase())
-      )
-    );
-    setData(filteredData.slice(min, max));
-  };
+  }
 
-  // handle sort logic here
-  // const handleSort = (option: string) => {
-  //   let sortedData = [...Staticdata];
 
-  //   const customerNameIndex = variant === 'accepted' ? 2 : 1;
-  //   const totalWeightIndex = variant === 'accepted' ? 6 : 5;
-  //   const commodityTypeIndex = variant === 'accepted' ? 3 : 2;
-  //   const startDateIndex = variant === 'accepted' ? 4 : 3;
-  //   const endDateIndex = variant === 'accepted' ? 5 : 4;
-  //   //const weightIndex = variant === 'accepted' ? 5 : 4;
-  //   const statusIndex = variant === 'accepted' ? 6 : 7;
-
-  //   switch (option) {
-  //     case 'Customer name : A to Z':
-  //       sortedData.sort((a, b) => String(a[customerNameIndex]).localeCompare(String(b[customerNameIndex])));
-  //       break;
-
-  //     case 'Customer name : Z to A':
-  //       sortedData.sort((a, b) => String(b[customerNameIndex]).localeCompare(String(a[customerNameIndex])));
-  //       break;
-
-  //     case 'Total weight : Low to high':
-  //       sortedData.sort(
-  //         (a, b) => parseFloat(String(a[totalWeightIndex]).replace(' MT', '')) - parseFloat(String(b[totalWeightIndex]).replace(' MT', ''))
-  //       );
-  //       break;
-
-  //     case 'Total weight : High to low':
-  //       sortedData.sort(
-  //         (a, b) => parseFloat(String(b[totalWeightIndex]).replace(' MT', '')) - parseFloat(String(a[totalWeightIndex]).replace(' MT', ''))
-  //       );
-  //       break;
-
-  //     case 'Start date':
-  //       sortedData.sort((a, b) => new Date(String(b[startDateIndex])).getTime() - new Date(String(a[startDateIndex])).getTime());
-  //       break;
-
-  //     case 'End date':
-  //       sortedData.sort((a, b) => new Date(String(a[endDateIndex])).getTime() - new Date(String(b[endDateIndex])).getTime());
-  //       break;
-
-  //     case 'commodity type':
-  //       sortedData.sort((a, b) => String(a[commodityTypeIndex]).localeCompare(String(b[commodityTypeIndex])));
-  //       break;
-
-  //     case 'Accepted':
-  //       sortedData = Staticdata.filter(item => item[statusIndex] === 'Accepted');
-  //       break;
-
-  //     case 'Rejected':
-  //       sortedData = Staticdata.filter(item => item[statusIndex] === 'Rejected');
-  //       break;
-
-  //     default:
-  //       sortedData = Staticdata;
-  //   }
-
-  //   setStaticData(sortedData);
-  //   setData(sortedData.slice(min, max));
-  //   setToggleSort(false);
-  // };
-
-  const handleToggleSort = () => {
-    setToggleSort(!toggleSort);
-  };
   const handleNext = () => {
     if (max + 10 > Staticdata.length) {
       if (max + 1 <= Staticdata.length) {
@@ -217,54 +160,26 @@ const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
   const getData = async () => {
     try {
       setLoading(true);
-      let temp = await Booking.get_all_bookings_farmer();
-      // if (variant === 'accepted') {
-      //   temp = temp.filter(item => item.isAccepted);
-      // }
+      let temp = await getallusers();
+
+      temp = temp.filter((item)=>item.role!=='manager'&& item.role!=='admin')
       const tempy = [];
       for (const item of temp) {
-        const fromDate = convertDate(String(item.fromDate));
-        const toDate = convertDate(String(item.toDate));
-        const action = item.isRejected
-          ? 'Rejected'
-          : item.isAccepted
-            ? 'Accepted'
-            : 'Action';
 
-        // Fetch user data with error handling
-        let user;
-        try {
-          user = await authApi.getUser(item.user);
-          if (user.role === "manager") {
-            user.firstName = user.name
-          }
-        } catch (userError: any) {
-          console.error(`Error fetching user: ${item.user}`, userError.response.data.error);
-          user = { firstName: 'Unknown User' }; // Default value for missing user
-        }
-
-        let commodities = '';
-        if (item.Commodity) {
-          item.Commodity.forEach(com => (commodities += com.name + ', '));
-          commodities = commodities.slice(0, -2); // Remove trailing comma and space
-        }
-        let price = item.total_price ? Math.round(item.total_price) : 0;
         const data = [
-          item?.bookingId||item?._id,
-          item.warehouse?.warehouse_name,
-          user.firstName,
-          commodities,
-          fromDate,
-          toDate,
-          Math.round(item.totalWeight) + ' MT',
-          '₹ ' + price,
-          action,
+          <Image source={{ uri: item.profilePicture || '' }} style={{ width: 40, height: 40, borderRadius: 99, backgroundColor: '#00000033' }} />,
+          item.firstName,
+          item.role,
+          <View style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }} />,
+          <View style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }} />,
+          <View style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }} />,
+          <Dropdown_btn onSelect={(selectedOption) => {
+            handleSelect(selectedOption, item._id);
+          }} options={['Verify', 'Reject']} title={item.isKycDone ? 'verified' : 'rejected'} bgcolor={item.isKycDone ? 'green' : 'rgba(255, 32, 32, 1)'} />,
+          <Dropdown_btn onSelect={(selectedOption) => console.log(selectedOption)} options={['Active', 'Inactive']} title='Active' />,
           item._id,
         ];
-
-        //console.log(data[4]);
-
-        tempy.push(data.slice(1));
+        tempy.push(data);
       }
       const max = tempy.length >= 10 ? 10 : tempy.length;
       const condition = tempy.length >= 10;
@@ -295,65 +210,23 @@ const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
           menuCallBack={handleMenu}
           notificationCallBack={handleNotification}
         />
-        <Text style={styles.heading}>Admin Panel</Text>
-        {/* <View style={styles.navigationButtonContainer}>
-          <TouchableOpacity
-            style={
-              variant === 'accepted' ? styles.idleButton : styles.focusButton
-            }
-            disabled={variant === 'accepted' ? false : true}
-            onPress={handleNavigation}>
-            <Text
-              style={
-                variant === 'accepted'
-                  ? styles.buttonTextIdle
-                  : styles.buttonText
-              }>
-              Booking requests
-            </Text>
+        <View style={styles.rowContainer}>
+          <Text style={styles.heading}>Admin Panel</Text>
+          <TouchableOpacity style={styles.sortContainer}>
+            <Text style={[textStyles.headingH6_5, { color: 'white' }]}>Upload Data</Text>
           </TouchableOpacity>
-          <TouchableOpacity
-            style={
-              variant !== 'accepted' ? styles.idleButton : styles.focusButton
-            }
-            disabled={variant !== 'accepted' ? false : true}
-            onPress={handleNavigation}>
-            <Text
-              style={
-                variant !== 'accepted'
-                  ? styles.buttonTextIdle
-                  : styles.buttonText
-              }>
-              Accepted bookings
-            </Text>
-          </TouchableOpacity>
-        </View> */}
-        <View style={styles.filterContainer}>
-          <View style={styles.searchContainer}>
-            <Text style = {textStyles.headingH6_5}>User KYC Details</Text>
-          </View>
-
-          <View style={styles.sortContainer}>
-            <Text style = {[textStyles.headingH6_5,{color:'white'}]}>Upload data</Text>
-          </View>
-          
         </View>
-        {/* <Table
-          height={height}
-          heading={heading}
-          data={data}
-          commodity={variant === 'accepted' ? 3 : 2}
-          weight={variant === 'accepted' ? 6 : 5}
-          action={variant === 'accepted' ? false : true}
-        /> */}
+
+        <View style={styles.userKycContainer}>
+          <Text style={textStyles.headingH6_5}>User KYC Details</Text>
+        </View>
         <CustomModal isVisible={loading} setIsVisible={setLoading} />
         <Table
           height={height}
           heading={heading}
           data={data}
-          commodity={ 2}
-          weight={5}
-          action={true}
+          componentIndexes={[0, 3, 4, 5, 6, 7]}
+        //action={true}
         />
 
         <View style={styles.navigationContainer}>
@@ -389,16 +262,15 @@ const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
         <Modal visible={notification} transparent={true}>
           <HomeNotification
             exitCallBack={handleNotification}
-            //Notification={[]}
+          //Notification={[]}
           />
         </Modal>
       </ScrollView>
-      <NavBar current="Bookings" />
     </View>
   );
 };
 
-export default Bookings;
+export default User_table;
 
 const styles = StyleSheet.create({
   container: {
@@ -410,72 +282,20 @@ const styles = StyleSheet.create({
     color: 'black',
     fontSize: 20,
   },
-  navigationButtonContainer: {
+  rowContainer: {
     flexDirection: 'row',
-    width: '95%',
-    height: height * 0.055,
-    justifyContent: 'center',
+    width: '90%',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: 4,
+    marginVertical: 10,
+    marginBottom:14
   },
-  focusButton: {
-    width: '47%',
-    height: '100%',
-    backgroundColor: '#0038FF',
+  userKycContainer: {
+    width: '90%',
+    marginTop: 10,
+    marginBottom:16,
     justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius: 4,
-  },
-  idleButton: {
-    width: '47%',
-    height: '100%',
-    backgroundColor: '#F7F7F7',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  buttonText: {
-    fontFamily: 'Poppins-Regular',
-    color: 'white',
-    fontSize: 16,
-  },
-  buttonTextIdle: {
-    fontFamily: 'Poppins-Regular',
-    color: '#989E9A',
-    fontSize: 16,
-  },
-  sortText: {
-    color: '#707371',
-    fontFamily: 'NotoSerif-Regular',
-    fontSize: 14,
-    marginRight: 5,
-  },
-  dropDownOptions: { height: '10%', width: '80%', justifyContent: 'center' },
-  dropDownText: {
-    fontFamily: 'NotoSerif-Regular',
-    color: 'black',
-    fontSize: 14,
-    marginRight: 8,
-  },
-  dropDownOptionsContainer: {
-    backgroundColor: 'white',
-    width: '72%',
-    zIndex: 2,
-    position: 'absolute',
-    top: '110%',
-    height: '850%',
-    right: 0,
-    marginRight: 10,
-    paddingVertical: '1%',
-    borderColor: '#989E9A',
-    borderWidth: 1,
-    borderRadius: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 5, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-    elevation: 5,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: 'flex-start',
   },
   filterContainer: {
     height: height * 0.06,
@@ -497,29 +317,11 @@ const styles = StyleSheet.create({
 
   sortContainer: {
     width: '40%',
-    height: '100%',
+    height: 40,
     borderWidth: 1,
     borderColor: '#707371',
-    backgroundColor:'blue',
+    backgroundColor: 'rgba(12, 68, 125, 1)',
     borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  search: {
-    width: '70%',
-    height: '100%',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 5,
-    color: '#707371',
-  },
-  sortby: {
-    width: '30%',
-    height: '100%',
-    borderWidth: 1,
-    borderRadius: 8,
-    borderColor: '#707371',
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
@@ -543,4 +345,5 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     color: 'black',
   },
+
 });
