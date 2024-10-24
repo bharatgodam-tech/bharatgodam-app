@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   Dimensions,
   ScrollView,
+  SafeAreaView,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
 import HomeHeader from '../../components/HomeHeader';
@@ -145,9 +146,12 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
     i18n.on('languageChanged', () => forceUpdate(prev => prev + 1));
   }, []);
   return (
-    <View style={styles.container}>
-        {variant === 'manager' && (
-          <View style={styles.managerHeadContainer}>
+    <SafeAreaView style={styles.container}>
+      <ScrollView style={styles.container}>
+      {variant === 'manager'&& (
+          <View
+            
+            style={styles.managerHeadContainer}>
             <HomeHeader
               menuCallBack={handleMenu}
               notificationCallBack={handleNotification}
@@ -271,7 +275,7 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
       <Modal visible={notification} transparent={true}>
         <HomeNotification exitCallBack={handleNotification} />
       </Modal>
-    </View>
+    </SafeAreaView>
   );
 };
 
@@ -297,7 +301,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(206, 218, 229, 1)',
     width: '90%',
     height: '120%',
-    zIndex: 2,
+    zIndex: 1,
     backgroundColor: 'white',
     alignItems: 'center',
     justifyContent: 'center',
@@ -366,6 +370,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     flexDirection: 'row',
     paddingHorizontal: '4%',
+    zIndex:1
   },
   dropDownButton: {
     flexDirection: 'row',
@@ -381,8 +386,8 @@ const styles = StyleSheet.create({
   dropDownOptionsContainer: {
     backgroundColor: 'white',
     width: '50%',
-    zIndex: 2,
     position: 'absolute',
+    zIndex: 2,
     top: '110%',
     height: '760%',
     right: 0,
@@ -398,10 +403,12 @@ const styles = StyleSheet.create({
     elevation: 5,
     alignItems: 'center',
     justifyContent: 'center',
+    // overflow: 'hidden',
   },
   dropDownOptions: {height: '16.66%', width: '80%', justifyContent: 'center'},
   dashboardOptionsContainer: {
     width: '100%',
+ 
     height: height * 0.3,
     paddingHorizontal: '4%',
     justifyContent: 'space-between',
@@ -410,6 +417,8 @@ const styles = StyleSheet.create({
   dashboardOptionRowContainer: {
     width: '100%',
     height: '46%',
+    position: 'relative',
+    zIndex: 1,
     flexDirection: 'row',
     justifyContent: 'space-between',
   },

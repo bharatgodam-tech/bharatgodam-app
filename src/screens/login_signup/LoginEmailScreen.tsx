@@ -37,7 +37,7 @@ const Home = () => {
     const handleValidation = (text: string) => {
 
         if (isValidEmail(text)) {
-            setEmail(text);
+            setEmail(text.toLocaleLowerCase());
             setErr(''); // Clear error message if email is valid
         } else {
             setErr('Please enter a valid email id');
