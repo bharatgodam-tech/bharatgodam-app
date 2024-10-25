@@ -148,10 +148,8 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView style={styles.container}>
-      {variant === 'manager'&& (
-          <View
-            
-            style={styles.managerHeadContainer}>
+        {variant === 'manager' && (
+          <View style={styles.managerHeadContainer}>
             <HomeHeader
               menuCallBack={handleMenu}
               notificationCallBack={handleNotification}
@@ -285,9 +283,10 @@ const styles = StyleSheet.create({
   container: {backgroundColor: 'white', height: '100%'},
   ownerHeadContainer: {
     width: '100%',
-    height: height * 0.2,
+    height: height * 0.3,
     alignItems: 'center',
-    marginBottom: height * 0.16,
+    marginTop: -20,
+    marginBottom: height * 0.04,
   },
 
   managerHeadContainer: {
@@ -300,23 +299,23 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(206, 218, 229, 1)',
     width: '90%',
-    height: '120%',
-    zIndex: 1,
+    height: '60%',
     backgroundColor: 'white',
     alignItems: 'center',
     justifyContent: 'center',
-    padding: '10%',
+    paddingVertical: 20,
+    marginTop: -20,
+    paddingHorizontal: 10,
     borderRadius: 10,
   },
   addWarehouseButton: {
-    width: '60%',
-    height: '40%',
-    flexDirection: 'row',
+    width: '70%',
+    paddingVertical: 12,
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: '#0C447D',
-    borderRadius: 10,
-    marginTop: 24,
+    borderRadius: 8,
+    marginTop: 16,
   },
   heading: {
     fontFamily: 'Poppins-SemiBold',
@@ -370,7 +369,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     flexDirection: 'row',
     paddingHorizontal: '4%',
-    zIndex:1
+    zIndex: 1,
   },
   dropDownButton: {
     flexDirection: 'row',
@@ -408,7 +407,7 @@ const styles = StyleSheet.create({
   dropDownOptions: {height: '16.66%', width: '80%', justifyContent: 'center'},
   dashboardOptionsContainer: {
     width: '100%',
- 
+
     height: height * 0.3,
     paddingHorizontal: '4%',
     justifyContent: 'space-between',
