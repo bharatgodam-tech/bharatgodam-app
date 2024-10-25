@@ -698,7 +698,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                             }}
                         />
                     </View>
-                    <View style={{ marginTop: 10 }}>
+                    <View style={{ marginTop: 10 , zIndex:3}}>
                         <Text style={[textStyles.headingH6, { color: '#1C1C1C', marginTop: 15, textAlign: 'left', marginBottom: 10, fontWeight: '600' }]}>Select Banks</Text>
                         <DropdownInput
                             selectedValue={selectedBank}
@@ -737,9 +737,8 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                             </View>
                         )
                     })}
-                    <View style={{ gap: 10 }}>
-                        <Text style={[textStyles.headingH6, { color: '#1C1C1C', marginTop: 15 }]}>{t("Add new commodity")}</Text>
-                        <View style={{}}>
+                    <View style={{ gap: 10, zIndex:2 }}>
+                        <Text style={[textStyles.headingH6, { color: '#1C1C1C', marginTop: 15 }]}>Add new commodity</Text>
                             <DropdownInput
                                 selectedValue={SelectedCommodity}
                                 setSelectedValue={(value)=>{
@@ -753,10 +752,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                                 label="Commodity"
                                 placeholder="Commodity"
                                 icon={<Commodity />}
-                                isOpen={openDropdown === 'commodities'}
-                                setIsOpen={(isOpen) => setOpenDropdown(isOpen ? 'commodities' : null)}
-                            />
-                        </View>
+                            /> 
 
                         <View style={{ gap: 4 }}>
                             <View style={{ borderBottomWidth: 1, borderColor: '#E0E1E1', flexDirection: 'row', height: 62 }}>

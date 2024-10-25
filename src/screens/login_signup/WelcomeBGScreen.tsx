@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, Text, TextStyle, TouchableOpacity, Dimensions, Modal } from 'react-native';
+import { View, StyleSheet, Text, TextStyle, TouchableOpacity, Dimensions, Modal, SafeAreaView } from 'react-native';
 import WelcomeImg from '../../assets/Welcome';
 import CustomButton from '../../components/CustomButton';
 import Or from '../../assets/Or';
@@ -89,8 +89,8 @@ const WelcomeBGScreen: React.FC = () => {
     const navigation = useNavigation<NavigationProp<RootStackParamList>>();
 
     return (
-        <View style={styles.container}>
-            <Text style={styles.title}>{t("welcome")}</Text>
+        <SafeAreaView style={styles.container}>
+            <Text style={styles.title}>Welcome to BharatGodam</Text>
             <View>
                 <WelcomeImg />
             </View>
@@ -147,7 +147,7 @@ const WelcomeBGScreen: React.FC = () => {
                     </View>
                 </Modal>
             </View>
-        </View>
+        </SafeAreaView>
     );
 };
 

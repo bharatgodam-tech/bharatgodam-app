@@ -7,6 +7,7 @@ import {
   TextInput,
   Dimensions,
   Image,
+  SafeAreaView,
 } from 'react-native';
 import React, { useEffect, useState, useCallback } from 'react';
 import Table from '../../components/Admin_Table';
@@ -395,7 +396,7 @@ const User_table = ({ route }) => {
 
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <ScrollView
         style={styles.container}
         contentContainerStyle={{ alignItems: 'center' }}>
@@ -475,7 +476,7 @@ const User_table = ({ route }) => {
           />
         </Modal>
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 };
 

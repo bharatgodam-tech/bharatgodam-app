@@ -10,6 +10,9 @@ import {
   TouchableOpacity,
   View,
   ViewStyle,
+  ScrollView,
+  Dimensions,
+  SafeAreaView
 } from 'react-native';
 import {useDispatch, useSelector} from 'react-redux';
 import Add from '../assets/Add';
@@ -204,7 +207,7 @@ export default function HomeMenu(props: HomeMenuProps) {
     ['Log out', <Logout />, {}, styles.menuLogout],
   ];
   return (
-    <View style={styles.menuContainer}>
+    <SafeAreaView style={styles.menuContainer}>
       <View style={styles.menu}>
         {variant === 'user' && (
           <>
@@ -432,7 +435,7 @@ export default function HomeMenu(props: HomeMenuProps) {
           </>
         )}
       </View>
-    </View>
+    </SafeAreaView>
   );
 }
 
