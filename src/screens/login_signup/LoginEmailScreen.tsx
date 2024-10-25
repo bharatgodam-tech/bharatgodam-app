@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity, StyleSheet, Modal, Dimensions } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Modal, Dimensions, SafeAreaView } from 'react-native';
 import React, { useState } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
@@ -96,7 +96,7 @@ const Home = () => {
 
     return (
         <Layout>
-            <View style={styles.container}>
+            <SafeAreaView style={styles.container}>
                 <SafeAreaProvider>
                     <HeaderComponent title='Log in' />
                     <View style={{ gap: 24, marginHorizontal: 10 }}>
@@ -133,7 +133,7 @@ const Home = () => {
                     </View>
                     <CustomModal isVisible={isVisible} setIsVisible={setisVisible} />
                 </SafeAreaProvider>
-            </View>
+            </SafeAreaView>
         </Layout>
     );
 }
