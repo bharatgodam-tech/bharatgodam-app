@@ -17,7 +17,7 @@ const Dropdown_btn: React.FC<InvoiceDropdownProps> = ({ onSelect,options,title,b
   const [buttonLayout, setButtonLayout] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
   const buttonRef = useRef<TouchableOpacity>(null);
 
-  const options = ['Generate Bill', 'Generate Invoice', 'Download Invoice'];
+  // const options = ['Generate Bill', 'Generate Invoice', 'Download Invoice'];
 
   useEffect(() => {
     if (buttonRef.current) {

@@ -682,8 +682,8 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                                         onPress={() => handleSelectAll(!selectAll)}
                                     />
                                 </View>
-                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 164, alignItems: 'center', justifyContent: 'center' }}>
-                                    <Text style={[textStyles.headingH7, { color: '#000000', width: 92, height: 38, textAlign: 'center' }]}>Available options</Text>
+                                <View style={{ paddingHorizontal: 8, paddingVertical: 15, gap: 16, width: 164 }}>
+                                    <Text style={[textStyles.headingH7, { color: '#000000', textAlign: 'center', height: 41,}]}>Available options</Text>
                                 </View>
                                 <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 164, alignItems: 'center', justifyContent: 'center' }}>
                                     <Text style={[textStyles.headingH7, { color: '#000000', width: 90, height: 41, textAlign: 'center' }]}>Set price per day</Text>

@@ -6,6 +6,9 @@ import {
   View,
   Modal,
   Dimensions,
+  SafeAreaView,
+  TouchableWithoutFeedback,
+  Keyboard,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
 import HeaderComponent from '../../components/Header';
@@ -184,7 +187,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation,route}) =
             setDepositDate(`${day} ${month} ${year}`);
   })
   return (
-    <View style={{backgroundColor: '#FFFFFF', flex: 1}}>
+    <SafeAreaView style={{backgroundColor: '#FFFFFF', flex: 1}}>
       <HeaderComponent title={'Enter weighbridge data'} />
       <View style={styles.navigationButtonContainer}>
           <TouchableOpacity
@@ -219,7 +222,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation,route}) =
           </TouchableOpacity>
         </View>
       <View style={{paddingHorizontal: 16, gap: 16}}>
-        <View>
+        <View style={{zIndex:5}}>
           <TouchableOpacity
             style={{
               borderWidth: 0.5,
@@ -359,6 +362,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation,route}) =
             height: 56,
             justifyContent: 'space-between',
             flexDirection: 'row',
+            zIndex:3
           }}>
           <View
             style={{
@@ -456,12 +460,14 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation,route}) =
             <></>
           )}
         </View>
+        
         <View
           style={{
             width: '100%',
             height: 56,
             justifyContent: 'space-between',
             flexDirection: 'row',
+            zIndex:2
           }}>
           <View
             style={{
@@ -474,6 +480,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation,route}) =
               alignItems: 'center',
               justifyContent: 'space-between',
             }}>
+               <TouchableWithoutFeedback onPress={() => Keyboard.dismiss()}>
             <View style={{flexDirection: 'row', gap: 8, width: '70%'}}>
               <View style={{justifyContent: 'center', marginLeft: 14}}>
                 <Weight />
@@ -495,6 +502,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation,route}) =
                 />
               )}
             </View>
+            </TouchableWithoutFeedback>
             <TouchableOpacity
               onPressIn={() => {}}
               onPressOut={() => {}}
@@ -578,7 +586,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation,route}) =
           </View>
         </View>
       </View>
-      <View style={styles.buttonModalContainer}>
+      <View style={{...styles.buttonModalContainer}}>
         <TouchableOpacity
           style={[
             styles.reject,
@@ -647,7 +655,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation,route}) =
               setDate={setDepositDate}
               handleToggleCalendar={handlePressedDepositDate}
             />
-    </View>
+    </SafeAreaView>
   );
 };
 
@@ -707,6 +715,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: '5%',
     marginTop: 16,
+    zIndex:1
   },
   reject: {
     width: '47%',
