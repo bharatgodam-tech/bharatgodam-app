@@ -173,12 +173,12 @@ import {
               convertDate(item.bookingId.toDate),
               '₹ ' + item.bookingId.total_price,
               '₹ ' + "0",
-              <TouchableOpacity onPress={()=>navigation.navigate('printInvoice',{"invoice" : item._id})}>
+              <TouchableOpacity onPress={()=>navigation.navigate('printInvoice',{invoice : item._id})}>
                 <Text style={textStyles.buttonTextUnderline}>
                   View
                 </Text>
               </TouchableOpacity>,
-              <TouchableOpacity onPress={()=>navigation.navigate('printInvoice',{"invoice" : item._id})}>
+            <TouchableOpacity onPress={()=>navigation.navigate('printInvoice',{invoice : item._id})}>
               <Upload/>
             </TouchableOpacity>,
               item._id,
@@ -187,7 +187,6 @@ import {
             dataSource.push(data);
           }
         } else {
-          // Use 'for...of' loop for temp1 (bookings)
           for (const item of temp1) {
             let user;
           try {

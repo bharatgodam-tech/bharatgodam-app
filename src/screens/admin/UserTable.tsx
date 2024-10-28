@@ -90,7 +90,6 @@ const User_table = ({ route }) => {
             text2: error.response.data.error||'An error occurred while verifying KYC',
           })
       }
-      
     }else{
       console.log(option);
       console.log(userId);
@@ -162,10 +161,9 @@ const User_table = ({ route }) => {
       setLoading(true);
       let temp = await getallusers();
 
-      temp = temp.filter((item)=>item.role!=='manager'&& item.role!=='admin')
+      temp = temp.filter((item)=>item.role!=='admin' && item.kyc)
       const tempy = [];
       for (const item of temp) {
-
         const data = [
           <Image source={{ uri: item.profilePicture || '' }} style={{ width: 40, height: 40, borderRadius: 99, backgroundColor: '#00000033' }} />,
           item.firstName,

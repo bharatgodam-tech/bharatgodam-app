@@ -1,576 +1,285 @@
-import { View, Text, Image, StyleSheet, TextInput, ScrollView, Pressable } from 'react-native';
-import React from 'react';
-
-import Circles from '../../components/Circle';
-
-const commoditiesData = [
-    { name: 'Barley', weight: '1850 MT' },
-    { name: 'Corn', weight: '2000 MT' },
-    { name: 'Chickpea', weight: '1500 MT' },
-    { name: 'Black pepper', weight: '1200 MT' },
-    { name: 'Turmeric', weight: '1750 MT' },
-    { name: 'Wheat', weight: '1900 MT' },
-    { name: 'Rice', weight: '2100 MT' },
-];
-
-const statesData =[
-    {name:'Madurai',farmers:'2',fp:'5',Trader:'5'},
-    {name:'Chennai',farmers:'2',fp:'5',Trader:'5'},
-    {name:'Trichy',farmers:'2',fp:'5',Trader:'5'},
-    {name:'Coimbatore',farmers:'2',fp:'5',Trader:'5'},
-    {name:'Tirunelveli',farmers:'2',fp:'5',Trader:'5'},
-    {name:'Visakhapatn',farmers:'2',fp:'5',Trader:'5'},
-    {name:'Sattenapalle',farmers:'2',fp:'5',Trader:'5'},
-    {name:'Mirpur',farmers:'2',fp:'5',Trader:'5'},
-    {name:'Siliguri',farmers:'2',fp:'5',Trader:'5'},
-    {name:'Pararpar',farmers:'2',fp:'5',Trader:'5'},
+import {
+    Dimensions,
+    Modal,
+    SafeAreaView,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
+  } from 'react-native';
+  import React, {useEffect, useState} from 'react';
+  import HomeMenu from '../../components/HomeMenu';
+  import HomeNotification from '../../components/HomeNotification';
+  import textStyles from '../../components/textStyles';
+  import Dropdown from '../../assets/Dropdown';
+  import Next from '../../assets/Next';
+  import CapacityChart from '../../components/OwnerDahboard/ProgressChart';
+  import WarehousesList from '../../components/OwnerDahboard/WarehousesList';
+  import DashboardCommodities from '../../components/OwnerDahboard/DashboardCommodities';
+  import PostHarvestLoan from '../../components/OwnerDahboard/PostHarvestLoan';
+  import ExpiredQuantity from '../../components/OwnerDahboard/ExpiredQuantity';
+  import FutureBookings from '../../components/OwnerDahboard/FutureBookings';
+  import DepositAndWithdrawal from '../../components/OwnerDahboard/DepositAndWithdrawal';
+  import DetectedErrors from '../../components/OwnerDahboard/DetectedErrors';
+  import Menu from '../../assets/Menu';
+  import SvgComponent from '../../assets/Notification';
+  import TotalFarmerFPOTraders from '../../components/OwnerDahboard/TotalFarmerFPOTraders';
+  import {useNavigation} from '@react-navigation/native';
+  import { Booking, warehouseApi } from '../../service/api';
+import { FarmerBooking } from '../../types/entities';
+import NavBar from '../../components/NavBar';
+  
+  const height = Dimensions.get('window').height;
+  
+  const OwnerDashboard = () => {
+    const navigation = useNavigation();
+    const [warehouseNumber, setWarehouseNumber] = useState('');
+    const [menu, setMenu] = useState<boolean>(false);
+    const [notification, setNotification] = useState<boolean>(false);
+    const [warehouses,setWarehouses] = useState([]);
+    const [bookings, setBookings] = useState<FarmerBooking[]|[]>([]);
+    const [range, setRange] = useState('Last 3 months');
+    const [toggleRange, setToggleRange] = useState(false);
+    const rangeOptions = [
+      'Today',
+      'This week',
+      'This month',
+      'Last 3 months',
+      'Last 6 months',
+      'Last 1 year',
+    ];
+  
+    const handleMenu = () => {
+      setMenu(!menu);
+    };
+  
+    const handleNotification = () => {
+      setNotification(!notification);
+    };
+  
+    const handleToggleRange = () => {
+      setToggleRange(!toggleRange);
+    };
+  
+    const handleRange = (newRange: string) => {
+      setRange(newRange);
+      setToggleRange(!toggleRange);
+    };
+  
+    const renderDropdownOptions = (option: string) => {
+      return (
+        <TouchableOpacity
+          style={styles.dropDownOptions}
+          onPress={() => handleRange(option)}>
+          <Text style={styles.dropDownText}>{option}</Text>
+        </TouchableOpacity>
+      );
+    };
     
-    
-    
-    
-]
-
-export default function WarehouseOwner() {
+    useEffect(()=>{
+      const getdata = async ()=>{
+        try {
+          const res = await warehouseApi.getAllWarehouses();
+          setWarehouses(res);
+  
+          const temp = await Booking.get_all_bookings_farmer();
+          setBookings(temp);
+        } catch (error) {
+          console.log(error);
+        }
+      }
+      getdata();
+    }, [])
+  
     return (
-        <ScrollView style={{ flex: 1, backgroundColor: '#F0F0F0' }} persistentScrollbar={true}>
-            <View style={{ margin: 20 }}>
-                <View style={styles.header}>
-                    <Image style={styles.headerImage} source={require('../../assets/menu.png')} />
-                    <Image style={styles.headerImage1} source={require('../../assets/bharatGodam.png')} />
-                    <Image style={styles.headerImage} source={require('../../assets/bell.png')} />
-                </View>
-
-                <View style={styles.dashboard}>
-                    <Text style={styles.dashboardTitle}>Dashboard</Text>
-                    <Text style={styles.dashboardSubtitle}>Last 3 months</Text>
-                    <Image style={styles.inputImage} source={require('../../assets/drop-down.png')} />
-                </View>
-
-                <View style={{ marginTop: 20 }}>
-                    <Text style={styles.overallPerformanceText}>Overall performance of all warehouses</Text>
-                    <View style={styles.inputContainer}>
-                        <TextInput
-                            placeholder="Enter warehouse number"
-                            style={styles.textInput}
-                        />
-                        <Pressable>
-                                <View style={{ backgroundColor: '#145DA0', borderRadius: 40,marginTop:23 }}>
-                                    <Image source={require('../../assets/right-chevron.png')} style={styles.rightArrow} />
-                                </View>
-
-                            </Pressable>
-                    </View>
-
-                    <ScrollView style={{ marginTop: 25, backgroundColor: 'white',paddingRight:10, }} contentContainerStyle={styles.scrollViewContent} persistentScrollbar={true} >
-                        <Text style={styles.warehousesTitle}>Warehouses</Text>
-
-                        <View style={styles.warehouseContainer}>
-                            <Text style={styles.warehouseText1}>BHAT warehouse - 12345678</Text>
-                            <View style={{flexDirection:'row',justifyContent:'space-between'}}> 
-                            <Text style={styles.warehouseText}>Total capacity - 1400 MT</Text>
-                            <Image  style={styles.inputImage}  source={require('../../assets/right-arrow-angle.png')}/>
-                            </View>
-                            <Text style={styles.availableCapacityText}>Available capacity - 400 MT</Text>
-                            <View style={styles.separator} />
-                        </View>
-                        <View style={styles.warehouseContainer}>
-                            <Text style={styles.warehouseText2}>Phoenix mall kurla - 12345678</Text>
-                            <View style={{flexDirection:'row',justifyContent:'space-between'}}> 
-                            <Text style={styles.warehouseText}>Total capacity - 1400 MT</Text>
-                            <Image  style={styles.inputImage}  source={require('../../assets/right-arrow-angle.png')}/>
-                            </View>
-                            <Text style={styles.availableCapacityText}>Available capacity - 400 MT</Text>
-                            <View style={styles.separator} />
-                        </View>
-                        <View style={styles.warehouseContainer}>
-                            <Text style={styles.warehouseText2}>Janco warehouse - 89345555</Text>
-                            <View style={{flexDirection:'row',justifyContent:'space-between'}}> 
-                            <Text style={styles.warehouseText}>Total capacity - 1400 MT</Text>
-                            <Image  style={styles.inputImage}  source={require('../../assets/right-arrow-angle.png')}/>
-                            </View>
-                            <Text style={styles.availableCapacityText}>Available capacity - 400 MT</Text>
-                            <View style={styles.separator} />
-                        </View>
-                        <View style={styles.warehouseContainer}>
-                            <Text style={styles.warehouseText2}>Janco warehouse - 89345555</Text>
-                            <View style={{flexDirection:'row',justifyContent:'space-between'}}> 
-                            <Text style={styles.warehouseText}>Total capacity - 1400 MT</Text>
-                            <Image  style={styles.inputImage}  source={require('../../assets/right-arrow-angle.png')}/>
-                            </View>
-                            <Text style={styles.availableCapacityText}>Available capacity - 400 MT</Text>
-                            <View style={styles.separator} />
-                        </View>
-                        <View style={styles.warehouseContainer}>
-                            <Text style={styles.warehouseText2}>Janco warehouse - 89345555</Text>
-                            <View style={{flexDirection:'row',justifyContent:'space-between'}}> 
-                            <Text style={styles.warehouseText}>Total capacity - 1400 MT</Text>
-                            <Image  style={styles.inputImage}  source={require('../../assets/right-arrow-angle.png')}/>
-                            </View>
-                            <Text style={styles.availableCapacityText}>Available capacity - 400 MT</Text>
-                            <View style={styles.separator} />
-                        </View>
-                        <View style={styles.warehouseContainer}>
-                            <Text style={styles.warehouseText2}>Janco warehouse - 89345555</Text>
-                            <View style={{flexDirection:'row',justifyContent:'space-between'}}> 
-                            <Text style={styles.warehouseText}>Total capacity - 1400 MT</Text>
-                            <Image  style={styles.inputImage}  source={require('../../assets/right-arrow-angle.png')}/>
-                            </View>
-                            
-                            <Text style={styles.availableCapacityText}>Available capacity - 400 MT</Text>
-                            
-                            <View style={styles.separator} />
-                        </View>
-                        <View style={styles.warehouseContainer}>
-                            <Text style={styles.warehouseText2}>Janco warehouse - 89345555</Text>
-                            <View style={{flexDirection:'row',justifyContent:'space-between'}}> 
-                            <Text style={styles.warehouseText}>Total capacity - 1400 MT</Text>
-                            <Image  style={styles.inputImage}  source={require('../../assets/right-arrow-angle.png')}/>
-                            </View>
-                            <Text style={styles.availableCapacityText}>Available capacity - 400 MT</Text>
-                            <View style={styles.separator} />
-                        </View>
-
-
-
-
-
-                    </ScrollView>
-                   
-                        
-                    <View style={{ backgroundColor: 'white', marginTop: 30, borderRadius: 10 }}>
-                        <Text style={{ fontSize: 19, fontWeight: 'bold', color: 'black', paddingTop: 40, paddingBottom: 35, marginLeft: 20 }}>Errors Detected</Text>
-                        <View style={{
-                            flexDirection: 'row', justifyContent: 'space-between', backgroundColor: '#FADCD9', marginBottom: 20, padding: 25,
-                            borderRadius: 20, marginLeft: 20, marginRight: 20
-                        }}>
-                            <View>
-                                <Text style={{ color: 'black', fontSize: 19, fontWeight: '500', }}>4 errors</Text>
-                                <Text style={{ color: 'black', fontSize: 16, fontWeight: '500', }}>during counting</Text>
-                            </View>
-
-                            <Pressable>
-                                <View style={{ backgroundColor: '#145DA0', borderRadius: 40 }}>
-                                    <Image source={require('../../assets/right-chevron.png')} style={styles.rightArrow} />
-                                </View>
-
-                            </Pressable>
-                        </View>
-                        <View style={{
-                            flexDirection: 'row', justifyContent: 'space-between', backgroundColor: '#FADCD9', marginBottom: 20, padding: 25,
-                            borderRadius: 20, marginLeft: 20, marginRight: 20
-                        }}>
-                            <View>
-                                <Text style={{ color: 'black', fontSize: 19, fontWeight: '500', }}>7 errors</Text>
-                                <Text style={{ color: 'black', fontSize: 16, fontWeight: '500', }}>during weighing</Text>
-                            </View>
-
-                            <Pressable>
-                                <View style={{ backgroundColor: '#145DA0', borderRadius: 40 }}>
-                                    <Image source={require('../../assets/right-chevron.png')} style={styles.rightArrow} />
-                                </View>
-
-                            </Pressable>
-                        </View>
-                    </View>
-                    <View style={styles.container}>
-                        <Text style={styles.title}>Commodities</Text>
-                        <View style={styles.header}>
-                            <Text style={styles.headerText}>Commodity</Text>
-                            <Text style={styles.headerText}>Weight</Text>
-
-                        </View>
-
-                        {commoditiesData.map((commodity, index) => (
-                            <View key={index}>
-                                <View style={styles.row}>
-                                    <Text style={styles.rowText}>{commodity.name}</Text>
-                                    <Text style={styles.rowText}>{commodity.weight}</Text>
-                                </View>
-                                {index < commoditiesData.length - 1 && <View style={styles.separator} />}
-                            </View>
-                        ))}
-                    </View>
-                    <View style={{backgroundColor:'white',marginTop:30,borderRadius:10,padding:20,paddingBottom:40}}>
-                        <Text style={{fontSize:25,fontWeight:'bold',color:'black',paddingTop:20,paddingBottom:20}}>Post harvest loan</Text>
-                        <View style={{marginHorizontal:-16,}}>
-                        <View style={{flexDirection:'row',justifyContent:'space-between',paddingRight:30}}>
-                            <View style={{padding:30,backgroundColor:'#EFDCF9',borderRadius:10,paddingHorizontal:30,alignItems:'center',marginLeft:20}}>
-                                <Text style={{fontSize:20,fontWeight:'500',color:'black'}}>25</Text>
-                                <Text  style={{fontSize:20,fontWeight:'500',color:'black',paddingTop:10}}>Pledges</Text>
-                            </View>
-                            <View style={{padding:30,backgroundColor:'#EFDCF9',borderRadius:10,paddingHorizontal:20,alignItems:'center'}}>
-                                <Text style={{fontSize:20,fontWeight:'500',color:'black'}}>25</Text>
-                                <Text  style={{fontSize:20,fontWeight:'500',color:'black',paddingTop:10,}}>Warehouse</Text>
-                            </View>
-                        </View>
-                    </View>
-                </View>
-                <ScrollView style={{backgroundColor:'white',padding:15,marginTop:30,borderRadius:10}} persistentScrollbar={true}>
-                    <Text style={{fontSize:23,fontWeight:'bold',color:'black'}}>Total Farmers/FPOs/Traders</Text>
-                    <View style={{flexDirection:'row',justifyContent:'space-between',paddingTop:20}}>
-                       <Text style={{paddingRight:5,color:'black'}}>State</Text>
-                       <View style={{paddingLeft:6,flexDirection:'row',justifyContent:'space-between',}}>
-                        <View style={{paddingRight:35}}>
-                        <Text style={{paddingRight:5 ,color:'black'}}>District</Text>
-                        </View>
-                       
-                       <View style={{flexDirection:'column',paddingLeft:10}}>
-                       <Text style={{paddingRight:5,color:'black',paddingLeft:6}}>Total </Text>
-                       <Text style={{paddingRight:5,color:'black'}}>Farmers </Text>
-                       </View>
-                       <View style={{flexDirection:'column'}}>
-                       <Text style={{paddingRight:5,color:'black'}}>Total </Text>
-                       <Text style={{paddingRight:5,color:'black'}}> FPOs</Text>
-                       </View>
-                       <View style={{flexDirection:'column'}}>
-                       <Text style={{paddingRight:5,color:'black',paddingLeft:6}}>Total </Text>
-                       <Text style={{paddingRight:5,color:'black'}}> Traders</Text>
-                       </View>
-                       </View>
-                    </View>
-                    <View style={{padding:1}}>
-                        <View style={{justifyContent:'space-between'}}>
-                            
-                    <View style={{flexDirection:'row',justifyContent:'space-between',paddingTop:20,padding:10}}>
-                        <Text style={{paddingLeft:50,fontSize:16,fontWeight:'500'}}>Madurai</Text>
-                        <Text style={{fontSize:16,fontWeight:'500'}}>2</Text>
-                        <Text style={{fontSize:16,fontWeight:'500'}}>5</Text>
-                        <Text style={{fontSize:16,fontWeight:'500'}}>5</Text>
-                    </View>
-                    <View style={{flexDirection:'row',justifyContent:'space-between',paddingTop:20,padding:10}}>
-                        <Text style={{paddingLeft:50,fontSize:16,fontWeight:'500'}}>Chennai</Text>
-                        <Text style={{fontSize:16,fontWeight:'500'}}>2</Text>
-                        <Text style={{fontSize:16,fontWeight:'500'}}>5</Text>
-                        <Text style={{fontSize:16,fontWeight:'500'}}>5</Text>
-                    </View>
-                    <View style={{flexDirection:'row',justifyContent:'space-between',paddingTop:20,padding:10}}>
-                        <Text style={{paddingLeft:50,fontSize:16,fontWeight:'500'}}>Manipur</Text>
-                        <Text style={{fontSize:16,fontWeight:'500'}}>2</Text>
-                        <Text style={{fontSize:16,fontWeight:'500'}}>5</Text>
-                        <Text style={{fontSize:16,fontWeight:'500'}}>5</Text>
-                    </View>
-                    </View>
-                    <View style={{flexDirection:'row',justifyContent:'space-between',paddingTop:20,padding:10}}>
-                        <Text style={{paddingLeft:50,fontSize:16,fontWeight:'500'}}>Jammu</Text>
-                        <Text style={{fontSize:16,fontWeight:'500'}}>2</Text>
-                        <Text style={{fontSize:16,fontWeight:'500'}}>5</Text>
-                        <Text style={{fontSize:16,fontWeight:'500'}}>5</Text>
-                    </View>
-                    <View style={{flexDirection:'row',justifyContent:'space-between',paddingTop:20,padding:10}}>
-                        <Text style={{paddingLeft:50,fontSize:16,fontWeight:'500'}}>Chennai</Text>
-                        <Text style={{fontSize:16,fontWeight:'500'}}>2</Text>
-                        <Text style={{fontSize:16,fontWeight:'500'}}>5</Text>
-                        <Text style={{fontSize:16,fontWeight:'500'}}>5</Text>
-                    </View>
-                    <View style={{flexDirection:'row',justifyContent:'space-between',paddingTop:20,padding:10}}>
-                        <Text style={{paddingLeft:50,fontSize:16,fontWeight:'500'}}>Manipur</Text>
-                        <Text style={{fontSize:16,fontWeight:'500'}}>2</Text>
-                        <Text style={{fontSize:16,fontWeight:'500'}}>5</Text>
-                        <Text style={{fontSize:16,fontWeight:'500'}}>5</Text>
-                    </View>
-                    <View style={{flexDirection:'row',justifyContent:'space-between',paddingTop:20,padding:10}}>
-                        <Text style={{paddingLeft:50,fontSize:16,fontWeight:'500'}}>Chennai</Text>
-                        <Text style={{fontSize:16,fontWeight:'500'}}>2</Text>
-                        <Text style={{fontSize:16,fontWeight:'500'}}>5</Text>
-                        <Text style={{fontSize:16,fontWeight:'500'}}>5</Text>
-                    </View>
-                    <View style={{flexDirection:'row',justifyContent:'space-between',paddingTop:20,padding:10}}>
-                        <Text style={{paddingLeft:50,fontSize:16,fontWeight:'500'}}>Madurai</Text>
-                        <Text style={{fontSize:16,fontWeight:'500'}}>2</Text>
-                        <Text style={{fontSize:16,fontWeight:'500'}}>5</Text>
-                        <Text style={{fontSize:16,fontWeight:'500'}}>5</Text>
-                    </View>
-                    </View>
-                   
-                    
-                    
-                </ScrollView>
-                <View style={{marginTop:30,backgroundColor:'white',borderRadius:10,padding:20}}>
-                    <Text style={{fontSize:23,fontWeight:'bold',color:'black'}}>Expired quantity</Text>
-                    <Text style={{fontSize:14,color:'black',paddingTop:15,fontWeight:'bold'}}>Total expired quantity still inside warehouse</Text>
-                    <View style={{backgroundColor: '#FADCD9',borderRadius:10,marginTop:20,padding:30}}>
-                        <Text style={{fontSize:18,color:'black',paddingBottom:10}}>Booking ID</Text>
-                        <View style={{flexDirection:'row',justifyContent:'space-between'}}> 
-                            <Text style={{fontSize:18,color:'black',fontWeight:'600'}}>#7887</Text>
-                        <Text style={{fontSize:18,color:'black',fontWeight:'600',paddingRight:30}}>10 MT</Text>
-                        </View>
-                        
-                    </View>
-                    <View style={{backgroundColor: '#FADCD9',borderRadius:10,marginTop:20,padding:30}}>
-                        <Text style={{fontSize:18,color:'black',paddingBottom:10}}>Booking ID</Text>
-                        <View style={{flexDirection:'row',justifyContent:'space-between'}}> 
-                            <Text style={{fontSize:18,color:'black',fontWeight:'600'}}>#7887</Text>
-                        <Text style={{fontSize:18,color:'black',fontWeight:'600',paddingRight:30}}>10 MT</Text>
-                        </View>
-                        
-                    </View>
-                    <View style={{backgroundColor: '#FADCD9',borderRadius:10,marginTop:20,padding:30}}>
-                        <Text style={{fontSize:18,color:'black',paddingBottom:10}}>Booking ID</Text>
-                        <View style={{flexDirection:'row',justifyContent:'space-between'}}> 
-                            <Text style={{fontSize:18,color:'black',fontWeight:'600'}}>#7887</Text>
-                        <Text style={{fontSize:18,color:'black',fontWeight:'600',paddingRight:30}}>10 MT</Text>
-                        </View>
-                        
-                    </View>
-                    <View style={{backgroundColor: '#FADCD9',borderRadius:10,marginTop:20,padding:30}}>
-                        <Text style={{fontSize:18,color:'black',paddingBottom:10}}>Booking ID</Text>
-                        <View style={{flexDirection:'row',justifyContent:'space-between'}}> 
-                            <Text style={{fontSize:18,color:'black',fontWeight:'600'}}>#7887</Text>
-                        <Text style={{fontSize:18,color:'black',fontWeight:'600',paddingRight:30}}>10 MT</Text>
-                        </View>
-                        
-                    </View>
-                    <View style={{backgroundColor: '#FADCD9',borderRadius:10,marginTop:20,padding:30}}>
-                        <Text style={{fontSize:18,color:'black',paddingBottom:10}}>Booking ID</Text>
-                        <View style={{flexDirection:'row',justifyContent:'space-between'}}> 
-                            <Text style={{fontSize:18,color:'black',fontWeight:'600'}}>#7887</Text>
-                        <Text style={{fontSize:18,color:'black',fontWeight:'600',paddingRight:30}}>10 MT</Text>
-                        </View>
-                        
-                    </View>
-                    
-                </View>
-                <View style={{marginTop:30,backgroundColor:'white',borderRadius:10,padding:20}}>
-                    <Text style={{fontSize:23,fontWeight:'bold',color:'black'}}>Future bookings</Text>
-                    <Text style={{fontSize:16,color:'black',paddingTop:15,fontWeight:'bold'}}>Total future bookings to be deposited </Text>
-                    <Text style={{fontSize:20,color:'black',paddingTop:7,fontWeight:'bold'}}>1500 MT</Text>
-                    <View style={{backgroundColor: '#FFFFE0',borderRadius:10,marginTop:20,padding:30}}>
-                        <Text style={{fontSize:18,color:'black',paddingBottom:10}}>Booking ID</Text>
-                        <View style={{flexDirection:'row',justifyContent:'space-between'}}> 
-                            <Text style={{fontSize:18,color:'black',fontWeight:'600'}}>#7887</Text>
-                        <Text style={{fontSize:18,color:'black',fontWeight:'600',paddingRight:30}}>10 MT</Text>
-                        </View>
-                        
-                    </View>
-                    <View style={{backgroundColor: '#FFFFE0',borderRadius:10,marginTop:20,padding:30}}>
-                        <Text style={{fontSize:18,color:'black',paddingBottom:10}}>Booking ID</Text>
-                        <View style={{flexDirection:'row',justifyContent:'space-between'}}> 
-                            <Text style={{fontSize:18,color:'black',fontWeight:'600'}}>#7887</Text>
-                        <Text style={{fontSize:18,color:'black',fontWeight:'600',paddingRight:30}}>10 MT</Text>
-                        </View>
-                        
-                    </View>
-                    <View style={{backgroundColor: '#FFFFE0',borderRadius:10,marginTop:20,padding:30}}>
-                        <Text style={{fontSize:18,color:'black',paddingBottom:10}}>Booking ID</Text>
-                        <View style={{flexDirection:'row',justifyContent:'space-between'}}> 
-                            <Text style={{fontSize:18,color:'black',fontWeight:'600'}}>#7887</Text>
-                        <Text style={{fontSize:18,color:'black',fontWeight:'600',paddingRight:30}}>10 MT</Text>
-                        </View>
-                        
-                    </View>
-                    <View style={{backgroundColor: '#FFFFE0',borderRadius:10,marginTop:20,padding:30}}>
-                        <Text style={{fontSize:18,color:'black',paddingBottom:10}}>Booking ID</Text>
-                        <View style={{flexDirection:'row',justifyContent:'space-between'}}> 
-                            <Text style={{fontSize:18,color:'black',fontWeight:'600'}}>#7887</Text>
-                        <Text style={{fontSize:18,color:'black',fontWeight:'600',paddingRight:30}}>10 MT</Text>
-                        </View>
-                        
-                    </View>
-                    <View style={{backgroundColor: '#FFFFE0',borderRadius:10,marginTop:20,padding:30}}>
-                        <Text style={{fontSize:18,color:'black',paddingBottom:10}}>Booking ID</Text>
-                        <View style={{flexDirection:'row',justifyContent:'space-between'}}> 
-                            <Text style={{fontSize:18,color:'black',fontWeight:'600'}}>#7887</Text>
-                        <Text style={{fontSize:18,color:'black',fontWeight:'600',paddingRight:30}}>10 MT</Text>
-                        </View>
-                        
-                    </View>
-                    
-                </View>
-                <View style={{marginTop:30,backgroundColor:'white',borderRadius:10,padding:20}}>
-                    <Text style={{fontSize:23,fontWeight:'bold',color:'black'}}>Deposit & withdrawal</Text>
-                    <Text style={{fontSize:16,color:'black',paddingTop:15,fontWeight:'bold'}}>Total future bookings to be deposited </Text>
-                    <Text style={{fontSize:20,color:'black',paddingTop:7,fontWeight:'bold'}}>1500 MT</Text>
-                    <View style={{backgroundColor: '#D3F4FB',borderRadius:10,marginTop:20,padding:30}}>
-                        <Text style={{fontSize:18,color:'black',paddingBottom:10}}>Booking ID</Text>
-                        <View style={{flexDirection:'row',justifyContent:'space-between'}}> 
-                            <Text style={{fontSize:18,color:'black',fontWeight:'600'}}>#7887</Text>
-                        <Text style={{fontSize:18,color:'black',fontWeight:'600',paddingRight:30}}>10 MT</Text>
-                        </View>
-                        
-                    </View>
-                    <View style={{backgroundColor: '#D3F4FB',borderRadius:10,marginTop:20,padding:30}}>
-                        <Text style={{fontSize:18,color:'black',paddingBottom:10}}>Booking ID</Text>
-                        <View style={{flexDirection:'row',justifyContent:'space-between'}}> 
-                            <Text style={{fontSize:18,color:'black',fontWeight:'600'}}>#7887</Text>
-                        <Text style={{fontSize:18,color:'black',fontWeight:'600',paddingRight:30}}>10 MT</Text>
-                        </View>
-                        
-                    </View>
-                    <View style={{backgroundColor: '#D3F4FB',borderRadius:10,marginTop:20,padding:30}}>
-                        <Text style={{fontSize:18,color:'black',paddingBottom:10}}>Booking ID</Text>
-                        <View style={{flexDirection:'row',justifyContent:'space-between'}}> 
-                            <Text style={{fontSize:18,color:'black',fontWeight:'600'}}>#7887</Text>
-                        <Text style={{fontSize:18,color:'black',fontWeight:'600',paddingRight:30}}>10 MT</Text>
-                        </View>
-                        
-                    </View>
-                    <View style={{backgroundColor: '#D3F4FB',borderRadius:10,marginTop:20,padding:30}}>
-                        <Text style={{fontSize:18,color:'black',paddingBottom:10}}>Booking ID</Text>
-                        <View style={{flexDirection:'row',justifyContent:'space-between'}}> 
-                            <Text style={{fontSize:18,color:'black',fontWeight:'600'}}>#7887</Text>
-                        <Text style={{fontSize:18,color:'black',fontWeight:'600',paddingRight:30}}>10 MT</Text>
-                        </View>
-                        
-                    </View>
-                    <View style={{backgroundColor: '#D3F4FB',borderRadius:10,marginTop:20,padding:30}}>
-                        <Text style={{fontSize:18,color:'black',paddingBottom:10}}>Booking ID</Text>
-                        <View style={{flexDirection:'row',justifyContent:'space-between'}}> 
-                            <Text style={{fontSize:18,color:'black',fontWeight:'600'}}>#7887</Text>
-                        <Text style={{fontSize:18,color:'black',fontWeight:'600',paddingRight:30}}>10 MT</Text>
-                        </View>
-                        
-                    </View>
-                    
-                </View>
-                </View>
+      <SafeAreaView style={styles.safeArea}>
+        <View style={styles.header}>
+          <TouchableOpacity onPress={handleMenu}>
+            <Menu />
+          </TouchableOpacity>
+          <TouchableOpacity onPress={handleNotification}>
+            <SvgComponent />
+          </TouchableOpacity>
+        </View>
+        <ScrollView
+          style={{backgroundColor: '#F5F7FA'}}
+          persistentScrollbar={true}>
+          <View style={styles.dropDownContainer}>
+            <Text style={[textStyles.headingH6, {color: '#1C1C1C'}]}>
+              Dashboard
+            </Text>
+            <TouchableOpacity
+              onPress={handleToggleRange}
+              style={styles.dropDownButton}>
+              <Text style={styles.dropDownText}>{range}</Text>
+              <Dropdown />
+            </TouchableOpacity>
+            {toggleRange && (
+              <View style={styles.dropDownOptionsContainer}>
+                {rangeOptions.map(option => renderDropdownOptions(option))}
+              </View>
+            )}
+          </View>
+          <View style={styles.container}>
+            <Text
+              style={[
+                textStyles.bodyBoldB3,
+                {
+                  color: '#1C1C1C',
+                  // marginVertical: 4,
+                },
+              ]}>
+              Overall performance of all warehouses
+            </Text>
+            <View
+              style={{
+                flexDirection: 'row',
+                width: '100%',
+                justifyContent: 'space-between',
+              }}>
+              <View style={styles.searchContainer}>
+                <TextInput
+                  style={styles.search}
+                  placeholder="Enter warehouse number"
+                  placeholderTextColor={'#707371'}
+                  value={warehouseNumber}
+                  onChangeText={text => setWarehouseNumber(text)}
+                />
+              </View>
+              <TouchableOpacity
+                style={styles.navButton}
+                onPress={() => {
+                  if(warehouseNumber===''){
+                    console.log('Hello');
+                    return;
+                  }
+                  navigation.navigate('WarehouseDetailsDashboard')
+                  }}>
+                <Next color={'#C1C4C2'} />
+              </TouchableOpacity>
             </View>
+            {bookings&&bookings.length>0&&warehouses&&<>
+            <WarehousesList warehouses={warehouses}/>
+            <CapacityChart />
+            <DetectedErrors />
+            <DashboardCommodities />
+            <PostHarvestLoan />
+            <TotalFarmerFPOTraders />
+            <ExpiredQuantity />
+            <FutureBookings bookings={bookings.filter((item)=>!item.isAccepted)}/>
+            <DepositAndWithdrawal bookings={bookings.filter((item)=>!item.isBookingDeposited)}/>
+            </>}
+          </View>
         </ScrollView>
+        <Modal visible={menu} transparent={true}>
+          <HomeMenu exitCallBack={handleMenu} />
+        </Modal>
+        <Modal visible={notification} transparent={true}>
+          <HomeNotification exitCallBack={handleNotification} />
+        </Modal>
+        <NavBar current = 'Dashboard'/>
+      </SafeAreaView>
     );
-}
-
-const styles = StyleSheet.create({
-    header: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        padding: 10,
-        backgroundColor: '#F0F0F0',
-
-    },
-    headerImage: {
-        height: 30,
-        width: 30,
-        marginLeft:-8
-    },
-    headerImage1: {
-        height: 80,
-        width: 80,
-        marginLeft:-8
-    },
-    dashboard: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-    },
-    dashboardTitle: {
-        fontSize: 28,
-        fontWeight: 'bold',
-        color: 'black',
-    },
-    dashboardSubtitle: {
-        fontSize: 18,
-        paddingTop: 10,
-    },
-    dashboardImage: {
-        height: 20,
-        width: 20,
-    },
-    overallPerformanceText: {
-        fontSize: 15,
-        color: 'black',
-        fontWeight: '500',
-    },
-    inputContainer: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-    },
-    textInput: {
-        borderRadius: 10,
-        borderWidth: 1,
-        marginTop: 15,
-        padding: 15,
-        width: 300,
-        backgroundColor:'white'
-    },
-    inputImage: {
-        height: 20,
-        width: 40,
-        marginTop: 15
-    },
-    scrollViewContent: {
-        paddingBottom: 20,
-    },
-    warehousesTitle: {
-        fontSize: 26,
-        fontWeight: '500',
-        color: 'black',
-        margin: 12,
-    },
-    warehouseContainer: {
-        paddingLeft: 15,
-        borderRadius:10,
-        paddingRight:20
-    },
-    warehouseText: {
-        color: 'black',
-        paddingTop: 10,
-        paddingBottom: 10,
-    },
-    warehouseText1: {
-        color: 'black',
-        paddingTop: 14,
-
-
-    },
-    warehouseText2: {
-        color: 'black',
-        paddingTop: 10,
-
-
-    },
-    availableCapacityText: {
-        fontWeight: 'bold',
-        color: 'black',
-        fontSize: 16,
-    },
-    separator: {
-        height: 1,
-        backgroundColor: 'grey',
-        marginTop: 10,
-    },
-    rightArrow: {
-        height: 40,
-        width: 40,
-
-
-
-    },
-    headerText: {
-        fontSize: 22,
-        fontWeight: '500',
-        color: 'black',
-        paddingLeft: 1,
-        paddingRight: 15,
-
-    },
-    title: {
-        fontSize: 25,
-        fontWeight: 'bold',
-        color: 'black',
-        marginBottom: 10,
-        padding: 20
-    },
-    row: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        paddingVertical: 5,
-    },
-    rowText: {
-        fontSize: 19,
-        color: 'black',
-        paddingTop: 15,
-        paddingBottom: 15,
-        fontWeight: '500',
-        paddingLeft: 10,
-        paddingRight: 20
+  };
+  
+  export default OwnerDashboard;
+  
+  const styles = StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: '#F5F7FA',
     },
     container: {
-        borderWidth: 1,
-        borderRadius: 10,
-        borderColor: 'black',
-        backgroundColor: 'white',
-
-        marginTop: 30,
-
-
+      width: '100%',
+      paddingHorizontal: '4%',
+      gap: 18,
+      zIndex: -4,
     },
-});
+    dropDownContainer: {
+      height: height * 0.04,
+      width: '100%',
+      marginTop: 14,
+      justifyContent: 'space-between',
+      alignItems: 'flex-start',
+      flexDirection: 'row',
+      paddingHorizontal: '4%',
+    },
+    dropDownButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    dropDownText: {
+      fontFamily: 'NotoSerif-Regular',
+      color: 'black',
+      fontSize: 14,
+      marginRight: 8,
+    },
+    dropDownOptionsContainer: {
+      backgroundColor: 'white',
+      width: '50%',
+      zIndex: 20000,
+      position: 'absolute',
+      top: '110%',
+      height: '760%',
+      //left: 0,
+      right:0,
+      marginRight: 10,
+      paddingVertical: '5%',
+      borderColor: '#989E9A',
+      borderWidth: 1,
+      borderRadius: 8,
+      shadowColor: '#000',
+      shadowOffset: {width: 5, height: 2},
+      shadowOpacity: 0.25,
+      shadowRadius: 3.84,
+      elevation: 5,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    dropDownOptions: {
+      height: '16.66%',
+      width: '80%',
+      justifyContent: 'center',
+    },
+    navButton: {
+      width: '14%',
+      aspectRatio: 1,
+      borderRadius: 100,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: '#0C447D',
+    },
+    searchContainer: {
+      width: '80%',
+      height: '100%',
+      borderWidth: 1,
+      borderColor: '#707371',
+      borderRadius: 8,
+      alignItems: 'center',
+      // justifyContent: 'center',
+      flexDirection: 'row',
+      backgroundColor: '#FFFFFF',
+    },
+    search: {
+      width: '100%',
+      height: '100%',
+      alignItems: 'center',
+      justifyContent: 'center',
+      color: '#707371',
+      paddingHorizontal: 18,
+      fontFamily: 'NotoSerif-Regular',
+    },
+    header: {
+      // backgroundColor: 'yellow',
+      width: '100%',
+      marginVertical: '4%',
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      padding: '2%',
+      alignItems: 'center',
+      paddingHorizontal: '5%',
+    },
+  });

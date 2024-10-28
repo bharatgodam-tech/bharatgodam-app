@@ -149,17 +149,12 @@ const LoanRequestsTabel = () => {
             />
           </View>
         </View>
-        <ScrollView horizontal={true}>
-      
         <FlatList
           data={data}
           renderItem={renderItem}
           keyExtractor={(item, index) => index.toString()}
           ListHeaderComponent={renderHeader}
-          horizontal
         />
-      
-    </ScrollView>
       </ScrollView>
     </SafeAreaView>
   );
@@ -256,14 +251,12 @@ const styles = StyleSheet.create({
     fontFamily: 'NotoSerif-Regular',
     fontSize: 14,
     lineHeight: 21,
-    color:'#000'
   },
   headerCell: {
     paddingHorizontal: 10,
     minWidth: 100,
     fontFamily: 'Poppins-SemiBold',
     fontSize: 14,
-    color:'#000'
   },
   statusBadge: {
     paddingHorizontal: 10,

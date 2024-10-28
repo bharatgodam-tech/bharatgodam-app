@@ -2,10 +2,11 @@ import {FlatList, StyleSheet, Text, View} from 'react-native';
 import React from 'react';
 import textStyles from '../textStyles';
 import {commodities} from '../../utils/dummyData';
+import { ScrollView } from 'react-native-gesture-handler';
 
 const DashboardCommodities = () => {
   return (
-    <View style={styles.container}>
+    <ScrollView style={styles.container} >
       <Text style={[textStyles.headingH7, styles.heading]}>Commodities</Text>
       <View style={styles.header}>
         <Text style={[textStyles.headingH7, styles.columnHeader]}>
@@ -27,7 +28,7 @@ const DashboardCommodities = () => {
           </View>
         )}
       />
-    </View>
+    </ScrollView>
   );
 };
 
@@ -35,7 +36,7 @@ export default DashboardCommodities;
 
 const styles = StyleSheet.create({
   container: {
-    height: 590,
+    height: 400,
     padding: '4%',
     backgroundColor: '#FFFFFF',
     borderRadius: 10,
