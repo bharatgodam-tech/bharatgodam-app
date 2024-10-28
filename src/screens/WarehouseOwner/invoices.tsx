@@ -197,9 +197,12 @@ const InvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => {
                 View
               </Text>
             </TouchableOpacity>,
-            <TouchableOpacity onPress={()=>navigation.navigate('printInvoice',{"invoice" : item._id})}>
-            <Upload/>
-          </TouchableOpacity>,
+           <TouchableOpacity
+           style={{ transform: [{ rotate: '180deg' }] }}
+           onPress={() => navigation.navigate('printInvoice', { invoice: item._id })}
+         >
+           <Upload />
+         </TouchableOpacity>,         
             item._id,
           ];
   
@@ -266,7 +269,7 @@ const InvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <HeaderComponent title='Invoices' />
+      <HeaderComponent title='Bills & Invoices' />
       <ScrollView
         style={styles.container}
         contentContainerStyle={{ alignItems: 'center' }}>

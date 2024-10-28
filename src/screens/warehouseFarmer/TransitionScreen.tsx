@@ -38,9 +38,7 @@ const TransitionScreen: React.FC<TransitionScreenProps> = () => {
 
     return (
         <SafeAreaView>
-            <HeaderComponent title="Transition" />
-
-
+            <HeaderComponent title="Transition History" />
             <TouchableOpacity
                 style={{
                     borderWidth: 0.5,
