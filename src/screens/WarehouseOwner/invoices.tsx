@@ -6,6 +6,7 @@ import {
   Modal,
   TextInput,
   Dimensions,
+  SafeAreaView,
 } from 'react-native';
 import React, { useEffect, useState, useCallback } from 'react';
 import Table from '../../components/Admin_Table';
@@ -330,7 +331,7 @@ const renderIcon = (invoiceId : string) => {
   }, [route.params]);
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <HeaderComponent title='Invoices' />
       <ScrollView
         style={styles.container}
@@ -435,7 +436,7 @@ const renderIcon = (invoiceId : string) => {
           />
         </Modal>
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 };
 

@@ -1,4 +1,4 @@
-import { StyleSheet, View } from "react-native"
+import { SafeAreaView, StyleSheet, View } from "react-native"
 import { Text } from "react-native";
 import textStyles from "../../components/textStyles";
 import CustomInputText from "../../components/CustomInputText";

@@ -346,7 +346,8 @@ const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
     <SafeAreaView style={styles.container}>
       <ScrollView
         style={styles.container}
-        contentContainerStyle={{ alignItems: 'center' }}>
+        contentContainerStyle={{ alignItems: 'center' }}
+        >
         <HomeHeader
           menuCallBack={handleMenu}
           notificationCallBack={handleNotification}

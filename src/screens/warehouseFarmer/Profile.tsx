@@ -1,5 +1,5 @@
 import { 
-  StyleSheet, Text, View, TouchableOpacity, Modal, Image, Pressable, ScrollView, ActivityIndicator 
+  StyleSheet, Text, View, TouchableOpacity, Modal, Image, Pressable, SafeAreaView, ScrollView, ActivityIndicator 
 } from 'react-native';
 import React, { ReactNode, useEffect, useRef, useState } from 'react';
 import NavBar from '../../components/NavBar';
@@ -100,7 +100,7 @@ export const Profile: React.FC<ProfileProps> = ({ navigation }) => {
   );
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       {loading && (
         <View style={styles.loaderContainer}>
           <ActivityIndicator size="large" color="#007AFF" />
@@ -173,7 +173,7 @@ export const Profile: React.FC<ProfileProps> = ({ navigation }) => {
       </ScrollView>
 
       {role !== 'Pledge' && <NavBar current="Profile" />}
-    </View>
+    </SafeAreaView>
   );
 };
 
