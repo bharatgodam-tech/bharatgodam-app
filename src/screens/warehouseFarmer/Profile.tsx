@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, TouchableOpacity, Modal,Image, Pressable } from 'react-native';
+import { StyleSheet, Text, View, TouchableOpacity, Modal,Image, Pressable, SafeAreaView } from 'react-native';
 import React, { ReactNode, useEffect, useRef, useState } from 'react';
 import NavBar from '../../components/NavBar';
 import {
@@ -98,7 +98,7 @@ export const Profile: React.FC<ProfileProps> = ({ navigation }) => {
   };
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.headerText}>Profile</Text>
       </View>
@@ -173,7 +173,7 @@ export const Profile: React.FC<ProfileProps> = ({ navigation }) => {
           </Animated.View>
         </View>
       </Modal>
-    </View>
+    </SafeAreaView>
   );
 };
 
@@ -185,7 +185,7 @@ const styles = StyleSheet.create({
   },
   header: {
     width: '100%',
-    height: '8%',
+    // height: '8%',
     justifyContent: 'flex-end',
     alignItems: 'center',
   },

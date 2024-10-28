@@ -1,4 +1,4 @@
-import { StyleSheet, View } from "react-native"
+import { SafeAreaView, StyleSheet, View } from "react-native"
 import { Text } from "react-native";
 import textStyles from "../../components/textStyles";
 import CustomInputText from "../../components/CustomInputText";
@@ -73,7 +73,7 @@ const EditManager: React.FC<EditmanagerScreenProps> = ({ navigation }) => {
   // };
 
   return (
-    <View style={{ marginHorizontal: 16, flex: 1 }}>
+    <SafeAreaView style={{ marginHorizontal: 16, flex: 1 }}>
       <HeaderComponent title={'Add manager'} />
       <Text
         style={[
@@ -123,7 +123,7 @@ const EditManager: React.FC<EditmanagerScreenProps> = ({ navigation }) => {
         }}
         disabled={!allFieldsFilled1}
       />
-    </View>
+    </SafeAreaView>
   )
 }
 

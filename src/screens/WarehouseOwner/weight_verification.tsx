@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native'
+import { SafeAreaView, StyleSheet, Text, View } from 'react-native'
 import React, { useEffect, useState } from 'react'
 import HeaderComponent from '../../components/Header'
 import { authApi, Booking, SendMlmessage } from '../../service/api';
@@ -112,7 +112,7 @@ const weight_verification = () => {
 
 
     return (
-        <View style = {{flex:1}}>
+        <SafeAreaView style = {{flex:1}}>
             <HeaderComponent title='Weight verification' />
             <View style={{
                 width:'90%',
@@ -154,7 +154,7 @@ const weight_verification = () => {
             />
             </View>
             
-        </View>
+        </SafeAreaView>
     )
 }
 

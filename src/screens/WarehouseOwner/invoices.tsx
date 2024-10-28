@@ -6,6 +6,7 @@ import {
   Modal,
   TextInput,
   Dimensions,
+  SafeAreaView,
 } from 'react-native';
 import React, { useEffect, useState, useCallback } from 'react';
 import Table from '../../components/Admin_Table';
@@ -264,7 +265,7 @@ const InvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => {
   }, [route.params]);
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <HeaderComponent title='Invoices' />
       <ScrollView
         style={styles.container}
@@ -369,7 +370,7 @@ const InvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => {
           />
         </Modal>
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 };
 

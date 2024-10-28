@@ -3,7 +3,7 @@ import { RootStackParamList } from "../../types/navigationTypes";
 import React, { useEffect, useState } from "react";
 import HeaderComponent from "../../components/Header";
 import { ScrollView } from "react-native-gesture-handler";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { FarmerBooking } from "../../types/entities";
 import { Booking } from "../../service/api";
 import BookingDetails from "../../components/BookingDetails";
@@ -37,7 +37,7 @@ const TransitionScreen: React.FC<TransitionScreenProps> = () => {
 
 
     return (
-        <View>
+        <SafeAreaView>
             <HeaderComponent title="Transition" />
 
 
@@ -123,7 +123,7 @@ const TransitionScreen: React.FC<TransitionScreenProps> = () => {
                 </View>
             }
 
-        </View>
+        </SafeAreaView>
     )
 }
 
