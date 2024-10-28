@@ -34,83 +34,79 @@ const TransitionScreen: React.FC<TransitionScreenProps> = () => {
     console.log(bookings);
   }, []);
 
-  return (
-    <View>
-      <HeaderComponent title="Transition" />
-
-      <TouchableOpacity
-        style={{
-          borderWidth: 0.5,
-          alignSelf: 'center',
-          width: '90%',
-          borderRadius: 8,
-          height: 60,
-          flexDirection: 'row',
-          alignItems: 'center',
-        }}
-        onPress={() => {
-          setIsClickedBooking(!isClickedBooking);
-        }}>
-        <View
-          style={{
-            justifyContent: 'center',
-            alignSelf: 'center',
-            marginLeft: 14,
-            marginRight: 9.5,
-          }}>
-          <Commodity />
-        </View>
-        <View>
-          {SelectedBooking === undefined ? null : (
-            <Text style={textStyles.bodyB4}>Bookings</Text>
-          )}
-          <Text
-            style={
-              SelectedBooking === undefined
-                ? textStyles.bodyB3
-                : [textStyles.headingH8, {color: 'black'}]
-            }>
-            {SelectedBooking === undefined
-              ? 'Bookings'
-              : SelectedBooking.bookingId}
-          </Text>
-        </View>
-      </TouchableOpacity>
-      {isClickedBooking ? (
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          style={styles.commodityScrollView}>
-          {bookings.map((item, index) => (
+    return (
+        <SafeAreaView>
+            <HeaderComponent title="Transition History" />
             <TouchableOpacity
-              key={index}
-              style={{
-                width: '90%',
-                alignSelf: 'center',
-                borderRadius: 8,
-                padding: 15,
-                justifyContent: 'center',
-              }}
-              onPress={() => {
-                setSelectedBooking(item);
-                setIsClickedBooking(!isClickedBooking);
-              }}>
-              <Text
-                style={{fontWeight: 'bold', paddingLeft: 20, color: 'black'}}>
-                {item.bookingId}
-              </Text>
+                style={{
+                    borderWidth: 0.5,
+                    alignSelf: 'center',
+                    width: '90%',
+                    borderRadius: 8,
+                    height: 60,
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                }}
+                onPress={() => {
+                    setIsClickedBooking(!isClickedBooking);
+                }}
+            >
+                <View
+                    style={{
+                        justifyContent: 'center',
+                        alignSelf: 'center',
+                        marginLeft: 14,
+                        marginRight: 9.5,
+                    }}>
+                    <Commodity />
+                </View>
+                <View>
+                    {SelectedBooking === undefined ? null : (
+                        <Text style={textStyles.bodyB4}>Bookings</Text>
+                    )}
+                    <Text
+                        style={
+                            SelectedBooking === undefined
+                                ? textStyles.bodyB3
+                                : [textStyles.headingH8, { color: 'black' }]
+                        }>
+                        {SelectedBooking === undefined ? 'Bookings' : SelectedBooking._id}
+                    </Text>
+                </View>
             </TouchableOpacity>
-          ))}
-        </ScrollView>
-      ) : (
-        <></>
-      )}
-      {SelectedBooking && (
-        <View
-          style={{
-            width: '90%',
-            alignSelf: 'center',
-          }}>
-          <BookingDetails booking={SelectedBooking} />
+            {isClickedBooking ? (
+                <ScrollView
+                    showsVerticalScrollIndicator={false}
+                    style={styles.commodityScrollView}>
+                    {bookings.map((item, index) => (
+                        <TouchableOpacity
+                            key={index}
+                            style={{
+                                width: '90%',
+                                alignSelf: 'center',
+                                borderRadius: 8,
+                                padding: 15,
+                                justifyContent: 'center',
+                            }}
+                            onPress={() => {
+                                setSelectedBooking(item);
+                                setIsClickedBooking(!isClickedBooking);
+                            }}>
+                            <Text style={{ fontWeight: 'bold', paddingLeft: 20, color: "#696969" }}>
+                                {item._id}
+                            </Text>
+                        </TouchableOpacity>
+                    ))}
+                </ScrollView>
+            ) : (
+                <></>
+            )}
+            {SelectedBooking &&
+                <View style={{
+                    width: '90%',
+                    alignSelf: 'center'
+                }}>
+                    <BookingDetails booking={SelectedBooking} />
 
           <OrderTracking
             isBookingAccepted={SelectedBooking.isAccepted}

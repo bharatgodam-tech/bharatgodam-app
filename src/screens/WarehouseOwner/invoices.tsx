@@ -332,7 +332,7 @@ const renderIcon = (invoiceId : string) => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <HeaderComponent title='Invoices' />
+      <HeaderComponent title='Bills & Invoices' />
       <ScrollView
         style={styles.container}
         contentContainerStyle={{ alignItems: 'center' }}>
