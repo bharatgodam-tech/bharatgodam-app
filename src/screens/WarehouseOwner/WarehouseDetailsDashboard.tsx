@@ -99,7 +99,7 @@ const WarehouseDetailsDashboard = () => {
         <HomeMenu exitCallBack={handleMenu} />
       </Modal>
       <Modal visible={notification} transparent={true}>
-        <HomeNotification exitCallBack={handleNotification} Notification={[]} />
+        <HomeNotification exitCallBack={handleNotification} />
       </Modal>
     </SafeAreaView>
   );
@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: '110%',
     height: '760%',
-    right: 0,
+    left: 0,
     marginRight: 10,
     paddingVertical: '5%',
     borderColor: '#989E9A',

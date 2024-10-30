@@ -76,7 +76,6 @@ export default function HomeNotification(props: HomeMenuProps) {
   const fetchNotifications = async () => {
     try {
       const response = await getNotification();
-      
       setNotificationAll(response)
     } catch (error : any) {
       console.log(error.response.data.error);

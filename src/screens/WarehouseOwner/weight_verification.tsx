@@ -118,7 +118,8 @@ const weight_verification = () => {
                 width:'90%',
                 justifyContent: 'center',
                 alignItems: 'center',
-                marginLeft:15
+                marginLeft:15,
+                zIndex:1
             }}>
             <DropdownInput label='BookingId' placeholder='BookingID' items={booking} selectedValue={selectedBooking} setSelectedValue={handleSelected} />
             </View>

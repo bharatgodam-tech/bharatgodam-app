@@ -10,13 +10,20 @@ const data = {
   data: [6080 / 16200], // Available capacity fraction
 };
 
-const chartConfig = {
+const chartConfigOuter = {
   backgroundGradientFrom: '#FFF7E0',
   backgroundGradientTo: '#FFF7E0',
-  color: (opacity = 1) => `rgba(84, 125, 247, ${opacity})`,
+  color: (opacity = 1) => `rgba(255, 247, 224, ${opacity})`, // Matches bg
   strokeWidth: 2, // optional, default 3
-  barPercentage: 0.5,
   useShadowColorFromDataset: false, // optional
+};
+
+const chartConfigInner = {
+  backgroundGradientFrom: '#FFF7E0',
+  backgroundGradientTo: '#FFF7E0',
+  color: (opacity = 1) => `rgba(84, 125, 247, ${opacity})`, // Main progress color
+  strokeWidth: 2,
+  useShadowColorFromDataset: false,
 };
 
 export default function CapacityChart() {
@@ -30,15 +37,28 @@ export default function CapacityChart() {
           justifyContent: 'space-between',
           alignItems: 'center',
         }}>
-        {/* Progress Chart */}
+        
         <View style={styles.chartContainer}>
+          {/* Outer Progress Bar */}
+          <ProgressChart
+            data={{ labels: [], data: [1] }} // Full outer circle
+            width={screenWidth / 3} // Adjust size
+            height={130}
+            strokeWidth={16} // Thicker outer ring
+            radius={52}
+            chartConfig={chartConfigOuter}
+            hideLegend={true}
+            style={StyleSheet.absoluteFillObject} // Center it perfectly
+          />
+
+          {/* Inner Progress Bar */}
           <ProgressChart
             data={data}
-            width={screenWidth / 4} // Adjust to make the chart smaller
+            width={screenWidth / 4}
             height={104}
             strokeWidth={12}
             radius={40}
-            chartConfig={chartConfig}
+            chartConfig={chartConfigInner}
             hideLegend={true}
           />
         </View>
@@ -84,7 +104,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 10,
     padding: 20,
-    // alignItems: 'center',
     height: 200,
   },
   heading: {
@@ -99,13 +118,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   capacityInfo: {
-    // marginTop: 20,
     width: '60%',
   },
   capacityRow: {
-    width: 'auto',
     flexDirection: 'row',
-    // alignItems: 'center',
     marginVertical: 10,
   },
   square: {
@@ -117,10 +133,5 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#1C1C1C',
     flex: 1,
-  },
-  textValue: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#1C1C1C',
   },
 });

@@ -64,6 +64,8 @@ const styles = StyleSheet.create({
   errorText: {
     color: '#1C1C1C',
     paddingVertical: 2,
+    fontWeight:'500',
+    fontSize:16
   },
   subtitle: {
     color: '#1C1C1C',

@@ -2,6 +2,7 @@ import {
     Dimensions,
     FlatList,
     Image,
+    SafeAreaView,
     ScrollView,
     StyleSheet,
     Switch,
@@ -224,7 +225,7 @@ const AddWarehouse = ({ route }) => {
         SelectedUnit !== '';
 
     return (
-        <View style={{ flex: 1, backgroundColor: '#ffffff' }}>
+        <SafeAreaView style={{ flex: 1, backgroundColor: '#ffffff' }}>
             <Layout>
                 <HeaderComponent title={'Add warehouse'} />
                 <View style={{ marginHorizontal: 16, flex: 1 }}>
@@ -943,7 +944,7 @@ const AddWarehouse = ({ route }) => {
           )} */}
                 </View>
             </Layout>
-        </View>
+        </SafeAreaView>
     );
 };
 

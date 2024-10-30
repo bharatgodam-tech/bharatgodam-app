@@ -12,7 +12,6 @@ import textStyles from '../../components/textStyles';
 import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth';
 import Plus from '../../assets/Plus';
 import Dissmiss from '../../assets/Dissmiss';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import {FlatList} from 'react-native-gesture-handler';
 import Location from '../../assets/Location';
 import Edit from '../../assets/Edit';
@@ -22,6 +21,7 @@ import {useSelector} from 'react-redux';
 import {RootState} from '../../redux/store';
 import {Booking, authApi, warehouseApi} from '../../service/api';
 import {  Warehouse as warehouse } from '../../types/entities';
+import CustomText from '../../components/Customtext';
 
 const Warehouse = ({route}) => {
   const data = route.params && route.params.data ? route.params.data : [];
@@ -104,13 +104,14 @@ const Warehouse = ({route}) => {
         ) : (
           <View style={{flex: 1}}>
             <View style={{gap: 4, marginBottom: 24}}>
-              <Text
+              <CustomText
+                translationKey='Warehouses'
                 style={[
                   textStyles.headingH6,
                   {textAlign: 'center', color: '#1C1C1C'},
-                ]}>
-                Warehouses
-              </Text>
+                ]}/>
+                
+              
               {role==='manager'?null:<TouchableOpacity
                 style={{
                   gap: 4,
@@ -123,9 +124,9 @@ const Warehouse = ({route}) => {
                   navigation.navigate('AddWarehouse', {data: data});
                 }}>
                 <Plus color={'#0C447D'} props={undefined} />
-                <Text style={[textStyles.buttonTextUnderline, {}]}>
-                  Add warehouse
-                </Text>
+                <CustomText style={[textStyles.buttonTextUnderline, {}]} translationKey='Add warehouse'/>
+                  
+                
               </TouchableOpacity>
 }
             </View>
@@ -165,13 +166,13 @@ const Warehouse = ({route}) => {
                         backgroundColor: '#FFE4F2',
                         alignItems: 'center',
                       }}>
-                      <Text
+                      <CustomText
+                        translationKey='Total capacity'
                         style={[
                           textStyles.bodyTable,
                           {color: '#1C1C1C', width: 70},
-                        ]}>
-                        {'Total capacity'}
-                      </Text>
+                        ]}/>
+                       
                       <Text style={[textStyles.headingH7, {color: '#1C1C1C'}]}>
                         {item.total_capacity}
                       </Text>

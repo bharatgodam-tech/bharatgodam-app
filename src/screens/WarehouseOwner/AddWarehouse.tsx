@@ -206,12 +206,12 @@ const AddWarehouse = ({ route }) => {
     temp.push(inputs);
     navigation.navigate('Warehouse', {});
   };
-  useEffect(() => {
-    console.log('Items list updated:', inputs);
-  }, [inputs]);
-  useEffect(() => {
-    console.log('Items list updated:', inputs1);
-  }, [inputs1]);
+  // useEffect(() => {
+  //   console.log('Items list updated:', inputs);
+  // }, [inputs]);
+  // useEffect(() => {
+  //   console.log('Items list updated:', inputs1);
+  // }, [inputs1]);
 
   const allFieldsFilled =
     // Object.values(inputs).every(input => input !== '') &&

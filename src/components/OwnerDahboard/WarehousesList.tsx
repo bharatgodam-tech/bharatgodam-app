@@ -1,36 +1,43 @@
-import {FlatList, StyleSheet, Text, View} from 'react-native';
+import {FlatList, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import React from 'react';
 import {dummyWarehouses} from '../../utils/dummyData.js';
 import textStyles from '../textStyles';
 import Next from '../../assets/Next';
+import { ScrollView } from 'react-native-gesture-handler';
+import { Warehouse } from '../../types/entities.js';
+import { NavigationProp, useNavigation } from '@react-navigation/native';
+import { RootStackParamList } from '../../types/navigationTypes.js';
 
-const WarehousesList = () => {
+const WarehousesList : React.FC<{warehouses : Warehouse[]}> = ({warehouses}) => {
+  const navigation = useNavigation<NavigationProp<RootStackParamList>>()
   return (
-    <View style={styles.container}>
+    <ScrollView style={styles.container}>
       <Text style={[textStyles.headingH7, styles.heading]}>Warehouses</Text>
       <FlatList
-        data={dummyWarehouses}
+        data={warehouses}
         keyExtractor={(item, index) => index.toString()}
         renderItem={({item}) => (
           <View style={styles.listItem}>
             <View style={styles.warehouseInfo}>
               <Text style={[textStyles.bodyB4, styles.text]}>
-                {item.warehouseName}
+                {item.warehouse_name} - {item.warehouse_id}
               </Text>
               <Text style={[textStyles.bodyB4, styles.text]}>
-                {item.totalCapacity}
+                Total Capacity -{item.total_capacity} MT
               </Text>
               <Text style={[textStyles.bodyBoldB3, styles.availableCapacity]}>
-                {item.availableCapacity}
+                Available Capacity - {item.remainingCapacity} MT
               </Text>
             </View>
-            <View>
+            <TouchableOpacity onPress={()=>navigation.navigate('WarehouseDetailOwner',{
+              warehouse: item,
+            })}>
               <Next color={'#557CA4'} />
-            </View>
+            </TouchableOpacity >
           </View>
         )}
       />
-    </View>
+    </ScrollView>
   );
 };
 
@@ -38,7 +45,7 @@ export default WarehousesList;
 
 const styles = StyleSheet.create({
   container: {
-    height: 528,
+    height: 428,
     padding: '4%',
     backgroundColor: '#FFFFFF',
     borderRadius: 10,

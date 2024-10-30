@@ -65,10 +65,16 @@ interface ErrorResponse {
 // Authentication API
 const authApi = {
   signupByPhone: (phone: string): Promise<AxiosResponse<ApiResponse>> => {
+    try {
     const url = `/api/auth/signup/phone`;
+    console.log('91' + phone);
     return api.post<ApiResponse>(url, {
       phone: '91' + phone,
     });
+    } catch (error : any) {
+      console.log(error.response);
+      throw error
+    }
   },
 
   LOGIN_WITH_PHONE: (phone: string): Promise<AxiosResponse<ApiResponse>> => {
@@ -356,6 +362,8 @@ const warehouseApi = {
     const url = `/api/warehouse/add-manager`;
     return api.put<ApiResponse>(url, data);
   },
+
+  
 
   assignWarehouseManager: async (warehouseId:string,managerId:string): Promise<AxiosResponse<ApiResponse>> => {
 
@@ -1267,6 +1275,18 @@ const getallWarehouses = async ()=>{
     }
 }
 
+const addPledge =  async (data: any,id : string): Promise<AxiosResponse<ApiResponse>> => {
+
+  const url = `/api/admin/add-bank-user/${id}`;
+  return api.put<ApiResponse>(url, data);
+}
+
+const getAllBanks =  async (): Promise<AxiosResponse<ApiResponse>> => {
+
+  const url = `/api/admin/get-all-banks`;
+  return api.get<ApiResponse>(url);
+}
+
 const getallBankUsers = async ()=>{
   const url = '/api/loan/get-bank-user-details'
 
@@ -1320,5 +1340,7 @@ export {
   getallusers,
   getallWarehouses,
   getallBankUsers,
-  verifyKYC
+  verifyKYC,
+  addPledge,
+  getAllBanks
 };
