@@ -20,6 +20,7 @@ import { getLoansSummary } from '../../../service/api';
 import NavBar from '../../../components/NavBar';
 import { CodeField, Cursor, useBlurOnFulfill, useClearByFocusCell } from 'react-native-confirmation-code-field';
 import Cross from '../../../assets/Cross';
+import { useTranslation } from 'react-i18next';
 
 const height = Dimensions.get('window').height;
 const width = Dimensions.get('window').width;
@@ -97,6 +98,8 @@ const Loan = () => {
     },
   ];
 
+  const {t} = useTranslation();
+
   return (
     <View style={styles.container}>
       <ScrollView>
@@ -145,7 +148,7 @@ const Loan = () => {
                     onPress={() => {
                       navigation.navigate('LoansSummary');
                     }}>
-                    <Text style={styles.buttonText}>View details</Text>
+                    <Text style={styles.buttonText}>{t("View details")}</Text>
                   </TouchableOpacity>
                 </View>
               </>
@@ -163,8 +166,8 @@ const Loan = () => {
                 navigation.navigate(tab.navigateTo);
               }}>
               <ApplyLoan />
-              <Text style={styles.tabTitle}>{tab.title}</Text>
-              <Text style={styles.bodyText}>{tab.desc}</Text>
+              <Text style={styles.tabTitle}>{t(tab.title)}</Text>
+              <Text style={styles.bodyText}>{t(tab.desc)}</Text>
             </TouchableOpacity>
           ))}
         </View>

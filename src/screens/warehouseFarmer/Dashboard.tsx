@@ -142,7 +142,7 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
                 onPress={() => {
                   navigation.navigate('AddWarehouse');
                 }}>
-                <Text style={styles.buttonText}>Add warehouse</Text>
+                <CustomText translationKey='Add warehouse' style={styles.buttonText}/>
               </TouchableOpacity>
             </View>
           </LinearGradient>
@@ -164,7 +164,7 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
             <TouchableOpacity
               onPress={handleToggleRange}
               style={styles.dropDownButton}>
-              <Text style={styles.dropDownText}>{range}</Text>
+              <Text style={styles.dropDownText}>{t(range)}</Text>
               <Dropdown />
             </TouchableOpacity>
             {toggleRange && (
@@ -216,7 +216,7 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
             />
             <View style={styles.colorIndicator}>
               <View style={styles.colorIndicatorText}></View>
-              <Text style={styles.dashboardOptionText}>Bookings in MT</Text>
+              <CustomText translationKey='Bookings in MT' style={styles.dashboardOptionText}/>
             </View>
           </View>
         </View>
@@ -226,7 +226,7 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
         <HomeMenu exitCallBack={handleMenu} />
       </Modal>
       <Modal visible={notification} transparent={true}>
-        <HomeNotification exitCallBack={handleNotification} Notification={[]} />
+        <HomeNotification exitCallBack={handleNotification} />
       </Modal>
     </View>
   );

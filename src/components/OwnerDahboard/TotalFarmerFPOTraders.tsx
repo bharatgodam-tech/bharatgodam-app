@@ -40,8 +40,8 @@ const TotalFarmerFPOTraders = () => {
 
   return (
     <ScrollView style={styles.container}>
-      <Text style={[textStyles.bodyB3, styles.subtitle]}>
-        Total future bookings to be deposited 1500 MT
+      <Text style={[textStyles.headingH6_5, styles.subtitle]}>
+        Total Farmer/FPO/Trader
       </Text>
       <SectionList
         sections={sections}

@@ -19,6 +19,8 @@ import { RootStackParamList } from '../../types/navigationTypes';
 import { authApi } from '../../service/api';
 import { User } from '../../types/entities';
 import { Animated } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import CustomText from '../../components/Customtext';
 
 type ProfileProps = NativeStackScreenProps<RootStackParamList, 'Profile'>;
 
@@ -97,10 +99,12 @@ export const Profile: React.FC<ProfileProps> = ({ navigation }) => {
     );
   };
 
+  const {t} = useTranslation();
+
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.headerText}>Profile</Text>
+        <Text style={styles.headerText}>{t("Profile")}</Text>
       </View>
       <View style={styles.basicInfoContainer}>
         <View style={styles.photoContainer}>
@@ -125,12 +129,12 @@ export const Profile: React.FC<ProfileProps> = ({ navigation }) => {
           }
         }}>
           <Edit />
-          <Text style={styles.editText}>Edit profile</Text>
+          <CustomText translationKey='Edit profile' style={styles.editText}/>
         </TouchableOpacity>
       </View>
       <View style={styles.addressContainer}>
         <View style={styles.addressHeaderContiner}>
-          <Text style={styles.addressHeaderText}>Address</Text>
+          <Text style={styles.addressHeaderText}>{t("Address")}</Text>
           <View style={styles.statusContainer}>
             {status ? <Verified /> : <NotVerified />}
           </View>

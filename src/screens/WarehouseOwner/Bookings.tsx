@@ -24,6 +24,8 @@ import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/nati
 import { RootStackParamList } from '../../types/navigationTypes';
 import { ActivityIndicator } from 'react-native-paper';
 import CustomModal from '../../components/LoadingModal';
+import CustomText from '../../components/Customtext';
+import { useTranslation } from 'react-i18next';
 
 type BookingsProps = NativeStackScreenProps<RootStackParamList, 'Bookings'>;
 
@@ -31,6 +33,7 @@ const height = Dimensions.get('window').height;
 
 const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
   const { variant } = route.params;
+  const {t} = useTranslation();
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
   const [search, setSearch] = useState('');
@@ -299,7 +302,7 @@ const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
           menuCallBack={handleMenu}
           notificationCallBack={handleNotification}
         />
-        <Text style={styles.heading}>My bookings</Text>
+        <CustomText translationKey='My bookings' style={styles.heading}/>
         <View style={styles.navigationButtonContainer}>
           <TouchableOpacity
             style={
@@ -313,7 +316,7 @@ const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
                   ? styles.buttonTextIdle
                   : styles.buttonText
               }>
-              Booking requests
+              {t("Booking requests")}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -328,7 +331,7 @@ const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
                   ? styles.buttonTextIdle
                   : styles.buttonText
               }>
-              Accepted bookings
+              {t("Accepted bookings")}
             </Text>
           </TouchableOpacity>
         </View>
@@ -405,7 +408,6 @@ const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
         <Modal visible={notification} transparent={true}>
           <HomeNotification
             exitCallBack={handleNotification}
-            Notification={[]}
           />
         </Modal>
       </ScrollView>

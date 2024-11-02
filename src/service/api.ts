@@ -923,8 +923,10 @@ const Withdrawalapi = {
         return true;
       }
       return false;
-    } catch (error) {
-      console.log(error, 1);
+    } catch (error : any) {
+      
+      
+      console.log(error.response.data, 1);
       throw error;
     }
   },
@@ -995,8 +997,12 @@ const InvoiceApi = {
     try {
       const url = `api/invoice/fetchOne/${id}`;
       const response = await api.get<ApiRes<Invoice[]>>(url);
+      console.log(response,111);
+      
       return response.data.data;
     } catch (error) {
+      console.log(error.response,1112);
+      
       throw error;
     }
   },

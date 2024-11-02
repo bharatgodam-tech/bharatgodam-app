@@ -22,6 +22,7 @@ import {RootState} from '../../redux/store';
 import {Booking, authApi, warehouseApi} from '../../service/api';
 import {  Warehouse as warehouse } from '../../types/entities';
 import CustomText from '../../components/Customtext';
+import { useTranslation } from 'react-i18next';
 
 const Warehouse = ({route}) => {
   const data = route.params && route.params.data ? route.params.data : [];
@@ -31,7 +32,7 @@ const Warehouse = ({route}) => {
   const [isVisible, setIsVisible] = useState<boolean | undefined>(false);
   const [kycStatus, setKycStatus] = useState(null);
   const [booking, setBooking] = useState<warehouse[]|null>(null);
- 
+  const {t} = useTranslation();
 
   const role = useSelector((state: RootState) => state.user.role);
   //console.log(role);
@@ -191,7 +192,7 @@ const Warehouse = ({route}) => {
                           textStyles.bodyTable,
                           {color: '#1C1C1C', width: 65},
                         ]}>
-                        Filled capacity
+                        {t("Filled capacity")}
                       </Text>
                       <Text style={[textStyles.headingH7, {color: '#1C1C1C'}]}>
                         {item.filled_capacity}
@@ -211,7 +212,7 @@ const Warehouse = ({route}) => {
                           textStyles.bodyTable,
                           {color: '#1C1C1C', width: 78},
                         ]}>
-                        Remaining capacity
+                        {t("Remaining capacity")}
                       </Text>
                       <Text style={[textStyles.headingH7, {color: '#1C1C1C'}]}>
                         {item.remainingCapacity}
@@ -239,7 +240,7 @@ const Warehouse = ({route}) => {
                     <View style={{width: '46%'}}>
                       <ButtonWithAutoWidth
                         role="iButton"
-                        text="  Edit details"
+                        text="Edit details"
                         borderColor="#07294B"
                         txtcolor="#07294B"
                         onPress={() => {
@@ -331,7 +332,7 @@ const Warehouse = ({route}) => {
         <Modal visible={notification} transparent={true}>
           <HomeNotification
             exitCallBack={handleNotification}
-            Notification={[]}
+            
           />
         </Modal>
       </Layout>

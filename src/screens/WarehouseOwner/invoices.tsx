@@ -28,6 +28,10 @@ import HeaderComponent from '../../components/Header';
 import textStyles from '../../components/textStyles';
 import Upload from '../../assets/Upload';
 import InvoiceDropdown from '../../components/InvoiceDropdown';
+import { Invoice, User } from '../../types/entities';
+import Tick from '../../assets/Tick';
+import Share from 'react-native-share';
+import RNHTMLtoPDF from 'react-native-html-to-pdf';
 
 type BookingsProps = NativeStackScreenProps<RootStackParamList, 'Invoices'>;
 
@@ -45,6 +49,64 @@ const InvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => {
   const [max, setMax] = useState(10);
   const [reload, setReload] = useState(true);
   const [loading, setLoading] = useState(true);
+  const [downloadingInvoice, setDownloadingInvoice] = useState('');
+  const [completedInvoice, setCompletedInvoice] = useState('');
+
+ 
+
+  const generateHTMLContent = (invoice: Invoice, user: User) => `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Invoice</title>
+</head>
+<body>
+  <h1>Invoice #${invoice.invoice_no}</h1>
+  <p>Customer: ${user.firstName || user.name!}</p>
+  <p>Date: ${convertDate(invoice.bookingId.toDate)}</p>
+</body>
+</html>
+`;
+
+const handleDownloadPDF = async (invoiceId : string, invoice : Invoice,user : User) => {
+  console.log('jh: Download PDF');
+  try {
+    setDownloadingInvoice(invoiceId);
+    const htmlContent = generateHTMLContent(invoice,user);
+    const options = {
+      html: htmlContent,
+      fileName: `invoice_${invoice.invoice_no}`,
+      directory: 'Download',
+    };
+
+    const file = await RNHTMLtoPDF.convert(options);
+    setCompletedInvoice(invoiceId);
+    await Share.open({ url: `file://${file.filePath}`, type: 'application/pdf' });
+    //setCompletedInvoice(invoiceId); 
+    setTimeout(() => setCompletedInvoice(''), 1000); 
+  } catch (error) {
+    console.error('Error generating PDF:', error);
+  } finally {
+    //getData(variant);
+    setDownloadingInvoice('');
+  }
+};
+
+const renderIcon = (invoiceId : string) => {
+  console.log('render');
+  
+  console.log(invoiceId,downloadingInvoice);
+  
+  if (downloadingInvoice === invoiceId) {
+    return <ActivityIndicator size="small" color="#000" />;
+  }
+  if (completedInvoice === invoiceId) {
+    return <Tick/>;
+  }
+  return <Upload/>;
+};
   let heading = [
     'Booking ID',
     'Invoice no.',
@@ -60,6 +122,8 @@ const InvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => {
   if (variant === 'accepted') {
     heading = [...heading,''];
   }
+
+
 
   const handleInvoiceOptionSelect = (selectedOption: string,item:any) => {
     
@@ -196,9 +260,9 @@ const InvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => {
                 View
               </Text>
             </TouchableOpacity>,
-            <TouchableOpacity onPress={()=>navigation.navigate('printInvoice',{"invoice" : item._id})}>
-            <Upload/>
-          </TouchableOpacity>,
+            <TouchableOpacity onPress={() => handleDownloadPDF(item._id, item,user)}>
+            {renderIcon(item._id)}
+          </TouchableOpacity>,,
             item._id,
           ];
   

@@ -52,25 +52,21 @@ const AppContent: React.FC = () => {
     <SafeAreaProvider>
       <I18nextProvider i18n={i18n}>
         <NavigationContainer>
-          {loggedIn ? (
-            role === 'Pledge' ? (
-              <PledgeStack />
-            ) : role === 'Admin' ? (
+          {
+            role === 'Admin' ? (
               <AdminStack />
-            ):(
+            ):role==='user'||role==='owner'||role==='manager'?(
               <UserStack />
+            ):(
+              <AuthStack/>
             )
-          ) : (
-            <AuthStack />
-          )}
-          
+          }
           <Toast />
         </NavigationContainer>
       </I18nextProvider>
     </SafeAreaProvider>
   );
 };
-
 const App: React.FC = () => (
   <Provider store={store}>
     <AppContent />
