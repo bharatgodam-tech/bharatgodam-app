@@ -20,6 +20,8 @@ const AppContent: React.FC = () => {
   const dispatch = useDispatch();
   const loggedIn = useSelector((state: RootState) => state.user.loggedIn);
   const role = useSelector((state: RootState) => state.user.role);
+  console.log(role);
+  
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -52,15 +54,15 @@ const AppContent: React.FC = () => {
     <SafeAreaProvider>
       <I18nextProvider i18n={i18n}>
         <NavigationContainer>
-          {
-            role === 'Admin' ? (
-              <AdminStack />
-            ):role==='user'||role==='owner'||role==='manager'?(
-              <UserStack />
-            ):(
-              <AuthStack/>
-            )
-          }
+        {loggedIn ? (
+          role === 'Admin' ? (
+            <AdminStack/>
+          ) : (
+            <UserStack />
+          )
+        ) : (
+          <AuthStack />
+        )}
           <Toast />
         </NavigationContainer>
       </I18nextProvider>

@@ -96,6 +96,16 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({ navigation, route }) => {
                         </View>
                     </View>
                     <View style={{ gap: 16, marginTop: 24 }}>
+                        <Text style={[textStyles.headingH6_5, { color: '#1C1C1C' }]}>{t("Warehouse logo")}</Text>
+                        <Image source={require('../../assets/images/company.png')} style={{ width: 56, height: 56, borderRadius: 4 }}/>
+                    </View>
+                    <View style={{ gap: 8, marginTop: 24 }}>
+                        <Text style={[textStyles.headingH6_5, { color: '#1C1C1C' }]}>{t("Banks")}</Text>
+                        <Text style={[textStyles.bodyB3, { color: '#1C1C1C' }]}>{t("SBI")}</Text>
+                        <Text style={[textStyles.bodyB3, { color: '#1C1C1C' }]}>{t("Bank of india")}</Text>
+                        <Text style={[textStyles.bodyB3, { color: '#1C1C1C' }]}>{t("Central Bank of India")}</Text>
+                    </View>
+                    <View style={{ gap: 16, marginTop: 24 }}>
                         <Text style={[textStyles.headingH6_5, { color: '#1C1C1C' }]}>{t("warehouse photos")}</Text>
                         <View style={{ gap: 8 }}>
                             <Text style={[textStyles.headingH7, { color: '#1C1C1C' }]}>{t("Main photos")}</Text>

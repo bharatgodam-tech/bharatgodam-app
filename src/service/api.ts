@@ -933,7 +933,7 @@ const Withdrawalapi = {
 };
 const DashboardData = async (timeLine:string) => {
   const base = 'api/booking/';
-  const filter = `?filter=${timeLine}`
+  const filter = `?filter=${timeLine.split(" ").join("")}`
   try {
     const url1 = base + `current-booking/count` + filter;
     const url2 = base + 'total-booking/count'  + filter;
@@ -947,6 +947,7 @@ const DashboardData = async (timeLine:string) => {
     const response4 = await api.get<ApiResponse>(url4);
     const response5 = await api.get<ApiResponse>(url5);
     const response6 = await api.get<ApiResponse>(url6);
+    
     return [
       response1.data.data,
       response2.data.data,

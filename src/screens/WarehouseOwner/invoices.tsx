@@ -32,6 +32,8 @@ import { Invoice, User } from '../../types/entities';
 import Tick from '../../assets/Tick';
 import Share from 'react-native-share';
 import RNHTMLtoPDF from 'react-native-html-to-pdf';
+import Download from '../../assets/Download';
+import Tick_green from '../../assets/Tick_green';
 
 type BookingsProps = NativeStackScreenProps<RootStackParamList, 'Invoices'>;
 
@@ -50,7 +52,7 @@ const InvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => {
   const [reload, setReload] = useState(true);
   const [loading, setLoading] = useState(true);
   const [downloadingInvoice, setDownloadingInvoice] = useState('');
-  const [completedInvoice, setCompletedInvoice] = useState('');
+  const [completedInvoice, setCompletedInvoice] = useState<string[]>([]);
 
  
 
@@ -82,19 +84,18 @@ const handleDownloadPDF = async (invoiceId : string, invoice : Invoice,user : Us
     };
 
     const file = await RNHTMLtoPDF.convert(options);
-    setCompletedInvoice(invoiceId);
+    completedInvoice.push(invoiceId);
     await Share.open({ url: `file://${file.filePath}`, type: 'application/pdf' });
-    //setCompletedInvoice(invoiceId); 
-    setTimeout(() => setCompletedInvoice(''), 1000); 
   } catch (error) {
     console.error('Error generating PDF:', error);
   } finally {
-    //getData(variant);
     setDownloadingInvoice('');
+    getData(variant)
   }
 };
 
 const renderIcon = (invoiceId : string) => {
+  console.log(completedInvoice.includes(invoiceId));
   console.log('render');
   
   console.log(invoiceId,downloadingInvoice);
@@ -102,10 +103,12 @@ const renderIcon = (invoiceId : string) => {
   if (downloadingInvoice === invoiceId) {
     return <ActivityIndicator size="small" color="#000" />;
   }
-  if (completedInvoice === invoiceId) {
-    return <Tick/>;
+  else if (completedInvoice.includes(invoiceId)) {
+    
+    return <Tick_green/>;
+  }else{
+    return <Download/>;
   }
-  return <Upload/>;
 };
   let heading = [
     'Booking ID',

@@ -54,6 +54,7 @@ export interface User extends MongoDocument {
 
 // Define type for Manager
 export interface Manager extends MongoDocument {
+  firstName?: string;
   name: string;
   email: string;
   password: string;

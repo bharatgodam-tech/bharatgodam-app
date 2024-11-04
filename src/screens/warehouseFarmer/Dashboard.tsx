@@ -49,7 +49,7 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
     'This month',
     'Last 3 months',
     'Last 6 months',
-    'Last 1 year',
+    'Last year',
   ];
   const dashboardOptions = [
     ['Current\nbookings', '#FFE4F2'],
@@ -97,6 +97,8 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
     const getData = async () => {
       const temp = await DashboardData(range);
       setData(temp);
+      console.log(temp);
+      
     };
     getData();
   },[range]);
