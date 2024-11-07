@@ -22,8 +22,8 @@ const LoanRequest = () => {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScrollView>
       <HeaderComponent title="Loan request" />
+      <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
       <View style={styles.container}>
         <View style={styles.requestContainer}>
           <View style={styles.requestTextContainer}>

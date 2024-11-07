@@ -36,19 +36,18 @@ export const Profile: React.FC<ProfileProps> = ({ navigation }) => {
   const handleImagePress = () => {
     setModalVisible(true);
     Animated.spring(scaleAnim, {
-      toValue: 1, // Fully scaled when modal opens
+      toValue: 1,
       useNativeDriver: true,
     }).start();
   };
 
-  // Function to close the modal with shrink animation
   const closeModal = () => {
     Animated.timing(scaleAnim, {
-      toValue: 0, // Shrink down when closing
-      duration: 300, // Duration of the shrinking animation
+      toValue: 0, 
+      duration: 300, 
       useNativeDriver: true,
     }).start(() => {
-      setModalVisible(false); // Close modal after animation finishes
+      setModalVisible(false); 
     });
   };
 
@@ -58,7 +57,6 @@ export const Profile: React.FC<ProfileProps> = ({ navigation }) => {
     setUser(response);
     setStatus(response.isKycDone);
   }
-  //console.log("Token : ", token);
 
   const handleUploadComplete = () => {
     handleCamera(); 
@@ -160,14 +158,10 @@ export const Profile: React.FC<ProfileProps> = ({ navigation }) => {
         animationType="fade"
         onRequestClose={closeModal}>
         <View style={styles.modalContainer}>
-          {/* <TouchableOpacity style={styles.modalCloseArea} onPress={closeModal}>
-            <Image source={{ uri: user.profilePicture }} style={styles.enlargedPhoto} />
-          </TouchableOpacity> */}
           <Pressable style={styles.modalOverlay} onPress={closeModal}>
             {/* Empty pressable background to capture touches outside the modal */}
           </Pressable>
 
-          {/* Centered image inside the modal */}
           <Animated.View style={[styles.modalContent, { transform: [{ scale: scaleAnim }] }]}>
             <Image source={{ uri: user.profilePicture }} style={styles.enlargedPhoto} />
           </Animated.View>

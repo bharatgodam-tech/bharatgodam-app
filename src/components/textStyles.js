@@ -90,7 +90,7 @@ const textStyles = StyleSheet.create({
 
     },
     bodyBoldB3: {
-        fontFamily: 'NotoSerif-Regular',
+        fontFamily: 'NotoSerif-SemiBold',
         padding: 0,
         margin: 0,
         fontSize: 14,

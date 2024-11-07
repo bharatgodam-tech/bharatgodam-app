@@ -14,7 +14,7 @@ import {
   import { RootStackParamList } from '../../types/navigationTypes';
   import { convertDate, formatDate, ReadDate } from '../../utils/date';
   import { InvoiceApi } from '../../service/api';
-  import RNPrint from 'react-native-print';
+  //import RNPrint from 'react-native-print';
   const { width, height } = Dimensions.get('window');
   
   interface BookingPaymentDetail {
@@ -28,124 +28,124 @@ import {
     console.log("Invoice : ",Bill);
     const [invoiceData,setInvoice] = useState(Bill)
     
-    const handlePrintInvoice = async (): Promise<void> => {
-      const html = `
-        <html>
-          <head>
-            <style>
-              body {
-                font-family: 'Arial', sans-serif;
-                padding: 20px;
-                margin: 0;
-                background-color: #f4f4f4;
-              }
-              .container {
-                background-color: white;
-                padding: 20px;
-                border-radius: 8px;
-                box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-                max-width: 800px;
-                margin: 40px auto;
-              }
-              h1, h2 {
-                margin: 0 0 10px;
-                color: #333;
-                text-align: center;
-              }
-              p {
-                font-size: 14px;
-                line-height: 1.6;
-                margin: 5px 0;
-                color: #555;
-              }
-              .invoice-header {
-                text-align: center;
-                margin-bottom: 20px;
-              }
-              .invoice-details {
-                margin-bottom: 30px;
-              }
-              table {
-                width: 100%;
-                border-collapse: collapse;
-                margin-top: 10px;
-              }
-              th, td {
-                padding: 12px;
-                text-align: left;
-                border-bottom: 1px solid #ddd;
-              }
-              th {
-                background-color: #f8f8f8;
-                font-weight: bold;
-              }
-              .payment-summary {
-                margin-top: 20px;
-              }
-              .total {
-                font-weight: bold;
-                font-size: 16px;
-                color: #333;
-              }
-              .footer-note {
-                margin-top: 20px;
-                font-style: italic;
-                color: #777;
-                text-align: center;
-              }
-            </style>
-          </head>
-          <body>
-            <div class="container">
-              <div class="invoice-header">
-                <h1>Invoice #${invoiceData?.invoice_no}</h1>
-                <p><strong>Date:</strong> ${formatDate(invoiceData?.updatedAt)}</p>
-                <p><strong>From:</strong> Raunak, Gujarat-388001, India</p>
-                <p><strong>Bill to:</strong> Preshika Kumar</p>
-              </div>
+    // const handlePrintInvoice = async (): Promise<void> => {
+    //   const html = `
+    //     <html>
+    //       <head>
+    //         <style>
+    //           body {
+    //             font-family: 'Arial', sans-serif;
+    //             padding: 20px;
+    //             margin: 0;
+    //             background-color: #f4f4f4;
+    //           }
+    //           .container {
+    //             background-color: white;
+    //             padding: 20px;
+    //             border-radius: 8px;
+    //             box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    //             max-width: 800px;
+    //             margin: 40px auto;
+    //           }
+    //           h1, h2 {
+    //             margin: 0 0 10px;
+    //             color: #333;
+    //             text-align: center;
+    //           }
+    //           p {
+    //             font-size: 14px;
+    //             line-height: 1.6;
+    //             margin: 5px 0;
+    //             color: #555;
+    //           }
+    //           .invoice-header {
+    //             text-align: center;
+    //             margin-bottom: 20px;
+    //           }
+    //           .invoice-details {
+    //             margin-bottom: 30px;
+    //           }
+    //           table {
+    //             width: 100%;
+    //             border-collapse: collapse;
+    //             margin-top: 10px;
+    //           }
+    //           th, td {
+    //             padding: 12px;
+    //             text-align: left;
+    //             border-bottom: 1px solid #ddd;
+    //           }
+    //           th {
+    //             background-color: #f8f8f8;
+    //             font-weight: bold;
+    //           }
+    //           .payment-summary {
+    //             margin-top: 20px;
+    //           }
+    //           .total {
+    //             font-weight: bold;
+    //             font-size: 16px;
+    //             color: #333;
+    //           }
+    //           .footer-note {
+    //             margin-top: 20px;
+    //             font-style: italic;
+    //             color: #777;
+    //             text-align: center;
+    //           }
+    //         </style>
+    //       </head>
+    //       <body>
+    //         <div class="container">
+    //           <div class="invoice-header">
+    //             <h1>Invoice #${invoiceData?.invoice_no}</h1>
+    //             <p><strong>Date:</strong> ${formatDate(invoiceData?.updatedAt)}</p>
+    //             <p><strong>From:</strong> Raunak, Gujarat-388001, India</p>
+    //             <p><strong>Bill to:</strong> Preshika Kumar</p>
+    //           </div>
               
-              <div class="invoice-details">
-                <h2>Booking Payment Details</h2>
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Service</th>
-                      <th>Price</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    ${bookingPaymentDetails
-                      .map(
-                        (booking) => `
-                        <tr>
-                          <td>${booking.name}</td>
-                          <td>₹${booking.price}</td>
-                        </tr>
-                      `
-                      )
-                      .join('')}
-                  </tbody>
-                </table>
-              </div>
+    //           <div class="invoice-details">
+    //             <h2>Booking Payment Details</h2>
+    //             <table>
+    //               <thead>
+    //                 <tr>
+    //                   <th>Service</th>
+    //                   <th>Price</th>
+    //                 </tr>
+    //               </thead>
+    //               <tbody>
+    //                 ${bookingPaymentDetails
+    //                   .map(
+    //                     (booking) => `
+    //                     <tr>
+    //                       <td>${booking.name}</td>
+    //                       <td>₹${booking.price}</td>
+    //                     </tr>
+    //                   `
+    //                   )
+    //                   .join('')}
+    //               </tbody>
+    //             </table>
+    //           </div>
               
-              <div class="payment-summary">
-                <p class="total"><strong>Total Paid:</strong> ₹${invoiceData?.bookingId.total_price || 0}</p>
-                <p><strong>Estimated Truck Arrival Date:</strong> ${convertDate(invoiceData?.bookingId.fromDate + 3 || 0)}</p>
-                <p><strong>Tracking ID:</strong> ${invoiceData?.trackingid}</p>
-              </div>
+    //           <div class="payment-summary">
+    //             <p class="total"><strong>Total Paid:</strong> ₹${invoiceData?.bookingId.total_price || 0}</p>
+    //             <p><strong>Estimated Truck Arrival Date:</strong> ${convertDate(invoiceData?.bookingId.fromDate + 3 || 0)}</p>
+    //             <p><strong>Tracking ID:</strong> ${invoiceData?.trackingid}</p>
+    //           </div>
               
-              <p class="footer-note">Thank you for your business!</p>
-            </div>
-          </body>
-        </html>
-      `;
+    //           <p class="footer-note">Thank you for your business!</p>
+    //         </div>
+    //       </body>
+    //     </html>
+    //   `;
     
-      try {
-        await RNPrint.print({ html });
-      } catch (error) {
-        console.error('Error while printing the invoice:', error);
-      }
-    };
+    //   try {
+    //     await RNPrint.print({ html });
+    //   } catch (error) {
+    //     console.error('Error while printing the invoice:', error);
+    //   }
+    // };
     
     
    

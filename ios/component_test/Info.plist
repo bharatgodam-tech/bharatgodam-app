@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>component_test</string>
+	<string>pledge_App</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -22,6 +22,10 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>tel</string>
+	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSAppTransportSecurity</key>
@@ -39,18 +43,14 @@
 			</dict>
 		</dict>
 	</dict>
-	<key>LSApplicationQueriesSchemes</key>
-	<array>
-		<string>tel</string>
-	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>This app needs access to the camera for capturing photos.</string>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>We need your location to provide personalized content.</string>
-	<key>NSLocationAlwaysUsageDescription</key>
-	<string>We need your location to provide personalized content even when the app is not in use.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>This app uses your location to provide better delivery services and show nearby warehouses.</string>
+	<key>NSLocationAlwaysUsageDescription</key>
+	<string>We need your location to provide personalized content even when the app is not in use.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>We need your location to provide personalized content.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>This app needs access to the microphone for recording audio.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

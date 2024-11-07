@@ -24,7 +24,7 @@ const Stack = createStackNavigator<RootStackParamList>();
 const AuthStack = () => {
   return (
     <Stack.Navigator
-      initialRouteName="LoginAs"
+      initialRouteName="LoginEmail"
       screenOptions={{headerShown: false}}>
       <Stack.Screen name="LoginAs" component={WelcomeBGScreen} />
       <Stack.Screen name="LoginMob" component={LoginMobScreen} />

@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity, StyleSheet, Modal, Dimensions, SafeAreaView } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Modal, Dimensions } from 'react-native';
 import React, { useState } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
@@ -37,7 +37,7 @@ const Home = () => {
     const handleValidation = (text: string) => {
 
         if (isValidEmail(text)) {
-            setEmail(text.toLocaleLowerCase());
+            setEmail(text);
             setErr(''); // Clear error message if email is valid
         } else {
             setErr('Please enter a valid email id');
@@ -70,7 +70,7 @@ const Home = () => {
                 
                
                 console.log(role);
-                
+                if(role==='Pledge'){
                 await storeRole(role)
                 await storeToken(token)
                 await storeName(name)
@@ -78,7 +78,13 @@ const Home = () => {
                 dispatch(setRole(role));
                 dispatch(setToken(token))
                 dispatch(setName(name))
-                
+                }else{
+                    Toast.show({
+                        type:'error',
+                        text1:"An error occurred",
+                        text2:'Invalid Credentials',
+                     })
+                }
             }
         } catch (error) {
             if(error instanceof AxiosError){
@@ -96,7 +102,7 @@ const Home = () => {
 
     return (
         <Layout>
-            <SafeAreaView style={styles.container}>
+            <View style={styles.container}>
                 <SafeAreaProvider>
                     <HeaderComponent title='Log in' />
                     <View style={{ gap: 24, marginHorizontal: 10 }}>
@@ -116,13 +122,13 @@ const Home = () => {
                     <View style={styles.loginButton}>
                         <CustomButton role='iButton' text='Log in' txtcolor='#FFFFFF' bgcolor='#0C447D' borderColor='#0C447D' onPress={handleLogin} disabled={((err != '' || err == null) || Pass == '')} />
                     </View>
-                    <View style={styles.signUpContainer}>
+                    {/* <View style={styles.signUpContainer}>
                         <Text style={[styles.signUpText, textStyles.bodyB3]}>Don’t have an account? </Text>
                         <TouchableOpacity onPress={() => navigation.navigate('SignupEmail', {})}>
                             <Text style={[styles.signUpLink, textStyles.buttonTextUnderline]}>Sign up</Text>
                         </TouchableOpacity>
-                    </View>
-                    <View style={styles.dividerContainer}>
+                    </View> */}
+                    {/* <View style={styles.dividerContainer}>
                         <View style={styles.divider} />
                         <Text style={[styles.dividerText, textStyles.bodyB3]}>or continue with</Text>
                         <View style={styles.divider} />
@@ -130,10 +136,10 @@ const Home = () => {
                     <View style={styles.socialButtonsContainer}>
                         <CustomButton role='iButton' text='   Mobile number' borderColor='#0A3664' txtcolor='#1C1C1C' onPress={() => navigation.navigate('LoginMob', {})} />
                         <CustomButton role='iButton' text='   Google' borderColor='#0A3664' txtcolor='#1C1C1C' />
-                    </View>
+                    </View> */}
                     <CustomModal isVisible={isVisible} setIsVisible={setisVisible} />
                 </SafeAreaProvider>
-            </SafeAreaView>
+            </View>
         </Layout>
     );
 }

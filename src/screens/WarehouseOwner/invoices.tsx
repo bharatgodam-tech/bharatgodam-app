@@ -6,7 +6,6 @@ import {
   Modal,
   TextInput,
   Dimensions,
-  SafeAreaView,
 } from 'react-native';
 import React, { useEffect, useState, useCallback } from 'react';
 import Table from '../../components/Admin_Table';
@@ -197,12 +196,9 @@ const InvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => {
                 View
               </Text>
             </TouchableOpacity>,
-           <TouchableOpacity
-           style={{ transform: [{ rotate: '180deg' }] }}
-           onPress={() => navigation.navigate('printInvoice', { invoice: item._id })}
-         >
-           <Upload />
-         </TouchableOpacity>,         
+            <TouchableOpacity onPress={()=>navigation.navigate('printInvoice',{"invoice" : item._id})}>
+            <Upload/>
+          </TouchableOpacity>,
             item._id,
           ];
   
@@ -268,8 +264,8 @@ const InvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => {
   }, [route.params]);
 
   return (
-    <SafeAreaView style={styles.container}>
-      <HeaderComponent title='Bills & Invoices' />
+    <View style={styles.container}>
+      <HeaderComponent title='Invoices' />
       <ScrollView
         style={styles.container}
         contentContainerStyle={{ alignItems: 'center' }}>
@@ -373,7 +369,7 @@ const InvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => {
           />
         </Modal>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 };
 

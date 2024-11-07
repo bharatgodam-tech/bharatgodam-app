@@ -1,6 +1,7 @@
 import {
   Dimensions,
   SafeAreaView,
+  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -50,7 +51,9 @@ const AcceptLoan = () => {
   return (
     <SafeAreaView style={styles.safeArea}>
       <HeaderComponent title="Accept loan" />
+      <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
       <View style={styles.container}>
+      
         <View>
           <View style={{flexDirection: 'row', marginVertical: 8}}>
             <View style={{width: '50%', alignItems: 'flex-start'}}>
@@ -81,6 +84,7 @@ const AcceptLoan = () => {
           Please specify the loan amount, interest rate, and repayment terms
           that you are approving.
         </Text>
+        
         <View style={styles.inputWrapper}>
           <CustomInputText
             PlaceHolder="Enter loan amount"
@@ -132,6 +136,7 @@ const AcceptLoan = () => {
           </TouchableOpacity>
         </View>
       </View>
+      </ScrollView>
     </SafeAreaView>
   );
 };

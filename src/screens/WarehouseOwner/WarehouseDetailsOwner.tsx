@@ -625,7 +625,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                             }}
                         />
                     </View>
-                    <View style={{ marginTop: 10 , zIndex:3}}>
+                    <View style={{ marginTop: 10 }}>
                         <Text style={[textStyles.headingH6, { color: '#1C1C1C', marginTop: 15, textAlign: 'left', marginBottom: 10, fontWeight: '600' }]}>Select Banks</Text>
                         <DropdownInput
                             selectedValue={selectedBank}
@@ -663,8 +663,9 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                             </View>
                         )
                     })}
-                    <View style={{ gap: 10, zIndex:2 }}>
+                    <View style={{ gap: 10 }}>
                         <Text style={[textStyles.headingH6, { color: '#1C1C1C', marginTop: 15 }]}>Add new commodity</Text>
+                        <View style={{}}>
                             <DropdownInput
                                 selectedValue={SelectedCommodity}
                                 setSelectedValue={setSelectedCommodity}
@@ -672,7 +673,8 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                                 label="Commodity"
                                 placeholder="Commodity"
                                 icon={<Commodity />}
-                            /> 
+                            />
+                        </View>
 
                         <View style={{ gap: 4 }}>
                             <View style={{ borderBottomWidth: 1, borderColor: '#E0E1E1', flexDirection: 'row', height: 62 }}>
@@ -682,8 +684,8 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                                         onPress={() => handleSelectAll(!selectAll)}
                                     />
                                 </View>
-                                <View style={{ paddingHorizontal: 8, paddingVertical: 15, gap: 16, width: 164 }}>
-                                    <Text style={[textStyles.headingH7, { color: '#000000', textAlign: 'center', height: 41,}]}>Available options</Text>
+                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 164, alignItems: 'center', justifyContent: 'center' }}>
+                                    <Text style={[textStyles.headingH7, { color: '#000000', width: 92, height: 38, textAlign: 'center' }]}>Available options</Text>
                                 </View>
                                 <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 164, alignItems: 'center', justifyContent: 'center' }}>
                                     <Text style={[textStyles.headingH7, { color: '#000000', width: 90, height: 41, textAlign: 'center' }]}>Set price per day</Text>

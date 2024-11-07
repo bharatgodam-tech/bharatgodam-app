@@ -251,7 +251,7 @@ return `${year}-${monthNumber}-${day}`;
         <HeaderComponent title={'New deposit'} />
         <ScrollView scrollEnabled={!isClickedCommodity}>
           <View style={{gap: 16, paddingHorizontal: 16}}>
-            <View style={{zIndex:2}}>
+            <View>
               <TouchableOpacity
                 style={{
                   borderWidth: 0.5,

@@ -1,4 +1,4 @@
-import { SafeAreaView, StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, Text, View } from 'react-native'
 import React, { useEffect, useState } from 'react'
 import HeaderComponent from '../../components/Header'
 import { authApi, Booking, SendMlmessage } from '../../service/api';
@@ -112,14 +112,13 @@ const weight_verification = () => {
 
 
     return (
-        <SafeAreaView style = {{flex:1}}>
+        <View style = {{flex:1}}>
             <HeaderComponent title='Weight verification' />
             <View style={{
                 width:'90%',
                 justifyContent: 'center',
                 alignItems: 'center',
-                marginLeft:15,
-                zIndex:1
+                marginLeft:15
             }}>
             <DropdownInput label='BookingId' placeholder='BookingID' items={booking} selectedValue={selectedBooking} setSelectedValue={handleSelected} />
             </View>
@@ -155,7 +154,7 @@ const weight_verification = () => {
             />
             </View>
             
-        </SafeAreaView>
+        </View>
     )
 }
 

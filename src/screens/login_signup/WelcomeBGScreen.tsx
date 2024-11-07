@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, Text, TextStyle, TouchableOpacity, Dimensions, Modal, SafeAreaView } from 'react-native';
+import { View, StyleSheet, Text, TextStyle, TouchableOpacity, Dimensions, Modal } from 'react-native';
 import WelcomeImg from '../../assets/Welcome';
 import CustomButton from '../../components/CustomButton';
 import Or from '../../assets/Or';
@@ -86,23 +86,21 @@ const WelcomeBGScreen: React.FC = () => {
     const navigation = useNavigation<NavigationProp<RootStackParamList>>();
 
     return (
-        <SafeAreaView style={styles.container}>
+        <View style={styles.container}>
             <Text style={styles.title}>Welcome to BharatGodam</Text>
             <View>
                 <WelcomeImg />
             </View>
             <View style={styles.buttonBox}>
-                <CustomButton text={'Sign up'} role='iButton' bgcolor={'#0C447D'} txtcolor={'#FFFFFF'} borderColor='#0C447D' onPress={() => {
+                {/* <CustomButton text={'Sign up'} role='iButton' bgcolor={'#0C447D'} txtcolor={'#FFFFFF'} borderColor='#0C447D' onPress={() => {
                     setRole('Sign up')
                     openModal()
-                }} />
+                }} /> */}
                 <CustomButton text={'Log in'} role='iButton' bgcolor={''} txtcolor={'#07294B'} borderColor='#07294B' marginT={height * 0.02} marginB={height * 0.02} onPress={() => {
                     setRole('Log in')
-                    openModal()
+                    navigation.navigate('LoginEmail')
                 }} />
-                <TouchableOpacity onPress={() => navigation.navigate('Home')}>
-                    <Text style={[textStyles.buttonTextUnderline, styles.signup]}>{'Skip for now'}</Text>
-                </TouchableOpacity>
+                 {/*  */}
                 <Modal
                     animationType="fade"
                     transparent={true}
@@ -117,15 +115,15 @@ const WelcomeBGScreen: React.FC = () => {
                         </TouchableOpacity>
                         <Text style={styles.textmodal}>Choose a {role} method</Text>
                         <View style={styles.modelBox}>
-                            <CustomButton role='phone' text={role} bgcolor='#0C447D' borderColor='#0C447D' txtcolor='#FFFFFF' onPress={() => {
+                            {/* <CustomButton role='phone' text={role} bgcolor='#0C447D' borderColor='#0C447D' txtcolor='#FFFFFF' onPress={() => {
                                 if (role == 'Sign up') {
                                     navigation.navigate('SignupMob')
                                 } else {
                                     navigation.navigate('LoginMob')
                                 }
                                 setIsVisible(false)
-                            }} />
-                            <Or />
+                            }} /> */}
+                            {/* <Or /> */}
                             <CustomButton text={role} bgcolor='white' borderColor='#07294B' txtcolor='#07294B' onPress={() => {
                                 if (role == 'Sign up') {
                                     navigation.navigate('SignupEmail')
@@ -134,17 +132,17 @@ const WelcomeBGScreen: React.FC = () => {
                                 }
                                 setIsVisible(false)
                             }} />
-                            {role == 'Log in' && (
+                            {/* {role == 'Log in' && (
                                 <>
                                     <Or />
                                     <CustomButton role='iButton' text='   Log in with Google' txtcolor='#07294B' component={() => <Google />} />
                                 </>
-                            )}
+                            )} */}
                         </View>
                     </View>
                 </Modal>
             </View>
-        </SafeAreaView>
+        </View>
     );
 };
 

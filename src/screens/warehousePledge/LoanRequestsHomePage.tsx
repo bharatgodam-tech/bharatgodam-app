@@ -76,7 +76,7 @@ const LoanRequestsHomePage = () => {
   const renderLoanRequestItem = ({ item }) => (
     <View style={styles.loanRequestCard}>
       <View style={styles.headerContainer}>
-        <Text style={[textStyles.bodyBoldB3, { color: '#1C1C1C' }]}>
+        <Text style={[textStyles.bodyBoldB3, { color: '#1C1C1C',fontWeight: '800', }]}>
           {`${item.Name}`}
         </Text>
         <TouchableOpacity

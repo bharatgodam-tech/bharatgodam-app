@@ -14,7 +14,7 @@ import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/nati
 import { RootStackParamList } from '../../types/navigationTypes';
 import { convertDate, formatDate, ReadDate } from '../../utils/date';
 import { InvoiceApi } from '../../service/api';
-import RNPrint from 'react-native-print';
+//import RNPrint from 'react-native-print';
 const { width, height } = Dimensions.get('window');
 
 interface BookingPaymentDetail {
