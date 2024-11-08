@@ -101,7 +101,7 @@ const PledgeStack = () => {
           fontFamily: 'NotoSerif-Regular',
         },
         tabBarStyle: {
-          height: 60,
+          height: 80,
         },
         headerShown: false,
       })}>

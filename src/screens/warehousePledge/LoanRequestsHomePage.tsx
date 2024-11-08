@@ -133,7 +133,7 @@ const LoanRequestsHomePage = () => {
     </View>
   );
 
-  const renderDetailRow = (label, value) => (
+  const renderDetailRow = (label:string, value:any) => (
     <View style={styles.detailRow}>
       <View style={{ width: '50%', alignItems: 'flex-start' }}>
         <Text style={[textStyles.bodyTable, { color: '#000' }]}>{label}</Text>
