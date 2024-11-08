@@ -91,7 +91,7 @@ export default function HomeNotification(props: HomeMenuProps) {
       <View style={styles.notification}>
         <View style={styles.notificationHeader}>
           <View style={styles.notificationHeaderTextContainer}>
-            <Text style={styles.notificationHeaderText}>{"Notification"}</Text>
+            <Text style={styles.notificationHeaderText}>{"Notifications"}</Text>
           </View>
           <TouchableOpacity
             style={styles.headerButton}

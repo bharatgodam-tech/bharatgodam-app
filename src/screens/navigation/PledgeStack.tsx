@@ -101,7 +101,7 @@ const PledgeStack = () => {
           fontFamily: 'NotoSerif-Regular',
         },
         tabBarStyle: {
-          height: 90,
+          height: 60,
         },
         headerShown: false,
       })}>
@@ -113,7 +113,7 @@ const PledgeStack = () => {
       <Tab.Screen
         name="LoanRequestsTabel"
         component={LoanRequestsTabel}
-        options={{tabBarLabel: 'Requests'}}
+        options={{tabBarLabel: 'Loan'}}
       />
       <Tab.Screen
         name="Profile"

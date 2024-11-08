@@ -99,15 +99,15 @@ const LoanRequestsTabel = () => {
 
   const headings = [
     'Name',
-    'Warehouse Name',
+    'Warehouse name',
     'Warehouse ID',
     'Commodity',
-    'Start Date',
-    'End Date',
-    'Total Weight',
-    'No of Bags',
-    'Bag Size',
-    'Loan Amount',
+    'Start date',
+    'End date',
+    'Total weight',
+    'No. of bags',
+    'Bag size',
+    'Loan amount',
     'status',
   ]
 
@@ -254,7 +254,7 @@ const LoanRequestsTabel = () => {
   );
   return (
     <SafeAreaView style={styles.safeArea}>
-      <HeaderComponent title="Loan request" />
+      <HeaderComponent title="Loan requests" />
       <ScrollView
         style={styles.container}
         contentContainerStyle={{alignItems: 'center'}}>

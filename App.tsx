@@ -15,6 +15,7 @@ import { I18nextProvider } from 'react-i18next';
 import i18n from './src/i18n/i18n';
 import { initializeI18n } from './src/i18n/i18n';
 import AdminStack from './src/screens/navigation/AdminStack';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 const AppContent: React.FC = () => {
   const dispatch = useDispatch();
@@ -73,7 +74,9 @@ const AppContent: React.FC = () => {
 
 const App: React.FC = () => (
   <Provider store={store}>
+    <GestureHandlerRootView style={{flex:1}}>
     <AppContent />
+    </GestureHandlerRootView>
   </Provider>
 );
 

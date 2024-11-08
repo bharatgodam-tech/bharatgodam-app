@@ -87,7 +87,7 @@ const LoanRequestsHomePage = () => {
       <Text style={[textStyles.bodyB4, { color: '#989E9A' }]}>{item.time}</Text>
       {renderDetailRow('Commodity', item.commodity)}
       {renderDetailRow('Warehouse name', item.warehouseName)}
-      {renderDetailRow('Loan amount', item.loanAmount)}
+      {renderDetailRow('Loan amount', `₹${item.loanAmount}`)}
       <View style={styles.buttonsContainer}>
         <TouchableOpacity
           onPress={() =>
@@ -136,19 +136,20 @@ const LoanRequestsHomePage = () => {
   const renderDetailRow = (label, value) => (
     <View style={styles.detailRow}>
       <View style={{ width: '50%', alignItems: 'flex-start' }}>
-        <Text style={[textStyles.bodyTable, { color: '#1C1C1C' }]}>{label}</Text>
+        <Text style={[textStyles.bodyTable, { color: '#000' }]}>{label}</Text>
       </View>
       <View style={{ width: '50%', alignItems: 'flex-start' }}>
         <Text
           style={[
             textStyles.bodyBoldB3,
-            { color: '#1C1C1C', fontFamily: 'NotoSerif-SemiBold' },
+            { color: '#1C1C1C', fontFamily: 'NotoSerif-SemiBold',fontWeight: '800', },
           ]}>
           {value}
         </Text>
       </View>
     </View>
   );
+
 
   useEffect(() => {
     fetchLoanRequests();
@@ -161,7 +162,7 @@ const LoanRequestsHomePage = () => {
           notificationCallBack={handleNotification}
         />
       <View style={{ height: '7%'}}>
-        <Text style={[textStyles.headingH6, { color: '#000' }]}>
+        <Text style={[textStyles.headingH6, { color: '#000', fontWeight:'700' }]}>
           Loan requests
         </Text>
       </View>
