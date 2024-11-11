@@ -15,8 +15,8 @@ import textStyles from '../../../components/textStyles';
 //import {Checkbox, RadioButton} from 'react-native-paper';
 import CustomInputText from '../../../components/CustomInputText';
 import CustomButton from '../../../components/CustomButton';
-import {FarmerBooking} from '../../../types/entities';
-import {applyLoan, Booking} from '../../../service/api';
+import {FarmerBooking, User} from '../../../types/entities';
+import {applyLoan, authApi, Booking, Withdrawalapi} from '../../../service/api';
 import axios from 'axios';
 import { getToken } from '../../../utils/auth';
 import DropdownInput from '../../../components/customDropdown';
@@ -41,6 +41,7 @@ const ApplyLoan = () => {
     boolean | undefined
   >(false);
   const [SelectedBookingId, setSelectedBookingId] = useState<string>('');
+  const [user,setUser] = useState<User|null>(null)
   // console.log(SelectedBookingId);
   const [selectedPledge, setSelectedPledge] = useState('');
   const [estimatedLoanAmount, setEstimatedLoanAmount] = useState('');
@@ -74,7 +75,11 @@ const ApplyLoan = () => {
   useEffect(() => {
     const fetchBookings=async ()=>{
       const response = await Booking.get_bookings_by_booking_id(SelectedBookingId);
+      console.log(response,11);
+      
       setSelectedBooking(response);
+      //const user = await authApi.getUser(response.user)
+      setUser(response.user);
     };
 
     fetchBookings();
@@ -126,7 +131,7 @@ const ApplyLoan = () => {
       <HeaderComponent title="Apply loan" />
       <ScrollView style={{gap: 24, paddingHorizontal: 16}}>
         <DropdownInput items={bookings.map((item)=>(item._id))} selectedValue={SelectedBookingId} setSelectedValue={setSelectedBookingId} label='BookingId' placeholder='BookingId'/>
-        {SelectedBooking && (
+        {SelectedBooking &&(
           <View style={styles.selectedBookingContainer}>
             <View style={styles.requestTextContainer}>
               <Text style={styles.desc}>Warehouse name</Text>
@@ -238,10 +243,11 @@ const ApplyLoan = () => {
           bgcolor="#0C447D"
           borderColor="#0C447D"
           onPress={
-            ()=>{
+            async()=>{
               if(role==='user'){
                 handleSendRequest()
               }else{
+                await Withdrawalapi.sendOTP(user?.phone||'')
                 setVerifyOtp(true)
               }
             }
@@ -287,9 +293,27 @@ const ApplyLoan = () => {
               <TouchableOpacity style={styles.OTPButton}>
                 <Text
                   style={styles.acceptText}
-                  onPress={()=>{
-                    setVerifyOtp(false);
-                    handleSendRequest();
+                  onPress={async()=>{
+                    try {
+                    const response = await Withdrawalapi.verifyOTP(code,user?.phone!)
+                    if(response){
+                      setVerifyOtp(false);
+                      handleSendRequest();
+                    }else{
+                      Toast.show({
+                        type: 'error',
+                        text1: 'Error!',
+                        text2: 'Incorrect OTP',
+                      })
+                    }
+                    } catch (error) {
+                      console.log(error);
+                      Toast.show({
+                        type: 'error',
+                        text1: 'Error!',
+                        text2: 'Invalid OTP',
+                      })
+                    }
                   }}>
                   Verify OTP
                 </Text>

@@ -45,7 +45,7 @@ const VerifyMob = ({ route }) => {
                 Toast.show({
                     type:'error',
                     text1:"An error occurred",
-                    text2:error?.response?.data.error,
+                    text2:error?.response?.data.message,
                  })
                 }else{
                console.error(error);  

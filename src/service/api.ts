@@ -65,10 +65,16 @@ interface ErrorResponse {
 // Authentication API
 const authApi = {
   signupByPhone: (phone: string): Promise<AxiosResponse<ApiResponse>> => {
+    try {
     const url = `/api/auth/signup/phone`;
+    console.log('91' + phone);
     return api.post<ApiResponse>(url, {
       phone: '91' + phone,
     });
+    } catch (error : any) {
+      console.log(error.response);
+      throw error
+    }
   },
 
   LOGIN_WITH_PHONE: (phone: string): Promise<AxiosResponse<ApiResponse>> => {
@@ -356,6 +362,8 @@ const warehouseApi = {
     const url = `/api/warehouse/add-manager`;
     return api.put<ApiResponse>(url, data);
   },
+
+  
 
   assignWarehouseManager: async (warehouseId:string,managerId:string): Promise<AxiosResponse<ApiResponse>> => {
 
@@ -915,15 +923,17 @@ const Withdrawalapi = {
         return true;
       }
       return false;
-    } catch (error) {
-      console.log(error, 1);
+    } catch (error : any) {
+      
+      
+      console.log(error.response.data, 1);
       throw error;
     }
   },
 };
 const DashboardData = async (timeLine:string) => {
   const base = 'api/booking/';
-  const filter = `?filter=${timeLine}`
+  const filter = `?filter=${timeLine.split(" ").join("")}`
   try {
     const url1 = base + `current-booking/count` + filter;
     const url2 = base + 'total-booking/count'  + filter;
@@ -937,6 +947,7 @@ const DashboardData = async (timeLine:string) => {
     const response4 = await api.get<ApiResponse>(url4);
     const response5 = await api.get<ApiResponse>(url5);
     const response6 = await api.get<ApiResponse>(url6);
+    
     return [
       response1.data.data,
       response2.data.data,
@@ -987,8 +998,12 @@ const InvoiceApi = {
     try {
       const url = `api/invoice/fetchOne/${id}`;
       const response = await api.get<ApiRes<Invoice[]>>(url);
+      console.log(response,111);
+      
       return response.data.data;
     } catch (error) {
+      console.log(error.response,1112);
+      
       throw error;
     }
   },
@@ -1267,6 +1282,18 @@ const getallWarehouses = async ()=>{
     }
 }
 
+const addPledge =  async (data: any,id : string): Promise<AxiosResponse<ApiResponse>> => {
+
+  const url = `/api/admin/add-bank-user/${id}`;
+  return api.put<ApiResponse>(url, data);
+}
+
+const getAllBanks =  async (): Promise<AxiosResponse<ApiResponse>> => {
+
+  const url = `/api/admin/get-all-banks`;
+  return api.get<ApiResponse>(url);
+}
+
 const getallBankUsers = async ()=>{
   const url = '/api/loan/get-bank-user-details'
 
@@ -1320,5 +1347,7 @@ export {
   getallusers,
   getallWarehouses,
   getallBankUsers,
-  verifyKYC
+  verifyKYC,
+  addPledge,
+  getAllBanks
 };

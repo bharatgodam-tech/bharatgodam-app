@@ -23,6 +23,7 @@ import {RootStackParamList} from '../../types/navigationTypes';
 import CustomModal from '../../components/LoadingModal';
 import { convertDate, convertToReadableTime } from '../../utils/date';
 import { Warehouse } from '../../types/entities';
+import HeaderComponent from '../../components/Header';
 
 type WeighbridgeDetailsProps = NativeStackScreenProps<
   RootStackParamList,
@@ -301,15 +302,11 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
 
   return (
     <View style={styles.container}>
+      <HeaderComponent title={'Weighbridge data\ndetails'}/>
       <ScrollView
         style={styles.container}
         contentContainerStyle={{alignItems: 'center'}}>
-        <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation.goBack()}>
-            <Back />
-          </TouchableOpacity>
-          <Text style={styles.heading}>Weighbridge data{'\n'}details</Text>
-        </View>
+        
         <View style={styles.navigationButtonContainer}>
           <TouchableOpacity
             style={

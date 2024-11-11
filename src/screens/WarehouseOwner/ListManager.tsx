@@ -95,7 +95,7 @@ const ListManager: React.FC<ListScreenProps> = ({ navigation, route }) => {
                             status={checked === manager._id ? 'checked' : 'unchecked'}
                             onPress={() => setChecked(manager._id)}
                         />
-                        <Text style={styles.radioButtonText}>{manager.name}</Text>
+                        <Text style={styles.radioButtonText}>{manager.name||manager.firstName}</Text>
                     </View>
                 ))}
             </ScrollView>

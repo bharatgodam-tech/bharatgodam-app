@@ -31,6 +31,7 @@ interface Address {
 }
 // Define type for User
 export interface User extends MongoDocument {
+  name?:string;
   Address: Address;
   firstName: string;
   lastName: string;
@@ -53,6 +54,7 @@ export interface User extends MongoDocument {
 
 // Define type for Manager
 export interface Manager extends MongoDocument {
+  firstName?: string;
   name: string;
   email: string;
   password: string;
@@ -84,9 +86,9 @@ export interface Warehouse extends MongoDocument {
   total_capacity: number;
   filled_capacity: number;
   remainingCapacity: number;
-  wdra_certificate: string[]; // Assuming it's an array of strings
+  wdra_certificate: string[]; 
   wdra_certified: boolean;
-  Facilities: string[]; // Assuming it's an array of strings
+  Facilities: string[];
   main_photo: string[];
   other_photo: string[];
   isActive: boolean;
@@ -184,6 +186,7 @@ export interface FarmerBooking extends MongoDocument {
   isBookingDeposited: boolean;
   isBookingGraded: boolean;
   isBookingWeighbridgeAdded: boolean;
+  bookingId ?: string;
 }
 
 export interface AddCommodity {

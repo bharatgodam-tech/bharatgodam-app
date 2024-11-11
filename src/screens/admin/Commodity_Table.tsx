@@ -27,6 +27,7 @@ import {
   import CustomModal from '../../components/LoadingModal';
   import textStyles from '../../components/textStyles';
   import InvoiceDropdown from '../../components/InvoiceDropdown';
+import Plus from '../../assets/Plus';
   
   
   
@@ -49,6 +50,7 @@ import {
     let heading = [
       'Commodity',
       'Bags',
+      "",
       'Active',
     ];
     // if (variant === 'accepted') {
@@ -130,7 +132,7 @@ import {
     const getData = async () => {
       try {
         setLoading(true);
-        let temp = await getallusers();
+        let temp = ['Bajra','Rice','Jowar','Ajwain','Wheat'];
         // if (variant === 'accepted') {
         //   temp = temp.filter(item => item.isAccepted);
         // }
@@ -138,20 +140,60 @@ import {
         for (const item of temp) {
           
           const data = [
-            item.firstName,
-            item.role,
+            item,
+            <View style={{
+              flexDirection:'row',
+              gap:5,
+              marginLeft:100
+              //justifyContent:'space-between',
+            }}>
+              {[25,50,75,100].map((item)=>(
+                <View style={{
+                  height:25,
+                  width:47,
+                  borderWidth:1,
+                  borderColor:'rgba(193, 196, 194, 1)',
+                  alignContent: 'center',
+                  justifyContent: 'center',
+                }}>
+                  <Text style={{
+                    fontSize:14,
+                    color:'rgba(28, 28, 28, 1)',
+                    textAlign: 'center',
+                    fontFamily:'NotoSerif-Regular'
+                  }}>{item} kg</Text> 
+                </View>
+              ))}
+              <TouchableOpacity onPress={()=>{
+                console.log('hello');
+              }} style={{
+                flexDirection:'row',
+                  width:47,
+                  height:25,
+                  borderWidth:1,
+                  borderColor:'rgba(193, 196, 194, 1)',
+                  alignItems:'center',
+                  //alignContent: 'center',
+                  justifyContent: 'center',
+                }}>
+                  <Plus color={'black'} props={undefined}/>
+                </TouchableOpacity>
+            </View>,
+            '',
             <View style = {{
                 height:25,
                 width:40,
-                backgroundColor:'#C1C4C2'
+                backgroundColor:'rgba(193, 196, 194, 1)'
             }}>
                 <Text style={{
                     fontWeight:'600',
                     fontSize:14,
-                    color:'white'
+                    color:'white',
+                    textAlign:'center'
                 }}>Yes</Text>
             </View>,
-            item._id,
+            
+            item
           ];
   
           //console.log(data[4]);

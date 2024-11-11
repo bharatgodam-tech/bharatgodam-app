@@ -27,6 +27,8 @@ import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native
 import {RootStackParamList} from '../../types/navigationTypes';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import { convertDate, formatDate } from '../../utils/date';
+import CustomText from '../../components/Customtext';
+import { useTranslation } from 'react-i18next';
 
 interface DateObject {
   dateString: string;
@@ -186,6 +188,8 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation,route}) =
             const year = selectedDate.getFullYear();
             setDepositDate(`${day} ${month} ${year}`);
   })
+
+  const {t} = useTranslation();
   return (
     <SafeAreaView style={{backgroundColor: '#FFFFFF', flex: 1}}>
       <HeaderComponent title={'Enter weighbridge data'} />
@@ -196,14 +200,13 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation,route}) =
             }
             disabled={variant === 'inbound' ? true : false}
             onPress={handleNavigation}>
-            <Text
+            <CustomText
+            translationKey='Delivery inbound'
               style={
                 variant === 'inbound'
                   ? styles.buttonText
                   : styles.buttonTextIdle
-              }>
-              Delivery inbound
-            </Text>
+              }/>
           </TouchableOpacity>
           <TouchableOpacity
             style={
@@ -211,14 +214,14 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation,route}) =
             }
             disabled={variant !== 'inbound' ? true : false}
             onPress={handleNavigation}>
-            <Text
+            <CustomText
+            translationKey='Delivery outbound'
               style={
                 variant !== 'inbound'
                   ? styles.buttonText
                   : styles.buttonTextIdle
-              }>
-              Delivery outbound
-            </Text>
+              }/>
+              
           </TouchableOpacity>
         </View>
       <View style={{paddingHorizontal: 16, gap: 16}}>
@@ -238,7 +241,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation,route}) =
             }}>
             <View>
               {SelectedCommodity == '' ? null : (
-                <Text style={textStyles.bodyB4}>{placeholdertext}</Text>
+                <Text style={textStyles.bodyB4}>{t(placeholdertext)}</Text>
               )}
               <Text
                 style={
@@ -246,9 +249,10 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation,route}) =
                     ? textStyles.bodyB3
                     : [textStyles.headingH8, {color: 'black'}]
                 }>
-                {SelectedCommodity == '' ? placeholdertext : SelectedCommodity}
+                {SelectedCommodity == '' ? t(placeholdertext) : SelectedCommodity}
               </Text>
             </View>
+            
           </TouchableOpacity>
           {isClickedCommodity ? (
             <ScrollView
@@ -344,7 +348,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation,route}) =
               <TimeIMG />
             </View>
             <View>
-              {Time == '' ? '' : <Text style={textStyles.bodyB4}>Time</Text>}
+              {Time == '' ? '' : <Text style={textStyles.bodyB4}>{t("Time")}</Text>}
               <Text
                 style={
                   Time == ''
@@ -417,7 +421,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation,route}) =
             onPress={() => setIsClickedUnit(!isClickedUnit)}>
             <View>
               {SelectedUnit == '' ? null : (
-                <Text style={textStyles.bodyB4}>Unit</Text>
+                <Text style={textStyles.bodyB4}>{t("Unit")}</Text>
               )}
               <Text
                 style={
@@ -425,7 +429,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation,route}) =
                     ? textStyles.bodyB3
                     : [textStyles.headingH8, {color: 'black'}]
                 }>
-                {SelectedUnit == '' ? 'Unit' : SelectedUnit}
+                {SelectedUnit == '' ? t("Unit") : SelectedUnit}
               </Text>
             </View>
             <View style={{justifyContent: 'center'}}>
@@ -524,7 +528,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation,route}) =
             onPress={() => setIsClickedUnit1(!isClickedUnit1)}>
             <View>
               {SelectedUnit == '' ? null : (
-                <Text style={textStyles.bodyB4}>Unit</Text>
+                <Text style={textStyles.bodyB4}>{t("Unit")}</Text>
               )}
               <Text
                 style={
@@ -532,7 +536,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation,route}) =
                     ? textStyles.bodyB3
                     : [textStyles.headingH8, {color: 'black'}]
                 }>
-                {SelectedUnit1 == '' ? 'Unit' : SelectedUnit1}
+                {SelectedUnit1 == '' ? t("Unit") : SelectedUnit1}
               </Text>
             </View>
             <View style={{justifyContent: 'center'}}>
@@ -599,7 +603,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation,route}) =
               styles.rejectText,
               {color: clearFormCondition ? '#989E9A' : '#07294B'},
             ]}>
-            Clear Form
+            {t("Clear Form")}
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -614,7 +618,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation,route}) =
               styles.acceptText,
               {color: saveCondition ? 'white' : 'black'},
             ]}>
-            Save
+            {t("Save")}
           </Text>
         </TouchableOpacity>
       </View>

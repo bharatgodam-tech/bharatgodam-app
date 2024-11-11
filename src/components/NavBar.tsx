@@ -36,7 +36,8 @@ export default function NavBar(props: NavBarProps) {
     }
   };
   const navElements = [
-    [Home, 'Home'],
+    variant === 'user' ? [Home, 'Home'] : [DashBoard, 'Dashboard'],
+    //[Home, 'Home'],
     [Warehouse, 'Warehouse'],
     variant === 'user' ? [MyBookings, 'MyBooking'] : [MyBookings, 'Bookings'],
     [Profile, 'Profile'],

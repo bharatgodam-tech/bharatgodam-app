@@ -30,11 +30,9 @@ import Star from '../../assets/Star';
   >;
   
   const rangeOptions = [
-    'Start date',
-    'End date',
-    'commodity type',
-    'Total weight : Low to high',
-    'Total weight : High to low',
+    'Cost : Low to high',
+    'Cost : High to low',
+    'Highest User Ratings'
   ];
   
   function calculateCostPerBagPerDay(
@@ -191,7 +189,7 @@ import Star from '../../assets/Star';
             {Rating && (
               <View style={[styles.RatingsContainer]}>
                 {rangeOptions.map((option, index) =>
-                  renderRatings(`${index + 1} star`),
+                  renderRatings(`${index + 3} star`),
                 )}
               </View>
             )}

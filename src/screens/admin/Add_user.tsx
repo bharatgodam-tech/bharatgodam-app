@@ -5,7 +5,7 @@ import CustomInputText from "../../components/CustomInputText";
 import CustomButton from "../../components/CustomButton";
 import { useState } from "react";
 import PasswordInput from "../../components/PasswordInput";
-import { warehouseApi } from "../../service/api";
+import { addPledge, warehouseApi } from "../../service/api";
 import { NativeStackScreenProps } from "react-native-screens/lib/typescript/native-stack/types";
 import { RootStackParamList } from "../../types/navigationTypes";
 import HeaderComponent from "../../components/Header";
@@ -29,7 +29,7 @@ const AddUser: React.FC<AddBankScreenProps> = ({ navigation }) => {
 
   const [status,setStatus] = useState("");
   const [inputs1, setInputs1] = useState<{ [key: string]: string }>({
-    Name: "",
+    username: "",
     email: "",
     password: ""
   })
@@ -48,7 +48,7 @@ const AddUser: React.FC<AddBankScreenProps> = ({ navigation }) => {
   };
 
   const handleAddManager = async () => {
-    const nError = validateFullName(inputs1.Name);
+    const nError = validateFullName(inputs1.username);
     const emailError = validateEmail(inputs1.email);
 
     setErrors({
@@ -61,14 +61,15 @@ const AddUser: React.FC<AddBankScreenProps> = ({ navigation }) => {
     }
     try {
       console.log(inputs1, 100);
-      const response = await warehouseApi.addWarehouseManager(inputs1);
+      const response = await addPledge(inputs1,'670935bb67b05edd3a38b3d9');
       console.log(response, 100);
       if (response.data) {
         console.log("Manager data : ", response.data);
-        navigation.navigate('Warehouse');
+        navigation.goBack();
       }
     } catch (error: any) {
-      console.error(error);
+      console.log(error.response.data);
+      //console.error(error);
     }
   };
 
@@ -83,7 +84,7 @@ const AddUser: React.FC<AddBankScreenProps> = ({ navigation }) => {
         style={{ marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
         <CustomInputText
           PlaceHolder="Name"
-          onTextChange={handleTextChange1('Name')}
+          onTextChange={handleTextChange1('username')}
         />
       </View>
       {errors.nameError && (
@@ -112,9 +113,9 @@ const AddUser: React.FC<AddBankScreenProps> = ({ navigation }) => {
         bgcolor="#0C447D"
         borderColor="#0C447D"
         role="iButton"
-        // onPress={() => {
-        //   handleAddManager();
-        // }}
+        onPress={() => {
+          handleAddManager();
+        }}
         disabled={!allFieldsFilled1}
       />
     </View>

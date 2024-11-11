@@ -7,12 +7,13 @@ interface InvoiceDropdownProps {
   onSelect: (selectedOption: string) => void;
   options : string[]
   title?:string;
-  bgcolor?: any
+  bgcolor?: any;
+  dropdown ?:boolean;
 }
 
 const width = Dimensions.get('window').width;
 
-const Dropdown_btn: React.FC<InvoiceDropdownProps> = ({ onSelect,options,title,bgcolor ='#0C447D'}) => {
+const Dropdown_btn: React.FC<InvoiceDropdownProps> = ({ onSelect,options,title,bgcolor ='#0C447D',dropdown=true}) => {
   const [isOpen, setIsOpen] = useState(false);
   const [buttonLayout, setButtonLayout] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
   const buttonRef = useRef<TouchableOpacity>(null);
@@ -37,10 +38,17 @@ const Dropdown_btn: React.FC<InvoiceDropdownProps> = ({ onSelect,options,title,b
       <TouchableOpacity
         ref={buttonRef}
         style={[styles.dropdownButton,{backgroundColor: bgcolor}]}
-        onPress={() => setIsOpen(!isOpen)} // Toggle dropdown
+        onPress={() => {
+          if(dropdown){
+            setIsOpen(!isOpen)
+          }else{
+            console.log('.....');
+          }
+          
+        }} // Toggle dropdown
       >
         <Text style={styles.text}>{title||"Actions"}</Text>
-        {isOpen?<Dropup color={'white'}/>:<Dropdown color={'white'}/>}
+        {dropdown&&(isOpen?<Dropup color={'white'}/>:<Dropdown color={'white'}/>)}
       </TouchableOpacity>
 
       {/* Show dropdown if open */}

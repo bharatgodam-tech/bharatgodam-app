@@ -30,6 +30,8 @@ import Cross from '../../assets/Cross'
 import Gallery from '../../assets/Gallery'
 import Camera from '../../assets/Camera'
 import TakePhoto from '../../assets/TakePhoto'
+import CustomText from '../../components/Customtext'
+import { useTranslation } from 'react-i18next'
 type DetailsScreenProps = NativeStackScreenProps<
     RootStackParamList,
     'WarehouseDetailOwner'
@@ -46,6 +48,7 @@ interface Commodity {
 }
 const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route }) => {
     const { warehouse } = route.params;
+    const {t} = useTranslation();
     console.log(warehouse?._id);
     const [menu, setMenu] = useState<boolean>(false);
     const [notification, setNotification] = useState<boolean>(false);
@@ -328,15 +331,15 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                     </View>
                     <View style={{ gap: 24, flexDirection: 'row', marginTop: 24 }}>
                         <View style={{ borderRadius: 8, gap: 8, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: '#FFE4F2', alignItems: 'center' }}>
-                            <Text style={[textStyles.bodyTable, { color: '#1C1C1C', width: 70 }]}>Total capacity</Text>
+                            <CustomText translationKey='Total capacity' style={[textStyles.bodyTable, { color: '#1C1C1C', width: 70 }]}/>
                             <Text style={[textStyles.headingH7, { color: '#1C1C1C' }]}>{warehouse?.total_capacity}</Text>
                         </View>
                         <View style={{ borderRadius: 8, gap: 8, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: '#C8FFF5', alignItems: 'center' }}>
-                            <Text style={[textStyles.bodyTable, { color: '#1C1C1C', width: 65 }]}>Filled capacity</Text>
+                            <CustomText translationKey='Filled capacity' style={[textStyles.bodyTable, { color: '#1C1C1C', width: 65 }]}/>
                             <Text style={[textStyles.headingH7, { color: '#1C1C1C' }]}>{warehouse?.filled_capacity}</Text>
                         </View>
                         <View style={{ borderRadius: 8, gap: 8, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: '#FFE3AC', alignItems: 'center' }}>
-                            <Text style={[textStyles.bodyTable, { color: '#1C1C1C', width: 78 }]}>Remaining capacity</Text>
+                            <CustomText translationKey='Remaining capacity' style={[textStyles.bodyTable, { color: '#1C1C1C', width: 78 }]}/>
                             <Text style={[textStyles.headingH7, { color: '#1C1C1C' }]}>{warehouse?.remainingCapacity}</Text>
                         </View>
                     </View>
@@ -429,7 +432,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
 
                     </ScrollView>
                     <ScrollView style={{ gap: 16, marginTop: 24 }}>
-                        <Text style={[textStyles.headingH6_5, { color: '#1C1C1C' }]}>warehouse photos</Text>
+                        <CustomText translationKey='warehouse photos' style={[textStyles.headingH6_5, { color: '#1C1C1C' }]}/>
                         <View>
                             {/* Main Photos Section */}
                             {mainPhotos.length > 0 ? (
@@ -493,7 +496,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                                             },
                                         ]}
                                     >
-                                        Main photos
+                                        {t("Main photos")}
                                     </Text>
                                     <Text
                                         style={[
@@ -581,7 +584,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                                             },
                                         ]}
                                     >
-                                        Other photos
+                                        {t("Other photos")}
                                     </Text>
                                     <Text
                                         style={[
@@ -664,7 +667,8 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                         )
                     })}
                     <View style={{ gap: 10, zIndex:2 }}>
-                        <Text style={[textStyles.headingH6, { color: '#1C1C1C', marginTop: 15 }]}>Add new commodity</Text>
+                        <Text style={[textStyles.headingH6, { color: '#1C1C1C', marginTop: 15 }]}>{t("Add new commodity")}</Text>
+                        <View style={{}}>
                             <DropdownInput
                                 selectedValue={SelectedCommodity}
                                 setSelectedValue={setSelectedCommodity}
@@ -682,11 +686,11 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                                         onPress={() => handleSelectAll(!selectAll)}
                                     />
                                 </View>
-                                <View style={{ paddingHorizontal: 8, paddingVertical: 15, gap: 16, width: 164 }}>
-                                    <Text style={[textStyles.headingH7, { color: '#000000', textAlign: 'center', height: 41,}]}>Available options</Text>
+                                <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 164, alignItems: 'center', justifyContent: 'center' }}>
+                                    <Text style={[textStyles.headingH7, { color: '#000000', width: 92, height: 38, textAlign: 'center' }]}>{t("Available options")}</Text>
                                 </View>
                                 <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 164, alignItems: 'center', justifyContent: 'center' }}>
-                                    <Text style={[textStyles.headingH7, { color: '#000000', width: 90, height: 41, textAlign: 'center' }]}>Set price per day</Text>
+                                    <Text style={[textStyles.headingH7, { color: '#000000', width: 90, height: 41, textAlign: 'center' }]}>{t("Set price per day")}</Text>
                                 </View>
                             </View>
                             {[25, 50, 75, 100].map((weight) => {
@@ -734,7 +738,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                                 })
                                 setIsClickedCommodity(true)
                             }} style={{ width: 40, height: 40, backgroundColor: '#0C447D', alignItems: 'center', justifyContent: 'center', borderRadius: 24 }}><Plus props={undefined} color={'#fff'} /></TouchableOpacity>
-                            <Text style={[textStyles.headingH6_5, { color: 'black' }]}>{'Add another commodity'}</Text>
+                            <Text style={[textStyles.headingH6_5, { color: 'black' }]}>{t('Add another commodity')}</Text>
                         </View>
 
 
@@ -748,6 +752,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                             </View>
                         </View>
                     </View>
+                </View>
                 </View>
             </ScrollView>
             <Modal

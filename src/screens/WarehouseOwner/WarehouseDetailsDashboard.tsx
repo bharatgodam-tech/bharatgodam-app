@@ -21,6 +21,7 @@ import DepositAndWithdrawal from '../../components/OwnerDahboard/DepositAndWithd
 import DetectedErrors from '../../components/OwnerDahboard/DetectedErrors';
 import TotalFarmerFPOTraders from '../../components/OwnerDahboard/TotalFarmerFPOTraders';
 import HeaderComponent from '../../components/Header';
+import textStyles from '../../components/textStyles';
 
 const height = Dimensions.get('window').height;
 
@@ -68,6 +69,20 @@ const WarehouseDetailsDashboard = () => {
   return (
     <SafeAreaView style={styles.safeArea}>
       <HeaderComponent title="Phoenix mall kurla - 12345678" />
+      <TouchableOpacity
+        style={{
+          backgroundColor: '#0C447D',
+          alignSelf: 'center',
+          paddingHorizontal: 20,
+          borderRadius: 5,
+          padding: 10,
+          marginTop:-10,
+          marginBottom:10
+        }}>
+        <Text style={{color: '#FFF', fontSize: 16, textAlign: 'center'}}>
+          View live
+        </Text>
+      </TouchableOpacity>
       <ScrollView
         style={{backgroundColor: '#F5F7FA'}}
         persistentScrollbar={true}>
@@ -78,6 +93,7 @@ const WarehouseDetailsDashboard = () => {
             <Text style={styles.dropDownText}>{range}</Text>
             <Dropdown />
           </TouchableOpacity>
+          <TouchableOpacity><Text style={textStyles.buttonTextUnderline}>Download</Text></TouchableOpacity>
           {toggleRange && (
             <View style={styles.dropDownOptionsContainer}>
               {rangeOptions.map(option => renderDropdownOptions(option))}
@@ -99,7 +115,7 @@ const WarehouseDetailsDashboard = () => {
         <HomeMenu exitCallBack={handleMenu} />
       </Modal>
       <Modal visible={notification} transparent={true}>
-        <HomeNotification exitCallBack={handleNotification} Notification={[]} />
+        <HomeNotification exitCallBack={handleNotification} />
       </Modal>
     </SafeAreaView>
   );
@@ -145,7 +161,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: '110%',
     height: '760%',
-    right: 0,
+    left: 0,
     marginRight: 10,
     paddingVertical: '5%',
     borderColor: '#989E9A',

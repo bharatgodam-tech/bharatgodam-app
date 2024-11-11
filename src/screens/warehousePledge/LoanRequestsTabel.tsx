@@ -6,18 +6,32 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  TouchableOpacity,
   View,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
 import HeaderComponent from '../../components/Header';
 import Searching from '../../assets/Searching';
 import {getLoanRequests} from '../../service/api';
+import Dropdown_btn from '../../components/Dropdown_btn';
+import CustomModal from '../../components/LoadingModal';
+import Table from '../../components/Admin_Table';
+import Prev from '../../assets/Prev';
+import Next from '../../assets/Next';
 
 const height = Dimensions.get('window').height;
 
 const LoanRequestsTabel = () => {
   const [search, setSearch] = useState('');
   const [data, setData] = useState<(string | boolean)[][]>([]);
+  const [Staticdata, setStaticData] = useState<(string | boolean)[][]>([]);
+  const [back, setBack] = useState(false);
+  const [front, setFront] = useState(true);
+  const [min, setMin] = useState(0);
+  const [max, setMax] = useState(10);
+  const [reload, setReload] = useState(true);
+  const [loading, setLoading] = useState(true);
+    
 
   const fetchLoanRequests = async () => {
     try {
@@ -32,8 +46,116 @@ const LoanRequestsTabel = () => {
     }
   };
 
+  const handleNext = () => {
+    if (max + 10 > Staticdata.length) {
+      if (max + 1 <= Staticdata.length) {
+        setMin(max);
+        setMax(max + (Staticdata.length % 10));
+        setFront(false);
+        setBack(true);
+        setData(Staticdata.slice(max, max + (Staticdata.length % 10)));
+        return;
+      }
+      return;
+    }
+    if (max + 10 === Staticdata.length) {
+      setMin(max);
+      setMax(max + 10);
+      setFront(false);
+      setBack(true);
+      setData(Staticdata.slice(max, max + 10));
+      return;
+    }
+    setMin(max);
+    setMax(max + 10);
+    setBack(true);
+    setFront(true);
+    setData(Staticdata.slice(max, max + 10));
+  };
+  const handlePrev = () => {
+
+
+    if (max % 10 > 1) {
+      setMax(max - (max % 10));
+      setMin(min - 10);
+      setData(Staticdata.slice(min - 10, max - (max % 10)));
+      setBack(true);
+      setFront(true);
+      return;
+    }
+    if (min - 10 === 0) {
+      setMax(max - 10);
+      setMin(min - 10);
+      setData(Staticdata.slice(min - 10, max - 10));
+      setBack(false);
+      setFront(true);
+      return;
+    }
+
+    setMax(max - 10);
+    setMin(min - 10);
+    setData(Staticdata.slice(min - 10, max - 10));
+  };
+
+  const headings = [
+    'Name',
+    'Warehouse Name',
+    'Warehouse ID',
+    'Commodity',
+    'Start Date',
+    'End Date',
+    'Total Weight',
+    'No of Bags',
+    'Bag Size',
+    'Loan Amount',
+    'status',
+  ]
+
+  const getData = async () => {
+    try {
+      setLoading(true);
+      let temp = await getLoanRequests();
+      const tempy = [];
+      for (const item of temp.data) {
+        const data = [
+          item.Name,
+          item.warehouseName,
+          item.warehouseId,
+          item.commodity,
+          formatDate(item.startDate),
+          formatDate(item.endDate),
+          item.totalWeight,
+          item.noOfBags,
+          item.bagSize,
+          '₹' + item.loanAmount.toLocaleString(),
+          <Dropdown_btn onSelect={(selectedOption) => {
+            console.log(selectedOption, item._id);
+          }} options={['Verify', 'Reject']} title={item.status.isLoanApproved
+            ? 'Accepted'
+            : item.status.isLoanRejected
+            ? 'Rejected'
+            : 'Pending'} bgcolor={item.status.isLoanApproved ? 'green' : item.status.isLoanRejected?'rgba(255, 32, 32, 1)':'#0C447D'} dropdown={false}/>,
+          item._id,
+        ];
+        tempy.push(data);
+      }
+      const max = tempy.length >= 10 ? 10 : tempy.length;
+      const condition = tempy.length >= 10;
+      setFront(condition);
+      setMax(max);
+      setMin(0)
+      setStaticData(tempy);
+      setData(tempy.slice(0, max));
+      setReload(false);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    fetchLoanRequests();
+    getData();
   }, []);
 
   const formatDate = (dateNumber: number) => {
@@ -133,7 +255,6 @@ const LoanRequestsTabel = () => {
   return (
     <SafeAreaView style={styles.safeArea}>
       <HeaderComponent title="Loan request" />
-
       <ScrollView
         style={styles.container}
         contentContainerStyle={{alignItems: 'center'}}>
@@ -149,17 +270,40 @@ const LoanRequestsTabel = () => {
             />
           </View>
         </View>
-        <ScrollView horizontal={true}>
-      
-        <FlatList
+        <CustomModal isVisible={loading} setIsVisible={setLoading} />
+        <Table
+          height={height}
+          heading={headings}
           data={data}
-          renderItem={renderItem}
-          keyExtractor={(item, index) => index.toString()}
-          ListHeaderComponent={renderHeader}
-          horizontal
         />
-      
-    </ScrollView>
+
+        <View style={styles.navigationContainer}>
+          <TouchableOpacity
+            style={[
+              {
+                backgroundColor: back ? '#0C447D' : '#E0E1E1',
+              },
+              styles.navButton,
+            ]}
+            disabled={!back}
+            onPress={handlePrev}>
+            <Prev color={back && 'white'} />
+          </TouchableOpacity>
+          <Text style={styles.navText}>
+            Showing {min + 1} to {max} of {Staticdata.length}
+          </Text>
+          <TouchableOpacity
+            style={[
+              {
+                backgroundColor: front ? '#0C447D' : '#E0E1E1',
+              },
+              styles.navButton,
+            ]}
+            disabled={!front}
+            onPress={handleNext}>
+            <Next color={!front && '#C1C4C2'} />
+          </TouchableOpacity>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -175,7 +319,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: 'white',
-    paddingLeft: 18,
+    //paddingLeft: 18,
   },
   cellContainer: {
     width: 110,
@@ -256,14 +400,12 @@ const styles = StyleSheet.create({
     fontFamily: 'NotoSerif-Regular',
     fontSize: 14,
     lineHeight: 21,
-    color:'#000'
   },
   headerCell: {
     paddingHorizontal: 10,
     minWidth: 100,
     fontFamily: 'Poppins-SemiBold',
     fontSize: 14,
-    color:'#000'
   },
   statusBadge: {
     paddingHorizontal: 10,
@@ -287,7 +429,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   statusText: {
-    color: '#FFFFFF',
+    color: 'black',
     fontFamily: 'Poppins-SemiBold',
     fontSize: 14,
   },

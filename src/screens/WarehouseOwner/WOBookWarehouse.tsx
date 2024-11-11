@@ -211,6 +211,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
             : (setshowCalender(!showCalender), setModalType('END_DATE'));
     };
     const today = new Date().toISOString().split('T')[0];
+    const minDate = startDate?.dateString || today;
     //console.log(today);
     
     
@@ -284,28 +285,29 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
                     </View>
                     {showCalender ? (
                         <View style={styles.calender}>
-                            <Calendar
-                                minDate={today}
-                                style={{ borderRadius: 8, elevation: 4 }}
-                                onDayPress={handleChangeDate}
-                                markedDates={{
-                                    [ModalType === 'START_DATE'
-                                        ? startDate?.dateString || 'defaultStartDate'
-                                        : endDate?.dateString || 'defaultEndDate']: {
-                                        selected: true,
-                                        selectedColor: '#0C447D',
-                                        selectedTextColor: '#FFFFFF',
-                                    },
-                                }}
-
-                                theme={{
-                                    todayTextColor: '#00adf5',
-                                    arrowColor: 'blue',
-                                    disabledArrowColor: '#d9e1e8',
-                                  }}
-                               hideExtraDays={true}
-                            />
-                        </View>
+                        <Calendar
+                          hideArrows={false}
+                          minDate={minDate}
+                          style={{ borderRadius: 8, elevation: 4 }}
+                          onDayPress={handleChangeDate}
+                          markedDates={{
+                            [ModalType === 'START_DATE'
+                              ? startDate?.dateString || 'defaultStartDate'
+                              : endDate?.dateString || 'defaultEndDate']: {
+                              selected: true,
+                              // selectedColor: '#0C447D',
+                              // selectedTextColor: '#FFFFFF',
+                            },
+                          }}
+        
+                          theme={{
+                            todayTextColor: '#00adf5',
+                            arrowColor: 'blue',
+                            disabledArrowColor: '#d9e1e8',
+                          }}
+                          hideExtraDays={true}
+                        />
+                      </View>
                     ) : (
                         <></>
                     )}

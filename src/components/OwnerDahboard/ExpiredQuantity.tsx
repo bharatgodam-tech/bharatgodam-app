@@ -2,10 +2,11 @@ import {FlatList, StyleSheet, Text, View} from 'react-native';
 import React from 'react';
 import {dummyWarehouses} from '../../utils/dummyData.js';
 import textStyles from '../textStyles';
+import { ScrollView } from 'react-native-gesture-handler';
 
 const ExpiredQuantity = () => {
   return (
-    <View style={styles.container}>
+    <ScrollView style={styles.container}>
       <Text style={[textStyles.headingH7, styles.title]}>Expired quantity</Text>
       <Text style={[textStyles.bodyB3, styles.subtitle]}>
         Total expired quantity still inside warehouse
@@ -29,7 +30,7 @@ const ExpiredQuantity = () => {
           </View>
         )}
       />
-    </View>
+    </ScrollView>
   );
 };
 
@@ -37,7 +38,7 @@ export default ExpiredQuantity;
 
 const styles = StyleSheet.create({
   container: {
-    height: 528,
+    height: 428,
     padding: '4%',
     backgroundColor: '#FFFFFF',
     borderRadius: 10,

@@ -20,6 +20,7 @@ import { FarmerBooking } from '../../types/entities';
 import { AxiosError } from 'axios';
 import { convertDate, ReadDate } from '../../utils/date';
 import CustomModal from '../../components/LoadingModal';
+import Toast from 'react-native-toast-message';
 
 
 const { width, height } = Dimensions.get('window');
@@ -49,9 +50,20 @@ const GenerateInvoice: React.FC<InvoiceProps> = ({ navigation, route }) => {
         expirydate_charge: parseInt(expiryDateMonitoringChange),
         estimated_truck_arrival: ReadDate(booking.fromDate + 2),
       })
+
+      Toast.show({
+        type:'success',
+        text1: 'Success',
+        text2: 'Invoice Generated Successfully',
+      })
       navigation.goBack()
-    } catch (error) {
+    } catch (error : any) {
       console.log(error);
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: error.response?.data.error,
+      })
     }
     //navigation.navigate('printInvoice',{invoiceId:invoice_id})
   };
@@ -66,9 +78,20 @@ const GenerateInvoice: React.FC<InvoiceProps> = ({ navigation, route }) => {
         expirydate_charge: parseInt(expiryDateMonitoringChange),
         partial_payment: parseInt(partialPay)
       })
+
+      Toast.show({
+        type:'success',
+        text1: 'Success',
+        text2: 'Bill Generated Successfully',
+      })
       navigation.goBack()
-    } catch (error) {
+    } catch (error : any) {
       console.log(error);
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: error.response?.data.error,
+      })
     }
     //navigation.navigate('printInvoice',{invoiceId:invoice_id})
   };
@@ -76,7 +99,7 @@ const GenerateInvoice: React.FC<InvoiceProps> = ({ navigation, route }) => {
   const invoiceData = booking?[
     {
       key: 'Customer name',
-      value: booking.user.firstName,
+      value: 'Raunak',
     },
     {
       key: 'Commodity',
@@ -215,6 +238,7 @@ const GenerateInvoice: React.FC<InvoiceProps> = ({ navigation, route }) => {
 
             <View style={styles.buttonModalContainer}>
               <TouchableOpacity
+              onPress={()=>navigation.goBack()}
                 style={[styles.reject, { borderColor: '#989E9A' }]}
                 activeOpacity={0.7}>
                 <Text style={[styles.rejectText, { color: '#07294B' }]}>
