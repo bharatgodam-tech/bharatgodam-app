@@ -1,4 +1,4 @@
-package com.component_test
+package com.bharatgodam
 
 import android.app.Application
 import com.facebook.react.PackageList
