@@ -68,7 +68,7 @@ const LoanRequest = () => {
           </View>
           <View style={styles.requestTextContainer}>
             <Text style={styles.desc}>Bag size</Text>
-            <Text style={styles.value}>{data?.item?.bagSize}</Text>
+            <Text style={styles.value}>{data?.item?.bagSize} bag</Text>
           </View>
           <View style={styles.requestTextContainer}>
             <Text style={styles.desc}>KYC verification</Text>

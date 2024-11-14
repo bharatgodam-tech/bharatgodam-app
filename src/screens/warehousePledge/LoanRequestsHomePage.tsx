@@ -23,6 +23,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import HomeHeader from '../../components/HomeHeader';
 import HomeMenu from '../../components/HomeMenu';
 import HomeNotification from '../../components/HomeNotification';
+import { timeAgo } from '../../utils/date';
 
 const { width } = Dimensions.get('window');
 
@@ -74,6 +75,7 @@ const LoanRequestsHomePage = () => {
   }
 
   const renderLoanRequestItem = ({ item }) => (
+    
     <View style={styles.loanRequestCard}>
       <View style={styles.headerContainer}>
         <Text style={[textStyles.bodyBoldB3, { color: '#1C1C1C',fontWeight: '800', }]}>
@@ -83,6 +85,12 @@ const LoanRequestsHomePage = () => {
           onPress={() => navigation.navigate('LoanRequest', { item })}>
           <Text style={[textStyles.buttonTextUnderline]}>View details</Text>
         </TouchableOpacity>
+      </View>
+      <View style={styles.headerContainer}>
+        <Text style={[textStyles.bodyBoldB3, { color: '#1C1C1C',fontWeight: '800', }]}>
+          {/* {timeAgo(item.createdAt)} */}
+        </Text>
+        
       </View>
       <Text style={[textStyles.bodyB4, { color: '#989E9A' }]}>{item.time}</Text>
       {renderDetailRow('Commodity', item.commodity)}

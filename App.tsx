@@ -54,13 +54,7 @@ const AppContent: React.FC = () => {
       <I18nextProvider i18n={i18n}>
         <NavigationContainer>
           {loggedIn ? (
-            role === 'Pledge' ? (
-              <PledgeStack />
-            ) : role === 'Admin' ? (
-              <AdminStack />
-            ):(
-              <UserStack />
-            )
+            <PledgeStack/>
           ) : (
             <AuthStack />
           )}

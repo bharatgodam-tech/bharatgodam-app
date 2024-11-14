@@ -122,6 +122,7 @@ const styles = StyleSheet.create({
     color: 'black',
     fontSize: 14,
     textAlign: 'center',
+    //fontWeight:'600'
   },
   heading2: {
     fontFamily: 'Poppins-Regular',
