@@ -84,7 +84,7 @@ const textStyles = StyleSheet.create({
         padding: 0,
         margin: 0,
         fontSize: 12,
-        fontWeight: '400',
+        fontWeight: '700',
         lineHeight: 18,
         textAlign: 'left',
         color:"#696969"
@@ -95,7 +95,7 @@ const textStyles = StyleSheet.create({
         padding: 0,
         margin: 0,
         fontSize: 14,
-        fontWeight: '600',
+        fontWeight: '700',
         lineHeight: 21,
         letterSpacing: -0.02,
         textAlign: 'left',

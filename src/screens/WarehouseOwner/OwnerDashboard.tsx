@@ -169,6 +169,7 @@ const OwnerDashboard = () => {
                 textStyles.bodyBoldB3,
                 {
                   color: '#1C1C1C',
+                  fontSize:15
                   // marginVertical: 4,
                 },
               ]}>

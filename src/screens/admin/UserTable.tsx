@@ -57,7 +57,7 @@ const User_table = ({ route }) => {
   //const SortcontainerHeight = variant === 'accepted' ? '650%' : '850%';
 
   let heading = [
-    'Profile',
+    'Profilephoto',
     'Name',
     'Role',
     'Aadhaar',
@@ -428,7 +428,7 @@ const User_table = ({ route }) => {
           </View>
         )}
         <View style={styles.userKycContainer}>
-          <Text style={textStyles.headingH6_5}>User KYC Details</Text>
+          <Text style={textStyles.headingH6_5}>User and KYC Details</Text>
         </View>
         <CustomModal isVisible={loading} setIsVisible={setLoading} />
         <Table

@@ -22,7 +22,7 @@ const WarehousesList : React.FC<{warehouses : Warehouse[],onviewLive :()=>void}>
               <Text style={[textStyles.bodyB4, styles.text]}>
                 {item.warehouse_name} - {item.warehouse_id}
               </Text>
-              <Text style={[textStyles.bodyB4, styles.text]}>
+              <Text style={[textStyles.bodyB4, styles.availableCapacity]}>
                 Total Capacity -{item.total_capacity} MT
               </Text>
               <Text style={[textStyles.bodyBoldB3, styles.availableCapacity]}>
