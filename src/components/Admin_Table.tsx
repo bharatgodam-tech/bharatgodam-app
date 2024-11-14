@@ -116,6 +116,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    fontWeight:'800'
   },
   heading1: {
     fontFamily: 'Poppins-Regular',

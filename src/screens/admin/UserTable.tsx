@@ -49,14 +49,14 @@ const User_table = ({ route }) => {
   //const SortcontainerHeight = variant === 'accepted' ? '650%' : '850%';
 
   let heading = [
-    'Profile',
+    'Profilephoto',
     'Name',
     'Role',
-    'Aadhar',
-    'GST',
-    'PAN',
-    'Verify',
-    'Active',
+    'Aadharcard',
+    'GST or 7/12 Agreement',
+    'Pancard',
+    'Verification',
+    'Active/Inactive',
   ];
   // if (variant === 'accepted') {
   //   heading.pop();
@@ -75,7 +75,7 @@ const User_table = ({ route }) => {
 
 
   const handleSelect = async (option: string,userId : string) => {
-    if(option==='Verify'){
+    if(option==='Verification'){
       try{
         const res = await verifyKYC(userId);
         Toast.show({
@@ -174,7 +174,7 @@ const User_table = ({ route }) => {
           <View style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }} />,
           <Dropdown_btn onSelect={(selectedOption) => {
             handleSelect(selectedOption, item._id);
-          }} options={['Verify', 'Reject']} title={item.isKycDone ? 'verified' : 'rejected'} bgcolor={item.isKycDone ? 'green' : 'rgba(255, 32, 32, 1)'} />,
+          }} options={['Verification', 'Reject']} title={item.isKycDone ? 'verified' : 'rejected'} bgcolor={item.isKycDone ? 'green' : 'rgba(255, 32, 32, 1)'} />,
           <Dropdown_btn onSelect={(selectedOption) => console.log(selectedOption)} options={['Active', 'Inactive']} title='Active' />,
           item._id,
         ];
@@ -217,7 +217,7 @@ const User_table = ({ route }) => {
         </View>
 
         <View style={styles.userKycContainer}>
-          <Text style={textStyles.headingH6_5}>User KYC Details</Text>
+          <Text style={textStyles.headingH6_5}>User and KYC Details</Text>
         </View>
         <CustomModal isVisible={loading} setIsVisible={setLoading} />
         <Table

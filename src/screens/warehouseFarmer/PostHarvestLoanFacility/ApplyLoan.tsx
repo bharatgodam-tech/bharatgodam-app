@@ -130,7 +130,7 @@ const ApplyLoan = () => {
     <SafeAreaView style={styles.safeArea}>
       <HeaderComponent title="Apply loan" />
       <ScrollView style={{gap: 24, paddingHorizontal: 16}}>
-        <DropdownInput items={bookings.map((item)=>(item._id))} selectedValue={SelectedBookingId} setSelectedValue={setSelectedBookingId} label='BookingId' placeholder='BookingId'/>
+        <DropdownInput items={bookings.map((item)=>(item._id))} selectedValue={SelectedBookingId} setSelectedValue={setSelectedBookingId} label='Booking ID' placeholder='Booking ID'/>
         {SelectedBooking &&(
           <View style={styles.selectedBookingContainer}>
             <View style={styles.requestTextContainer}>
