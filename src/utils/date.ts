@@ -35,8 +35,10 @@ export const convertDate = (dateString: string | number) => {
 }
 
 export function timeAgo(date: Date): string {
+  console.log(date);
+  
   const now = new Date();
-  const seconds = Math.floor((now.getTime() - date.getTime()) / 1000);
+  const seconds = Math.floor((now.getTime() - new Date(date).getTime()) / 1000);
   
   const years = Math.floor(seconds / (3600 * 24 * 365));
   if (years > 0) return `${years} year${years > 1 ? 's' : ''} ago`;
