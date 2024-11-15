@@ -7,7 +7,7 @@ import App from './App';
 import { Provider } from 'react-redux';
 import { store } from './src/redux/store';
 
-AppRegistry.registerComponent('bharatgodam', () => AppWrap);
+AppRegistry.registerComponent('component_test', () => AppWrap);
 
 const AppWrap = () => {
    return (
