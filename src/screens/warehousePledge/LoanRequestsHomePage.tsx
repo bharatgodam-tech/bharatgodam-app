@@ -23,7 +23,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import HomeHeader from '../../components/HomeHeader';
 import HomeMenu from '../../components/HomeMenu';
 import HomeNotification from '../../components/HomeNotification';
-import { timeAgo } from '../../utils/date';
+import { formatDate, timeAgo } from '../../utils/date';
 
 const { width } = Dimensions.get('window');
 
@@ -87,8 +87,8 @@ const LoanRequestsHomePage = () => {
         </TouchableOpacity>
       </View>
       <View style={styles.headerContainer}>
-        <Text style={[textStyles.bodyBoldB3, { color: '#1C1C1C',fontWeight: '800', }]}>
-          {/* {timeAgo(item.createdAt)} */}
+        <Text style={[textStyles.bodyB3, { color: '#1C1C1C' }]}>
+          {timeAgo(item.createdAt)}
         </Text>
         
       </View>
