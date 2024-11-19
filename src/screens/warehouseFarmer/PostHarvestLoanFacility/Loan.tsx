@@ -136,7 +136,6 @@ const Loan = () => {
                 <View style={styles.heroSectionSecondCotainer}>
                   <Text style={[styles.tabTitle, styles.princeText]}>
                     ₹ {total}
-                    
                   </Text>
                   <Text style={styles.bodyText}>
                     {
@@ -205,7 +204,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#0C447D',
     borderRadius: 10,
-    marginTop: 24,
+    marginTop: 15,
   },
   dropDownText: {
     fontFamily: 'NotoSerif-Regular',
@@ -223,7 +222,7 @@ const styles = StyleSheet.create({
   },
   headContainer: {
     width: '100%',
-    height: height * 0.4,
+    height: height * 0.35,
     alignItems: 'center',
     // marginBottom: height * 0.16,
     overflow: 'visible',
@@ -265,10 +264,11 @@ const styles = StyleSheet.create({
   },
   bodyText: {
     fontFamily: 'NotoSerif-Regular',
+    marginTop:5,
     fontSize: 12,
-    fontWeight: '400',
+    fontWeight: '600',
     lineHeight: 18,
-    textAlign: 'left',
+    textAlign: 'center',
     color: '#1C1C1C',
   },
   iosHeader: {
