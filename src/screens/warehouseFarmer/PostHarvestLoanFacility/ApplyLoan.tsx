@@ -159,11 +159,11 @@ const ApplyLoan = () => {
             </View>
             <View style={styles.requestTextContainer}>
               <Text style={styles.desc}>Total weight</Text>
-              <Text style={styles.value}>{SelectedBooking.totalWeight}</Text>
+              <Text style={styles.value}>{SelectedBooking.totalWeight} MT</Text>
             </View>
             <View style={styles.requestTextContainer}>
               <Text style={styles.desc}>Total actual weight</Text>
-              <Text style={styles.value}>{SelectedBooking.totalWeight}</Text>
+              <Text style={styles.value}>{SelectedBooking.totalWeight} MT</Text>
             </View>
             <View style={styles.requestTextContainer}>
               <Text style={styles.desc}>Total no of bags</Text>
