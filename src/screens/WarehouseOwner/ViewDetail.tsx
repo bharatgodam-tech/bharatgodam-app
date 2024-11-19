@@ -78,7 +78,7 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({ navigation, route }) => {
                     </View>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 24 }}>
                         <Text style={[textStyles.headingH7, { color: 'black' }]}>{t('Warehouse manager')}</Text>
-                        <Text style={[textStyles.bodyB2, { color: 'black' }]}>{Manager?.name}</Text>
+                        <Text style={[textStyles.bodyB2, { color: 'black' }]}>{Manager?.name||Manager?.firstName}</Text>
 
                     </View>
                     <View style={{ gap: 24, flexDirection: 'row', marginTop: 24 }}>

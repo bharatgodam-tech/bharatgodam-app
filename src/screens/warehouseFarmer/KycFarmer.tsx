@@ -24,7 +24,6 @@ import textStyles from '../../components/textStyles';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import DocumentPicker from 'react-native-document-picker';
 import {useSelector} from 'react-redux';
-import {AuthState} from '../../redux/slices/user';
 import {IUpdateUserRequest} from '../../types/entities';
 import {authApi} from '../../service/api';
 import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
@@ -43,6 +42,8 @@ import {
   validatePhone,
   validatePinCode,
 } from '../../utils/ValidateFunctions';
+import Toast from 'react-native-toast-message';
+import { RootState } from '../../redux/store';
 
 interface Document {
   fileCopyUri: string | null;
@@ -76,8 +77,8 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
   const [doc1, setDoc1] = useState<Document | null>(null);
   const [doc2, setDoc2] = useState<Document | null>(null);
   const [doc3, setDoc3] = useState<Document | null>(null);
-  const token = useSelector(state => state.user.token);
-  console.log('User token in kyc : ', token);
+  const token = useSelector((state: RootState) => state.user.token);
+  // console.log('User token in kyc : ', token);
   const [errors, setErrors] = useState<Errors>({
     fnameError: '',
     lnameError: '',
@@ -101,15 +102,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
     email: '',
   });
 
-  const saveKycStatus = async (status: boolean) => {
-    try {
-      await AsyncStorage.setItem('@kyc_status_farmer', JSON.stringify(status));
-      setKycStatus(status);
-    } catch (e) {
-      // handle error
-      console.error(e);
-    }
-  };
+  
 
   const selectDoc = async (
     setDoc: React.Dispatch<React.SetStateAction<Document | null>>,
@@ -119,7 +112,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
         type: [DocumentPicker.types.pdf], // You can add more types if needed
       });
       const maxSizeInBytes = 10 * 1024 * 1024; // 10 MB in bytes
-      if (doc.size > maxSizeInBytes) {
+      if (doc.size! > maxSizeInBytes) {
         setErrorMessage('Document size exceeds the limit (10 MB)');
         return;
       } else {
@@ -141,7 +134,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
       field: keyof IUpdateUserRequest,
       nestedField?: keyof IUpdateUserRequest['Address'],
     ) =>
-    (text: string) => {
+    (text: string|number) => {
       if (field === 'phone') {
         text = Number('91' + text);
       }
@@ -174,14 +167,18 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
     if (fnError || lsError || emError || mobError || pError) {
       return;
     }
-
     try {
       console.log('Update called with User Data: ', userData);
       const updatedUser = await authApi.updateUser(userData);
       console.log('Updated user:', updatedUser);
       setIsClickedContinue(true);
-    } catch (error) {
-      console.error('Error in kyc: ', error);
+    } catch (error : any) {
+      console.error('Error in kyc: ', error.response.data.error);
+      Toast.show({
+        type: 'error',
+        text1: 'Error!',
+        text2: error?.response?.data.error||'An error occurred',
+      })
     }
   };
 

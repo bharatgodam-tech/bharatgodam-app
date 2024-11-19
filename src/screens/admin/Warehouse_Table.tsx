@@ -166,7 +166,11 @@ import Upload from '../../assets/Upload';
             item.warehouse_name,
             item.total_capacity,
             item.remainingCapacity,
-            <TouchableOpacity>
+            <TouchableOpacity onPress={()=>{
+              navigation.navigate('WarehouseDetailOwner', {
+                warehouse: item,
+              });
+            }}>
               <Edit/>
             </TouchableOpacity>,
             <TouchableOpacity>

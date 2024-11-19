@@ -25,6 +25,8 @@ const AppContent: React.FC = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    console.log(role);
+    
     const fetchData = async () => {
       try {
         const storedData = await getToken();
@@ -55,6 +57,9 @@ const AppContent: React.FC = () => {
       <I18nextProvider i18n={i18n}>
         <NavigationContainer>
         {loggedIn ? (
+          !role?(
+            <AuthStack/>
+          ):
           role === 'Admin' ? (
             <AdminStack/>
           ) : (

@@ -28,6 +28,7 @@ import CustomModal from '../../components/LoadingModal';
 import textStyles from '../../components/textStyles';
 import Dropdown_btn from '../../components/Dropdown_btn';
 import Toast from 'react-native-toast-message';
+import { Linking } from 'react-native';
 
 
 
@@ -95,6 +96,22 @@ const User_table = ({ route }) => {
       console.log(userId);
     }
   }
+
+  const handlePress = async (url : string) => {
+    console.log(url);
+    
+    try {
+      const supported = await Linking.canOpenURL(url);
+      if (supported) {
+        await Linking.openURL(url);
+      } else {
+        console.log('Could not open URL');
+        
+      }
+    } catch (error) {
+      console.error('An error occurred while trying to open the URL:', error);
+    }
+  };
 
 
   const handleNext = () => {
@@ -168,9 +185,9 @@ const User_table = ({ route }) => {
           <Image source={{ uri: item.profilePicture || '' }} style={{ width: 40, height: 40, borderRadius: 99, backgroundColor: '#00000033' }} />,
           item.firstName,
           item.role,
-          <View style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }} />,
-          <View style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }} />,
-          <View style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }} />,
+          <TouchableOpacity style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }} onPress={async ()=>await handlePress(item.kyc.aadharcard)}/>,
+          <TouchableOpacity style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }}/>,
+          <TouchableOpacity style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }} onPress={async ()=>await handlePress(item.kyc.pancard)}/>,
           <Dropdown_btn onSelect={(selectedOption) => {
             handleSelect(selectedOption, item._id);
           }} options={['Verify', 'Reject']} title={item.isKycDone ? 'verified' : 'rejected'} bgcolor={item.isKycDone ? 'green' : 'rgba(255, 32, 32, 1)'} />,

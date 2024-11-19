@@ -138,7 +138,6 @@ import Plus from '../../assets/Plus';
         // }
         const tempy = [];
         for (const item of temp) {
-          
           const data = [
             item,
             <View style={{

@@ -69,6 +69,7 @@ import LoanRequestsTabel from '../warehousePledge/LoanRequestsTabel';
 import weight_verification from '../WarehouseOwner/weight_verification';
 import Bill from '../warehouseFarmer/Bill';
 import FarmerInvoiceScreen from '../warehouseFarmer/Invoice_table';
+import Wishlist from '../warehouseFarmer/Wishlist';
 
 const Stack = createStackNavigator<RootStackParamList>();
 
@@ -185,7 +186,7 @@ const UserStack = () => {
       <Stack.Screen name="RejectLoan" component={RejectLoan} />
       <Stack.Screen name="LoanRequest" component={LoanRequest} />
       <Stack.Screen name="LoanRequestsTabel" component={LoanRequestsTabel} />
-      {/* <Stack.Screen name='Weight Verification' component={weight_verification}/> */}
+      <Stack.Screen name='Wishlist' component={Wishlist}/> 
     </Stack.Navigator>
   );
 };

@@ -108,6 +108,7 @@ export type RootStackParamList = {
   InvoiceFarmer : {
     variant?:string
   }
+  Wishlist : undefined;
   //WeightVerification : undefined
 };
 

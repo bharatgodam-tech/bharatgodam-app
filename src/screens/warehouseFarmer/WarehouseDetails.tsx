@@ -138,9 +138,6 @@ const WarehouseDetails = ({ route }: Props) => {
       const handleLiked = ()=>{
         setLiked(!liked)
       }
-      
-
-
     return (
         <View style={styles.container}>
             <HeaderComponent

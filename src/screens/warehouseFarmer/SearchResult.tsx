@@ -38,21 +38,21 @@ import Star from '../../assets/Star';
   function calculateCostPerBagPerDay(
     warehouse: Warehouse,
     bookingdata: NavigationData,
-  ): number | null {
+  ): number{
     const selectedCommodity = warehouse.Commodity.find(
       commodity => commodity.name === bookingdata.SelectedCommodity,
     );
     if (!selectedCommodity) {
       console.error('Commodity not found in the warehouse');
-      return null;
+      return 0;
     }
-    const bagWeight = parseFloat(bookingdata.SelectedBagsize.split(' ')[0]);
+    const bagWeight = parseFloat(bookingdata.SelectedBagsize!.split(' ')[0]);
     const pricePerDay = selectedCommodity.price_perday.find(
       price => parseFloat(price.weight) === bagWeight,
     );
     if (!pricePerDay) {
       console.error('Price per day not found for the selected bag size');
-      return null;
+      return 0;
     }
   
     return pricePerDay.price;
@@ -76,16 +76,20 @@ import Star from '../../assets/Star';
   
   const SearchResult: React.FC<SearchScreenProps> = ({route, navigation}) => {
     const {warehouses, addr, Bookingdata} = route?.params;
-    const [togglesort, settogglesort] = useState(false);
-    const [Rating, setRating] = useState(false);
-  
-    const handleSort = (option: string) => {
-      console.log(option);
-      settogglesort(!togglesort);
-    };
-  
+    
     const handleRating = (option: string) => {
       console.log(option);
+      let sortedData;
+      if (option === '3 star') {
+        // console.log('h');
+        // console.log(filteredWarehouses.filter((item)=>item.avgRating));
+        sortedData = filteredWarehouses.filter((item)=>item.avgRating && item.avgRating>=3&& item.avgRating<4 )
+      } else if (option === '4 star') {
+        sortedData = [...filteredWarehouses.filter((item)=>item.avgRating && item.avgRating>=4&& item.avgRating<5) ]
+      } else if (option === '5 star') {
+        sortedData = [...filteredWarehouses.filter((item)=>item.avgRating && item.avgRating==5)]
+      }
+      setSortedWarehouses(sortedData)
       settogglesort(false);
       setRating(!Rating);
     };
@@ -102,7 +106,6 @@ import Star from '../../assets/Star';
     };
   
     const renderRatings = (option: string) => {
-      console.log(option);
       return (
         <TouchableOpacity
           style={styles.dropDownOptions}
@@ -123,10 +126,34 @@ import Star from '../../assets/Star';
     const today = new Date();
     const filteredWarehouses = filterWarehousesByBagSize(
       warehouses,
-      Bookingdata?.SelectedCommodity,
-      Bookingdata?.SelectedBagsize,
+      Bookingdata?.SelectedCommodity!,
+      Bookingdata?.SelectedBagsize!,
     );
-  
+
+    const [sortedWarehouses, setSortedWarehouses] = useState(filteredWarehouses);
+    const [togglesort, settogglesort] = useState(false);
+    const [Rating, setRating] = useState(false);
+
+    const handleSort = (option: string) => {
+      let sortedData;
+    
+      if (option === 'Cost : Low to high') {
+        sortedData = [...filteredWarehouses].sort(
+          (a, b) => calculateCostPerBagPerDay(a, Bookingdata!) - calculateCostPerBagPerDay(b, Bookingdata!)
+        );
+      } else if (option === 'Cost : High to low') {
+        sortedData = [...filteredWarehouses].sort(
+          (a, b) => calculateCostPerBagPerDay(b, Bookingdata!) - calculateCostPerBagPerDay(a, Bookingdata!)
+        );
+      } else if (option === 'Highest User Ratings') {
+        sortedData = [...filteredWarehouses.filter((item)=>item.avgRating)].sort(
+          (a, b) => b.avgRating - a.avgRating  
+        );
+      }
+    
+      setSortedWarehouses(sortedData!);
+      settogglesort(false); // Close dropdown after sorting
+    };
     return (
       <Layout>
         <View style={styles.container}>
@@ -188,8 +215,8 @@ import Star from '../../assets/Star';
             </TouchableOpacity>
             {Rating && (
               <View style={[styles.RatingsContainer]}>
-                {rangeOptions.map((option, index) =>
-                  renderRatings(`${index + 3} star`),
+                {[3,4,5].map((option) =>
+                  renderRatings(`${option} star`),
                 )}
               </View>
             )}
@@ -202,7 +229,7 @@ import Star from '../../assets/Star';
           <View style={{padding: 16, height: '76.5%', zIndex: -10}}>
             <ScrollView>
               {warehouses && filteredWarehouses.length > 0 ? (
-                filteredWarehouses.map((item, index) => {
+                sortedWarehouses.map((item, index) => {
                   // console.log('Warehouses :', warehouses);
                   const firstCommodity = item.Commodity[0];
                   return (
@@ -240,7 +267,7 @@ import Star from '../../assets/Star';
                               height={16}
                             /> */}
                             <Star height={16} width = {16}/>
-                            <Text>{3.5}</Text>
+                            <Text>{item.avgRating||3.5}</Text>
                           </View>
                         </View>
                         <View style={styles.locationContainer}>
@@ -262,7 +289,7 @@ import Star from '../../assets/Star';
                           <View style={{flexDirection: 'row', marginBottom: 4}}>
                             <Text
                               style={[textStyles.headingH7, {color: 'black'}]}>
-                              ₹{calculateCostPerBagPerDay(item, Bookingdata)}
+                              ₹{calculateCostPerBagPerDay(item, Bookingdata!)}
                             </Text>
                             <Text style={[textStyles.bodyB4, {color: 'black'}]}>
                               /{firstCommodity ? firstCommodity.weight : '15'}{' '}
@@ -437,8 +464,8 @@ import Star from '../../assets/Star';
       zIndex: 1,
       position: 'absolute',
       top: '110%',
-      height: '500%',
-      right: '5%',
+      height: '310%',
+      right: -10,
       marginRight: 10,
       paddingVertical: 1,
       borderColor: '#989E9A',
