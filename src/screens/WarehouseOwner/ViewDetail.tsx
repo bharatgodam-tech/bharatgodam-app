@@ -1,4 +1,4 @@
-import { FlatList, Image, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
+import { FlatList, Image, Modal, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
 import React, { useEffect, useState } from 'react'
 import HomeHeader from '../../components/HomeHeader'
 import HomeMenu from '../../components/HomeMenu'
@@ -61,7 +61,7 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({ navigation, route }) => {
     //const navigation = useNavigation<NavigationProp<Record<string, object>>>();
 
     return (
-        <View style={{ flex: 1 }}>
+        <SafeAreaView style={{ flex: 1 }}>
             <HeaderComponent title={'Warehouse details'} />
             <ScrollView scrollEnabled={!isClickedCommodity}>
                 <View style={{ marginHorizontal: 16, marginBottom: 97, flex: 1 }}>
@@ -210,7 +210,7 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({ navigation, route }) => {
                 </View>
             </Modal>
 
-        </View>
+        </SafeAreaView>
     )
 }
 

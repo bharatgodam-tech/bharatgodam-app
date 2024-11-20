@@ -7,6 +7,7 @@ import {
     TextInput,
     Dimensions,
     Image,
+    SafeAreaView,
   } from 'react-native';
   import React, { useEffect, useState, useCallback } from 'react';
   import Table from '../../components/Admin_Table';
@@ -200,7 +201,7 @@ import Upload from '../../assets/Upload';
     }, [route.params]);
   
     return (
-      <View style={styles.container}>
+      <SafeAreaView style={styles.container}>
         <ScrollView
           style={styles.container}
           contentContainerStyle={{ alignItems: 'center' }}>
@@ -216,7 +217,7 @@ import Upload from '../../assets/Upload';
         </View>
 
         <View style={styles.userKycContainer}>
-          <Text style={textStyles.headingH6_5}>Warehouses</Text>
+          <Text style={{...textStyles.headingH6_5, color:'#000'}}>Warehouses</Text>
         </View>
           
           <CustomModal isVisible={loading} setIsVisible={setLoading} />
@@ -265,7 +266,7 @@ import Upload from '../../assets/Upload';
             />
           </Modal>
         </ScrollView>
-      </View>
+      </SafeAreaView>
     );
   };
   

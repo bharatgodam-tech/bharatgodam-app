@@ -1,4 +1,4 @@
-import { StyleSheet, View } from "react-native"
+import { SafeAreaView, StyleSheet, View } from "react-native"
 import { Text } from "react-native";
 import textStyles from "../../components/textStyles";
 import CustomInputText from "../../components/CustomInputText";
@@ -78,7 +78,7 @@ const AddUser: React.FC<AddBankScreenProps> = ({ navigation }) => {
   // };
 
   return (
-    <View style={{ marginHorizontal: 16, flex: 1 }}>
+    <SafeAreaView style={{ marginHorizontal: 16, flex: 1 }}>
       <HeaderComponent title={'Add Bank User'} />
       <View
         style={{ marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
@@ -104,7 +104,7 @@ const AddUser: React.FC<AddBankScreenProps> = ({ navigation }) => {
         style={{ marginVertical: '2%',  borderRadius: 7 }}>
         <PasswordInput onTextChange={handleTextChange1('password')}/>
       </View>
-       <View style={{marginVertical:'2%'}}>
+       <View style={{marginVertical:'2%', zIndex:1}}>
       <DropdownInput label="Status" placeholder="Status" items={Status} selectedValue={status} setSelectedValue={setStatus}/>
       </View>
       <CustomButton
@@ -118,7 +118,7 @@ const AddUser: React.FC<AddBankScreenProps> = ({ navigation }) => {
         }}
         disabled={!allFieldsFilled1}
       />
-    </View>
+    </SafeAreaView>
   )
 }
 

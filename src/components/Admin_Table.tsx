@@ -41,7 +41,7 @@ export default function Table(props: TableProps) {
       <View style={[styles.headingContainer, { height: `${proportion}%` }]}>
         {heading.map((item, index) => (
           <View key={`heading-${index}`} style={styles.heading}>
-            <Text style={index === 7 && props.action ? styles.heading2 : styles.heading1}>
+            <Text style={[index === 7 && props.action ? styles.heading2 : styles.heading1,{fontWeight:'bold'}]}>
               {item}
             </Text>
           </View>

@@ -7,6 +7,7 @@ import {
   TextInput,
   Dimensions,
   Image,
+  SafeAreaView,
 } from 'react-native';
 import React, { useEffect, useState, useCallback } from 'react';
 import Table from '../../components/Admin_Table';
@@ -50,10 +51,10 @@ const Bank_table = ({ route }) => {
   //const SortcontainerHeight = variant === 'accepted' ? '650%' : '850%';
 
   let heading = [
-    'Profile',
+    'Profile photo',
     'Name',
     'Bank Name',
-    'Active',
+    'Active/InActive',
   ];
   // if (variant === 'accepted') {
   //   heading.pop();
@@ -192,7 +193,7 @@ const Bank_table = ({ route }) => {
   }, [route.params]);
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <ScrollView
         style={styles.container}
         contentContainerStyle={{ alignItems: 'center' }}>
@@ -260,7 +261,7 @@ const Bank_table = ({ route }) => {
           />
         </Modal>
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 };
 
