@@ -312,7 +312,7 @@ const renderIcon = (invoiceId : string) => {
 
   return (
     <View style={styles.container}>
-      <HeaderComponent title='Invoices and Bills' />
+      <HeaderComponent title='Bills & Invoices' />
       <ScrollView
         style={styles.container}
         contentContainerStyle={{ alignItems: 'center' }}>
