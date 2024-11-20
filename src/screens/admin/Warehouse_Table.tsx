@@ -284,7 +284,7 @@ const Warehouse_table = ({ route }) => {
         )}
 
         <View style={styles.userKycContainer}>
-          <Text style={textStyles.headingH6_5}>Warehouses</Text>
+          <Text style={{...textStyles.headingH6_5, color:'#000'}}>Warehouses</Text>
         </View>
 
         <CustomModal isVisible={loading} setIsVisible={setLoading} />

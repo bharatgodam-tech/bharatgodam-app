@@ -364,7 +364,7 @@ const AddWarehouse = ({ route }) => {
                                         />
                                     </View>
                                     {isClicked ? (
-                                        <View>
+                                        <View style={{marginTop:200}}> 
                                             <ScrollView
                                                 showsVerticalScrollIndicator={false}
                                                 style={styles.ScrollView}>
@@ -589,7 +589,7 @@ const AddWarehouse = ({ route }) => {
                                 </View>
 
                                 <CustomButton
-                                    text="Save and continue"
+                                    text="Add warehouse"
                                     txtcolor="#FFFFFF"
                                     bgcolor="#0C447D"
                                     borderColor="#0C447D"
