@@ -20,6 +20,31 @@ const LoanRequest = () => {
   console.log('🚀 ~ LoanRequest ~ data:', JSON.stringify(data, null, 4));
   const navigation = useNavigation();
 
+  // const createdAt = "2024-11-04T13:39:45.734Z";
+
+  // const getRelativeTime = (createdAt) => {
+  //   const now = new Date();
+  //   const createdDate = new Date(createdAt);
+  
+  //   const diffMs = now - createdDate;
+  
+  //   const diffMinutes = Math.floor(diffMs / (1000 * 60));
+  //   const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+  //   const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+  
+  //   if (diffMinutes < 60) {
+  //     return `${diffMinutes || 1} minute${diffMinutes === 1 ? '' : 's'} ago`;
+  //   } else if (diffHours < 24) {
+  //     return `${diffHours} hour${diffHours === 1 ? '' : 's'} ago`;
+  //   } else if (diffDays < 365) {
+  //     return `${diffDays} day${diffDays === 1 ? '' : 's'} ago`;
+  //   } else {
+  //     return "More than a year ago";
+  //   }
+  // };
+  
+  // console.log(getRelativeTime(createdAt));
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <HeaderComponent title="Loan request" />
