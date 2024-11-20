@@ -60,9 +60,12 @@ const TransitionScreen: React.FC<TransitionScreenProps> = () => {
                     }}>
                     <Commodity />
                 </View>
-                <View>
+                <View style={{width:'90%'}}>
                     {SelectedBooking === undefined ? null : (
-                        <Text style={textStyles.bodyB4}>Bookings</Text>
+                        <View style={{flexDirection:'row', justifyContent:'space-between'}}>
+                        <Text style={textStyles.bodyB4}>Booking ID</Text>
+                       <AntDesign name="down" size={20} style={{position:'absolute', right:15,top:10}}/> 
+                       </View>
                     )}
                     <Text
                         style={

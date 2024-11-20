@@ -184,10 +184,16 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
   };
 
   const handleSubmit = async () => {
-    const data = [doc1, doc2];
-    await UploadKycFiles(data);
-    navigation.navigate('Dashboard');
-  };
+    try {
+      const data = [doc1, doc2];
+      await UploadKycFiles(data);
+      navigation.navigate('Dashboard');
+     
+    } catch (error) {
+      console.error(error);
+           
+    }
+     };
 
   const mappingFunction = (item: {name: any; id: any}) => `${item.name}`;
   const allFieldsFilled1 =
