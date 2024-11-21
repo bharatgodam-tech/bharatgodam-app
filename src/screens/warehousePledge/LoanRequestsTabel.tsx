@@ -156,6 +156,7 @@ const LoanRequestsTabel = () => {
   };
 
   useEffect(() => {
+    fetchLoanRequests();
     getData();
   }, []);
 
