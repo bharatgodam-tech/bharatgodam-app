@@ -5,6 +5,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TouchableOpacity,
   View,
 } from 'react-native';
 import React, { FC, useEffect, useState } from 'react';
@@ -15,6 +16,7 @@ import { RootStackParamList } from '../../types/navigationTypes';
 import { convertDate, formatDate, ReadDate } from '../../utils/date';
 import { InvoiceApi, warehouseApi } from '../../service/api';
 import RNPrint from 'react-native-print';
+import Back from '../../assets/Back';
 const { width, height } = Dimensions.get('window');
 
 interface BookingPaymentDetail {
@@ -186,7 +188,12 @@ const Invoice: FC<InvoiceProps> = ({ navigation, route }) => {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <HeaderComponent title="Invoice" />
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => navigation.goBack()}>
+          <Back />
+        </TouchableOpacity>
+        <Text style={styles.heading}>Invoice</Text>
+      </View>
       {invoiceData&&<ScrollView>
         <View style={styles.container}>
           <View style={styles.invoiceContainer}>
@@ -335,6 +342,21 @@ const styles = StyleSheet.create({
   paymentDetailName: {
     flex: 1,
     marginRight: 10,
+  },
+  header: {
+    height: '10%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: '3%',
+    marginBottom: 24,
+  },
+  heading: {
+    color: 'black',
+    fontFamily: 'Poppins-SemiBold',
+    fontSize: 20,
+    flexGrow: 1,
+    textAlign: 'center',
   },
   paymentDetailText: {
     color: '#1C1C1C',
