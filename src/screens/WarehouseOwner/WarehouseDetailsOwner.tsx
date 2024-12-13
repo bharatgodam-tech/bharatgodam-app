@@ -316,7 +316,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                     </View>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 24 }}>
                         <Text style={[textStyles.headingH7, { color: 'black' }]}>{'Warehouse manager'}</Text>
-                        <Text style={[textStyles.bodyB2, { color: 'black' }]}>{Manager?.name||Manager?.firstName || '+'}</Text>
+                        <Text style={[textStyles.bodyB2, { color: 'black' }]}>{Manager?.firstName || '+'}</Text>
                         {role === 'manager' ? null :
                             <TouchableOpacity style={{
                                 //marginRight:20

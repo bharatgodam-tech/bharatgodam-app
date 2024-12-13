@@ -10,6 +10,7 @@ import {storeName, storeRole, storeToken} from '../../utils/auth';
 import {updateLoggedIn, setRole, setToken,setName} from '../../redux/slices/user';
 import { useDispatch } from 'react-redux';
 import CustomModal from '../../components/LoadingModal';
+import Toast from 'react-native-toast-message';
 
 interface Role {
   name: string;
@@ -31,11 +32,12 @@ const ChooseRoleScreen: React.FC = ({ route }) => {
 
   const handleRoleSelection = async (roleName: string) => {
     // Handle role selection here
+   try {
     setisVisible(true)
     const role = "user"
     if (nav == 'email') {
       const response = await authApi.CREATE_FARMER_WITHROLE_EMAIL(roleName, token);
-      console.log(response.data.token)
+      console.log(response.data)
       const auth_token = response.data.token;
       const name = response.data.data.firstName;
       await storeRole(role);
@@ -58,8 +60,16 @@ const ChooseRoleScreen: React.FC = ({ route }) => {
       dispatch(setToken(auth_token));
       dispatch(setName(name));
     }
-    // setisVisible(false)
+    setisVisible(false)
     // navigation.navigate('Dashboard', {})
+   } catch (error) {
+    setisVisible(false)
+    Toast.show({
+      type: 'error',
+      text1: 'Error occurred while creating user',
+      text2: error.response.data.error,
+    })
+   }
   };
 
   const renderRoleItem = ({ item }: { item: Role }) => {

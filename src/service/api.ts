@@ -25,7 +25,7 @@ import Toast from 'react-native-toast-message';
 
 // an Axios instance
 
-const api: AxiosInstance = axios.create({
+export const api: AxiosInstance = axios.create({
   baseURL: BASE_URL,
   headers: {
     'Content-Type': 'application/json',
@@ -197,6 +197,8 @@ const authApi = {
     role: string,
     token: string,
   ): Promise<AxiosResponse<ApiResponse>> => {
+    console.log(role, token);
+    
     const url = `/api/auth/signupFarmer`;
     const config: AxiosRequestConfig = {
       headers: { Authorization: `Bearer ${token}` },
@@ -1381,6 +1383,20 @@ const addBankbyAdmin = async (name: string,status : string): Promise<AxiosRespon
   });
 }
 
+const getliveWarehouse = async () => {
+  const url = '/api/shipping/live-feed'
+
+  try {
+    const response = await api.get<ApiRes<any>>(url);
+    console.log(response.data);
+    
+    return response.data;
+  } catch (error: any) {
+    console.log(error.response.data.error);
+    throw error;
+  }
+}
+
 
 
 export {
@@ -1410,4 +1426,5 @@ export {
   getAllBanks,
   addWarehousebyAdmin,
   addBankbyAdmin,
+  getliveWarehouse
 };

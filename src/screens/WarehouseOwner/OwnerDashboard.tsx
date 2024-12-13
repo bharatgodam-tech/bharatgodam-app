@@ -27,9 +27,10 @@ import Menu from '../../assets/Menu';
 import SvgComponent from '../../assets/Notification';
 import TotalFarmerFPOTraders from '../../components/OwnerDahboard/TotalFarmerFPOTraders';
 import { useNavigation } from '@react-navigation/native';
-import { Booking, warehouseApi } from '../../service/api';
+import { Booking, getliveWarehouse, warehouseApi } from '../../service/api';
 import { FarmerBooking } from '../../types/entities';
 import NavBar from '../../components/NavBar';
+import VideoStreamModal from '../../components/OwnerDahboard/LiveStreamModal';
 
 const height = Dimensions.get('window').height;
 
@@ -50,6 +51,26 @@ const OwnerDashboard = () => {
     'Last 6 months',
     'Last 1 year',
   ];
+
+  const [modalVisible, setModalVisible] = useState(false);
+  const [selectedStreamUrl, setSelectedStreamUrl] = useState(null);
+  const [loading, setLoading] = useState(false);
+
+  const fetchStreamUrl = async () => {
+    try {
+      setLoading(true);
+      const data = await getliveWarehouse();
+      console.log(data);
+      
+      setSelectedStreamUrl(data.video_url);
+      setModalVisible(true);
+    } catch (error) {
+      console.error('Failed to fetch stream URL:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
 
   const handleMenu = () => {
     setMenu(!menu);
@@ -81,7 +102,7 @@ const OwnerDashboard = () => {
   useEffect(() => {
     const getdata = async () => {
       try {
-        const res = await warehouseApi.getAllWarehouses();
+        const res = await warehouseApi.getAllWarehousesForOwner();
         setWarehouses(res);
 
         const temp = await Booking.get_all_bookings_farmer();
@@ -173,7 +194,7 @@ const OwnerDashboard = () => {
             </TouchableOpacity>
           </View>
           {bookings && bookings.length > 0 && warehouses && <>
-            <WarehousesList warehouses={warehouses} />
+            <WarehousesList warehouses={warehouses} onviewLive={fetchStreamUrl}/>
             <CapacityChart />
             <DetectedErrors />
             <DashboardCommodities />
@@ -192,6 +213,16 @@ const OwnerDashboard = () => {
         <HomeNotification exitCallBack={handleNotification} />
       </Modal>
       <NavBar current='Dashboard' />
+      {selectedStreamUrl && (
+        <VideoStreamModal
+          visible={modalVisible}
+          streamUrl={selectedStreamUrl}
+          onClose={() => {
+            setModalVisible(false);
+            setSelectedStreamUrl(null);
+          }}
+        />
+      )}
     </SafeAreaView>
   );
 };

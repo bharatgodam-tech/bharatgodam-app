@@ -11,6 +11,7 @@ import { authApi } from '../../service/api';
 import {storeName, storeRole, storeToken} from '../../utils/auth';
 import {updateLoggedIn, setRole, setToken,setName} from '../../redux/slices/user';
 import CustomModal from '../../components/LoadingModal';
+import Toast from 'react-native-toast-message';
 
 const Register = ({ route }) => {
     const { mobile, token } = route?.params;
@@ -48,6 +49,11 @@ const Register = ({ route }) => {
             }
         } catch (error) {
             console.error('Account creation failed:', error);
+            Toast.show({
+                type: 'error',
+                text1: 'Failed to create account',
+                text2: error.response.data.error,
+            })
         } finally { setisVisible(false) }
     };
 

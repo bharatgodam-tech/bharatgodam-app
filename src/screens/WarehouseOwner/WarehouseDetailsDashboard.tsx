@@ -22,6 +22,8 @@ import DetectedErrors from '../../components/OwnerDahboard/DetectedErrors';
 import TotalFarmerFPOTraders from '../../components/OwnerDahboard/TotalFarmerFPOTraders';
 import HeaderComponent from '../../components/Header';
 import textStyles from '../../components/textStyles';
+import { getliveWarehouse } from '../../service/api';
+import VideoStreamModal from '../../components/OwnerDahboard/LiveStreamModal';
 
 const height = Dimensions.get('window').height;
 
@@ -38,6 +40,9 @@ const WarehouseDetailsDashboard = () => {
     'Last 6 months',
     'Last 1 year',
   ];
+  const [modalVisible, setModalVisible] = useState(false);
+  const [selectedStreamUrl, setSelectedStreamUrl] = useState(null);
+  const [loading, setLoading] = useState(false);
 
   const handleMenu = () => {
     setMenu(!menu);
@@ -56,6 +61,21 @@ const WarehouseDetailsDashboard = () => {
     setToggleRange(!toggleRange);
   };
 
+  const fetchStreamUrl = async () => {
+    try {
+      setLoading(true);
+      const data = await getliveWarehouse();
+      console.log(data);
+      
+      setSelectedStreamUrl(data.video_url);
+      setModalVisible(true);
+    } catch (error) {
+      console.error('Failed to fetch stream URL:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const renderDropdownOptions = (option: string) => {
     return (
       <TouchableOpacity
@@ -70,6 +90,7 @@ const WarehouseDetailsDashboard = () => {
     <SafeAreaView style={styles.safeArea}>
       <HeaderComponent title="Phoenix mall kurla - 12345678" />
       <TouchableOpacity
+      onPress={fetchStreamUrl}
         style={{
           backgroundColor: '#0C447D',
           alignSelf: 'center',
@@ -117,6 +138,16 @@ const WarehouseDetailsDashboard = () => {
       <Modal visible={notification} transparent={true}>
         <HomeNotification exitCallBack={handleNotification} />
       </Modal>
+      {selectedStreamUrl && (
+        <VideoStreamModal
+          visible={modalVisible}
+          streamUrl={selectedStreamUrl}
+          onClose={() => {
+            setModalVisible(false);
+            setSelectedStreamUrl(null);
+          }}
+        />
+      )}
     </SafeAreaView>
   );
 };

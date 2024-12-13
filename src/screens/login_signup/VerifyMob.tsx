@@ -21,7 +21,7 @@ const VerifyMob = ({ route }) => {
     const { mobile } = route?.params;
     const { token } = route?.params
     const [isVisible, setisVisible] = useState<boolean>(false);
-    console.log(token, 98)
+    //console.log(token, 98)
     const navigation = useNavigation<NavigationProp<Record<string, object>>>();
     const [code, setCode] = useState('');
     const ref = useBlurOnFulfill({ value: code, cellCount: CELL_COUNT });
@@ -42,10 +42,12 @@ const VerifyMob = ({ route }) => {
             }
         } catch (error) {
             if(error instanceof AxiosError){
+                console.log(error.response,error.request);
+                
                 Toast.show({
                     type:'error',
                     text1:"An error occurred",
-                    text2:error?.response?.data.message,
+                    text2:error?.response?.data.error,
                  })
                 }else{
                console.error(error);  
