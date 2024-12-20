@@ -32,6 +32,8 @@ export const api: AxiosInstance = axios.create({
   },
 });
 api.defaults.baseURL = BASE_URL;
+console.log('base URL===',BASE_URL);
+
 api.defaults.headers.common['Content-Type'] = 'application/json';
 
 api.interceptors.request.use(async config => {
@@ -90,6 +92,23 @@ const authApi = {
       email: email,
     });
   },
+
+//   LOGIN_WITH_EMAIL: async (
+//   email: string,
+//   password: string
+// ): Promise<AxiosResponse<ApiResponse>> => {
+//   const url = `/api/auth/login/email`;
+//   try {
+//     const response = await api.post<ApiResponse>(url, {
+//       email: email,
+//       password: password,
+//     });
+//     return response;
+//   } catch (error: any) {
+//     console.error("Error during login:", error);
+//     throw error.response || new Error("An unexpected error occurred");
+//   }
+// },
 
   LOGIN_WITH_EMAIL: (
     email: string,

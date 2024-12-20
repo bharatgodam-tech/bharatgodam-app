@@ -31,7 +31,8 @@ import Edit from '../../assets/Edit';
 import ArrowUpload from '../../assets/ArrowUpload';
 import { useNavigation } from '@react-navigation/native';
 import Upload from '../../assets/Upload';
-  
+import Icon from 'react-native-vector-icons/MaterialIcons';
+import DocumentPicker, { DocumentPickerResponse } from 'react-native-document-picker';
  
   
   const height = Dimensions.get('window').height;
@@ -49,6 +50,8 @@ import Upload from '../../assets/Upload';
     const [max, setMax] = useState(10);
     const [reload, setReload] = useState(true);
     const [loading, setLoading] = useState(true);
+      const [fileUri, setFileUri] = useState<string | null>(null);
+      const [fileName, setFileName] = useState<string | null>(null);
     //const SortcontainerHeight = variant === 'accepted' ? '650%' : '850%';
     
     let heading = [
@@ -87,9 +90,39 @@ import Upload from '../../assets/Upload';
     };
   
     const handleSelect = (option : string)=>{
-        console.log(option);
-        
+        console.log(option);      
     }
+
+    const pdfPicker = async (): Promise<void> => {
+      try {
+        const res: DocumentPickerResponse[] = await DocumentPicker.pick({
+          type: [DocumentPicker.types.pdf],
+        });
+    
+        if (res.length > 0) {
+          const file = res[0];
+          setFileUri(file.uri);
+          setFileName(file.name);
+          console.log('PDF File Picked: ', file);
+        }
+      } catch (err: unknown) {
+        if (DocumentPicker.isCancel(err)) {
+          console.log('User canceled the picker');
+        } else {
+          console.error('DocumentPicker Error: ', err instanceof Error ? err.message : err);
+        }
+      }
+    };
+  
+    const truncateFileName = (name: string | null): string => {
+      if (!name) return '';
+      return name.length > 10 ? `${name.substring(0, 10)}...` : name;
+    };
+  
+    const removeDocument = () => {
+      setFileUri(null);
+      setFileName(null);
+    };
   
   
     const handleNext = () => {
@@ -173,7 +206,8 @@ import Upload from '../../assets/Upload';
             }}>
               <Edit/>
             </TouchableOpacity>,
-            <TouchableOpacity>
+            <TouchableOpacity onPress={()=>console.log('data==',item)            
+            }>
             <Upload/>
           </TouchableOpacity>,
             item._id,
