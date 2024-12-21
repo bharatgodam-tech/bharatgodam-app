@@ -11,6 +11,7 @@ import { RootStackParamList } from "../../types/navigationTypes";
 import HeaderComponent from "../../components/Header";
 import { validateEmail, validateFullName } from "../../utils/ValidateFunctions";
 import Toast from "react-native-toast-message";
+import Toast from "react-native-toast-message";
 
 type EditmanagerScreenProps = NativeStackScreenProps<
   RootStackParamList,
