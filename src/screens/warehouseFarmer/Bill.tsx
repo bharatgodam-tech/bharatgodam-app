@@ -157,27 +157,27 @@ import {
       },
       {
         name: 'Transportation charge for 30 km',
-        price: '₹ ' + invoiceData?.transportation_charge,
+        price: invoiceData?.transportation_charge||100,
       },
       {
         name: 'Service cost',
-        price: '₹' + invoiceData?.service_cost,
+        price: invoiceData?.service_cost||100,
       },
       {
         name: 'Fumigation/grading charges',
-        price: '₹ ' + invoiceData?.grading_charge,
+        price: invoiceData?.grading_charge||invoiceData?.fumigation_cost||100,
       },
       {
         name: 'Expiry date monitoring charges',
-        price: '₹ '+invoiceData?.expirydate_charge,
+        price: invoiceData?.expirydate_charge||invoiceData?.expiry_date_monitoring_charge||100,
       },
       {
         name: 'Past amount',
-        price: '₹ '+invoiceData?.bookingId?.pending_payment||"",
+        price: invoiceData?.bookingId.total_price-invoiceData?.pending_payment||invoiceData?.bookingId.total_price-invoiceData?.bookingId.pending_price||"",
       },
       {
         name: 'Pending amount',
-        price: '₹ '+invoiceData?.bookingId?.pending_payment||"",
+        price: invoiceData?.pending_payment||invoiceData?.bookingId?.pending_price||"",
       },
     ]:[];
   
@@ -234,7 +234,7 @@ import {
               <View style={styles.totalPaidContainer}>
                 <View style={styles.twoColRow}>
                   <Text style={styles.header3}>Partial paid</Text>
-                  <Text style={styles.header3}> ₹ {invoiceData?.bookingId.total_price||0 + 400} </Text>
+                  <Text style={styles.header3}> ₹ {invoiceData?.partial_payment||invoiceData?.bookingId.total_price||0 + 400} </Text>
                 </View>
               </View>
               <View style={styles.additionalInfoContainer}>

@@ -51,6 +51,8 @@ const GenerateInvoice: React.FC<InvoiceProps> = ({ navigation, route }) => {
         estimated_truck_arrival: ReadDate(booking.fromDate + 2),
       })
 
+      await InvoiceApi.mark_as_paid(invoice._id)
+
       Toast.show({
         type:'success',
         text1: 'Success',

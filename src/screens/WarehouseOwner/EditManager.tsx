@@ -10,6 +10,7 @@ import { NativeStackScreenProps } from "react-native-screens/lib/typescript/nati
 import { RootStackParamList } from "../../types/navigationTypes";
 import HeaderComponent from "../../components/Header";
 import { validateEmail, validateFullName } from "../../utils/ValidateFunctions";
+import Toast from "react-native-toast-message";
 
 type EditmanagerScreenProps = NativeStackScreenProps<
   RootStackParamList,
@@ -60,11 +61,18 @@ const EditManager: React.FC<EditmanagerScreenProps> = ({ navigation }) => {
       const response = await warehouseApi.addWarehouseManager(inputs1);
       console.log(response, 100);
       if (response.data) {
+        Toast.show({
+          text1: 'Manager added successfully!',
+      })
         console.log("Manager data : ", response.data);
         navigation.navigate('Warehouse');
       }
     } catch (error: any) {
-      console.error(error);
+      Toast.show({
+        text1: error?.response?.data?.error||"Some error occurred",
+        type:'error',
+    })
+      console.error(error?.response?.data);
     }
   };
 

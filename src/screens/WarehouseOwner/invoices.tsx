@@ -228,6 +228,8 @@ const renderIcon = (invoiceId : string) => {
       setLoading(true);
   
       let temp = await InvoiceApi.get_all_invoice();
+      console.log(temp[3]);
+      
       let temp1 = await Booking.get_all_bookings_farmer();
 
       temp1 = temp1.filter((item)=>item.isBookingDeposited)
@@ -240,9 +242,6 @@ const renderIcon = (invoiceId : string) => {
           let user;
         try {
           user = await authApi.getUser(item.User);
-          if (user.role === "manager") {
-            user.firstName = user.name
-          }
         } catch (userError: any) {
           console.error(`Error fetching user: ${item.User}`, userError.response.data.error);
           user = { firstName: 'Unknown User' }; // Default value for missing user
@@ -257,8 +256,14 @@ const renderIcon = (invoiceId : string) => {
             warehouse?.warehouse_name || '',
             convertDate(item.bookingId.toDate),
             '₹ ' + item.bookingId.total_price,
-            '₹ ' + item.bookingId?.pending_price,
-            <TouchableOpacity onPress={()=>navigation.navigate('printInvoice',{"invoice" : item._id})}>
+            '₹ ' + item?.pending_payment,
+            <TouchableOpacity onPress={()=>{
+              if(item.invoice_type=== "bill"){
+                navigation.navigate('printBill',{Bill:item})
+              }else{
+                navigation.navigate('printInvoice',{"invoice" : item._id})
+              }
+              }}>
               <Text style={textStyles.buttonTextUnderline}>
                 View
               </Text>
@@ -273,8 +278,8 @@ const renderIcon = (invoiceId : string) => {
         }
       } else {
         // Use 'for...of' loop for temp1 (bookings)
-        console.log(temp1[0]);
-        console.log(temp1[93]);
+        // console.log(temp1[0]);
+        // console.log(temp1[93]);
         
         
         for (const booking of temp1) {

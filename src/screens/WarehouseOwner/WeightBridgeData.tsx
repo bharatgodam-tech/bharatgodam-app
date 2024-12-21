@@ -26,6 +26,7 @@ import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import { convertDate, formatDate } from '../../utils/date';
 import CustomText from '../../components/Customtext';
 import { useTranslation } from 'react-i18next';
+import Toast from 'react-native-toast-message';
 
 interface DateObject {
   dateString: string;
@@ -120,16 +121,29 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation,route}) =
     setTrigger(!trigger);
   };
   const saveData = async () => {
-    const res = await Weighbridge.add_details(
-      SelectedCommodity,
-      Txt,
-      SelectedUnit,
-      Txt1,
-      SelectedUnit1,
-      Time
-    );
-    console.log('success :',res);
-    navigation.goBack();
+    try {
+      const res = await Weighbridge.add_details(
+        SelectedCommodity,
+        Txt,
+        SelectedUnit,
+        Txt1,
+        SelectedUnit1,
+        Time
+      );
+      console.log('success :',res);
+      Toast.show({
+        text1: 'Success',
+        text2: 'Weighbridge Added Successfully',
+      })
+      navigation.goBack();
+    } catch (error : any) {
+      console.error(error?.response?.data);
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: error?.response?.data?.error||"Something went wrong",
+        })
+    }
   };
   const getData = async () => {
     try {
