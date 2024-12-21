@@ -26,6 +26,7 @@ import AddBank from '../admin/Add_bank';
 import AddUser from '../admin/Add_user';
 import AddWarehouse from '../admin/AddWarehouse';
 import Transition_Table from '../admin/TransitionDetails';
+import WarehouseDetailsOwner from '../WarehouseOwner/WarehouseDetailsOwner';
 
 
 const Stack = createStackNavigator<RootStackParamList>();
@@ -43,6 +44,10 @@ const AdminStack = () => {
       <Stack.Screen name="AddUser" component={AddUser} />
       <Stack.Screen name="Addwarehouse" component={AddWarehouse} />
       <Stack.Screen name="Transition details" component={Transition_Table} />
+      <Stack.Screen
+        name="WarehouseDetailOwner"
+        component={WarehouseDetailsOwner}
+      />
     </Stack.Navigator>
   );
 };

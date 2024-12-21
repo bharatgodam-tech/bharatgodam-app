@@ -29,13 +29,16 @@ import CustomModal from '../../components/LoadingModal';
 import textStyles from '../../components/textStyles';
 import Dropdown_btn from '../../components/Dropdown_btn';
 import Toast from 'react-native-toast-message';
-
-
+import { Linking } from 'react-native';
+import Icon from 'react-native-vector-icons/MaterialIcons';
+import DocumentPicker, { DocumentPickerResponse } from 'react-native-document-picker';
 
 const height = Dimensions.get('window').height;
 
 const User_table = ({ route }) => {
   //const { variant } = route.params;
+  const [fileUri, setFileUri] = useState<string | null>(null);
+  const [fileName, setFileName] = useState<string | null>(null);
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
   const [search, setSearch] = useState('');
@@ -97,7 +100,51 @@ const User_table = ({ route }) => {
     }
   }
 
+  const handlePress = async (url : string) => {
+    console.log(url);
+    
+    try {
+      const supported = await Linking.canOpenURL(url);
+      if (supported) {
+        await Linking.openURL(url);
+      } else {
+        console.log('Could not open URL');
+        
+      }
+    } catch (error) {
+      console.error('An error occurred while trying to open the URL:', error);
+    }
+  };
 
+  const pickDocument = async (): Promise<void> => {
+    try {
+      const res: DocumentPickerResponse[] = await DocumentPicker.pick({
+        type: [DocumentPicker.types.allFiles],
+      });
+
+      if (res.length > 0) {
+        const file = res[0];
+        setFileUri(file.uri);
+        setFileName(file.name);
+      }
+    } catch (err: unknown) {
+      if (DocumentPicker.isCancel(err)) {
+        console.log('User canceled the picker');
+      } else {
+        console.error('DocumentPicker Error: ', err instanceof Error ? err.message : err);
+      }
+    }
+  };
+
+  const truncateFileName = (name: string | null): string => {
+    if (!name) return '';
+    return name.length > 10 ? `${name.substring(0, 10)}...` : name;
+  };
+
+  const removeDocument = () => {
+    setFileUri(null);
+    setFileName(null);
+  };
   const handleNext = () => {
     if (max + 10 > Staticdata.length) {
       if (max + 1 <= Staticdata.length) {
@@ -169,9 +216,9 @@ const User_table = ({ route }) => {
           <Image source={{ uri: item.profilePicture || '' }} style={{ width: 40, height: 40, borderRadius: 99, backgroundColor: '#00000033' }} />,
           item.firstName,
           item.role,
-          <View style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }} />,
-          <View style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }} />,
-          <View style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }} />,
+          <TouchableOpacity style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }} onPress={async ()=>await handlePress(item.kyc.aadharcard)}/>,
+          <TouchableOpacity style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }}/>,
+          <TouchableOpacity style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }} onPress={async ()=>await handlePress(item.kyc.pancard)}/>,
           <Dropdown_btn onSelect={(selectedOption) => {
             handleSelect(selectedOption, item._id);
           }} options={['Verification', 'Reject']} title={item.isKycDone ? 'verified' : 'rejected'} bgcolor={item.isKycDone ? 'green' : 'rgba(255, 32, 32, 1)'} />,
@@ -211,11 +258,22 @@ const User_table = ({ route }) => {
         />
         <View style={styles.rowContainer}>
           <Text style={styles.heading}>Admin Panel</Text>
-          <TouchableOpacity style={styles.sortContainer}>
+          <TouchableOpacity style={styles.sortContainer} onPress={()=>pickDocument()}>
             <Text style={[textStyles.headingH6_5, { color: 'white' }]}>Upload Data</Text>
           </TouchableOpacity>
         </View>
-
+        {fileUri && fileName && (
+        <View style={styles.fileContainer}>
+          <Icon name="insert-drive-file" size={30} color="#000" />
+          <View style={styles.fileInfo}>
+            <Text style={styles.fileName}>{truncateFileName(fileName)}</Text>
+            {/* <Text style={styles.fileUri}>{fileUri}</Text> */}
+          </View>
+          <TouchableOpacity onPress={removeDocument} style={styles.removeButton}>
+            <Icon name="delete" size={24} color="#FF6347" />
+          </TouchableOpacity>
+        </View>
+      )}
         <View style={styles.userKycContainer}>
           <Text style={textStyles.headingH6_5}>User and KYC Details</Text>
         </View>
@@ -344,5 +402,28 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     color: 'black',
   },
-
+  fileContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 20,
+    padding: 10,
+    backgroundColor: '#f2f2f2',
+    borderRadius: 8,
+    width: '100%',
+    justifyContent: 'space-between',
+  },
+  fileInfo: {
+    marginLeft: 10,
+    flexShrink: 1,
+  },
+  fileName: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#333',
+  },
+  fileUri: {
+    fontSize: 12,
+    color: '#777',
+    marginTop: 4,
+  },
 });

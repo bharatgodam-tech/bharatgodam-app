@@ -44,7 +44,7 @@ const Home = () => {
                     Toast.show({
                         type:'error',
                         text1:"An error occurred",
-                        text2:error?.response?.data.message,
+                        text2:error?.response?.data.error,
                      })
                     }else{
                    console.error(error);  

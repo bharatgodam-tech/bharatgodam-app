@@ -24,7 +24,7 @@ const AppContent: React.FC = () => {
   
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
+  useEffect(() => {  
     const fetchData = async () => {
       try {
         const storedData = await getToken();

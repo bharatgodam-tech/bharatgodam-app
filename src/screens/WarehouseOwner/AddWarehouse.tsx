@@ -169,7 +169,11 @@ const AddWarehouse = ({ route }) => {
 
     try {
       console.log(inputs, 100);
-      const response = await warehouseApi.addWarehouse(inputs);
+      const filteredInputs = Object.fromEntries(
+        Object.entries(inputs).filter(([key, value]) => value !== '')
+      );
+      
+      const response = await warehouseApi.addWarehouse(filteredInputs);
       // console.log(response.data, 100);
       if (response.data) {
         Toast.show({
@@ -187,7 +191,7 @@ const AddWarehouse = ({ route }) => {
         Toast.show({
           type: 'error',
           text1: 'Error!',
-          text2: error?.response?.data.error,
+          text2: error?.response?.data.message,
         });
         //setErrorMessage(error?.response?.data.error);
       } else {
@@ -374,6 +378,10 @@ const AddWarehouse = ({ route }) => {
                             }}
                             onPress={() => {
                               setSelectedItem(item);
+                              setInputs((prevInputs) => ({
+                                ...prevInputs,
+                                State: item.name,
+                              }));
                               setIsClicked(false);
                             }}>
                             <Text

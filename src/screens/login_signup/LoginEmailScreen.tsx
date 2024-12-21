@@ -49,15 +49,20 @@ const Home = () => {
         try {
             const response = await authApi.LOGIN_WITH_EMAIL(Email, Pass);
             console.log(response);
+
+            if(response.data.data.role === 'Pledge'){
+                Toast.show({
+                    type:'error',
+                    text1:"Invalid credentials",
+                })
+            }
             
-            if (response.data) {
+            if (response.data && response.data.data.role !== 'Pledge') {
                 const role =
                 response.data.data.role === 'Farmer'
                   ? 'user'
                   : response.data.data.role === 'manager'
                   ? 'manager'
-                  : response.data.data.role === 'Pledge'
-                  ? 'Pledge'
                   : response.data.data.role === 'admin'
                   ? 'Admin'
                   : 'owner';
@@ -66,9 +71,6 @@ const Home = () => {
                 
                 console.log("Token in login screen",token);
                 console.log(response.data.data.role);
-
-                
-               
                 console.log(role);
                 
                 await storeRole(role)

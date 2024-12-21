@@ -21,7 +21,7 @@ import {
   import Next from '../../assets/Next';
   import Prev from '../../assets/Prev';
   import { convertDate } from '../../utils/date';
-  import { Booking, authApi, getallusers, verifyKYC } from '../../service/api';
+  import { Booking, api, authApi, getallusers, verifyKYC } from '../../service/api';
   import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types';
   import { RootStackParamList } from '../../types/navigationTypes';
   import { ActivityIndicator } from 'react-native-paper';
@@ -162,6 +162,9 @@ import {
       try {
         setLoading(true);
         let temp = await getallusers();
+        const temp1 = await api.get('/api/admin/get-all-bookings');
+        console.log(temp1.data.data);
+        
   
         temp = temp.filter((item)=>item.role!=='manager'&& item.role!=='admin')
         const tempy = [];

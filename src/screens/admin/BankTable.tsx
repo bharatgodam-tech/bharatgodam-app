@@ -152,18 +152,17 @@ const Bank_table = ({ route }) => {
   const getData = async () => {
     try {
       setLoading(true);
-      let temp = await getallusers();
-
-      const uniqueUsers = temp.filter((item)=>item.role==='Pledge');
+      let temp = await getallBankUsers();
+      
       
 
       const tempy = [];
-      for (const item of uniqueUsers) {
+      for (const item of temp) {
 
         const data = [
           <Image source={{ uri: item.profilePicture || '' }} style={{ width: 40, height: 40, borderRadius: 99, backgroundColor: '#00000033' }} />,
           item.firstName,
-          'SBI',
+          item.bankName,
           <Dropdown_btn onSelect={(selectedOption) => console.log(selectedOption)} options={['Active', 'Inactive']} title='Active' />,
           item._id,
         ];

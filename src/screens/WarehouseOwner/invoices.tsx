@@ -258,7 +258,7 @@ const renderIcon = (invoiceId : string) => {
             warehouse?.warehouse_name || '',
             convertDate(item.bookingId.toDate),
             '₹ ' + item.bookingId.total_price,
-            '₹ ' + "0",
+            '₹ ' + item.bookingId?.pending_price,
             <TouchableOpacity onPress={()=>navigation.navigate('printInvoice',{"invoice" : item._id})}>
               <Text style={textStyles.buttonTextUnderline}>
                 View
@@ -266,7 +266,7 @@ const renderIcon = (invoiceId : string) => {
             </TouchableOpacity>,
             <TouchableOpacity onPress={() => handleDownloadPDF(item._id, item,user)}>
             {renderIcon(item._id)}
-          </TouchableOpacity>,,
+          </TouchableOpacity>,
             item._id,
           ];
   

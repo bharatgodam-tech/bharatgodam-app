@@ -26,7 +26,7 @@ import PasswordInput from '../../components/PasswordInput';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Dissmiss from '../../assets/Dissmiss';
 import DocumentPicker from 'react-native-document-picker';
-import { warehouseApi } from '../../service/api';
+import { addWarehousebyAdmin, warehouseApi } from '../../service/api';
 import MapComponent, { Address } from '../../components/MapComponent';
 import { Warehouse } from '../../types/entities';
 import Layout from '../../layouts/layout';
@@ -54,7 +54,7 @@ interface Errors {
 
 const AddWarehouse = ({ route }) => {
     const data = route.params ? route.params.data : [];
-    console.log(data, 44);
+    // console.log(data, 44);
 
     const [isClickedUnit, setIsClickedUnit] = useState<boolean | undefined>(
         false,
@@ -168,7 +168,7 @@ const AddWarehouse = ({ route }) => {
 
         try {
             console.log(inputs, 100);
-            const response = await warehouseApi.addWarehouse(inputs);
+            const response = await addWarehousebyAdmin(inputs);
             // console.log(response.data, 100);
             if (response.data) {
                 Toast.show({
@@ -203,14 +203,9 @@ const AddWarehouse = ({ route }) => {
     const handleNavigation = () => {
         const temp = data;
         temp.push(inputs);
-        navigation.navigate('Warehouse', {});
+        navigation.goBack();
     };
-    useEffect(() => {
-        console.log('Items list updated:', inputs);
-    }, [inputs]);
-    useEffect(() => {
-        console.log('Items list updated:', inputs1);
-    }, [inputs1]);
+
 
     const allFieldsFilled =
         // Object.values(inputs).every(input => input !== '') &&
@@ -265,7 +260,7 @@ const AddWarehouse = ({ route }) => {
                                 }}>
                                 <CustomInputText
                                     PlaceHolder="Email"
-                                //onTextChange={handleTextChange('warehouse_name')}
+                                    onTextChange={handleTextChange("email")}
                                 />
                             </View>
                             <Text

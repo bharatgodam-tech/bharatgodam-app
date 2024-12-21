@@ -30,7 +30,7 @@ const Warehouse = ({route}) => {
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
   const [isVisible, setIsVisible] = useState<boolean | undefined>(false);
-  const [kycStatus, setKycStatus] = useState(null);
+  const [kycStatus, setKycStatus] = useState(false);
   const [booking, setBooking] = useState<warehouse[]|null>(null);
   const {t} = useTranslation();
 
@@ -46,6 +46,8 @@ const Warehouse = ({route}) => {
       temp = await warehouseApi.getAllWarehousesForOwner();
       }
       setBooking(temp);
+      const user = await authApi.getUserProfile();
+      setKycStatus(user.isKycDone)
     };
     getData();
   },[booking]);

@@ -58,7 +58,7 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => 
   const [downloadingInvoice, setDownloadingInvoice] = useState('');
   const [completedInvoice, setCompletedInvoice] = useState<string[]>([]);
 
- 
+
 
   const generateHTMLContent = (invoice: Invoice, user: User) => `
 <!DOCTYPE html>
@@ -76,42 +76,42 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => 
 </html>
 `;
 
-const handleDownloadPDF = async (invoiceId : string, invoice : Invoice,user : User) => {
-  console.log('jh: Download PDF');
-  try {
-    setDownloadingInvoice(invoiceId);
-    const htmlContent = generateHTMLContent(invoice,user);
-    const options = {
-      html: htmlContent,
-      fileName: `invoice_${invoice.invoice_no}`,
-      directory: 'Download',
-    };
+  const handleDownloadPDF = async (invoiceId: string, invoice: Invoice, user: User) => {
+    console.log('jh: Download PDF');
+    try {
+      setDownloadingInvoice(invoiceId);
+      const htmlContent = generateHTMLContent(invoice, user);
+      const options = {
+        html: htmlContent,
+        fileName: `invoice_${invoice.invoice_no}`,
+        directory: 'Download',
+      };
 
-    const file = await RNHTMLtoPDF.convert(options);
-    completedInvoice.push(invoiceId);
-    await Share.open({ url: `file://${file.filePath}`, type: 'application/pdf' });
-  } catch (error) {
-    console.error('Error generating PDF:', error);
-  } finally {
-    setDownloadingInvoice('');
-    getData(variant)
-  }
-};
+      const file = await RNHTMLtoPDF.convert(options);
+      completedInvoice.push(invoiceId);
+      await Share.open({ url: `file://${file.filePath}`, type: 'application/pdf' });
+    } catch (error) {
+      console.error('Error generating PDF:', error);
+    } finally {
+      setDownloadingInvoice('');
+      getData(variant)
+    }
+  };
 
-const renderIcon = (invoiceId : string) => {
-  console.log('render');
-  
-  console.log(invoiceId,downloadingInvoice);
-  
-  if (downloadingInvoice === invoiceId) {
-    return <ActivityIndicator size="small" color="#000" />;
-  }
-  else if (completedInvoice.includes(invoiceId)) {
-    return <Tick_green/>;
-  }else{
-    return <Download/>;
-  }
-};
+  const renderIcon = (invoiceId: string) => {
+    console.log('render');
+
+    console.log(invoiceId, downloadingInvoice);
+
+    if (downloadingInvoice === invoiceId) {
+      return <ActivityIndicator size="small" color="#000" />;
+    }
+    else if (completedInvoice.includes(invoiceId)) {
+      return <Tick_green />;
+    } else {
+      return <Download />;
+    }
+  };
 
   let heading = [
     'Booking ID',
@@ -245,7 +245,7 @@ const renderIcon = (invoiceId : string) => {
                 View
               </Text>
             </TouchableOpacity>,
-            <TouchableOpacity onPress={() => handleDownloadPDF(item._id, item,user)}>
+            <TouchableOpacity onPress={() => handleDownloadPDF(item._id, item, user)}>
               {renderIcon(item._id)}
             </TouchableOpacity>,
             item._id,

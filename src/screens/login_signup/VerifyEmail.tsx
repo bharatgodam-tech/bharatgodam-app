@@ -48,6 +48,9 @@ const VerifyEmail = ({ route }) => {
             }
         } catch (error) {
             if (error instanceof AxiosError) {
+                console.log(error?.response?.data);
+                console.log(error?.response);
+                
                 Toast.show({
                     type: 'error',
                     text1: "An error occurred",

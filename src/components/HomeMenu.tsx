@@ -67,9 +67,9 @@ export default function HomeMenu(props: HomeMenuProps) {
     props.exitCallBack();
     if (route === 'Log out') {
       await AsyncStorage.clear();
+      dispatch(updateLoggedIn(false));
       dispatch(setToken(''));
       dispatch(setRole(''));
-      dispatch(updateLoggedIn(false));
       console.log("After clearing AsyncStorage and dispatching actions...");
       navigation.navigate('LoginAs');
 

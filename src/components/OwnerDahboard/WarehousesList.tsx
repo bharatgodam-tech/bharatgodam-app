@@ -8,7 +8,7 @@ import { Warehouse } from '../../types/entities.js';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
 import { RootStackParamList } from '../../types/navigationTypes.js';
 
-const WarehousesList : React.FC<{warehouses : Warehouse[]}> = ({warehouses}) => {
+const WarehousesList : React.FC<{warehouses : Warehouse[],onviewLive :()=>void}> = ({warehouses,onviewLive}) => {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>()
   return (
     <ScrollView style={styles.container}>
@@ -28,6 +28,11 @@ const WarehousesList : React.FC<{warehouses : Warehouse[]}> = ({warehouses}) => 
               <Text style={[textStyles.bodyBoldB3, styles.availableCapacity]}>
                 Available Capacity - {item.remainingCapacity} MT
               </Text>
+              <TouchableOpacity onPress={onviewLive}>
+              <Text style={textStyles.buttonTextUnderline}>
+                View Live
+              </Text>
+            </TouchableOpacity>
             </View>
             <TouchableOpacity onPress={()=>navigation.navigate('WarehouseDetailOwner',{
               warehouse: item,

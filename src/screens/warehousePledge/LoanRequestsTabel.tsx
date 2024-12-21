@@ -97,6 +97,19 @@ const LoanRequestsTabel = () => {
     setData(Staticdata.slice(min - 10, max - 10));
   };
 
+  const handleSearch = () => {
+    if (!search || search === '') {
+      setData(Staticdata.slice(min, max));
+      return;
+    }
+    const filteredData = Staticdata.filter(item =>
+      item.some(val =>
+        String(val).toLowerCase().includes(search.toLowerCase())
+      )
+    );
+    setData(filteredData.slice(min, max));
+  };
+
   const headings = [
     'Name',
     'Warehouse Name',
@@ -165,93 +178,93 @@ const LoanRequestsTabel = () => {
     const day = dateString.substring(6, 8);
     return `${day}-${month}-${year}`;
   };
-  const renderItem = ({item}: {item: any}) => (
-    <View style={styles.row}>
-      <View style={styles.cellContainer}>
-        <Text style={styles.cell}>{item.Name}</Text>
-      </View>
-      <View style={styles.cellContainer}>
-        <Text style={styles.cell}>{item.warehouseName}</Text>
-      </View>
-      <View style={styles.cellContainer}>
-        <Text style={styles.cell}>{item.warehouseId}</Text>
-      </View>
-      <View style={styles.cellContainer}>
-        <View style={styles.commotityContainer}>
-          <Text style={styles.cell}>{item.commodity}</Text>
-        </View>
-      </View>
-      <View style={styles.cellContainer}>
-        <Text style={styles.cell}>{formatDate(item.startDate)}</Text>
-      </View>
-      <View style={styles.cellContainer}>
-        <Text style={styles.cell}>{formatDate(item.endDate)}</Text>
-      </View>
-      <View style={styles.cellContainer}>
-        <Text style={styles.cell}>{item.totalWeight} MT</Text>
-      </View>
-      <View style={styles.cellContainer}>
-        <Text style={styles.cell}>{item.noOfBags}</Text>
-      </View>
-      <View style={styles.cellContainer}>
-        <Text style={styles.cell}>{item.bagSize}</Text>
-      </View>
-      <View style={styles.cellContainer}>
-        <Text style={styles.cell}>₹ {item.loanAmount.toLocaleString()}</Text>
-      </View>
-      <View
-        style={[
-          styles.statusBadge,
-          item.status.isLoanApproved ? styles.accepted : styles.rejected,
-        ]}>
-        <Text style={styles.statusText}>
-          {item.status.isLoanApproved
-            ? 'Accepted'
-            : item.status.isLoanRejected
-            ? 'Rejected'
-            : 'Pending'}
-        </Text>
-      </View>
-    </View>
-  );
+  // const renderItem = ({item}: {item: any}) => (
+  //   <View style={styles.row}>
+  //     <View style={styles.cellContainer}>
+  //       <Text style={styles.cell}>{item.Name}</Text>
+  //     </View>
+  //     <View style={styles.cellContainer}>
+  //       <Text style={styles.cell}>{item.warehouseName}</Text>
+  //     </View>
+  //     <View style={styles.cellContainer}>
+  //       <Text style={styles.cell}>{item.warehouseId}</Text>
+  //     </View>
+  //     <View style={styles.cellContainer}>
+  //       <View style={styles.commotityContainer}>
+  //         <Text style={styles.cell}>{item.commodity}</Text>
+  //       </View>
+  //     </View>
+  //     <View style={styles.cellContainer}>
+  //       <Text style={styles.cell}>{formatDate(item.startDate)}</Text>
+  //     </View>
+  //     <View style={styles.cellContainer}>
+  //       <Text style={styles.cell}>{formatDate(item.endDate)}</Text>
+  //     </View>
+  //     <View style={styles.cellContainer}>
+  //       <Text style={styles.cell}>{item.totalWeight} MT</Text>
+  //     </View>
+  //     <View style={styles.cellContainer}>
+  //       <Text style={styles.cell}>{item.noOfBags}</Text>
+  //     </View>
+  //     <View style={styles.cellContainer}>
+  //       <Text style={styles.cell}>{item.bagSize}</Text>
+  //     </View>
+  //     <View style={styles.cellContainer}>
+  //       <Text style={styles.cell}>₹ {item.loanAmount.toLocaleString()}</Text>
+  //     </View>
+  //     <View
+  //       style={[
+  //         styles.statusBadge,
+  //         item.status.isLoanApproved ? styles.accepted : styles.rejected,
+  //       ]}>
+  //       <Text style={styles.statusText}>
+  //         {item.status.isLoanApproved
+  //           ? 'Accepted'
+  //           : item.status.isLoanRejected
+  //           ? 'Rejected'
+  //           : 'Pending'}
+  //       </Text>
+  //     </View>
+  //   </View>
+  // );
 
-  const renderHeader = () => (
-    <View style={[styles.row, styles.headerRow]}>
-      <View style={styles.cellContainer}>
-        <Text style={styles.headerCell}>Name</Text>
-      </View>
-      <View style={styles.cellContainer}>
-        <Text style={styles.headerCell}>Warehouse name</Text>
-      </View>
-      <View style={styles.cellContainer}>
-        <Text style={styles.headerCell}>Warehouse ID</Text>
-      </View>
-      <View style={styles.cellContainer}>
-        <Text style={styles.headerCell}>Commodity</Text>
-      </View>
-      <View style={styles.cellContainer}>
-        <Text style={styles.headerCell}>Start date</Text>
-      </View>
-      <View style={styles.cellContainer}>
-        <Text style={styles.headerCell}>End date</Text>
-      </View>
-      <View style={styles.cellContainer}>
-        <Text style={styles.headerCell}>Total weight</Text>
-      </View>
-      <View style={styles.cellContainer}>
-        <Text style={styles.headerCell}>No. of bags</Text>
-      </View>
-      <View style={styles.cellContainer}>
-        <Text style={styles.headerCell}>Bag size</Text>
-      </View>
-      <View style={styles.cellContainer}>
-        <Text style={styles.headerCell}>Loan amount</Text>
-      </View>
-      <View style={styles.cellContainer}>
-        <Text style={styles.headerCell}>Status</Text>
-      </View>
-    </View>
-  );
+  // const renderHeader = () => (
+  //   <View style={[styles.row, styles.headerRow]}>
+  //     <View style={styles.cellContainer}>
+  //       <Text style={styles.headerCell}>Name</Text>
+  //     </View>
+  //     <View style={styles.cellContainer}>
+  //       <Text style={styles.headerCell}>Warehouse name</Text>
+  //     </View>
+  //     <View style={styles.cellContainer}>
+  //       <Text style={styles.headerCell}>Warehouse ID</Text>
+  //     </View>
+  //     <View style={styles.cellContainer}>
+  //       <Text style={styles.headerCell}>Commodity</Text>
+  //     </View>
+  //     <View style={styles.cellContainer}>
+  //       <Text style={styles.headerCell}>Start date</Text>
+  //     </View>
+  //     <View style={styles.cellContainer}>
+  //       <Text style={styles.headerCell}>End date</Text>
+  //     </View>
+  //     <View style={styles.cellContainer}>
+  //       <Text style={styles.headerCell}>Total weight</Text>
+  //     </View>
+  //     <View style={styles.cellContainer}>
+  //       <Text style={styles.headerCell}>No. of bags</Text>
+  //     </View>
+  //     <View style={styles.cellContainer}>
+  //       <Text style={styles.headerCell}>Bag size</Text>
+  //     </View>
+  //     <View style={styles.cellContainer}>
+  //       <Text style={styles.headerCell}>Loan amount</Text>
+  //     </View>
+  //     <View style={styles.cellContainer}>
+  //       <Text style={styles.headerCell}>Status</Text>
+  //     </View>
+  //   </View>
+  // );
   return (
     <SafeAreaView style={styles.safeArea}>
       <HeaderComponent title="Loan request" />
@@ -266,7 +279,7 @@ const LoanRequestsTabel = () => {
               placeholder="Search"
               placeholderTextColor={'#707371'}
               onChangeText={text => setSearch(text)}
-              // onSubmitEditing={handleSearch}
+              onSubmitEditing={handleSearch}
             />
           </View>
         </View>
@@ -275,6 +288,7 @@ const LoanRequestsTabel = () => {
           height={height}
           heading={headings}
           data={data}
+          commodity={3}
         />
 
         <View style={styles.navigationContainer}>

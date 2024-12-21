@@ -3,14 +3,15 @@ import { Text } from "react-native";
 import textStyles from "../../components/textStyles";
 import CustomInputText from "../../components/CustomInputText";
 import CustomButton from "../../components/CustomButton";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import PasswordInput from "../../components/PasswordInput";
-import { addPledge, warehouseApi } from "../../service/api";
+import { addPledge, getAllBanks, warehouseApi } from "../../service/api";
 import { NativeStackScreenProps } from "react-native-screens/lib/typescript/native-stack/types";
 import { RootStackParamList } from "../../types/navigationTypes";
 import HeaderComponent from "../../components/Header";
 import { validateEmail, validateFullName } from "../../utils/ValidateFunctions";
 import DropdownInput from "../../components/customDropdown";
+import Toast from "react-native-toast-message";
 
 type AddBankScreenProps = NativeStackScreenProps<
   RootStackParamList,
@@ -28,6 +29,8 @@ const Bank_type = ["Commercial","Cooperative","Central"]
 const AddUser: React.FC<AddBankScreenProps> = ({ navigation }) => {
 
   const [status,setStatus] = useState("");
+  const [banks,setBanks] = useState([]);
+  const [selectedbank,setSelectedBank] = useState('');
   const [inputs1, setInputs1] = useState<{ [key: string]: string }>({
     username: "",
     email: "",
@@ -61,17 +64,34 @@ const AddUser: React.FC<AddBankScreenProps> = ({ navigation }) => {
     }
     try {
       console.log(inputs1, 100);
-      const response = await addPledge(inputs1,'670935bb67b05edd3a38b3d9');
-      console.log(response, 100);
+      const response = await addPledge(inputs1,selectedbank[0]);
+      //console.log(response, 100);
       if (response.data) {
         console.log("Manager data : ", response.data);
+        Toast.show({
+          text1: "Bank user added successfully",
+        })
         navigation.goBack();
       }
     } catch (error: any) {
+      Toast.show({
+        type:'error',
+        text1:'Oops! Something went wrong',
+        text2: error.response.data.error
+      })
       console.log(error.response.data);
-      //console.error(error);
     }
   };
+
+ const fetchdata = async()=>{
+  const response = await getAllBanks();
+  console.log(response.data.data);
+  setBanks(response.data.data)
+ }
+
+ useEffect(()=>{
+  fetchdata();
+ },[])
 
   // const handleNavigation = () => {
   //   navigation.navigate('Warehouse');
@@ -80,6 +100,10 @@ const AddUser: React.FC<AddBankScreenProps> = ({ navigation }) => {
   return (
     <SafeAreaView style={{ marginHorizontal: 16, flex: 1 }}>
       <HeaderComponent title={'Add Bank User'} />
+      <View
+        style={{ marginVertical: '2%', borderRadius: 7 }}>
+        <DropdownInput label="Bank name" placeholder="Bank Name" items={banks.map((item)=>[item._id,item.bankName])} selectedValue={selectedbank[1]} setSelectedValue={setSelectedBank}/>
+      </View>
       <View
         style={{ marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
         <CustomInputText

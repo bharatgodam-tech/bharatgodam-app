@@ -48,7 +48,7 @@ const Home = () => {
                 }
             })
             .catch(error => {
-                console.error(error);
+                console.error(error.response?.data);
                 if(error instanceof AxiosError){
                     Toast.show({
                         type:'error',

@@ -10,6 +10,7 @@ import { RootStackParamList } from '../types/navigationTypes';
 import { convertDate } from '../utils/Notification';
 import { timeAgo } from '../utils/date';
 import { useTranslation } from 'react-i18next';
+import RatingModal from './RatingsModal';
 
 EStyleSheet.build({ $rem: Dimensions.get('window').width / 380 });
 
@@ -32,6 +33,8 @@ export default function HomeNotification(props: HomeMenuProps) {
 
   const [notificationAll, setNotificationAll] = useState<Notification[]>([]);
   const [currentPage, setCurrentPage] = useState<string>('All');
+  const [modalVisible, setModalVisible] = useState<boolean>(false);
+  const [bookingId,setBookingId] = useState("");
 
   const notificationRead = notificationAll.filter(item => item.messageStatus === 'read');
   const notificationUnRead = notificationAll.filter(item => item.messageStatus === 'unread');
@@ -47,6 +50,8 @@ export default function HomeNotification(props: HomeMenuProps) {
   const handleRead = () => {
     setCurrentPage('Read');
   };
+
+  
 
   const handleNotificationPress = async (notification: Notification) => {
     if (notification.messageStatus === 'unread') {
@@ -67,6 +72,19 @@ export default function HomeNotification(props: HomeMenuProps) {
         const bookingId = match[0];
         props.exitCallBack();
         navigation.navigate('AcceptWithdrawal',{bookingId})
+       }
+    }
+
+    if(notification.message.includes("Withdrawl")){
+      const bookingIdRegex = /BK-[0-9]+/;
+      const match = notification.message.match(bookingIdRegex);
+       if(match){
+       console.log(match);
+        const bookingId = match[0];
+        setBookingId(bookingId);
+        console.log(bookingId);
+        console.log("Hello, " + bookingId);
+        setModalVisible(true);
        }
     }
   };
@@ -157,6 +175,7 @@ export default function HomeNotification(props: HomeMenuProps) {
           )}
         />}
       </View>
+      <RatingModal isVisible = {modalVisible} setIsVisible={setModalVisible} bookingId={bookingId}/>
     </View>
   );
 }
