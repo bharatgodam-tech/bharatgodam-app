@@ -825,7 +825,7 @@ const Booking = {
   create_booking: async (
     id: string,
     data: ICreateBooking,
-  ): Promise<AxiosResponse<ApiResponse>> => {
+  ): Promise<any> => {
     console.log(data.bagSize);
 
     const url = `/api/booking/farmer/${id}`;
@@ -1117,7 +1117,7 @@ const InvoiceApi = {
   create_bill: async (
     data: BillDetails,
   ): Promise<Invoice> => {
-    const url = `api/invoice/onboard`;
+    const url = `api/invoice/bill`;
     console.log(data)
     try {
       const res = await api.post<ApiRes<Invoice>>(url, data);

@@ -155,6 +155,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
                 requestcapacity:Bookingdata.weight || ''
             })
             console.log(booking, 100);
+            await Booking.accept_booking(booking._id)
             // Toast.show({
             //     type: 'success',
             //     text1: 'Success',
