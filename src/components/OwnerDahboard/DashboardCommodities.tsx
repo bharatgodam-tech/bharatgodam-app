@@ -4,7 +4,34 @@ import textStyles from '../textStyles';
 import {commodities} from '../../utils/dummyData';
 import { ScrollView } from 'react-native-gesture-handler';
 
-const DashboardCommodities = () => {
+function processBookingsWithCombinedCommodities(bookings: any[]) {
+  console.log(bookings[0]);
+  
+  const commodityMap: Record<string, number> = {};
+
+  bookings.forEach((booking) => {
+      booking.Commodity.forEach((item: { name: string; weight: number }) => {
+          if (commodityMap[item.name]) {
+              commodityMap[item.name] += booking.totalWeight;
+          } else {
+              commodityMap[item.name] = booking.totalWeight;
+          }
+      });
+  });
+
+  // Convert the map to an array
+  const combinedCommodityArray = Object.entries(commodityMap).map(([name, totalWeight]) => ({
+      commodity: name,
+      totalWeight,
+  }));
+
+  return combinedCommodityArray;
+}
+
+const DashboardCommodities = ({bookings}) => {
+  // console.log(bookings[0]);
+  
+  const combinedCommodities = processBookingsWithCombinedCommodities(bookings);
   return (
     <ScrollView style={styles.container} >
       <Text style={[textStyles.headingH7, styles.heading]}>Commodities</Text>
@@ -15,15 +42,15 @@ const DashboardCommodities = () => {
         <Text style={[textStyles.headingH7, styles.columnHeader]}>Weight</Text>
       </View>
       <FlatList
-        data={commodities}
+        data={combinedCommodities}
         keyExtractor={(item, index) => index.toString()}
         renderItem={({item}) => (
           <View style={styles.listItem}>
             <Text style={[textStyles.bodyB3, styles.itemText]}>
-              {item.name}
+              {item.commodity}
             </Text>
             <Text style={[textStyles.bodyBoldB3, styles.itemText]}>
-              {item.weight}
+              {item.totalWeight} MT
             </Text>
           </View>
         )}

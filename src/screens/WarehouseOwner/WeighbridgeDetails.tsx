@@ -68,8 +68,7 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
     'Gross\nweight',
     'Tare\nweight',
     'Net weight',
-    'Truck\nnumber',
-    'Truck driver\nname',
+    
   ];
   const [Staticdata, setStaticData] = useState<
     (string | boolean | undefined)[][]
@@ -270,8 +269,7 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
                 item.gross_weight,
                 item.tore_weight,
                 parseInt(item.gross_weight) - parseInt(item.tore_weight),
-                item.truck_number,
-                item.driver_name,
+                
                 '',
             ];
         });
@@ -557,7 +555,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   navButton: {
-    width: '10%',
+    width: 40,
     aspectRatio: 1,
     borderRadius: 100,
     alignItems: 'center',

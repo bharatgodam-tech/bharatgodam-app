@@ -127,10 +127,10 @@ const GenerateInvoice: React.FC<InvoiceProps> = ({ navigation, route }) => {
       key: 'Storage cost',
       value: '₹' + booking.total_price,
     },
-    {
-      key: 'Transportation charge',
-      value: '₹ 100',
-    },
+    // {
+    //   key: 'Transportation charge',
+    //   value: '₹ 100',
+    // },
     {
       key: 'Past payment',
       value: '₹ 2,500',

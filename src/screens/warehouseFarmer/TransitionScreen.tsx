@@ -74,7 +74,7 @@ const TransitionScreen: React.FC<TransitionScreenProps> = () => {
                                 ? textStyles.bodyB3
                                 : [textStyles.headingH8, { color: 'black' }]
                         }>
-                        {SelectedBooking === undefined ? 'Bookings' : SelectedBooking._id}
+                        {SelectedBooking === undefined ? 'Bookings' : SelectedBooking.bookingId}
                     </Text>
                 </View>
             </TouchableOpacity>
@@ -96,8 +96,8 @@ const TransitionScreen: React.FC<TransitionScreenProps> = () => {
                                 setSelectedBooking(item);
                                 setIsClickedBooking(!isClickedBooking);
                             }}>
-                            <Text style={{ fontWeight: 'bold', paddingLeft: 20, color: "#696969" }}>
-                                {item._id}
+                            <Text style={{ fontWeight: 'bold', paddingLeft: 20, color: "black" }}>
+                                {item.bookingId}
                             </Text>
                         </TouchableOpacity>
                     ))}

@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, TouchableOpacity, Modal,Image, Pressable } from 'react-native';
+import { StyleSheet, Text, View, TouchableOpacity, Modal,Image, Pressable, ScrollView } from 'react-native';
 import React, { ReactNode, useEffect, useRef, useState } from 'react';
 import NavBar from '../../components/NavBar';
 import {
@@ -106,6 +106,8 @@ export const Profile: React.FC<ProfileProps> = ({ navigation }) => {
       <View style={styles.header}>
         <Text style={styles.headerText}>{t("Profile")}</Text>
       </View>
+    <ScrollView >
+      
       <View style={styles.basicInfoContainer}>
         <View style={styles.photoContainer}>
           {user.profilePicture
@@ -154,7 +156,7 @@ export const Profile: React.FC<ProfileProps> = ({ navigation }) => {
         </View>
         {documents.map(item => renderDocuments(item, user))}
       </View>
-      {role!=='Pledge'&&<NavBar current="Profile" />}
+      
       <Modal visible={camera} transparent={true}>
         <CameraModal exitCallBack={handleUploadComplete} />
       </Modal>
@@ -177,6 +179,8 @@ export const Profile: React.FC<ProfileProps> = ({ navigation }) => {
           </Animated.View>
         </View>
       </Modal>
+    </ScrollView>
+    {role!=='Pledge'&&<NavBar current="Profile" />}
     </View>
   );
 };
@@ -207,7 +211,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   photoContainer: {
-    width: '25%',
+    width: 80,
     aspectRatio: 1,
     backgroundColor: 'rgba(0,0,0,.2)',
     borderRadius: 100,
@@ -253,12 +257,14 @@ const styles = StyleSheet.create({
   },
   addressContainer: {
     backgroundColor: 'white',
-    width: '90%',
-    height: '27%',
+    width: '92%',
+    height: 180,
     alignSelf: 'center',
     marginTop: '3%',
     borderRadius: 8,
-    padding: '5%',
+    padding: 16,
+    gap:4,
+    marginVertical:16
   },
   addressHeaderContiner: {
     flexDirection: 'row',
@@ -270,31 +276,31 @@ const styles = StyleSheet.create({
   addressHeaderText: {
     fontFamily: 'Poppins-SemiBold',
     color: '#1C1C1C',
-    marginBottom: '2.5%',
+    
   },
   addressText: {
     fontFamily: 'NotoSerif-Regular',
     color: 'black',
-    marginBottom: '2.2%',
+    
   },
   documentsContainer: {
     backgroundColor: 'white',
     width: '90%',
-    height: '35%',
+    height: 315,
     alignSelf: 'center',
     marginVertical: '4%',
     borderRadius: 8,
-    padding: '5%',
+    padding: 16,
+    gap:8
   },
   documentOptionContainer: {
     width: '100%',
     height: '28%',
-    marginBottom: '2%',
     flexDirection: 'row',
   },
   documentOptionPhotoContainer: {
-    width: '25%',
-    height: '100%',
+    width: 72,
+    aspectRatio:1,
     borderRadius: 10,
   },
   documentOptionDetailsContainer: {

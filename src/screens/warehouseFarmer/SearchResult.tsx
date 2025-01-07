@@ -76,6 +76,8 @@ import Star from '../../assets/Star';
   
   const SearchResult: React.FC<SearchScreenProps> = ({route, navigation}) => {
     const {warehouses, addr, Bookingdata} = route?.params;
+    console.log(Bookingdata);
+    
     
     const handleRating = (option: string) => {
       console.log(option);
@@ -297,9 +299,9 @@ import Star from '../../assets/Star';
                             </Text>
                           </View>
                           <View>
-                            <Text style={textStyles.bodyB4}>
+                            {/* <Text style={textStyles.bodyB4}>
                               {'+₹ 5/km transport charge'}
-                            </Text>
+                            </Text> */}
                           </View>
                         </View>
                       </TouchableOpacity>

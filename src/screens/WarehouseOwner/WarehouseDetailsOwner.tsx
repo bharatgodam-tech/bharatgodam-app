@@ -14,7 +14,7 @@ import Commodity from '../../assets/Commodity'
 import CheckBox from '../../components/CheckBox'
 import HeaderComponent from '../../components/Header'
 import Plus from '../../assets/Plus'
-import { warehouseApi } from '../../service/api'
+import { getAllBanks, warehouseApi } from '../../service/api'
 import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types'
 import { RootStackParamList } from '../../types/navigationTypes'
 import { AddCommodity, Manager } from '../../types/entities'
@@ -25,7 +25,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { useSelector } from 'react-redux'
 import { RootState } from '../../redux/store'
 import CustomCheckBox from '../../components/customCheckBox'
-import DropdownInput from '../../components/customDropdown'
+import DropdownInput from '../../components/Dropdown'
 import Cross from '../../assets/Cross'
 import Gallery from '../../assets/Gallery'
 import Camera from '../../assets/Camera'
@@ -39,7 +39,7 @@ type DetailsScreenProps = NativeStackScreenProps<
 
 interface WeightPrice {
     weight: number;
-    price_perday: string;
+    price: string;
 }
 
 interface Commodity {
@@ -48,7 +48,9 @@ interface Commodity {
 }
 const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route }) => {
     const { warehouse } = route.params;
-    const {t} = useTranslation();
+    //console.log(warehouse?.Commodity[0].price_perday);
+
+    const { t } = useTranslation();
     console.log(warehouse?._id);
     const [menu, setMenu] = useState<boolean>(false);
     const [notification, setNotification] = useState<boolean>(false);
@@ -68,6 +70,8 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
     const [photoType, setPhotoType] = useState<'main' | 'other' | null>(null);
     const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
     const [selectedBank, setSelectedBank] = useState<string[] | [] | "">([])
+    const [Banks, setBanks] = useState<any>([])
+    const [openDropdown, setOpenDropdown] = useState<string | null>(null);
     // Function to open modal for mainPhotos
     const openMainPhotosModal = () => {
         setPhotoType('main');
@@ -137,6 +141,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
             main_photo: mainPhotos,
             other_photo: otherPhotos,
             wdra_certificate: wdraCertificate,
+            logo: warehouselogo
         };
 
         await UploadMultipleFiles(warehouse?._id || "", files);
@@ -144,6 +149,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
         setMainPhotos([]);
         setOtherPhotos([]);
         setWdraCertificate([])
+        setWarehouselogo([]);
     };
 
 
@@ -163,9 +169,32 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
         }
     }
 
+    const getBanks = async () => {
+        try {
+            const res = await getAllBanks();
+            console.log(res, 100);
+            setBanks(res.data.data);
+        } catch (error) {
+            console.error(error)
+        }
+    }
+
     useEffect(() => {
         getManager();
+        getBanks();
     }, [])
+
+    useEffect(() => {
+        setWeightsAndPrices([]);
+        if (SelectedCommodity !== '' && warehouse?.Commodity?.length! > 0) {
+            const commodity = warehouse?.Commodity.find(c => c.name === SelectedCommodity)
+            console.log(commodity, 100);
+            if (commodity) {
+                setWeightsAndPrices(commodity?.price_perday);
+            }
+        }
+
+    }, [SelectedCommodity])
 
     const Commodities = [
         { commodity: 'Bajra', code: 'BJ1', iso: 'BJF1' },
@@ -173,6 +202,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
         { commodity: 'Ajwain', code: 'AJ1', iso: 'AJF1' },
         { commodity: 'Rice', code: 'RC1', iso: 'RCF1' },
         { commodity: 'Jowar', code: 'JW1', iso: 'JWF1' },
+        { commodity: 'Potato', code: 'PT1', iso: 'PT1' },
 
     ];
 
@@ -190,32 +220,49 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
         setMenu(!menu);
     };
 
+    useEffect(() => {
+
+    }, []);
+
     const handleSelectAll = (checked: boolean) => {
         setSelectAll(checked);
+
         if (checked) {
-            const allWeights = [25, 50, 75, 100].map(weight => ({
-                weight,
-                price_perday: '',
-            }));
+            const allWeights = [25, 50, 75, 100].map(weight => {
+                // Check if the weight already exists in the current state
+                const existingEntry = weightsAndPrices.find(entry => entry.weight == weight);
+
+                return {
+                    weight,
+                    price: existingEntry?.price || '', // Retain existing price or reset to empty
+                };
+            });
+
             setWeightsAndPrices(allWeights);
         } else {
-            setWeightsAndPrices([]); // unselect all
+            // Unselect all by retaining weights with existing prices
+            const resetWeights = weightsAndPrices.map(entry => ({
+                weight: entry.weight,
+                price: entry.price || '', // Keep prices only if they exist
+            }));
+
+            setWeightsAndPrices(resetWeights);
         }
     };
 
+
     const handleWeightChange = (weight: number, checked: boolean) => {
         if (checked) {
-            setWeightsAndPrices(prev => [...prev, { weight, price_perday: '' }]);
+            setWeightsAndPrices(prev => [...prev, { weight, price: '' }]);
             console.log(weightsAndPrices);
 
         } else {
-            setWeightsAndPrices(prev => prev.filter(wp => wp.weight !== weight));
+            setWeightsAndPrices(prev => prev.filter(wp => wp.weight != weight));
         }
     };
 
     const handlePriceChange = (weight: number, price: string) => {
-        setWeightsAndPrices(prev => prev.map(wp => wp.weight === weight ? { ...wp, price_perday: price } : wp));
-        console.log(weightsAndPrices)
+        setWeightsAndPrices(prev => prev.map(wp => wp.weight == weight ? { ...wp, price: price } : wp));
     };
 
     const addCommodity = () => {
@@ -234,18 +281,29 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
     };
 
     const handleBulkAddCommodities = async () => {
+        console.log(weightsAndPrices);
+
         try {
+            if (selectedBank.length > 0) {
+                console.log('Hello');
+                for (const item of selectedBank) {
+                    console.log(item);
+
+                    await warehouseApi.AddBank(item, warehouse?._id!)
+                }
+
+            }
             for (const wp of weightsAndPrices) {
                 const payload = {
                     name: SelectedCommodity,
                     weight: wp.weight.toString(),
-                    price_perday: parseFloat(wp.price_perday),
+                    price_perday: parseFloat(wp.price),
                     isActive: true,
                     isArchived: false
                 };
                 const response = await warehouseApi.updateItemsInWarehouse(payload, warehouse?._id || '');
                 if (response) {
-                    console.log(`Added ${SelectedCommodity} with weight ${wp.weight} and price ${wp.price_perday}`);
+                    console.log(`Added ${SelectedCommodity} with weight ${wp.weight} and price ${wp.price}`);
                 }
             }
 
@@ -267,16 +325,18 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                         const payload = {
                             name: commodity.name,
                             weight: wp.weight.toString(),
-                            price_perday: parseFloat(wp.price_perday),
+                            price_perday: parseFloat(wp.price),
                             isActive: true,
                             isArchived: false
                         };
                         const response = await warehouseApi.updateItemsInWarehouse(payload, warehouse?._id || '');
                         if (response) {
-                            console.log(`Added ${commodity.name} with weight ${wp.weight} and price ${wp.price_perday}`);
+                            console.log(`Added ${commodity.name} with weight ${wp.weight} and price ${wp.price}`);
                         }
                     }
                 }
+
+
                 Toast.show({
                     type: 'success',
                     text1: 'Success',
@@ -331,15 +391,15 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                     </View>
                     <View style={{ gap: 24, flexDirection: 'row', marginTop: 24 }}>
                         <View style={{ borderRadius: 8, gap: 8, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: '#FFE4F2', alignItems: 'center' }}>
-                            <CustomText translationKey='Total capacity' style={[textStyles.bodyTable, { color: '#1C1C1C', width: 70 }]}/>
+                            <CustomText translationKey='Total capacity' style={[textStyles.bodyTable, { color: '#1C1C1C', width: 70 }]} />
                             <Text style={[textStyles.headingH7, { color: '#1C1C1C' }]}>{warehouse?.total_capacity}</Text>
                         </View>
                         <View style={{ borderRadius: 8, gap: 8, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: '#C8FFF5', alignItems: 'center' }}>
-                            <CustomText translationKey='Filled capacity' style={[textStyles.bodyTable, { color: '#1C1C1C', width: 65 }]}/>
+                            <CustomText translationKey='Filled capacity' style={[textStyles.bodyTable, { color: '#1C1C1C', width: 65 }]} />
                             <Text style={[textStyles.headingH7, { color: '#1C1C1C' }]}>{warehouse?.filled_capacity}</Text>
                         </View>
                         <View style={{ borderRadius: 8, gap: 8, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: '#FFE3AC', alignItems: 'center' }}>
-                            <CustomText translationKey='Remaining capacity' style={[textStyles.bodyTable, { color: '#1C1C1C', width: 78 }]}/>
+                            <CustomText translationKey='Remaining capacity' style={[textStyles.bodyTable, { color: '#1C1C1C', width: 78 }]} />
                             <Text style={[textStyles.headingH7, { color: '#1C1C1C' }]}>{warehouse?.remainingCapacity}</Text>
                         </View>
                     </View>
@@ -432,7 +492,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
 
                     </ScrollView>
                     <ScrollView style={{ gap: 16, marginTop: 24 }}>
-                        <CustomText translationKey='warehouse photos' style={[textStyles.headingH6_5, { color: '#1C1C1C' }]}/>
+                        <CustomText translationKey='warehouse photos' style={[textStyles.headingH6_5, { color: '#1C1C1C' }]} />
                         <View>
                             {/* Main Photos Section */}
                             {mainPhotos.length > 0 ? (
@@ -633,11 +693,12 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                         <DropdownInput
                             selectedValue={selectedBank}
                             setSelectedValue={setSelectedBank}
-                            items={IndianBanks.map(i => i.bank)}
+                            items={Banks.map((i:any) => i.bankName)}
                             label="Select Banks"
                             placeholder="Select Banks"
-                            //icon={<Commodity />}
                             checkbox={true}
+                            isOpen={openDropdown === 'banks'}
+                            setIsOpen={(isOpen) => setOpenDropdown(isOpen ? 'banks' : null)}
                         />
                     </View>
                     {selectedBank !== "" && selectedBank.length > 0 && selectedBank.map((item, index) => {
@@ -669,14 +730,16 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                     <View style={{ gap: 10 }}>
                         <Text style={[textStyles.headingH6, { color: '#1C1C1C', marginTop: 15 }]}>{t("Add new commodity")}</Text>
                         <View style={{}}>
-                            <DropdownInput
-                                selectedValue={SelectedCommodity}
-                                setSelectedValue={setSelectedCommodity}
-                                items={Commodities.map(c => c.commodity)}
-                                label="Commodity"
-                                placeholder="Commodity"
-                                icon={<Commodity />}
-                            />
+                        <DropdownInput
+        selectedValue={SelectedCommodity}
+        setSelectedValue={setSelectedCommodity}
+        items={Commodities.map(c => c.commodity)}
+        label="Commodity"
+        placeholder="Commodity"
+        icon={<Commodity />}
+        isOpen={openDropdown === 'commodities'}
+        setIsOpen={(isOpen) => setOpenDropdown(isOpen ? 'commodities' : null)}
+      />
                         </View>
 
                         <View style={{ gap: 4 }}>
@@ -695,7 +758,9 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                                 </View>
                             </View>
                             {[25, 50, 75, 100].map((weight) => {
-                                const isChecked = weightsAndPrices.some(wp => wp.weight === weight);
+                                const isChecked = weightsAndPrices.some(wp => wp.weight == weight);
+                                console.log(isChecked);
+
                                 return (
                                     <View key={weight} style={{ flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderColor: '#E0E1E1', height: 62 }}>
                                         <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 80, alignItems: 'center', justifyContent: 'center' }}>
@@ -714,7 +779,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                                         <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center', marginLeft: 10 }}>
                                             <TextInput
                                                 keyboardType='decimal-pad'
-                                                value={weightsAndPrices.find(wp => wp.weight === weight)?.price_perday.toString() || ''}
+                                                value={weightsAndPrices.find(wp => wp.weight == weight)?.price.toString() || ''}
                                                 onChangeText={(text) => {
                                                     handlePriceChange(weight, text)
                                                     //setSelectedPriceperDay(parseFloat(text))
@@ -749,7 +814,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                                 <ButtonWithAutoWidth role='iButton' text='Cancel' borderColor='#07294B' txtcolor='#07294B' onPress={() => navigation.goBack()} />
                             </View>
                             <View style={{ width: '48%' }}>
-                                <ButtonWithAutoWidth role='iButton' text='Save' bgcolor='#0C447D' borderColor='#0C447D' txtcolor='#FFFFFF' onPress={handleBulkAddCommodities} disabled={SelectedCommodity === ''} />
+                                <ButtonWithAutoWidth role='iButton' text='Save' bgcolor='#0C447D' borderColor='#0C447D' txtcolor='#FFFFFF' onPress={handleBulkAddCommodities} />
                             </View>
                         </View>
                     </View>

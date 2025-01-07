@@ -47,7 +47,7 @@ interface Document {
 }
 
 interface Errors {
-  whnameError: string;
+  
   mobileError: string;
   pinError: string;
 }
@@ -88,7 +88,7 @@ const AddWarehouse = ({ route }) => {
   const [WDRARegister, setWDRARegister] = useState(false);
   const [selectedDoc, setSelectedDoc] = useState<Document | null>(null);
   const [errors, setErrors] = useState<Errors>({
-    whnameError: '',
+    
     mobileError: '',
     pinError: '',
   });
@@ -158,12 +158,11 @@ const AddWarehouse = ({ route }) => {
     const pError = validatePinCode(inputs.pincode.length);
 
     setErrors({
-      whnameError: wError,
       mobileError: mobError,
       pinError: pError,
     });
 
-    if (wError || mobError || pError) {
+    if (mobError || pError) {
       return;
     }
 

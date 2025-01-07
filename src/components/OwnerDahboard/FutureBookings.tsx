@@ -6,13 +6,17 @@ import { ScrollView } from 'react-native-gesture-handler';
 import { FarmerBooking } from '../../types/entities.js';
 
 const FutureBookings : React.FC<{bookings ?: FarmerBooking[]}> = ({bookings}) => {
+  const totalWeight = bookings?.reduce(
+    (total, booking) => total + booking.totalWeight,
+    0
+  );
   return (
     <ScrollView style={styles.container}>
       <Text style={[textStyles.headingH7, styles.title]}>Future bookings</Text>
       <Text style={[textStyles.bodyB3, styles.subtitle]}>
         Total future bookings to be deposited
       </Text>
-      <Text style={[textStyles.headingH7, styles.title]}>1500 MT</Text>
+      <Text style={[textStyles.headingH7, styles.title]}>{totalWeight} MT</Text>
       {bookings?<FlatList
         data={bookings}
         keyExtractor={(item, index) => index.toString()}
@@ -27,7 +31,7 @@ const FutureBookings : React.FC<{bookings ?: FarmerBooking[]}> = ({bookings}) =>
                   {item.bookingId}
                 </Text>
                 <Text style={[textStyles.headingH7, styles.quantity]}>
-                  {item.requestcapacity}MT
+                  {item.totalWeight}MT
                 </Text>
               </View>
             </View>

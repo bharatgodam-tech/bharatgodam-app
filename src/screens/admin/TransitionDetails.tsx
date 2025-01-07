@@ -19,7 +19,7 @@ import {
   import NavBar from '../../components/NavBar';
   import Next from '../../assets/Next';
   import Prev from '../../assets/Prev';
-  import { convertDate } from '../../utils/date';
+  import { convertDate, formatDate, ReadDate } from '../../utils/date';
   import { Booking, api, authApi, getallusers, verifyKYC } from '../../service/api';
   import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types';
   import { RootStackParamList } from '../../types/navigationTypes';
@@ -28,7 +28,8 @@ import {
   import textStyles from '../../components/textStyles';
   import Dropdown_btn from '../../components/Dropdown_btn';
   import Toast from 'react-native-toast-message';
-  
+  import RNPrint from 'react-native-print';
+import { getwarehousename } from '../../utils/api';
   
   
   const height = Dimensions.get('window').height;
@@ -55,7 +56,6 @@ import {
       'Total Weight',
       'Withdrawal Date',
       'Commodity',
-    
     ];
     // if (variant === 'accepted') {
     //   heading.pop();
@@ -96,6 +96,63 @@ import {
         console.log(userId);
       }
     }
+
+    const generateHTML = (headings: string[], data: string[][]): string => {
+      const tableHead = `<tr>${headings.map((head) => `<th>${head}</th>`).join('')}</tr>`;
+      const tableRows = data
+        .map(
+          (row) =>
+            `<tr>${row.slice(0, -1).map((cell) => `<td style="border: 1px solid #ddd; padding: 8px;">${cell}</td>`).join('')}</tr>`,
+        )
+        .join('');
+  
+      return `
+        <html>
+          <head>
+            <style>
+              table {
+                width: 100%;
+                border-collapse: collapse;
+                margin: 20px 0;
+                font-size: 18px;
+                text-align: left;
+              }
+              th, td {
+                border: 1px solid #ddd;
+                padding: 8px;
+              }
+              th {
+                background-color: #f4f4f4;
+              }
+            </style>
+          </head>
+          <body>
+            <h1>Transition Data</h1>
+            <table>
+              ${tableHead}
+              ${tableRows}
+            </table>
+          </body>
+        </html>
+      `;
+    };
+  
+    const printTable = async (headings: string[], data: string[][]): Promise<void> => {
+      try {
+        const htmlContent = generateHTML(headings, data);
+  
+        // Print the HTML content
+        await RNPrint.print({
+          html: htmlContent,
+        });
+  
+        
+      } catch (error) {
+        console.error('Error printing table:', error);
+        
+      }
+    };
+  
   
   
     const handleNext = () => {
@@ -162,21 +219,21 @@ import {
         setLoading(true);
         let temp = await getallusers();
         const temp1 = await api.get('/api/admin/get-all-bookings');
-        console.log(temp1.data.data);
+        console.log(temp1.data.data.filter(item=>item.status!=="Expired")[0]);
         
   
         temp = temp.filter((item)=>item.role!=='manager'&& item.role!=='admin')
         const tempy = [];
-        for (const item of temp) {
-  
+        for (const item of temp1.data.data.filter(item=>item.status!=="Expired"&& item.isBookingWithdrawn)) {
+          const warehouseName = await getwarehousename(item?.warehouse);
           const data = [
-            item.firstName,
-            item.lastName,
-            item.role,
-            item.email,
-            item.phone,
-            item.phone,
-            item.phone,
+            warehouseName,
+            formatDate(item?.gradeDetails?.depositDate),
+            item?.gradeDetails?.slotNumber,
+            item?.gradeDetails?._id,
+            item.totalWeight,
+            formatDate(item?.gradeDetails?.createdAt),
+            item.Commodity[0].name,
             item._id,
           ];
           tempy.push(data);
@@ -212,7 +269,7 @@ import {
           />
           <View style={styles.rowContainer}>
             <Text style={styles.heading}>Admin Panel</Text>
-            <TouchableOpacity style={styles.sortContainer}>
+            <TouchableOpacity style={styles.sortContainer} onPress={() => printTable(heading, Staticdata as string[][])}>
               <Text style={[textStyles.headingH6_5, { color: 'white' }]}>Download</Text>
             </TouchableOpacity>
           </View>
@@ -334,7 +391,7 @@ import {
       alignItems: 'center',
     },
     navButton: {
-      width: '10%',
+      width: 40,
       aspectRatio: 1,
       borderRadius: 100,
       alignItems: 'center',

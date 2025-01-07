@@ -27,6 +27,8 @@ type DetailsScreenProps = NativeStackScreenProps<
 
 const ViewDetails: React.FC<DetailsScreenProps> = ({ navigation, route }) => {
     const { warehouse } = route?.params
+    console.log(warehouse);
+    
     const {t} = useTranslation();
     //console.log(warehouse?.Commodity[0].price_perday);
 
@@ -97,13 +99,19 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({ navigation, route }) => {
                     </View>
                     <View style={{ gap: 16, marginTop: 24 }}>
                         <Text style={[textStyles.headingH6_5, { color: '#1C1C1C' }]}>{t("Warehouse logo")}</Text>
-                        <Image source={require('../../assets/images/company.png')} style={{ width: 56, height: 56, borderRadius: 4 }}/>
+
+                        <Image source={{uri : warehouse?.logo}} style={{ width: 56, height: 56, borderRadius: 4 }}/>
                     </View>
                     <View style={{ gap: 8, marginTop: 24 }}>
                         <Text style={[textStyles.headingH6_5, { color: '#1C1C1C' }]}>{t("Banks")}</Text>
-                        <Text style={[textStyles.bodyB3, { color: '#1C1C1C' }]}>{t("SBI")}</Text>
+                        {warehouse?.bank_accounts?.map((bankAccount : any) =>{
+                            return(
+                                <Text style={[textStyles.bodyB3, { color: '#1C1C1C' }]}>{t(bankAccount)}</Text>
+                            )
+                        })}
+                        {/* <Text style={[textStyles.bodyB3, { color: '#1C1C1C' }]}>{t("SBI")}</Text>
                         <Text style={[textStyles.bodyB3, { color: '#1C1C1C' }]}>{t("Bank of india")}</Text>
-                        <Text style={[textStyles.bodyB3, { color: '#1C1C1C' }]}>{t("Central Bank of India")}</Text>
+                        <Text style={[textStyles.bodyB3, { color: '#1C1C1C' }]}>{t("Central Bank of India")}</Text> */}
                     </View>
                     <View style={{ gap: 16, marginTop: 24 }}>
                         <Text style={[textStyles.headingH6_5, { color: '#1C1C1C' }]}>{t("warehouse photos")}</Text>

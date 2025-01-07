@@ -34,12 +34,15 @@ const AcceptWithdrawal: React.FC<AcceptWithdrawalScreenProps> = ({ navigation, r
     const [modalVisible, setModalVisible] = React.useState<boolean | undefined>(false);
     const [booking, setBooking] = useState<FarmerBooking | null>(null)
     const { bookingId } = route.params
-
+     console.log(bookingId);
+     
     useEffect(() => {
         const fetchData = async () => {
             const response = await Booking.get_bookings_by_bookingid(bookingId)
+            console.log(response);
+            
             setBooking(response)
-            console.log(response.gradeDetails);
+            console.log(response.warehouse);
 
         }
         fetchData()
@@ -47,6 +50,14 @@ const AcceptWithdrawal: React.FC<AcceptWithdrawalScreenProps> = ({ navigation, r
 
 
     const handleAccept = async () => {
+        if(booking?.shippingDetails.length==0){
+            Toast.show({
+                type: 'error',
+                text1: 'An error occurred',
+                text2: 'No shipping details found',
+            })
+            return
+        }
         try {
             const res = await shippingApi.updateShipping(booking.shippingDetails[booking.shippingDetails.length - 1], {
                 'status': 'Approved'
@@ -59,8 +70,15 @@ const AcceptWithdrawal: React.FC<AcceptWithdrawalScreenProps> = ({ navigation, r
                 text1: 'Success',
                 text2: 'Grading accepted Successfully',
             })
+            navigation.navigate('Dashboard')
         } catch (error: any) {
             console.log(error?.response.data.error);
+            
+            Toast.show({
+                type: 'error',
+                text1: 'An error occurred',
+                text2: error?.response.data.error||error?.response.data.message,
+            })
             throw error
         }
     }
@@ -83,7 +101,7 @@ const AcceptWithdrawal: React.FC<AcceptWithdrawalScreenProps> = ({ navigation, r
 
     }
     return (
-        <>
+        <>{booking&&
             <View style={{ flex: 1, backgroundColor: '#F7F7F7' }}>
                 <HeaderComponent title='Grading and expiry date confirmation' onPressBack={() => {
                     navigation.navigate('Dashboard')
@@ -136,7 +154,7 @@ const AcceptWithdrawal: React.FC<AcceptWithdrawalScreenProps> = ({ navigation, r
                         }}>
                         <View style={{ flexDirection: 'row' }}>
                             <Image
-                                source={require('../../assets/images/company.png')}
+                                source={{uri : booking?.warehouse?.logo}}
                                 style={{ height: 80, width: 80 }}
                             />
                             <View style={{ marginLeft: 10, marginTop: 15 }}>
@@ -173,7 +191,7 @@ const AcceptWithdrawal: React.FC<AcceptWithdrawalScreenProps> = ({ navigation, r
                                 <Text style={styles.gradeText}>{booking.gradeDetails.grade}</Text>
                             </View>
                         </View>
-                        <DetailItem label="Revalidation date" value={formatDate(booking.gradeDetails.revalidationDate)} />
+                        <DetailItem label="Revalidation date" value={formatDate(booking.gradeDetails.depositDate)} />
                         <DetailItem label="Expiry date" value={formatDate(booking.gradeDetails.expiraryDate)} />
                     </View>
                     <View
@@ -218,7 +236,7 @@ const AcceptWithdrawal: React.FC<AcceptWithdrawalScreenProps> = ({ navigation, r
                     </View>
                 </ScrollView>
             </View>
-
+}
             <Modal
                 animationType="fade"
                 transparent={true}

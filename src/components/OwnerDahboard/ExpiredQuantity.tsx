@@ -3,16 +3,21 @@ import React from 'react';
 import {dummyWarehouses} from '../../utils/dummyData.js';
 import textStyles from '../textStyles';
 import { ScrollView } from 'react-native-gesture-handler';
+import { FarmerBooking } from '../../types/entities.js';
 
-const ExpiredQuantity = () => {
+const ExpiredQuantity: React.FC<{bookings ?: FarmerBooking[]}> = ({bookings}) => {
+  const totalWeight = bookings?.reduce(
+    (total, booking) => total + booking.totalWeight,
+    0
+  );
   return (
     <ScrollView style={styles.container}>
       <Text style={[textStyles.headingH7, styles.title]}>Expired quantity</Text>
       <Text style={[textStyles.bodyB3, styles.subtitle]}>
-        Total expired quantity still inside warehouse
+        Total expired quantity still inside warehouse{'\n'} {totalWeight} MT
       </Text>
       <FlatList
-        data={dummyWarehouses}
+        data={bookings}
         keyExtractor={(item, index) => index.toString()}
         renderItem={({item}) => (
           <View style={styles.card}>
@@ -22,9 +27,9 @@ const ExpiredQuantity = () => {
               </Text>
               <View style={styles.cardDetails}>
                 <Text style={[textStyles.headingH8, styles.bookingID]}>
-                  #78877
+                  {item.bookingId}
                 </Text>
-                <Text style={[textStyles.headingH7, styles.quantity]}>10 MT</Text>
+                <Text style={[textStyles.headingH7, styles.quantity]}>{item.totalWeight} MT</Text>
               </View>
             </View>
           </View>

@@ -484,7 +484,7 @@ import { useTranslation } from 'react-i18next';
                   ₹ {TotalCost}
                 </Text>
               </View>
-              <View
+              {/* <View
                 style={{
                   flexDirection: 'row',
                   justifyContent: 'space-between',
@@ -494,7 +494,7 @@ import { useTranslation } from 'react-i18next';
                   {'Transport charge for 20 km'}
                 </Text>
                 <Text style={[textStyles.bodyB2, {color: 'black'}]}>+ ₹ 100</Text>
-              </View>
+              </View> */}
               <View
                 style={{
                   borderTopWidth: 1,
@@ -509,7 +509,7 @@ import { useTranslation } from 'react-i18next';
                   {'Total'}
                 </Text>
                 <Text style={[textStyles.headingH6_5, {color: 'black'}]}>
-                  ₹ {TotalCost + 100}
+                  ₹ {TotalCost}
                 </Text>
               </View>
               <View

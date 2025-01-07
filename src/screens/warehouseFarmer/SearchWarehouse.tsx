@@ -73,10 +73,11 @@ const SearchWarehouse = () => {
   const [startDate, setStartDate] = useState<DateObject | null>(null);
   const [endDate, setEndDate] = useState<DateObject | null>(null);
   const [weight, setweight] = useState<string>("");
+  const [noOfBags, setNoOfBags] = useState<string>('');
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
   const [allFieldsFilled, setAllFieldsFilled] = useState<boolean>(false);
-  const {t} = useTranslation();
+  const { t } = useTranslation();
 
   const handleMenu = () => {
     setMenu(!menu);
@@ -87,9 +88,9 @@ const SearchWarehouse = () => {
 
   const minDate = startDate?.dateString || today;
 
-  useEffect(()=>{
-    console.log("Min Date : ",minDate);
-},[startDate])
+  useEffect(() => {
+    console.log("Min Date : ", minDate);
+  }, [startDate])
 
   const GetNoOfBags = (bagsize: string, weight: string) => {
     const Bag = parseInt(bagsize.split(" ")[0]);
@@ -128,7 +129,7 @@ const SearchWarehouse = () => {
     { commodity: 'Ajwain', code: 'AJ1', iso: 'AJF1' },
     { commodity: 'Rice', code: 'RC1', iso: 'RCF1' },
     { commodity: 'Jowar', code: 'JW1', iso: 'JWF1' },
-    
+    { commodity: 'Potato', code: 'PT1', iso: 'PT1' },
   ];
   const Unit = [{ unit: 'MT' }, { unit: 'QT' }];
   const BagSize = [
@@ -146,7 +147,26 @@ const SearchWarehouse = () => {
     setModalType('');
   };
 
-const handlePressedStartDate = () => {
+  const GetWeight = (bagsize: string, noofBags: number) => {
+    const Bag = parseInt(bagsize);
+
+    const Weight = Bag * noofBags;
+
+    if (SelectedUnit == 'MT') {
+      return Math.round(Weight / 1000).toString();
+    } else {
+      return Math.round(Weight / 100).toString();
+    }
+  }
+
+  useEffect(() => {
+    if (SelectedBagsize && noOfBags) {
+      const calculatedWeight = GetWeight(SelectedBagsize, parseInt(noOfBags));
+      setweight(calculatedWeight);
+    }
+  }, [noOfBags, SelectedBagsize]);
+
+  const handlePressedStartDate = () => {
     setIsClickedUnit(false);
     setIsClickedBagsize(false);
     setIsClickedCommodity(false);
@@ -191,7 +211,7 @@ const handlePressedStartDate = () => {
     if (addr) {
       const searchWarehouses = async () => {
         const temp = await warehouseApi.searchWarehouses({
-          city: addr.city,
+          //city: addr.city,
           commodity_name: SelectedCommodity
         });
         setWarehouse(temp);
@@ -334,13 +354,13 @@ const handlePressedStartDate = () => {
               <></>
             )}
             <DropdownInput
-                selectedValue={SelectedCommodity}
-                setSelectedValue={setSelectedCommodity}
-                items={Commodities.map(c => c.commodity)}
-                label="Commodity"
-                placeholder="Commodity"
-                icon={<Commodity/>}
-              />
+              selectedValue={SelectedCommodity}
+              setSelectedValue={setSelectedCommodity}
+              items={Commodities.map(c => c.commodity)}
+              label="Commodity"
+              placeholder="Commodity"
+              icon={<Commodity />}
+            />
             <View
               style={{
                 width: '100%',
@@ -360,7 +380,12 @@ const handlePressedStartDate = () => {
                 <View style={{ justifyContent: 'center', marginLeft: 14 }}>
                   <Weight />
                 </View>
-                <CustomInput PlaceHolder="Weight" onTextChange={(value) => setweight(value)} keyboard='numeric'/>
+                <CustomInput
+                  PlaceHolder="Weight"
+                  txt={weight}
+                  onTextChange={(value) => setweight(value)} // Allow manual weight update
+                  keyboard="numeric"
+                />
               </View>
               <DropdownInput
                 selectedValue={SelectedUnit}
@@ -370,7 +395,7 @@ const handlePressedStartDate = () => {
                 placeholder="Unit"
                 height='100%'
                 width="35%" // Specify the width here
-                />
+              />
             </View>
             <View
               style={{
@@ -391,9 +416,13 @@ const handlePressedStartDate = () => {
                 <View style={{ justifyContent: 'center', marginLeft: 14 }}>
                   <Bag />
                 </View>
-                <CustomInput PlaceHolder="No. of bags" txt={weight && SelectedUnit && SelectedBagsize ? GetNoOfBags(SelectedBagsize, weight) : ''} />
+                <CustomInput
+                  PlaceHolder="No. of bags"
+                  txt={weight && SelectedUnit && SelectedBagsize ? GetNoOfBags(SelectedBagsize, weight) : ''}
+                  onTextChange={(value) => setNoOfBags(value)} // Update noOfBags state
+                />
               </View>
-               <DropdownInput
+              <DropdownInput
                 selectedValue={SelectedBagsize}
                 setSelectedValue={setSelectedBagsize}
                 items={BagSize.map(b => b.BagSize)}
@@ -461,6 +490,7 @@ const styles = StyleSheet.create({
   },
   content: {
     margin: '4.5%',
+    //paddingVertical: '4.5%',
     flex: 1,
     width: '91.5%',
     marginBottom: '30%',

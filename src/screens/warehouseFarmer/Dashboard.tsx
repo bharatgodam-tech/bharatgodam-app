@@ -19,10 +19,11 @@ import {useSelector} from 'react-redux';
 import {RootState} from '../../redux/store';
 import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
 import {RootStackParamList} from '../../types/navigationTypes';
-import {DashboardData} from '../../service/api';
+import {Booking, DashboardData} from '../../service/api';
 import Toast from 'react-native-toast-message';
 import CustomText from '../../components/Customtext';
 import { useTranslation } from 'react-i18next';
+import { FarmerBooking } from '../../types/entities';
 
 const height = Dimensions.get('window').height;
 type DashboardProps = NativeStackScreenProps<RootStackParamList, 'Dashboard'>;
@@ -33,14 +34,16 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
   const width = Dimensions.get('window').width;
   const [data, setData] = useState([]);
   const [graphData,setGraphData] = useState([
-    {value: 10},
-    {value: 30},
-    {value: 57},
+    {value : 7},
+    {value : 7},
+    {value : 2},
   ]);
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
   const [range, setRange] = useState('Last 3 months');
   const [toggleRange, setToggleRange] = useState(false);
+  const [bookings, setbookings] = useState<Partial<FarmerBooking[]>>([]);
+  const [XAxisLabels, setXAxisLabels] = useState([]);
   const {t } = useTranslation();
 
   const rangeOptions = [
@@ -93,9 +96,42 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
       </View>
     );
   };
+
+  useEffect(() => {
+    // Get the current date
+    const now = new Date();
+
+    // Get the last three months
+    const months = [];
+    for (let i = 2; i >= 0; i--) {
+      const date = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      months.push({
+        month: date.getMonth(), // Month index (0-11)
+        year: date.getFullYear(), // Year
+        label: date.toLocaleString('default', { month: 'short' }), // Short month name
+      });
+    }
+
+    // Count bookings for each month
+    const counts = months.map(({ month, year }) => {
+      return bookings.filter(booking => {
+        const createdAt = new Date(booking!.createdAt);
+        return createdAt.getMonth() === month && createdAt.getFullYear() === year;
+      }).length;
+    });
+
+    // Update graph data and labels
+    setGraphData(counts.map(value => ({ value })));
+    setXAxisLabels(months.map(({ label }) => label));
+    console.log(graphData);
+    
+  }, [bookings]);
+
   useEffect(() => {
     const getData = async () => {
       const temp = await DashboardData(range);
+      const bookings = await Booking.get_all_bookings_farmer();
+      setbookings(bookings)
       setData(temp);
       console.log(temp);
       
@@ -157,7 +193,7 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
                 menuCallBack={handleMenu}
                 notificationCallBack={handleNotification}
               />
-              <Text style={styles.heading}>{t("My bookings")}</Text>
+              <Text style={styles.heading}>{t("Dashboard")}</Text>
             </>
           )}
 
@@ -190,11 +226,12 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
 
           <View style={styles.graphContainer}>
             <BarChart
+            key={JSON.stringify(graphData)}
               data={graphData}
               height={height * 0.23}
               width={width * 0.7}
               rulesLength={width * 0.65}
-              xAxisLabelTexts={['Feb', 'Mar', 'Apr']}
+              xAxisLabelTexts={XAxisLabels}
               xAxisLabelTextStyle={{color: 'black'}}
               xAxisColor={'transparent'}
               yAxisColor={'transparent'}

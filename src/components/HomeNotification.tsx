@@ -54,6 +54,8 @@ export default function HomeNotification(props: HomeMenuProps) {
   
 
   const handleNotificationPress = async (notification: Notification) => {
+    // setBookingId('BK-7964');
+    // setModalVisible(true);
     if (notification.messageStatus === 'unread') {
       try {
         const response = await Mark_as_read(notification._id)
@@ -175,7 +177,7 @@ export default function HomeNotification(props: HomeMenuProps) {
           )}
         />}
       </View>
-      <RatingModal isVisible = {modalVisible} setIsVisible={setModalVisible} bookingId={bookingId}/>
+      <RatingModal isVisible = {modalVisible} setIsVisible={setModalVisible} bookingId={bookingId} onclose={()=>setModalVisible(false)}/>
     </View>
   );
 }
@@ -207,7 +209,7 @@ const styles = EStyleSheet.create({
   notificationHeaderText: {
     fontFamily: 'Poppins-SemiBold',
     color: 'black',
-    fontSize: '20rem',
+    fontSize: 20,
   },
   headerButton: {
     flex: 3,
@@ -238,7 +240,7 @@ const styles = EStyleSheet.create({
   },
   notificationOptionCountContainer: {
     backgroundColor: '#0C447D',
-    width: '15%',
+    width: 24,
     aspectRatio: 1,
     borderRadius: 100,
     justifyContent: 'center',
@@ -246,7 +248,7 @@ const styles = EStyleSheet.create({
   },
   notificationOptionCount: {
     color: 'white',
-    fontSize: '9rem',
+    fontSize: 14,
   },
   notificationUnRead: {
     backgroundColor: '#CEDAE5',
@@ -269,12 +271,12 @@ const styles = EStyleSheet.create({
   notificationTitle: {
     color: 'black',
     fontFamily: 'NotoSerif-Bold',
-    fontSize: '16rem',
+    fontSize: 14,
     marginBottom: '2%',
   },
   notificationsTime: {
     color: '#2F6D8C',
-    fontSize: '12rem',
+    fontSize: 12,
     fontFamily: 'Poppins-Regular',
   },
   modalContainer: {

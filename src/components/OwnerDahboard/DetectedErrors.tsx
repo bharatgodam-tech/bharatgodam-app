@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   navButton: {
-    width: '14%',
+    width: 24,
     aspectRatio: 1,
     borderRadius: 100,
     alignItems: 'center',

@@ -44,6 +44,8 @@ const NewDeposit = () => {
   const [booking, setBooking] = useState<string[]>([]);
   const [StaticData, setStaticData] = useState<WithdrawalDetails[]>([]);
   const [bookingDetails, setBookingDetails] = useState<string[]>([]);
+  const [bookingId, setBookingId] = useState<string[]>([]);
+  const [bookingid, setbookingid] = useState<string>('');
   const [tobeGraded,settobeGraded] = useState<boolean>(true);
   // Temp fix
   const formatDate = (date:string) => {
@@ -93,10 +95,13 @@ return `${year}-${monthNumber}-${day}`;
       temp = temp.filter(item => item.isAccepted);
       temp = temp.filter(item=>!item.isBookingDeposited)
       console.log(temp[0],103)
-      setBooking(temp.map(item => item._id));
+      setBooking(temp.map(item => item.bookingId!));
+      setBookingId(temp.map(item => item._id!));
       setStaticData(temp);
     };
     getData();
+    console.log(booking);
+    
   }, []);
 
   const handleChangeDate = (date: DateObject) => {
@@ -180,6 +185,7 @@ return `${year}-${monthNumber}-${day}`;
   };
   const handleSelected = async (item: string) => {
     setSelectedCommodity(item);
+    setbookingid(bookingId[booking.indexOf(item)])
     const temp: WithdrawalDetails = StaticData[booking.indexOf(item)];
     console.log(temp,990)
     const user_id = temp.user;
@@ -200,8 +206,10 @@ return `${year}-${monthNumber}-${day}`;
     setIsClickedCommodity(!isClickedCommodity);
   };
   const handleSubmit = async () => {
+    console.log(bookingDetails);
+    
     const payload: addDeposit = {
-      bookingId: SelectedCommodity,
+      bookingId: bookingid,
       depositDate: formatDate(DepositDate),
       slotNumber:SlotNo,
       expiraryDate: formatDate(ExpiryDate),
@@ -233,7 +241,7 @@ return `${year}-${monthNumber}-${day}`;
         Toast.show({
           type:'error',
           text1:"An error occured !",
-          text2:error.response?.data?.error
+          text2:error.response?.data?.error||error.response?.data?.message
         })
       } else {
         console.error("Unknown error: ", error);

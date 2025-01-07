@@ -2,7 +2,7 @@ import {StyleSheet, Text, View} from 'react-native';
 import React from 'react';
 import textStyles from '../textStyles';
 
-const PostHarvestLoan = () => {
+const PostHarvestLoan = ({length,pledgeLength}) => {
   return (
     <View style={styles.container}>
       <Text style={[textStyles.headingH6_5, styles.heading]}>
@@ -10,11 +10,11 @@ const PostHarvestLoan = () => {
       </Text>
       <View style={styles.row}>
         <View style={styles.card}>
-          <Text style={[textStyles.headingH7, styles.cardText]}>25</Text>
+          <Text style={[textStyles.headingH7, styles.cardText]}>{pledgeLength||25}</Text>
           <Text style={[textStyles.bodyB2, styles.cardSubText]}>Pledges</Text>
         </View>
         <View style={styles.card}>
-          <Text style={[textStyles.headingH7, styles.cardText]}>15</Text>
+          <Text style={[textStyles.headingH7, styles.cardText]}>{length||10}</Text>
           <Text style={[textStyles.bodyB2, styles.cardSubText]}>Warehouses</Text>
         </View>
       </View>

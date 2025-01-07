@@ -56,7 +56,7 @@ export default function Slider(props: SliderProps) {
             <View
               style={{
                 backgroundColor: '#0C447D',
-                width: '40%',
+                width: 6,
                 aspectRatio: 1,
                 borderRadius: 100,
               }}></View>

@@ -22,6 +22,7 @@ import {
 } from '../types/entities';
 import { getToken } from '../utils/auth';
 import Toast from 'react-native-toast-message';
+import { performLogout } from '../utils/logout';
 
 // an Axios instance
 
@@ -39,15 +40,23 @@ api.defaults.headers.common['Content-Type'] = 'application/json';
 api.interceptors.request.use(async config => {
   const token = await getToken();
   //console.log(token);
-
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
-
-
-
   return config;
 });
+
+api.interceptors.response.use(
+  (response) => response, // Pass successful responses
+  (error) => {
+    console.log(error.response?.status);
+    
+    if (error.response?.status === 401|| error.response?.status ===500) {
+      performLogout();
+    }
+    return Promise.reject(error);
+  }
+);
 
 // Interface for the response
 interface ApiResponse {
@@ -444,6 +453,75 @@ const warehouseApi = {
     }
   },
 
+  getCapacity: async (): Promise<any | null> => {
+    const url = `/api/admin/fetchAll-capacity`;
+    try {
+      const response: AxiosResponse<ApiRes<any>> = await api.get<
+        ApiRes<any>
+      >(url);
+      return response.data.data;
+    } catch (error) {
+      if (error instanceof AxiosError) {
+        console.error('Error fetching  warehouses:', error?.response?.data.error);
+      } else {
+        console.log(error);
+      }
+      return null;
+    }
+  },
+  getCommodities: async (): Promise<any | null> => {
+    const url = `/api/warehouse/get/allCommodities`;
+    try {
+      const response: AxiosResponse<ApiRes<any>> = await api.get<
+        ApiRes<any>
+      >(url);
+      return response.data.data;
+    } catch (error) {
+      if (error instanceof AxiosError) {
+        console.error('Error fetching  warehouses:', error?.response?.data.error);
+      } else {
+        console.log(error);
+      }
+      return null;
+    }
+  },
+
+  getPledgeCount: async (): Promise<any | null> => {
+    const url = `/api/admin/post-harvest-loan`;
+    try {
+      const response: AxiosResponse<ApiRes<any>> = await api.get<
+        ApiRes<any>
+      >(url);
+      return response.data.data;
+    } catch (error) {
+      if (error instanceof AxiosError) {
+        console.error('Error fetching  warehouses:', error?.response?.data.error);
+      } else {
+        console.log(error);
+      }
+      return null;
+    }
+  },
+
+  getUsers: async (): Promise<any | null> => {
+    const url = `/api/admin/get-Userlist`;
+    try {
+      const response: AxiosResponse<ApiRes<any>> = await api.get<
+        ApiRes<any>
+      >(url);
+      return response.data.data;
+    } catch (error) {
+      if (error instanceof AxiosError) {
+        console.error('Error fetching  warehouses:', error?.response?.data.error);
+      } else {
+        console.log(error);
+      }
+      return null;
+    }
+  },
+
+  
+
   getAllWarehousesForOwner: async (): Promise<Warehouse[] | null> => {
     const url = `/api/warehouse/owner`;
     try {
@@ -452,7 +530,7 @@ const warehouseApi = {
       >(url);
       return response.data.data;
     } catch (error) {
-      console.error('Error fetching all warehouses:', error);
+      console.error('Error fetching all warehouses:', error?.response?.data);
       return null;
     }
   },
@@ -548,6 +626,31 @@ const warehouseApi = {
       return response.data.data;
     } catch (error : any) {
       console.log(error.response.data.error);
+      throw error;
+    }
+  },
+
+  AddBank: async (
+    banks : string,
+    warehouseId: string,
+  ): Promise<AxiosResponse<ApiResponse>> => {
+    console.log("data in add commodity api :", {
+      warehouseId,
+      banks
+    });
+
+    try {
+      const url = `/api/warehouse/banks/${warehouseId}`;
+      console.log({
+        "bankAccount": banks
+      });
+      
+      const response = await api.put<ApiResponse>(url, {
+        "bankAccount": banks
+      });
+      return response.data.data;
+    } catch (error : any) {
+      console.log(error.response.data);
       throw error;
     }
   },
@@ -1314,6 +1417,18 @@ const SendMlmessage = async (bookingId: string) => {
     }
   }
 };
+
+const getallBookings = async () => {
+  const url = '/api/admin/get-all-bookings'
+
+  try {
+    const response = await api.get<ApiRes<Bookings[]>>(url);
+    return response.data.data;
+  } catch (error: any) {
+    console.log(error.response.data.error);
+    throw error;
+  }
+}
 
 const getallusers = async () => {
   const url = '/api/admin/getAll/users'

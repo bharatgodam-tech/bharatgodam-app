@@ -2,6 +2,7 @@ import React from 'react';
 import {View, Text, Dimensions, StyleSheet} from 'react-native';
 import {ProgressChart} from 'react-native-chart-kit';
 import textStyles from '../textStyles';
+import { Warehouse } from '../../types/entities';
 
 const screenWidth = Dimensions.get('window').width;
 
@@ -10,16 +11,25 @@ const data = {
   data: [6080 / 16200], // Available capacity fraction
 };
 
-const chartConfig = {
-  backgroundGradientFrom: '#FFF7E0',
-  backgroundGradientTo: '#FFF7E0',
-  color: (opacity = 1) => `rgba(84, 125, 247, ${opacity})`,
-  strokeWidth: 2, // optional, default 3
-  barPercentage: 0.5,
-  useShadowColorFromDataset: false, // optional
-};
 
-export default function CapacityChart() {
+
+export const CapacityChart: React.FC<{warehouses ?: Warehouse[]}> = ({warehouses}) =>{
+  const totalCapacity = warehouses?.reduce(
+    (total, warehouse) => total + warehouse.total_capacity,
+    0
+  );
+  const totalRemainingCapacity = warehouses?.reduce(
+    (total, warehouse) => total + warehouse.remainingCapacity,
+    0
+  );
+  const chartConfig = {
+    backgroundGradientFrom: '#FFF7E0',
+    backgroundGradientTo: '#FFF7E0',
+    color: (opacity = 1) => `rgba(84, 125, 247, ${opacity})`,
+    strokeWidth: 2, // optional, default 3
+    barPercentage: totalRemainingCapacity/totalCapacity,
+    useShadowColorFromDataset: false, // optional
+  };
   return (
     <View style={styles.container}>
       <Text style={styles.heading}>Capacity</Text>
@@ -56,7 +66,7 @@ export default function CapacityChart() {
               Total
             </Text>
             <Text style={[textStyles.bodyBoldB3, {color: '#1C1C1C'}]}>
-              16200 MT
+              {totalCapacity} MT
             </Text>
           </View>
           <View style={styles.capacityRow}>
@@ -70,7 +80,7 @@ export default function CapacityChart() {
               Available
             </Text>
             <Text style={[textStyles.bodyBoldB3, {color: '#1C1C1C'}]}>
-              6080 MT
+             {totalRemainingCapacity} MT
             </Text>
           </View>
         </View>

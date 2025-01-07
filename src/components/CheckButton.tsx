@@ -41,7 +41,7 @@ const styles = StyleSheet.create({
     marginRight: '2%',
   },
   checkButtonFill: {
-    width: '75%',
+    width: 14,
     aspectRatio: 1,
     borderRadius: 100,
     backgroundColor: '#0C447D',

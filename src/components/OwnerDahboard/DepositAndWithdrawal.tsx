@@ -6,6 +6,10 @@ import { ScrollView } from 'react-native-gesture-handler';
 import { FarmerBooking } from '../../types/entities.js';
 
 const DepositAndWithdrawal : React.FC<{bookings? : FarmerBooking[]}> = ({bookings}) => {
+  const totalWeight = bookings?.reduce(
+    (total, booking) => total + booking.totalWeight,
+    0
+  );
   const [activeTab, setActiveTab] = useState<'Deposit' | 'Withdrawal'>('Deposit');
   return (
     <ScrollView style={styles.container}>
@@ -13,7 +17,7 @@ const DepositAndWithdrawal : React.FC<{bookings? : FarmerBooking[]}> = ({booking
         Deposit & withdrawal
       </Text>
       <Text style={[textStyles.bodyB3, styles.subtitle]}>
-        Total future bookings to be deposited 1500 MT
+        Total future bookings to be deposited {totalWeight} MT
       </Text>
       <View style={styles.tabContainer}>
         <TouchableOpacity

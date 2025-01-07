@@ -35,6 +35,17 @@ import { RootState } from '../../../redux/store';
 const {width, height} = Dimensions.get('window');
 
 const token = getToken();
+
+const banks = [
+    {id: '1', name: 'State Bank of India (SBI)'},
+    {id: '2', name: 'Bank of Baroda'},
+    {id: '3', name: 'Punjab National Bank (PNB)'},
+    {id: '4', name: 'Bank of Maharashtra'},
+    {id: '5', name: 'Canara Bank'},
+    {id: '6', name: 'ICICI Bank'},
+    {id: '7', name: 'Bank of India'},
+    {id: '8', name: 'Central Bank of India'},
+  ];
 const ApplyLoan = () => {
   const navigation = useNavigation();
   const [isClickedBookingId, setIsClickedBookingId] = useState<
@@ -42,6 +53,9 @@ const ApplyLoan = () => {
   >(false);
   const [SelectedBookingId, setSelectedBookingId] = useState<string>('');
   const [user,setUser] = useState<User|null>(null)
+  const [Banks, setBanks] = useState<string[]>(
+    banks.map((bank) => bank.name)
+  );
   // console.log(SelectedBookingId);
   const [selectedPledge, setSelectedPledge] = useState('');
   const [estimatedLoanAmount, setEstimatedLoanAmount] = useState('');
@@ -74,8 +88,10 @@ const ApplyLoan = () => {
 
   useEffect(() => {
     const fetchBookings=async ()=>{
-      const response = await Booking.get_bookings_by_booking_id(SelectedBookingId);
+      const response = await Booking.get_bookings_by_bookingid(SelectedBookingId);
       console.log(response,11);
+      setBanks(response?.warehouse?.bank_accounts);
+      
       
       setSelectedBooking(response);
       //const user = await authApi.getUser(response.user)
@@ -86,32 +102,37 @@ const ApplyLoan = () => {
     // console.log(bookings);
   }, [SelectedBookingId]);
 
-  const banks = [
-    {id: '1', name: 'State Bank of India (SBI)'},
-    {id: '2', name: 'Bank of Baroda'},
-    {id: '3', name: 'Punjab National Bank (PNB)'},
-    {id: '4', name: 'Bank of Maharashtra'},
-    {id: '5', name: 'Canara Bank'},
-    {id: '6', name: 'ICICI Bank'},
-    {id: '7', name: 'Bank of India'},
-    {id: '8', name: 'Central Bank of India'},
-  ];
+  // const banks = [
+  //   {id: '1', name: 'State Bank of India (SBI)'},
+  //   {id: '2', name: 'Bank of Baroda'},
+  //   {id: '3', name: 'Punjab National Bank (PNB)'},
+  //   {id: '4', name: 'Bank of Maharashtra'},
+  //   {id: '5', name: 'Canara Bank'},
+  //   {id: '6', name: 'ICICI Bank'},
+  //   {id: '7', name: 'Bank of India'},
+  //   {id: '8', name: 'Central Bank of India'},
+  // ];
 
   const allFieldsFilled =
     SelectedBookingId !== '' &&
     selectedPledge.length > 0 &&
     estimatedLoanAmount !== '';
+    const today = new Date();
+const formattedToday = today.toLocaleDateString('en-GB').split('/').reverse().join('-'); // Format as 'dd-mm-yyyy'
 
+const futureDate = new Date(today);
+futureDate.setMonth(today.getMonth() + 10);
+const formattedFutureDate = futureDate.toLocaleDateString('en-GB').split('/').reverse().join('-'); // Format as 'dd-mm-yyyy'
     const handleSendRequest = async () => {
       const body = {
-        bookingId: '668a695006968386e05b11bc',
+        bookingId: SelectedBookingId,
         pledge: selectedPledge,
         loanType: 'CROP-LOAN',
         loanAmount: estimatedLoanAmount,
         loanTerm: '10 months',
         interestRate: 5,
-        disbursementDate: '20-09-2024',
-        maturityDate: '29-09-2024',
+        disbursementDate: formattedToday,
+        maturityDate: formattedFutureDate,
       };
       try {
         const response = await applyLoan(body);
@@ -130,7 +151,7 @@ const ApplyLoan = () => {
     <SafeAreaView style={styles.safeArea}>
       <HeaderComponent title="Apply loan" />
       <ScrollView style={{gap: 24, paddingHorizontal: 16}}>
-        <DropdownInput items={bookings.map((item)=>(item._id))} selectedValue={SelectedBookingId} setSelectedValue={setSelectedBookingId} label='BookingId' placeholder='BookingId'/>
+        <DropdownInput items={bookings.map((item)=>(item.bookingId!))} selectedValue={SelectedBookingId} setSelectedValue={setSelectedBookingId} label='BookingId' placeholder='BookingId'/>
         {SelectedBooking &&(
           <View style={styles.selectedBookingContainer}>
             <View style={styles.requestTextContainer}>
@@ -188,9 +209,9 @@ const ApplyLoan = () => {
         </Text>
         <View style={styles.container}>
           <ScrollView>
-            {banks.map(bank => (
-              <View key={bank.id} style={styles.bankContainer}>
-                {selectedPledge === bank.name ? (
+            {Banks?.map((bank,index) => (
+              <View key={index} style={styles.bankContainer}>
+                {selectedPledge === bank ? (
                   <CustomCheckBox
                   style = {{
                     width: 24,
@@ -203,12 +224,12 @@ const ApplyLoan = () => {
                     marginHorizontal: 6,
                     marginVertical: 6,
                   }}
-                   value={selectedPledge===bank.name}
+                   value={selectedPledge===bank}
                     onPress={() => {
-                      if(selectedPledge===bank.name){
+                      if(selectedPledge===bank){
                         setSelectedPledge("")
                       }else{
-                        setSelectedPledge(bank.name)
+                        setSelectedPledge(bank)
                       }
                       
                     }}
@@ -217,12 +238,12 @@ const ApplyLoan = () => {
                 ) : (
                   <TouchableOpacity
                     style={styles.uncheckedBox}
-                    onPress={() => setSelectedPledge(bank.name)}>
+                    onPress={() => setSelectedPledge(bank)}>
                     <View style={styles.innerUncheckedBox} />
                   </TouchableOpacity>
                 )}
                 <Text style={[textStyles.bodyB3, {color: '#08090A'}]}>
-                  {bank.name}
+                  {bank}
                 </Text>
               </View>
             ))}
@@ -338,7 +359,7 @@ export default ApplyLoan;
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: '#fff'
   },
   selectedBookingContainer: {
     backgroundColor: '#F7F7F7',

@@ -59,6 +59,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
     const [allFieldsFilled, setAllFieldsFilled] = useState<boolean>(false);
     const [menu, setMenu] = useState<boolean>(false);
     const [notification, setNotification] = useState<boolean>(false);
+    const [noOfBags, setNoOfBags] = useState<string>('');
     const handleMenu = () => {
         setMenu(!menu);
     };
@@ -79,6 +80,28 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
           return Math.round(Bags*100).toString();
         }
     }
+
+    const GetWeight = (bagsize: string, noofBags: number) => {
+        const Bag = parseInt(bagsize);
+    
+        const Weight = Bag * noofBags;
+    
+        if (SelectedUnit == 'MT') {
+          return Math.round(Weight / 1000).toString();
+        } else {
+          return Math.round(Weight / 100).toString();
+        }
+      }
+
+      useEffect(() => {
+          if (SelectedBagsize && noOfBags) {
+            const calculatedWeight = GetWeight(SelectedBagsize, parseInt(noOfBags));
+            setweight(calculatedWeight);
+          }
+        }, [noOfBags, SelectedBagsize]);
+    
+
+    
     const Bookingdata= {
         SelectedBagsize,
         SelectedCommodity,
@@ -339,7 +362,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
                             <View style={{ justifyContent: 'center', marginLeft: 14, }}>
                                 <Weight />
                             </View>
-                            <CustomInputText PlaceHolder="Weight" onTextChange={setweight} keyboardType='numeric'/>
+                            <CustomInputText PlaceHolder="Weight" onTextChange={setweight} keyboardType='numeric' txt={weight}/>
                         </View>
                         <DropdownInput
                 selectedValue={SelectedUnit}
@@ -372,13 +395,14 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
                             <View style={{ justifyContent: 'center', marginLeft: 14, }}>
                                 <Bag />
                             </View>
-                            <CustomInputText PlaceHolder="No. of bags" txt={weight&&SelectedUnit&&SelectedBagsize?GetNoOfBags(SelectedBagsize,weight):''} keyboardType='numeric'/>
+                            <CustomInputText PlaceHolder="No. of bags" txt={weight&&SelectedUnit&&SelectedBagsize?GetNoOfBags(SelectedBagsize,weight):''} keyboardType='numeric'
+                            onTextChange={(value) => setNoOfBags(value)} />
                         </View>
                         
             <DropdownInput
                 selectedValue={SelectedBagsize}
                 setSelectedValue={setSelectedBagsize}
-                items={selected_commodity?.price_perday.map(p=>`${p.weight} kg bag`)}
+                items={selected_commodity?.price_perday.map(p=>`${p.weight} kg bag`)|| []}
                 label="Bag Size"
                 placeholder="Bag size"
                 //icon={<Commodity/>}
@@ -391,10 +415,10 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
                 <View style={{  marginTop: 16, paddingHorizontal: 20 }}>
                 { allFieldsFilled && <View style={{ width: 328 }}>
                     <Text style={[textStyles.headingH6_5, { marginTop: 24, color: 'black' }]}>Booking payment details</Text>
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 16 }}><Text style={[textStyles.bodyB3, { width: 206, color: 'black' }]}>{`${calculateDaysBetweenDates(Bookingdata?.startDate?.dateString,Bookingdata?.endDate?.dateString)} days ${formatDate(Bookingdata?.startDate?.dateString || "")} - ${formatDate(Bookingdata?.endDate?.dateString || "")} for \n ${Bookingdata?.weight} ${Bookingdata?.SelectedUnit}  / ${Bookingdata.numberOfBags} (${Bookingdata.SelectedBagsize}kg bag)`}</Text><Text style={[textStyles.bodyB2, { color: 'black' }]}>₹ {(calculateCostPerBagPerDay(warehouse,Bookingdata)*calculateDaysBetweenDates(Bookingdata?.startDate?.dateString,Bookingdata?.endDate?.dateString)*Bookingdata?.numberOfBags).toFixed(2)}</Text></View>
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 14 }}><Text style={[textStyles.bodyB3, { width: 206, color: 'black' }]}>{'Transport charge for 20 km'}</Text><Text style={[textStyles.bodyB2, { color: 'black' }]}>+ ₹ 100</Text></View>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 16 }}><Text style={[textStyles.bodyB3, { width: 206, color: 'black' }]}>{`${calculateDaysBetweenDates(Bookingdata?.startDate?.dateString,Bookingdata?.endDate?.dateString)} days ${formatDate(Bookingdata?.startDate?.dateString || "")} - ${formatDate(Bookingdata?.endDate?.dateString || "")} for \n ${Bookingdata?.weight} ${Bookingdata?.SelectedUnit}  / ${Bookingdata.numberOfBags} (${Bookingdata.SelectedBagsize})`}</Text><Text style={[textStyles.bodyB2, { color: 'black' }]}>₹ {(calculateCostPerBagPerDay(warehouse,Bookingdata)*calculateDaysBetweenDates(Bookingdata?.startDate?.dateString,Bookingdata?.endDate?.dateString)*Bookingdata?.numberOfBags).toFixed(2)}</Text></View>
+                    {/* <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 14 }}><Text style={[textStyles.bodyB3, { width: 206, color: 'black' }]}>{'Transport charge for 20 km'}</Text><Text style={[textStyles.bodyB2, { color: 'black' }]}>+ ₹ 100</Text></View> */}
                     <View style={{ borderTopWidth: 1, borderColor: '#E0E1E1', marginVertical: 8 }}></View>
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text style={[textStyles.headingH6_5, { width: 206, color: 'black' }]}>{'Total'}</Text><Text style={[textStyles.headingH6_5, { color: 'black' }]}>₹ {(calculateCostPerBagPerDay(warehouse,Bookingdata)*calculateDaysBetweenDates(Bookingdata?.startDate?.dateString,Bookingdata?.endDate?.dateString)*Bookingdata?.numberOfBags + 100).toFixed(2)}</Text></View>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text style={[textStyles.headingH6_5, { width: 206, color: 'black' }]}>{'Total'}</Text><Text style={[textStyles.headingH6_5, { color: 'black' }]}>₹ {(calculateCostPerBagPerDay(warehouse,Bookingdata)*calculateDaysBetweenDates(Bookingdata?.startDate?.dateString,Bookingdata?.endDate?.dateString)*Bookingdata?.numberOfBags).toFixed(2)}</Text></View>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 24, marginBottom: 16 }}><Text style={[textStyles.bodyB3, { color: '#545554' }]}>{'Request will be accepted or rejected within 24 hours by the warehouse owner'}</Text></View>
                     
                         

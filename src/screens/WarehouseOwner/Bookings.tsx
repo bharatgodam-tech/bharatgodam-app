@@ -26,6 +26,7 @@ import { ActivityIndicator } from 'react-native-paper';
 import CustomModal from '../../components/LoadingModal';
 import CustomText from '../../components/Customtext';
 import { useTranslation } from 'react-i18next';
+import { getUsername } from '../../utils/api';
 
 type BookingsProps = NativeStackScreenProps<RootStackParamList, 'Bookings'>;
 
@@ -229,6 +230,8 @@ const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
         temp = temp.filter(item => item.isAccepted);
       }
       const tempy = [];
+      console.log(temp[0]);
+      
       for (const item of temp) {
         const fromDate = convertDate(String(item.fromDate));
         const toDate = convertDate(String(item.toDate));
@@ -238,29 +241,16 @@ const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
             ? 'Accepted'
             : 'Action';
 
-        // Fetch user data with error handling
-        let user;
-        try {
-          user = await authApi.getUser(item.user);
-          if (user.role === "manager") {
-            user.firstName = user.name
-          }
-        } catch (userError: any) {
-          console.error(`Error fetching user: ${item.user}`, userError.response.data.error);
-          user = { firstName: 'Unknown User' }; // Default value for missing user
-        }
+       
 
-        let commodities = '';
-        if (item.Commodity) {
-          item.Commodity.forEach(com => (commodities += com.name + ', '));
-          commodities = commodities.slice(0, -2); // Remove trailing comma and space
-        }
+        
         let price = item.total_price ? Math.round(item.total_price) : 0;
+        const user = await getUsername(item.user)
         const data = [
           item?.bookingId||item?._id,
           item.warehouse?.warehouse_name,
-          user.firstName,
-          commodities,
+          user,
+          item.Commodity[0].name,
           fromDate,
           toDate,
           Math.round(item.totalWeight) + ' MT',
@@ -538,7 +528,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   navButton: {
-    width: '10%',
+    width: 40,
     aspectRatio: 1,
     borderRadius: 100,
     alignItems: 'center',

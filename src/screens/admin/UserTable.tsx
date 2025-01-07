@@ -31,6 +31,7 @@ import Toast from 'react-native-toast-message';
 import { Linking } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import DocumentPicker, { DocumentPickerResponse } from 'react-native-document-picker';
+import { FileType, UploadUserData } from '../../service/fileupload';
 
 const height = Dimensions.get('window').height;
 
@@ -48,13 +49,14 @@ const User_table = ({ route }) => {
   const [max, setMax] = useState(10);
   const [reload, setReload] = useState(true);
   const [loading, setLoading] = useState(true);
+   const [file, setFile] = useState<FileType | null>(null);
   //const SortcontainerHeight = variant === 'accepted' ? '650%' : '850%';
 
   let heading = [
     'Profile',
     'Name',
     'Role',
-    'Aadhar',
+    'Adhaar',
     'GST',
     'PAN',
     'Verify',
@@ -118,11 +120,12 @@ const User_table = ({ route }) => {
   const pickDocument = async (): Promise<void> => {
     try {
       const res: DocumentPickerResponse[] = await DocumentPicker.pick({
-        type: [DocumentPicker.types.allFiles],
+        type: [DocumentPicker.types.csv],
       });
 
       if (res.length > 0) {
         const file = res[0];
+        setFile(file)
         setFileUri(file.uri);
         setFileName(file.name);
       }
@@ -144,6 +147,13 @@ const User_table = ({ route }) => {
     setFileUri(null);
     setFileName(null);
   };
+
+  const uploadDocument = async () => {
+      const res = await UploadUserData(file)
+      setFileUri(null);
+      setFileName(null);
+    };
+
   const handleNext = () => {
     if (max + 10 > Staticdata.length) {
       if (max + 1 <= Staticdata.length) {
@@ -262,17 +272,22 @@ const User_table = ({ route }) => {
           </TouchableOpacity>
         </View>
         {fileUri && fileName && (
-        <View style={styles.fileContainer}>
-          <Icon name="insert-drive-file" size={30} color="#000" />
-          <View style={styles.fileInfo}>
-            <Text style={styles.fileName}>{truncateFileName(fileName)}</Text>
-            {/* <Text style={styles.fileUri}>{fileUri}</Text> */}
-          </View>
-          <TouchableOpacity onPress={removeDocument} style={styles.removeButton}>
-            <Icon name="delete" size={24} color="#FF6347" />
-          </TouchableOpacity>
-        </View>
-      )}
+                  <View style={styles.fileContainer}>
+                    <Icon name="insert-drive-file" size={30} color="#000" />
+                    <View style={styles.fileInfo}>
+                      <Text style={styles.fileName}>{truncateFileName(fileName)}</Text>
+                      {/* <Text style={styles.fileUri}>{fileUri}</Text> */}
+                    </View>
+                    <View style={{ flexDirection: 'row', gap: 4 }}>
+                      <TouchableOpacity onPress={removeDocument} style={styles.removeButton}>
+                        <Icon name="delete" size={24} color="#FF6347" />
+                      </TouchableOpacity>
+                      <TouchableOpacity onPress={uploadDocument} style={styles.removeButton}>
+                        <Icon name="upload" size={24} color="#FF6347" />
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                )}
         <View style={styles.userKycContainer}>
           <Text style={textStyles.headingH6_5}>User KYC Details</Text>
         </View>
@@ -390,7 +405,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   navButton: {
-    width: '10%',
+    width: 40,
     aspectRatio: 1,
     borderRadius: 100,
     alignItems: 'center',

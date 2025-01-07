@@ -71,6 +71,8 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation,route}) =
   const [SelectedUnit1, setSelectedUnit1] = useState<string>('');
   const [timeToggle, setTimeToggle] = useState(false);
   const [clearToggle, setClearToggle] = useState(false);
+  const [bookingId, setBookingId] = useState<string[]>([]);
+    const [bookingid, setbookingid] = useState<string>('');
   const heading = ['Commodity', 'StartDate', 'EndDate'];
   const handleChangeDate = (date: DateObject) => {
     const month = String(date.month).padStart(2, '0');
@@ -123,7 +125,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation,route}) =
   const saveData = async () => {
     try {
       const res = await Weighbridge.add_details(
-        SelectedCommodity,
+        bookingid,
         Txt,
         SelectedUnit,
         Txt1,
@@ -153,17 +155,19 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation,route}) =
     if(variant==='outbound'){
       temp = temp.filter(item=>item.isBookingWithdrawn)
     }else{
-      temp = temp.filter(item=>!item.isBookingWeighbridgeAdded)
+      temp = temp.filter(item=>item.isAccepted&&!item.isBookingWeighbridgeAdded)
       //temp = temp.filter(item=>!item.isBookingWithdrawn)
     }
     console.log(temp[0], 100);
-    const tempy: [string, string[]][] = temp.map(item => {
-      return [item._id, [item.Commodity[0].name, item.fromDate, item.toDate]];
+    const tempy: [string, string[],string][] = temp.map(item => {
+      return [item.bookingId!, [item.Commodity[0].name, item.fromDate, item.toDate],item._id];
     });
     const temp1 = tempy.map(item => item[0]);
     const temp2 = tempy.map(item => item[1]);
+    const temp3 = tempy.map(item =>item[2]);
     setBooking(temp1);
     setStaticBookingDetails(temp2);
+    setBookingId(temp3);
     } catch (error) {
       console.log(error);
     }
@@ -283,6 +287,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation,route}) =
                     const temp = staticBookingDetails[booking.indexOf(item)];
                     console.log(temp);
                     setBookingDetails(temp);
+                    setbookingid(bookingId[booking.indexOf(item)])
                     setIsClickedCommodity(!isClickedCommodity);
                   }}>
                   <Text style={{fontWeight: 'bold', paddingLeft: 20,color:"black"}}>

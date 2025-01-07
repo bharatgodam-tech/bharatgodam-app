@@ -12,7 +12,7 @@ import React, {useState} from 'react';
 import HomeMenu from '../../components/HomeMenu';
 import HomeNotification from '../../components/HomeNotification';
 import Dropdown from '../../assets/Dropdown';
-import CapacityChart from '../../components/OwnerDahboard/ProgressChart';
+import { CapacityChart } from '../../components/OwnerDahboard/ProgressChart';
 import DashboardCommodities from '../../components/OwnerDahboard/DashboardCommodities';
 import PostHarvestLoan from '../../components/OwnerDahboard/PostHarvestLoan';
 import ExpiredQuantity from '../../components/OwnerDahboard/ExpiredQuantity';
@@ -125,7 +125,7 @@ const WarehouseDetailsDashboard = () => {
           <CapacityChart />
           <DetectedErrors />
           <DashboardCommodities />
-          <PostHarvestLoan />
+          <PostHarvestLoan/>
           <TotalFarmerFPOTraders />
           <ExpiredQuantity />
           <FutureBookings />
@@ -212,7 +212,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   navButton: {
-    width: '14%',
+    width: 24,
     aspectRatio: 1,
     borderRadius: 100,
     alignItems: 'center',

@@ -34,7 +34,7 @@ const WarehousesList : React.FC<{warehouses : Warehouse[],onviewLive :()=>void}>
               </Text>
             </TouchableOpacity>
             </View>
-            <TouchableOpacity onPress={()=>navigation.navigate('WarehouseDetailOwner',{
+            <TouchableOpacity onPress={()=>navigation.navigate('ViewDetails',{
               warehouse: item,
             })}>
               <Next color={'#557CA4'} />

@@ -32,7 +32,7 @@ const styles = StyleSheet.create({
         margin: '5%',
         flexDirection: 'row',
         justifyContent: 'space-between',
-        padding: '3%',
+        // padding: '3%',
         alignItems: 'center',
     }
 })

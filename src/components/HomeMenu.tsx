@@ -465,7 +465,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   ownerPhotoContainer: {
-    width: '30%',
+    width: 48,
     aspectRatio: 1,
     borderRadius: 100,
     backgroundColor: 'black',

@@ -15,7 +15,7 @@ import HomeNotification from '../../components/HomeNotification';
 import textStyles from '../../components/textStyles';
 import Dropdown from '../../assets/Dropdown';
 import Next from '../../assets/Next';
-import CapacityChart from '../../components/OwnerDahboard/ProgressChart';
+import { CapacityChart } from '../../components/OwnerDahboard/ProgressChart';
 import WarehousesList from '../../components/OwnerDahboard/WarehousesList';
 import DashboardCommodities from '../../components/OwnerDahboard/DashboardCommodities';
 import PostHarvestLoan from '../../components/OwnerDahboard/PostHarvestLoan';
@@ -41,6 +41,8 @@ const OwnerDashboard = () => {
   const [notification, setNotification] = useState<boolean>(false);
   const [warehouses, setWarehouses] = useState([]);
   const [bookings, setBookings] = useState<FarmerBooking[] | []>([]);
+  const [Expiredbookings, setExpiredBookings] = useState<FarmerBooking[] | []>([]);
+  const [Futurebookings, setFutureBookings] = useState<FarmerBooking[] | []>([]);
   const [range, setRange] = useState('Last 3 months');
   const [toggleRange, setToggleRange] = useState(false);
   const rangeOptions = [
@@ -103,16 +105,27 @@ const OwnerDashboard = () => {
     const getdata = async () => {
       try {
         const res = await warehouseApi.getAllWarehousesForOwner();
+        const re1 = await Booking.get_all_bookings_farmer()
+       
+        console.log("Hello",re1);
         setWarehouses(res);
 
         const temp = await Booking.get_all_bookings_farmer();
+        const expired = temp.filter(booking =>booking.status==='Expired');
         setBookings(temp);
+        setExpiredBookings(expired);
       } catch (error) {
         console.log(error);
       }
     }
     getdata();
   }, [])
+
+  const totalBankAccounts = warehouses.reduce(
+    (total, warehouse) => total + warehouse.bank_accounts.length,
+    0
+  );
+  
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -124,9 +137,7 @@ const OwnerDashboard = () => {
           <SvgComponent />
         </TouchableOpacity>
       </View>
-      <ScrollView
-        style={{ backgroundColor: '#F5F7FA' }}
-        persistentScrollbar={true}>
+      
         <View style={styles.dropDownContainer}>
           <Text style={[textStyles.headingH6, { color: '#1C1C1C' }]}>
             Dashboard
@@ -143,7 +154,7 @@ const OwnerDashboard = () => {
             </View>
           )}
         </View>
-        <View style={styles.container}>
+        <ScrollView contentContainerStyle={styles.container}>
           <View style={{
             flexDirection: 'row',
             width: '100%',
@@ -195,24 +206,24 @@ const OwnerDashboard = () => {
           </View>
           {bookings && bookings.length > 0 && warehouses && <>
             <WarehousesList warehouses={warehouses} onviewLive={fetchStreamUrl}/>
-            <CapacityChart />
+            <CapacityChart warehouses = {warehouses}/>
             <DetectedErrors />
-            <DashboardCommodities />
-            <PostHarvestLoan />
+            <DashboardCommodities bookings = {bookings}/>
+            <PostHarvestLoan length = {warehouses.length} pledgeLength={totalBankAccounts}/>
             <TotalFarmerFPOTraders />
-            <ExpiredQuantity />
-            <FutureBookings bookings={bookings.filter((item) => !item.isAccepted)} />
-            <DepositAndWithdrawal bookings={bookings.filter((item) => !item.isBookingDeposited)} />
+            <ExpiredQuantity bookings={bookings.filter((item) => item.status==="Expired")}/>
+            <FutureBookings bookings={bookings.filter((item) => !item.isAccepted && item.status!=="Expired")} />
+            <DepositAndWithdrawal bookings={bookings.filter((item) => item.isAccepted &&!item.isBookingDeposited && item.status!=="Expired")} />
           </>}
-        </View>
-      </ScrollView>
+        </ScrollView>
+      
       <Modal visible={menu} transparent={true}>
         <HomeMenu exitCallBack={handleMenu} />
       </Modal>
       <Modal visible={notification} transparent={true}>
         <HomeNotification exitCallBack={handleNotification} />
       </Modal>
-      <NavBar current='Dashboard' />
+      {/* <NavBar current='Dashboard' /> */}
       {selectedStreamUrl && (
         <VideoStreamModal
           visible={modalVisible}
@@ -288,7 +299,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   navButton: {
-    width: '14%',
+    width: 24,
     aspectRatio: 1,
     borderRadius: 100,
     alignItems: 'center',

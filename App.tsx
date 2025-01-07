@@ -15,6 +15,7 @@ import { I18nextProvider } from 'react-i18next';
 import i18n from './src/i18n/i18n';
 import { initializeI18n } from './src/i18n/i18n';
 import AdminStack from './src/screens/navigation/AdminStack';
+import { navigationRef } from './src/utils/navigation';
 
 const AppContent: React.FC = () => {
   const dispatch = useDispatch();
@@ -55,7 +56,7 @@ const AppContent: React.FC = () => {
   return (
     <SafeAreaProvider>
       <I18nextProvider i18n={i18n}>
-        <NavigationContainer>
+        <NavigationContainer ref={navigationRef}>
         {loggedIn ? (
           role === 'Admin' ? (
             <AdminStack/>

@@ -63,7 +63,7 @@ const styles = StyleSheet.create({
     },
     text: {
         fontFamily: 'Poppins',
-        fontSize: height * 0.02,
+        fontSize: 18,
         fontWeight: 'bold',
         lineHeight: 19.2,
         textAlign: 'center',

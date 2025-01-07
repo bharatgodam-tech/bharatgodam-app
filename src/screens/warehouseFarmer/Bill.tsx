@@ -13,7 +13,7 @@ import {
   import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types';
   import { RootStackParamList } from '../../types/navigationTypes';
   import { convertDate, formatDate, ReadDate } from '../../utils/date';
-  import { InvoiceApi } from '../../service/api';
+  import { InvoiceApi, warehouseApi } from '../../service/api';
   import RNPrint from 'react-native-print';
   const { width, height } = Dimensions.get('window');
   
@@ -25,8 +25,19 @@ import {
   
   const Bill: FC<InvoiceProps> = ({ navigation, route }) => {
     const { Bill } = route.params
-    console.log("Invoice : ",Bill);
+    
+    console.log("Invoice : ",Bill?.bookingId.warehouse
+    );
     const [invoiceData,setInvoice] = useState(Bill)
+    const [warehouse, setWarehouse] = useState(null)
+    useEffect(()=>{
+      const getData = async()=>{
+        const res = await warehouseApi.getWarehouseById(Bill?.bookingId?.warehouse);
+        setWarehouse(res)
+      }
+
+      getData();
+    },[route.params])
     
     const handlePrintInvoice = async (): Promise<void> => {
       const html = `
@@ -130,8 +141,7 @@ import {
               
               <div class="payment-summary">
                 <p class="total"><strong>Total Paid:</strong> ₹${invoiceData?.bookingId.total_price || 0}</p>
-                <p><strong>Estimated Truck Arrival Date:</strong> ${convertDate(invoiceData?.bookingId.fromDate + 3 || 0)}</p>
-                <p><strong>Tracking ID:</strong> ${invoiceData?.trackingid}</p>
+               
               </div>
               
               <p class="footer-note">Thank you for your business!</p>
@@ -195,7 +205,7 @@ import {
                   </Text>
                 </View>
                 <Image
-                  source={require('../../assets/images/company.png')}
+                  source={{uri : warehouse?.logo}}
                   style={styles.image}
                 />
               </View>
@@ -238,12 +248,7 @@ import {
                 </View>
               </View>
               <View style={styles.additionalInfoContainer}>
-                <View style={styles.twoColRow}>
-                  <Text style={styles.additionalInfoLabel}>
-                    Estimated truck arrival date
-                  </Text>
-                  <Text style={styles.additionalInfoValue}>{convertDate(invoiceData?.bookingId.fromDate||0 + 3)}</Text>
-                </View>
+                
                 <View style={styles.twoColRow}>
                   <Text style={styles.additionalInfoLabel}>Tracking ID</Text>
                   <Text style={styles.additionalInfoValue}>{invoiceData?.trackingid}</Text>

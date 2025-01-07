@@ -423,7 +423,7 @@ import Plus from '../../assets/Plus';
       alignItems: 'center',
     },
     navButton: {
-      width: '10%',
+      width: 40,
       aspectRatio: 1,
       borderRadius: 100,
       alignItems: 'center',

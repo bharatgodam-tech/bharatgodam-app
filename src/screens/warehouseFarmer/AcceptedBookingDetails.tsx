@@ -58,8 +58,8 @@ const AcceptedBookingDetails: React.FC<AcceptedScreenProps> = ({ navigation, rou
     { label: 'Requested capacity', value: `${booking?.totalWeight || 'N/A'} MT` },
     { label: 'Start Date', value: convertDate(booking?.fromDate) || 'N/A' },
     { label: 'End date', value: convertDate(booking?.toDate) || 'N/A' },
-    { label: 'Truck type', value: '10 MT capacity truck' },
-    { label: 'Truck Arrival Time', value: convertDate(booking?.fromDate + 1) },
+    // { label: 'Truck type', value: '10 MT capacity truck' },
+    // { label: 'Truck Arrival Time', value: convertDate(booking?.fromDate + 1) },
   ];
   const grade = [
     {

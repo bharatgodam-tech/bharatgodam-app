@@ -12,9 +12,10 @@ type RatingModalProps = {
     isVisible: boolean;
     setIsVisible: (value: boolean) => void;
     bookingId ?: string;
+    onclose?: ()=>void;
 }
 
-const RatingModal: React.FC<RatingModalProps> = ({ isVisible, setIsVisible,bookingId }) => {
+const RatingModal: React.FC<RatingModalProps> = ({ isVisible, setIsVisible,onclose,bookingId }) => {
     const [rating, setRating] = useState<number>(0); 
 
     const handleRating = (newRating : number) => {
@@ -31,6 +32,7 @@ const RatingModal: React.FC<RatingModalProps> = ({ isVisible, setIsVisible,booki
                 text2: 'Thank you for your feedback',
             })
             setIsVisible(false);
+            setRating(0);
         } catch (error : any) {
             
             
@@ -51,10 +53,12 @@ const RatingModal: React.FC<RatingModalProps> = ({ isVisible, setIsVisible,booki
             visible={isVisible}
             onRequestClose={() => setIsVisible(false)}
         >
-            <View style={styles.modalOverlay} />
+            <View style={styles.modalOverlay}/>
             <View style={styles.modalContainer}>
-                <TouchableOpacity onPress={() => console.log('hhhh')
-                } style={styles.DissmissBotton}>
+                <TouchableOpacity onPress={()=>{
+                    setRating(0)
+                    setIsVisible(false)
+                    }} style={styles.DissmissBotton}>
                     <Dissmiss />
                 </TouchableOpacity>
                 <Text style={[styles.modalText,{top:25}]}>
@@ -116,6 +120,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         right: 22,
         top: 24,
+        zIndex:100
     },
     optionPosition: {
         top: 70,

@@ -13,7 +13,7 @@ import CustomButton from '../../components/CustomButton';
 import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types';
 import { RootStackParamList } from '../../types/navigationTypes';
 import { convertDate, formatDate, ReadDate } from '../../utils/date';
-import { InvoiceApi } from '../../service/api';
+import { InvoiceApi, warehouseApi } from '../../service/api';
 import RNPrint from 'react-native-print';
 const { width, height } = Dimensions.get('window');
 
@@ -27,14 +27,16 @@ const Invoice: FC<InvoiceProps> = ({ navigation, route }) => {
   const { invoice } = route.params
   console.log("Invoice : ",invoice);
   const [invoiceData,setInvoice] = useState(null)
-  
+  const [warehouse,setWarehouse] = useState(null)
 
   
   useEffect(()=>{
     const getdata = async()=>{
       const response =await  InvoiceApi.get_invoice_by_invoice_id(invoice||'')
-      console.log(response[0], 99);
+      const warehouse = await warehouseApi.getWarehouseById(response[0]?.bookingId?.warehouse)
+      console.log(warehouse, 99);
       setInvoice(response[0])
+      setWarehouse(warehouse)
     }
     getdata()
   },[route.params])
@@ -44,10 +46,10 @@ const Invoice: FC<InvoiceProps> = ({ navigation, route }) => {
       name: `Storage cost : 30 days (April 21 - May 21) for ${invoiceData?.bookingId.requestcapacity} MT / ${invoiceData?.bookingId.noOfbags} (${invoiceData?.bookingId.bagSize})`,
       price: (invoiceData?.bookingId.total_price.toString()),
     },
-    {
-      name: 'Transportation charge for 30 km',
-      price: '₹ ' + invoiceData?.transportation_charge,
-    },
+    // {
+    //   name: 'Transportation charge for 30 km',
+    //   price: '₹ ' + invoiceData?.transportation_charge,
+    // },
     {
       name: 'Service cost',
       price: '₹' + invoiceData?.service_cost,
@@ -164,8 +166,7 @@ const Invoice: FC<InvoiceProps> = ({ navigation, route }) => {
             
             <div class="payment-summary">
               <p class="total"><strong>Total Paid:</strong> ₹${invoiceData?.bookingId.total_price || 0}</p>
-              <p><strong>Estimated Truck Arrival Date:</strong> ${convertDate(invoiceData?.bookingId.fromDate + 3 || 0)}</p>
-              <p><strong>Tracking ID:</strong> ${invoiceData?.trackingid}</p>
+             
             </div>
             
             <p class="footer-note">Thank you for your business!</p>
@@ -197,7 +198,7 @@ const Invoice: FC<InvoiceProps> = ({ navigation, route }) => {
                 </Text>
               </View>
               <Image
-                source={require('../../assets/images/company.png')}
+                source={{uri : warehouse?.logo}}
                 style={styles.image}
               />
             </View>
@@ -240,12 +241,7 @@ const Invoice: FC<InvoiceProps> = ({ navigation, route }) => {
               </View>
             </View>
             <View style={styles.additionalInfoContainer}>
-              <View style={styles.twoColRow}>
-                <Text style={styles.additionalInfoLabel}>
-                  Estimated truck arrival date
-                </Text>
-                <Text style={styles.additionalInfoValue}>{convertDate(invoiceData?.bookingId.fromDate||0 + 3)}</Text>
-              </View>
+              
               <View style={styles.twoColRow}>
                 <Text style={styles.additionalInfoLabel}>Tracking ID</Text>
                 <Text style={styles.additionalInfoValue}>{invoiceData?.trackingid}</Text>

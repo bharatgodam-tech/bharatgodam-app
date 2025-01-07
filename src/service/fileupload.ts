@@ -67,7 +67,7 @@ export const UploadMultipleFiles = async (id: string, files: { [key: string]: Fi
    console.log("Multiple files",files);
    
   const formData = new FormData();
-  const fields = ["main_photo", "other_photo"];
+  const fields = ["main_photo", "other_photo","logo"];
 
   fields.forEach(field => {
     const fileArray = files[field];
@@ -84,6 +84,8 @@ export const UploadMultipleFiles = async (id: string, files: { [key: string]: Fi
     }
   });
   console.log(formData);
+ console.log(`/api/upload/${id}`);
+ 
   try {
     const response = await api.post(`/api/upload/${id}`, formData);
     console.log('Upload Success', response.data.data);
@@ -127,6 +129,60 @@ export const UpdateProfilePicture = async (files: { [key: string]: FileType[] | 
   console.log(formData);
   try {
     const response = await api.put(`/api/auth/profile-picture`, formData);
+    console.log('Upload Success', response.data.data);
+    Toast.show({
+      text1:"success!",
+      text2:"File uploaded successfully",
+    })
+  } catch (error : any) {
+    Toast.show({
+      type:"error",
+      text1:"Oops!",
+      text2:"An error occurred while uploading the files",
+    })
+    console.error('Upload Error', error.response);
+  }
+};
+
+export const UploadWarehouseData = async (id : string,files: FileType) => {
+  if (!token) {
+    return null;
+  }
+   console.log("Warehouse upload",files);
+   
+  const formData = new FormData();
+
+  formData.append('warehouses', files);
+  console.log(formData);
+  try {
+    const response = await api.post(`/api/admin/single-upload/${id}`, formData);
+    console.log('Upload Success', response.data.data);
+    Toast.show({
+      text1:"success!",
+      text2:"File uploaded successfully",
+    })
+  } catch (error : any) {
+    Toast.show({
+      type:"error",
+      text1:"Oops!",
+      text2:"An error occurred while uploading the files",
+    })
+    console.error('Upload Error', error.response);
+  }
+};
+
+export const UploadUserData = async (files: FileType) => {
+  if (!token) {
+    return null;
+  }
+   console.log("Warehouse upload",files);
+   
+  const formData = new FormData();
+
+  formData.append('warehouses', files);
+  console.log(formData);
+  try {
+    const response = await api.post(`/api/admin/user-upload`, formData);
     console.log('Upload Success', response.data.data);
     Toast.show({
       text1:"success!",
