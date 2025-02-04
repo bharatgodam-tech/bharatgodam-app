@@ -34,6 +34,7 @@ import Share from 'react-native-share';
 import RNHTMLtoPDF from 'react-native-html-to-pdf';
 import Download from '../../assets/Download';
 import Tick_green from '../../assets/Tick_green';
+import { getUsername } from '../../utils/api';
 
 type BookingsProps = NativeStackScreenProps<RootStackParamList, 'Invoices'>;
 
@@ -230,7 +231,7 @@ const renderIcon = (invoiceId : string) => {
       let temp = await InvoiceApi.get_all_invoice();
       console.log(temp[3]);
       
-      let temp1 = await Booking.get_all_bookings_farmer();
+      let temp1 = await Booking.get_all_bookings();
 
       temp1 = temp1.filter((item)=>item.isBookingDeposited)
   
@@ -285,20 +286,11 @@ const renderIcon = (invoiceId : string) => {
         for (const booking of temp1) {
           
           const action = 'Action';
-          let user;
-          try {
-            user = await authApi.getUser(booking.user);
-            if (user.role === "manager") {
-              user.firstName = user.name
-            }
-          } catch (userError: any) {
-            console.error(`Error fetching user: ${booking.user}`, userError.response.data.error);
-            user = { firstName: 'Unknown User' }; // Default value for missing user
-          }
+          const username = booking.user.firstName
           const data = [
             booking.bookingId||booking._id,
             '',  // No invoice number in bookings
-            user.firstName,
+            username,
             booking.Commodity[0].name,
             booking.warehouse?.warehouse_name || '',
             convertDate(booking.toDate),

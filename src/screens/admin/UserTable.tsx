@@ -149,7 +149,7 @@ const User_table = ({ route }) => {
   };
 
   const uploadDocument = async () => {
-      const res = await UploadUserData(file)
+      const res = await UploadUserData(file!)
       setFileUri(null);
       setFileName(null);
     };

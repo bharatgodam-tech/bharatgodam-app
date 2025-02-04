@@ -32,7 +32,7 @@ const Withdrawal: React.FC<WithdrawalProps> = ({navigation}) => {
         </View>
         <View style={styles.withdrawalCenter}>
           <Text style={styles.id}>
-            {data.bookingId._id}
+            {data.bookingId.bookingId}
             {}
           </Text>
           <Text style={styles.warehouseValues}>

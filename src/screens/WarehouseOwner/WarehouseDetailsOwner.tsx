@@ -14,7 +14,7 @@ import Commodity from '../../assets/Commodity'
 import CheckBox from '../../components/CheckBox'
 import HeaderComponent from '../../components/Header'
 import Plus from '../../assets/Plus'
-import { getAllBanks, warehouseApi } from '../../service/api'
+import { getAllBanks, getallCommodity, warehouseApi } from '../../service/api'
 import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types'
 import { RootStackParamList } from '../../types/navigationTypes'
 import { AddCommodity, Manager } from '../../types/entities'
@@ -58,6 +58,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
     const [isDeleteVisible, setIsDeleteVisible] = useState<boolean | undefined>(false);
     const [isClickedCommodity, setIsClickedCommodity] = useState<boolean | undefined>(false);
     const [SelectedCommodity, setSelectedCommodity] = useState<string>('');
+    const [SelectedCommodityObject, setSelectedCommodityObject] = useState([]);
     const [SelectedWeight, setSelectedWeight] = useState<number>(0);
     const [selectAll, setSelectAll] = useState<boolean>(false);
     const [Manager, setManager] = useState<Manager>();
@@ -72,6 +73,17 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
     const [selectedBank, setSelectedBank] = useState<string[] | [] | "">([])
     const [Banks, setBanks] = useState<any>([])
     const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+    const [Commodities, setcommodities] = useState([])
+
+    useEffect(()=>{
+        const getData = async ()=>{
+           const commodities = await getallCommodity();
+           setcommodities(commodities)
+           console.log("hello :",commodities); 
+        }
+        getData();
+    },[]);
+    
     // Function to open modal for mainPhotos
     const openMainPhotosModal = () => {
         setPhotoType('main');
@@ -187,7 +199,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
     useEffect(() => {
         setWeightsAndPrices([]);
         if (SelectedCommodity !== '' && warehouse?.Commodity?.length! > 0) {
-            const commodity = warehouse?.Commodity.find(c => c.name === SelectedCommodity)
+            const commodity = warehouse?.Commodity.find(c => c.name.toLocaleLowerCase() === SelectedCommodity)
             console.log(commodity, 100);
             if (commodity) {
                 setWeightsAndPrices(commodity?.price_perday);
@@ -196,15 +208,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
 
     }, [SelectedCommodity])
 
-    const Commodities = [
-        { commodity: 'Bajra', code: 'BJ1', iso: 'BJF1' },
-        { commodity: 'Wheat', code: 'WH1', iso: 'WHF1' },
-        { commodity: 'Ajwain', code: 'AJ1', iso: 'AJF1' },
-        { commodity: 'Rice', code: 'RC1', iso: 'RCF1' },
-        { commodity: 'Jowar', code: 'JW1', iso: 'JWF1' },
-        { commodity: 'Potato', code: 'PT1', iso: 'PT1' },
-
-    ];
+    
 
     const IndianBanks = [
         { bank: 'State Bank of India', code: 'SBI', iso: 'SBIN' },
@@ -226,18 +230,22 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
 
     const handleSelectAll = (checked: boolean) => {
         setSelectAll(checked);
-
+    
         if (checked) {
-            const allWeights = [25, 50, 75, 100].map(weight => {
+            // Get all weights from SelectedCommodity.bags or fallback to default
+            const allWeights = (SelectedCommodity ? 
+                SelectedCommodityObject.bags.map((bag : any) => parseInt(bag.replace("kg", ""))) : 
+                [25, 50, 75, 100]
+            ).map((weight : number) => {
                 // Check if the weight already exists in the current state
                 const existingEntry = weightsAndPrices.find(entry => entry.weight == weight);
-
+    
                 return {
                     weight,
                     price: existingEntry?.price || '', // Retain existing price or reset to empty
                 };
             });
-
+    
             setWeightsAndPrices(allWeights);
         } else {
             // Unselect all by retaining weights with existing prices
@@ -245,10 +253,11 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                 weight: entry.weight,
                 price: entry.price || '', // Keep prices only if they exist
             }));
-
+    
             setWeightsAndPrices(resetWeights);
         }
     };
+    
 
 
     const handleWeightChange = (weight: number, checked: boolean) => {
@@ -277,6 +286,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
         console.log(commodities);
 
         setSelectedCommodity('');
+        setSelectedCommodityObject([])
         setWeightsAndPrices([]);
     };
 
@@ -693,7 +703,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                         <DropdownInput
                             selectedValue={selectedBank}
                             setSelectedValue={setSelectedBank}
-                            items={Banks.map((i:any) => i.bankName)}
+                            items={Banks.map((i: any) => i.bankName)}
                             label="Select Banks"
                             placeholder="Select Banks"
                             checkbox={true}
@@ -730,16 +740,22 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                     <View style={{ gap: 10 }}>
                         <Text style={[textStyles.headingH6, { color: '#1C1C1C', marginTop: 15 }]}>{t("Add new commodity")}</Text>
                         <View style={{}}>
-                        <DropdownInput
-        selectedValue={SelectedCommodity}
-        setSelectedValue={setSelectedCommodity}
-        items={Commodities.map(c => c.commodity)}
-        label="Commodity"
-        placeholder="Commodity"
-        icon={<Commodity />}
-        isOpen={openDropdown === 'commodities'}
-        setIsOpen={(isOpen) => setOpenDropdown(isOpen ? 'commodities' : null)}
-      />
+                            <DropdownInput
+                                selectedValue={SelectedCommodity}
+                                setSelectedValue={(value)=>{
+                                    setSelectedCommodity(value);
+                                    setSelectedCommodityObject(Commodities.find(commodity => commodity.name === value))
+
+                                    console.log(SelectedCommodityObject);
+                                    
+                                }}
+                                items={Commodities.map(c => c.name)}
+                                label="Commodity"
+                                placeholder="Commodity"
+                                icon={<Commodity />}
+                                isOpen={openDropdown === 'commodities'}
+                                setIsOpen={(isOpen) => setOpenDropdown(isOpen ? 'commodities' : null)}
+                            />
                         </View>
 
                         <View style={{ gap: 4 }}>
@@ -757,40 +773,43 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                                     <Text style={[textStyles.headingH7, { color: '#000000', width: 90, height: 41, textAlign: 'center' }]}>{t("Set price per day")}</Text>
                                 </View>
                             </View>
-                            {[25, 50, 75, 100].map((weight) => {
-                                const isChecked = weightsAndPrices.some(wp => wp.weight == weight);
-                                console.log(isChecked);
+                            {(SelectedCommodity ? 
+    SelectedCommodityObject.bags.map((bag : any) => parseInt(bag.replace("kg", ""))) : 
+    [25, 50, 75, 100]
+).map((weight : any) => {
+    const isChecked = weightsAndPrices.some(wp => wp.weight == weight);
+    console.log(isChecked);
 
-                                return (
-                                    <View key={weight} style={{ flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderColor: '#E0E1E1', height: 62 }}>
-                                        <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 80, alignItems: 'center', justifyContent: 'center' }}>
-                                            <CustomCheckBox
-                                                value={(isChecked)}
-                                                disabled={!SelectedCommodity}
-                                                onPress={() => {
-                                                    setSelectedWeight(weight)
-                                                    handleWeightChange(weight, !isChecked)
-                                                }}
-                                            />
-                                        </View>
-                                        <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center' }}>
-                                            <Text style={{ color: '#000000', width: '100%', height: 21, textAlign: 'center' }}>{weight} kg</Text>
-                                        </View>
-                                        <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center', marginLeft: 10 }}>
-                                            <TextInput
-                                                keyboardType='decimal-pad'
-                                                value={weightsAndPrices.find(wp => wp.weight == weight)?.price.toString() || ''}
-                                                onChangeText={(text) => {
-                                                    handlePriceChange(weight, text)
-                                                    //setSelectedPriceperDay(parseFloat(text))
-                                                }}
-                                                readOnly={!isChecked}
-                                                style={{ borderWidth: 2, width: 56, height: 40, borderRadius: 4, borderColor: '#86A2BE', textAlign: 'center', color: "black" }}
-                                            />
-                                        </View>
-                                    </View>
-                                )
-                            })}
+    return (
+        <View key={weight} style={{ flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderColor: '#E0E1E1', height: 62 }}>
+            <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 80, alignItems: 'center', justifyContent: 'center' }}>
+                <CustomCheckBox
+                    value={isChecked}
+                    disabled={!SelectedCommodity}
+                    onPress={() => {
+                        setSelectedWeight(weight);
+                        handleWeightChange(weight, !isChecked);
+                    }}
+                />
+            </View>
+            <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ color: '#000000', width: '100%', height: 21, textAlign: 'center' }}>{weight} kg</Text>
+            </View>
+            <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center', marginLeft: 10 }}>
+                <TextInput
+                    keyboardType="decimal-pad"
+                    value={weightsAndPrices.find(wp => wp.weight == weight)?.price.toString() || ''}
+                    onChangeText={(text) => {
+                        handlePriceChange(weight, text);
+                    }}
+                    readOnly={!isChecked}
+                    style={{ borderWidth: 2, width: 56, height: 40, borderRadius: 4, borderColor: '#86A2BE', textAlign: 'center', color: "black" }}
+                />
+            </View>
+        </View>
+    );
+})}
+
 
 
                         </View>

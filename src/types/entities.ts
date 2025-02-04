@@ -277,7 +277,9 @@ export interface InvoiceDetails {
   service_cost: number;
   grading_charge: number;
   expirydate_charge: number;
+  expiry_date_monitoring_charge?: number;
   estimated_truck_arrival: string;
+  fumigation_cost: number;
 }
 
 export interface BillDetails {
@@ -285,8 +287,10 @@ export interface BillDetails {
   transportation_charge: number;
   service_cost: number;
   grading_charge: number;
-  expirydate_charge: number;
+  expiry_date_monitoring_charge?: number;
+  expirydate_charge?: number;
   partial_payment : number;
+  fumigation_cost: number;
 }
 
 

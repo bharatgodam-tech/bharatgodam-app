@@ -20,7 +20,7 @@ import NavBar from '../../components/NavBar';
 import Next from '../../assets/Next';
 import Prev from '../../assets/Prev';
 import { convertDate } from '../../utils/date';
-import { Booking, authApi, getallBankUsers, getallusers } from '../../service/api';
+import { Booking, UpdateBank, authApi, getallBankUsers, getallusers } from '../../service/api';
 import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types';
 import { RootStackParamList } from '../../types/navigationTypes';
 import { ActivityIndicator } from 'react-native-paper';
@@ -83,9 +83,10 @@ const Bank_table = ({ route }) => {
   };
 
 
-  const handleSelect = (option: string) => {
+  const handleSelect = async (option: string) => {
     console.log(option);
-
+    const res = await UpdateBank(option);
+    getData();
   }
 
 
@@ -152,6 +153,7 @@ const Bank_table = ({ route }) => {
     try {
       setLoading(true);
       let temp = await getallBankUsers();
+      console.log(temp);
       
       
 
@@ -162,7 +164,7 @@ const Bank_table = ({ route }) => {
           <Image source={{ uri: item.profilePicture || '' }} style={{ width: 40, height: 40, borderRadius: 99, backgroundColor: '#00000033' }} />,
           item.firstName,
           item.bankName,
-          <Dropdown_btn onSelect={(selectedOption) => console.log(selectedOption)} options={['Active', 'Inactive']} title='Active' />,
+          <Dropdown_btn onSelect={(selectedOption) => handleSelect(selectedOption)} options={['Active', 'Inactive']} title={item.isActive?'Active':'Inactive'} />,
           item._id,
         ];
 

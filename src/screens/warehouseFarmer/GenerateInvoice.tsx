@@ -43,12 +43,14 @@ const GenerateInvoice: React.FC<InvoiceProps> = ({ navigation, route }) => {
     try {
       const invoice = await InvoiceApi.create_invoice({
         bookingId: bookingId || '',
-        invoice_due_date: ReadDate(booking.toDate + 2),
+        invoice_due_date: ReadDate(booking!.toDate + 2),
         transportation_charge: 100,
         service_cost: parseInt(servicecost),
         grading_charge: 100,
+        fumigation_cost: parseInt(fumigationCharge),
         expirydate_charge: parseInt(expiryDateMonitoringChange),
-        estimated_truck_arrival: ReadDate(booking.fromDate + 2),
+        expiry_date_monitoring_charge: parseInt(expiryDateMonitoringChange),
+        estimated_truck_arrival: ReadDate(booking!.fromDate + 2),
       })
 
       await InvoiceApi.mark_as_paid(invoice._id)
@@ -77,7 +79,8 @@ const GenerateInvoice: React.FC<InvoiceProps> = ({ navigation, route }) => {
         transportation_charge: 100,
         service_cost: parseInt(servicecost),
         grading_charge: 100,
-        expirydate_charge: parseInt(expiryDateMonitoringChange),
+        fumigation_cost: parseInt(fumigationCharge),
+        expiry_date_monitoring_charge: parseInt(expiryDateMonitoringChange),
         partial_payment: parseInt(partialPay)
       })
 

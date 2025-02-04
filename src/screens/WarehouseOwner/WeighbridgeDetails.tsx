@@ -234,7 +234,7 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
     setError(null);
     try {
         let temp = await Weighbridge.get_all_details();
-        //console.log('Initial data:', temp);
+        console.log('Initial data:', temp);
 
         temp = temp.filter(item => item && item.booking_id);
         //console.log('After filtering null and missing booking IDs:', temp);
@@ -260,7 +260,7 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
 
         const tempy = results.map(({ item, warehouse }) => {
             return [
-                item._id,
+                item.booking_id.bookingId,
                 warehouse,
                 item.booking_id.Commodity[0].name,
                 convertDate(item.booking_id.fromDate),

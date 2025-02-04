@@ -9,14 +9,14 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, {useEffect, useState} from 'react';
+import React, { useEffect, useState } from 'react';
 import HeaderComponent from '../../../components/Header';
 import textStyles from '../../../components/textStyles';
 //import {Checkbox, RadioButton} from 'react-native-paper';
 import CustomInputText from '../../../components/CustomInputText';
 import CustomButton from '../../../components/CustomButton';
-import {FarmerBooking, User} from '../../../types/entities';
-import {applyLoan, authApi, Booking, Withdrawalapi} from '../../../service/api';
+import { FarmerBooking, User } from '../../../types/entities';
+import { applyLoan, authApi, Booking, Withdrawalapi } from '../../../service/api';
 import axios from 'axios';
 import { getToken } from '../../../utils/auth';
 import DropdownInput from '../../../components/customDropdown';
@@ -32,27 +32,27 @@ import { useSelector } from 'react-redux';
 import { RootState } from '../../../redux/store';
 
 
-const {width, height} = Dimensions.get('window');
+const { width, height } = Dimensions.get('window');
 
 const token = getToken();
 
 const banks = [
-    {id: '1', name: 'State Bank of India (SBI)'},
-    {id: '2', name: 'Bank of Baroda'},
-    {id: '3', name: 'Punjab National Bank (PNB)'},
-    {id: '4', name: 'Bank of Maharashtra'},
-    {id: '5', name: 'Canara Bank'},
-    {id: '6', name: 'ICICI Bank'},
-    {id: '7', name: 'Bank of India'},
-    {id: '8', name: 'Central Bank of India'},
-  ];
+  { id: '1', name: 'State Bank of India (SBI)' },
+  { id: '2', name: 'Bank of Baroda' },
+  { id: '3', name: 'Punjab National Bank (PNB)' },
+  { id: '4', name: 'Bank of Maharashtra' },
+  { id: '5', name: 'Canara Bank' },
+  { id: '6', name: 'ICICI Bank' },
+  { id: '7', name: 'Bank of India' },
+  { id: '8', name: 'Central Bank of India' },
+];
 const ApplyLoan = () => {
   const navigation = useNavigation();
   const [isClickedBookingId, setIsClickedBookingId] = useState<
     boolean | undefined
   >(false);
   const [SelectedBookingId, setSelectedBookingId] = useState<string>('');
-  const [user,setUser] = useState<User|null>(null)
+  const [user, setUser] = useState<User | null>(null)
   const [Banks, setBanks] = useState<string[]>(
     banks.map((bank) => bank.name)
   );
@@ -66,7 +66,7 @@ const ApplyLoan = () => {
   const [otp, setOtp] = useState(false);
   const [verifyOtp, setVerifyOtp] = useState(false);
   const [code, setCode] = useState('');
-  const ref = useBlurOnFulfill({value: code, cellCount: 4});
+  const ref = useBlurOnFulfill({ value: code, cellCount: 4 });
   const [props, getCellOnLayoutHandler] = useClearByFocusCell({
     value: code,
     setValue: setCode,
@@ -78,7 +78,7 @@ const ApplyLoan = () => {
     setbookings(response);
   };
 
-  const role = useSelector((state : RootState) => state.user.role);
+  const role = useSelector((state: RootState) => state.user.role);
 
 
   useEffect(() => {
@@ -87,12 +87,12 @@ const ApplyLoan = () => {
   }, []);
 
   useEffect(() => {
-    const fetchBookings=async ()=>{
+    const fetchBookings = async () => {
       const response = await Booking.get_bookings_by_bookingid(SelectedBookingId);
-      console.log(response,11);
+      console.log(response, 11);
       setBanks(response?.warehouse?.bank_accounts);
-      
-      
+
+
       setSelectedBooking(response);
       //const user = await authApi.getUser(response.user)
       setUser(response.user);
@@ -117,176 +117,184 @@ const ApplyLoan = () => {
     SelectedBookingId !== '' &&
     selectedPledge.length > 0 &&
     estimatedLoanAmount !== '';
-    const today = new Date();
-const formattedToday = today.toLocaleDateString('en-GB').split('/').reverse().join('-'); // Format as 'dd-mm-yyyy'
+  const today = new Date();
+  const formattedToday = today.toLocaleDateString('en-GB').split('/').reverse().join('-'); // Format as 'dd-mm-yyyy'
 
-const futureDate = new Date(today);
-futureDate.setMonth(today.getMonth() + 10);
-const formattedFutureDate = futureDate.toLocaleDateString('en-GB').split('/').reverse().join('-'); // Format as 'dd-mm-yyyy'
-    const handleSendRequest = async () => {
-      const body = {
-        bookingId: SelectedBookingId,
-        pledge: selectedPledge,
-        loanType: 'CROP-LOAN',
-        loanAmount: estimatedLoanAmount,
-        loanTerm: '10 months',
-        interestRate: 5,
-        disbursementDate: formattedToday,
-        maturityDate: formattedFutureDate,
-      };
-      try {
-        const response = await applyLoan(body);
-        console.log("🚀 ~ handleSendRequest ~ response:", response.data);
-        Toast.show({
-          type: 'success',
-          text1: 'Loan Applied Successfully',
-          text2: response.data.message,
-        });
-        navigation.goBack();
-      } catch (error) {
-        console.log('Error while applying for loan', error);
-      }
+  const futureDate = new Date(today);
+  futureDate.setMonth(today.getMonth() + 10);
+  const formattedFutureDate = futureDate.toLocaleDateString('en-GB').split('/').reverse().join('-'); // Format as 'dd-mm-yyyy'
+  const handleSendRequest = async () => {
+    const body = {
+      bookingId: SelectedBooking?._id,
+      pledge: selectedPledge,
+      loanType: 'CROP-LOAN',
+      loanAmount: estimatedLoanAmount,
+      loanTerm: '10 months',
+      interestRate: 5,
+      disbursementDate: formattedToday,
+      maturityDate: formattedFutureDate,
     };
+    try {
+      const response = await applyLoan(body);
+      console.log("🚀 ~ handleSendRequest ~ response:", response.data);
+      Toast.show({
+        type: 'success',
+        text1: 'Loan Applied Successfully',
+        text2: response.data.message,
+      });
+      navigation.goBack();
+    } catch (error) {
+      console.log('Error while applying for loan', error);
+    }
+  };
   return (
     <SafeAreaView style={styles.safeArea}>
       <HeaderComponent title="Apply loan" />
-      <ScrollView style={{gap: 24, paddingHorizontal: 16}}>
-        <DropdownInput items={bookings.map((item)=>(item.bookingId!))} selectedValue={SelectedBookingId} setSelectedValue={setSelectedBookingId} label='BookingId' placeholder='BookingId'/>
-        {SelectedBooking &&(
-          <View style={styles.selectedBookingContainer}>
-            <View style={styles.requestTextContainer}>
-              <Text style={styles.desc}>Warehouse name</Text>
-              <Text style={styles.value}>
-                {SelectedBooking.warehouse.warehouse_name}
-              </Text>
-            </View>
-            <View style={styles.requestTextContainer}>
-              <Text style={styles.desc}>Warehouse ID</Text>
-              <Text style={styles.value}>
-                {SelectedBooking.warehouse.warehouse_id}
-              </Text>
-            </View>
-            <View style={styles.requestTextContainer}>
-              <Text style={styles.desc}>Commodity</Text>
-              <Text style={styles.value}>{SelectedBooking.Commodity[0].name}</Text>
-            </View>
-            <View style={styles.requestTextContainer}>
-              <Text style={styles.desc}>Start date</Text>
-              <Text style={styles.value}>{convertDate(SelectedBooking.fromDate)}</Text>
-            </View>
-            <View style={styles.requestTextContainer}>
-              <Text style={styles.desc}>End date</Text>
-              <Text style={styles.value}>{convertDate(SelectedBooking.toDate)}</Text>
-            </View>
-            <View style={styles.requestTextContainer}>
-              <Text style={styles.desc}>Total weight</Text>
-              <Text style={styles.value}>{SelectedBooking.totalWeight}</Text>
-            </View>
-            <View style={styles.requestTextContainer}>
-              <Text style={styles.desc}>Total actual weight</Text>
-              <Text style={styles.value}>{SelectedBooking.totalWeight}</Text>
-            </View>
-            <View style={styles.requestTextContainer}>
-              <Text style={styles.desc}>Total no of bags</Text>
-              <Text style={styles.value}>{SelectedBooking.noOfBags}</Text>
-            </View>
-            <View style={styles.requestTextContainer}>
-              <Text style={styles.desc}>Bag size</Text>
-              <Text style={styles.value}>{SelectedBooking.bagSize}</Text>
-            </View>
-            <View style={styles.requestTextContainer}>
-              <Text style={styles.desc}>KYC verification</Text>
-              <Text style={styles.value}>{true ? 'Yes' : 'No'}</Text>
-            </View>
-          </View>
-        )}
-        <Text
-          style={[
-            textStyles.headingH7,
-            {color: '#1C1C1C', zIndex: -5, marginVertical: 20},
-          ]}>
-          Select pledge
-        </Text>
-        <View style={styles.container}>
-          <ScrollView>
-            {Banks?.map((bank,index) => (
-              <View key={index} style={styles.bankContainer}>
-                {selectedPledge === bank ? (
-                  <CustomCheckBox
-                  style = {{
-                    width: 24,
-                    height: 24,
-                    borderRadius: 4,
-                    //borderWidth: 2,
-                    borderColor: '#707371', // Color of the border for unchecked state
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    marginHorizontal: 6,
-                    marginVertical: 6,
-                  }}
-                   value={selectedPledge===bank}
-                    onPress={() => {
-                      if(selectedPledge===bank){
-                        setSelectedPledge("")
-                      }else{
-                        setSelectedPledge(bank)
-                      }
-                      
-                    }}
-                    //color="#0C447D"
-                  />
-                ) : (
-                  <TouchableOpacity
-                    style={styles.uncheckedBox}
-                    onPress={() => setSelectedPledge(bank)}>
-                    <View style={styles.innerUncheckedBox} />
-                  </TouchableOpacity>
-                )}
-                <Text style={[textStyles.bodyB3, {color: '#08090A'}]}>
-                  {bank}
+      <ScrollView contentContainerStyle={{ flexGrow: 1, gap:SelectedBooking?0:16, paddingHorizontal: 16 }}>
+        <DropdownInput items={bookings.map((item) => (item.bookingId!))} selectedValue={SelectedBookingId} setSelectedValue={setSelectedBookingId} label='BookingId' placeholder='BookingId' />
+        {SelectedBooking && (
+          <>
+            <View style={styles.selectedBookingContainer}>
+              <View style={styles.requestTextContainer}>
+                <Text style={styles.desc}>Warehouse name</Text>
+                <Text style={styles.value}>
+                  {SelectedBooking.warehouse.warehouse_name}
                 </Text>
               </View>
-            ))}
-          </ScrollView>
-        </View>
-        <View style={styles.inputWrapper}>
-          <CustomInputText
-            PlaceHolder="Estimated loan amount"
-            txt={estimatedLoanAmount}
-            onTextChange={setEstimatedLoanAmount}
-            keyboard="numeric"
-          />
-        </View>
-        <CustomButton
-          role="iButton"
-          text="Send request"
-          txtcolor="#FFFFFF"
-          bgcolor="#0C447D"
-          borderColor="#0C447D"
-          onPress={
-            async()=>{
-              if(role==='user'){
-                handleSendRequest()
-              }else{
-                await Withdrawalapi.sendOTP(user?.phone||'')
-                setVerifyOtp(true)
+              <View style={styles.requestTextContainer}>
+                <Text style={styles.desc}>Warehouse ID</Text>
+                <Text style={styles.value}>
+                  {SelectedBooking.warehouse.warehouse_id}
+                </Text>
+              </View>
+              <View style={styles.requestTextContainer}>
+                <Text style={styles.desc}>Commodity</Text>
+                <Text style={styles.value}>{SelectedBooking.Commodity[0].name}</Text>
+              </View>
+              <View style={styles.requestTextContainer}>
+                <Text style={styles.desc}>Start date</Text>
+                <Text style={styles.value}>{convertDate(SelectedBooking.fromDate)}</Text>
+              </View>
+              <View style={styles.requestTextContainer}>
+                <Text style={styles.desc}>End date</Text>
+                <Text style={styles.value}>{convertDate(SelectedBooking.toDate)}</Text>
+              </View>
+              <View style={styles.requestTextContainer}>
+                <Text style={styles.desc}>Total weight</Text>
+                <Text style={styles.value}>{SelectedBooking.totalWeight}</Text>
+              </View>
+              <View style={styles.requestTextContainer}>
+                <Text style={styles.desc}>Total actual weight</Text>
+                <Text style={styles.value}>{SelectedBooking.totalWeight}</Text>
+              </View>
+              <View style={styles.requestTextContainer}>
+                <Text style={styles.desc}>Total no of bags</Text>
+                <Text style={styles.value}>{SelectedBooking.noOfBags}</Text>
+              </View>
+              <View style={styles.requestTextContainer}>
+                <Text style={styles.desc}>Bag size</Text>
+                <Text style={styles.value}>{SelectedBooking.bagSize}</Text>
+              </View>
+              <View style={styles.requestTextContainer}>
+                <Text style={styles.desc}>KYC verification</Text>
+                <Text style={styles.value}>{true ? 'Yes' : 'No'}</Text>
+              </View>
+            </View>
+
+
+
+            <Text
+              style={[
+                textStyles.headingH7,
+                { color: '#1C1C1C', zIndex: -5, marginVertical: 20 },
+              ]}>
+              Select pledge
+            </Text>
+            <View style={styles.container}>
+              <ScrollView>
+                {Banks?.map((bank, index) => (
+                  <View key={index} style={styles.bankContainer}>
+                    {selectedPledge === bank ? (
+                      <CustomCheckBox
+                        style={{
+                          width: 24,
+                          height: 24,
+                          borderRadius: 4,
+                          //borderWidth: 2,
+                          borderColor: '#707371', // Color of the border for unchecked state
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                          marginHorizontal: 6,
+                          marginVertical: 6,
+                        }}
+                        value={selectedPledge === bank}
+                        onPress={() => {
+                          if (selectedPledge === bank) {
+                            setSelectedPledge("")
+                          } else {
+                            setSelectedPledge(bank)
+                          }
+
+                        }}
+                      //color="#0C447D"
+                      />
+                    ) : (
+                      <TouchableOpacity
+                        style={styles.uncheckedBox}
+                        onPress={() => setSelectedPledge(bank)}>
+                        <View style={styles.innerUncheckedBox} />
+                      </TouchableOpacity>
+                    )}
+                    <Text style={[textStyles.bodyB3, { color: '#08090A' }]}>
+                      {bank}
+                    </Text>
+                  </View>
+                ))}
+              </ScrollView>
+            </View>
+            <View style={styles.inputWrapper}>
+              <CustomInputText
+                PlaceHolder="Estimated loan amount"
+                txt={estimatedLoanAmount}
+                onTextChange={setEstimatedLoanAmount}
+                keyboard="numeric"
+              />
+            </View>
+          </>
+        )}
+
+        <View>
+          <CustomButton
+            role="iButton"
+            text="Send request"
+            txtcolor="#FFFFFF"
+            bgcolor="#0C447D"
+            borderColor="#0C447D"
+            onPress={
+              async () => {
+                if (role === 'user') {
+                  handleSendRequest()
+                } else {
+                  await Withdrawalapi.sendOTP(user?.phone || '')
+                  setVerifyOtp(true)
+                }
               }
             }
-          }
-          disabled={!allFieldsFilled}
-        />
+            disabled={!allFieldsFilled}
+          />
+        </View>
       </ScrollView>
       <Modal transparent={true} visible={verifyOtp}>
         <TouchableOpacity
           style={styles.modalContainer}
           onPress={() => setVerifyOtp(!verifyOtp)}>
-          <View style={[styles.modalInnerContainer, {height: '40%'}]}>
+          <View style={[styles.modalInnerContainer, { height: '40%' }]}>
             <TouchableOpacity
-              style={{alignItems: 'flex-end'}}
+              style={{ alignItems: 'flex-end' }}
               onPress={() => setVerifyOtp(!verifyOtp)}>
               <Cross />
             </TouchableOpacity>
-            <Text style={[styles.selectedText, {textAlign: 'center'}]}>
+            <Text style={[styles.selectedText, { textAlign: 'center' }]}>
               Verify OTP
             </Text>
             <Text style={styles.otpPrompt}>
@@ -301,7 +309,7 @@ const formattedFutureDate = futureDate.toLocaleDateString('en-GB').split('/').re
               rootStyle={styles.codeFieldRoot}
               keyboardType="number-pad"
               textContentType="oneTimeCode"
-              renderCell={({index, symbol, isFocused}) => (
+              renderCell={({ index, symbol, isFocused }) => (
                 <Text
                   key={index}
                   style={[styles.cell, isFocused && styles.focusCell]}
@@ -314,19 +322,19 @@ const formattedFutureDate = futureDate.toLocaleDateString('en-GB').split('/').re
               <TouchableOpacity style={styles.OTPButton}>
                 <Text
                   style={styles.acceptText}
-                  onPress={async()=>{
+                  onPress={async () => {
                     try {
-                    const response = await Withdrawalapi.verifyOTP(code,user?.phone!)
-                    if(response){
-                      setVerifyOtp(false);
-                      handleSendRequest();
-                    }else{
-                      Toast.show({
-                        type: 'error',
-                        text1: 'Error!',
-                        text2: 'Incorrect OTP',
-                      })
-                    }
+                      const response = await Withdrawalapi.verifyOTP(code, user?.phone!)
+                      if (response) {
+                        setVerifyOtp(false);
+                        handleSendRequest();
+                      } else {
+                        Toast.show({
+                          type: 'error',
+                          text1: 'Error!',
+                          text2: 'Incorrect OTP',
+                        })
+                      }
                     } catch (error) {
                       console.log(error);
                       Toast.show({
@@ -341,8 +349,8 @@ const formattedFutureDate = futureDate.toLocaleDateString('en-GB').split('/').re
               </TouchableOpacity>
             ) : (
               <TouchableOpacity
-                style={[styles.OTPButton, {backgroundColor: '#989E9A'}]}>
-                <Text style={[styles.rejectText, {color: 'black'}]} disabled>
+                style={[styles.OTPButton, { backgroundColor: '#989E9A' }]}>
+                <Text style={[styles.rejectText, { color: 'black' }]} disabled>
                   Verify OTP
                 </Text>
               </TouchableOpacity>
@@ -359,6 +367,7 @@ export default ApplyLoan;
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
+    height: '100%',
     backgroundColor: '#fff'
   },
   selectedBookingContainer: {
@@ -399,7 +408,7 @@ const styles = StyleSheet.create({
     borderWidth: 0.5,
     borderRadius: 8,
     shadowColor: '#000',
-    shadowOffset: {width: 5, height: 2},
+    shadowOffset: { width: 5, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 5,
@@ -487,7 +496,7 @@ const styles = StyleSheet.create({
   focusCell: {
     borderColor: '#000',
   },
-  otpPrompt: {color: 'black', fontSize: 14, fontFamily: 'NotoSerif-Regular'},
+  otpPrompt: { color: 'black', fontSize: 14, fontFamily: 'NotoSerif-Regular' },
   OTPButton: {
     width: '50%',
     height: '20%',
@@ -522,5 +531,5 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     padding: '5%',
   },
-  selectedText: {color: 'black', fontFamily: 'Poppins-SemiBold', fontSize: 16},
+  selectedText: { color: 'black', fontFamily: 'Poppins-SemiBold', fontSize: 16 },
 });

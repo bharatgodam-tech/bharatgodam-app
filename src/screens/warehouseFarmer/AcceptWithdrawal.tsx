@@ -42,7 +42,7 @@ const AcceptWithdrawal: React.FC<AcceptWithdrawalScreenProps> = ({ navigation, r
             console.log(response);
             
             setBooking(response)
-            console.log(response.warehouse);
+            console.log(response.shippingDetails);
 
         }
         fetchData()
@@ -50,19 +50,11 @@ const AcceptWithdrawal: React.FC<AcceptWithdrawalScreenProps> = ({ navigation, r
 
 
     const handleAccept = async () => {
-        if(booking?.shippingDetails.length==0){
-            Toast.show({
-                type: 'error',
-                text1: 'An error occurred',
-                text2: 'No shipping details found',
-            })
-            return
-        }
         try {
-            const res = await shippingApi.updateShipping(booking.shippingDetails[booking.shippingDetails.length - 1], {
-                'status': 'Approved'
-            })
-            console.log(res.data.data);
+            // const res = await shippingApi.updateShipping(booking.shippingDetails[0], {
+            //     'status': 'Approved'
+            // })
+            // console.log(res.data.data);
 
             console.log("accepted");
             Toast.show({
@@ -85,10 +77,10 @@ const AcceptWithdrawal: React.FC<AcceptWithdrawalScreenProps> = ({ navigation, r
 
     const handleReject = async () => {
         try {
-            const res = await shippingApi.updateShipping(booking.shippingDetails[booking.shippingDetails.length - 1], {
-                'status': 'Rejected'
-            })
-            console.log(res.data.data);
+            // const res = await shippingApi.updateShipping(booking.shippingDetails[booking.shippingDetails.length - 1], {
+            //     'status': 'Rejected'
+            // })
+            // console.log(res.data.data);
             Toast.show({
                 type: 'error',
                 text1: 'Rejected',

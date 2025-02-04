@@ -27,14 +27,15 @@ import CustomModal from '../../components/LoadingModal';
 import CustomText from '../../components/Customtext';
 import { useTranslation } from 'react-i18next';
 import { getUsername } from '../../utils/api';
-
+import textStyles from '../../components/textStyles';
+import RNPrint from 'react-native-print';
 type BookingsProps = NativeStackScreenProps<RootStackParamList, 'Bookings'>;
 
 const height = Dimensions.get('window').height;
 
 const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
   const { variant } = route.params;
-  const {t} = useTranslation();
+  const { t } = useTranslation();
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
   const [search, setSearch] = useState('');
@@ -225,13 +226,14 @@ const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
   const getData = async (variant: string) => {
     try {
       setLoading(true);
-      let temp = await Booking.get_all_bookings_farmer();
+      let temp = await Booking.get_all_bookings();
+      temp = temp.filter((booking)=>!booking.isBookingWithdrawn)
       if (variant === 'accepted') {
         temp = temp.filter(item => item.isAccepted);
       }
       const tempy = [];
       console.log(temp[0]);
-      
+
       for (const item of temp) {
         const fromDate = convertDate(String(item.fromDate));
         const toDate = convertDate(String(item.toDate));
@@ -241,15 +243,15 @@ const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
             ? 'Accepted'
             : 'Action';
 
-       
 
-        
+
+
         let price = item.total_price ? Math.round(item.total_price) : 0;
-        const user = await getUsername(item.user)
+        // const user = await getUsername(item.user)
         const data = [
-          item?.bookingId||item?._id,
+          item?.bookingId || item?._id,
           item.warehouse?.warehouse_name,
-          user,
+          item.user?.firstName,
           item.Commodity[0].name,
           fromDate,
           toDate,
@@ -283,6 +285,62 @@ const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
     //setTimeout(getData(variant), 500);
   }, [route.params]);
 
+    const generateHTML = (headings: string[], data: string[][]): string => {
+        const tableHead = `<tr>${headings.map((head) => `<th>${head}</th>`).join('')}</tr>`;
+        const tableRows = data
+          .map(
+            (row) =>
+              `<tr>${row.slice(0, -1).map((cell) => `<td style="border: 1px solid #ddd; padding: 8px;">${cell}</td>`).join('')}</tr>`,
+          )
+          .join('');
+    
+        return `
+          <html>
+            <head>
+              <style>
+                table {
+                  width: 100%;
+                  border-collapse: collapse;
+                  margin: 20px 0;
+                  font-size: 18px;
+                  text-align: left;
+                }
+                th, td {
+                  border: 1px solid #ddd;
+                  padding: 8px;
+                }
+                th {
+                  background-color: #f4f4f4;
+                }
+              </style>
+            </head>
+            <body>
+              <h1>Booking Data</h1>
+              <table>
+                ${tableHead}
+                ${tableRows}
+              </table>
+            </body>
+          </html>
+        `;
+      };
+    
+      const printTable = async (headings: string[], data: string[][]): Promise<void> => {
+        try {
+          const htmlContent = generateHTML(headings, data);
+    
+          // Print the HTML content
+          await RNPrint.print({
+            html: htmlContent,
+          });
+    
+          
+        } catch (error) {
+          console.error('Error printing table:', error);
+          
+        }
+      };
+
   return (
     <View style={styles.container}>
       <ScrollView
@@ -292,7 +350,18 @@ const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
           menuCallBack={handleMenu}
           notificationCallBack={handleNotification}
         />
-        <CustomText translationKey='My bookings' style={styles.heading}/>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <View style={{ flex: 1 }} />
+          <CustomText translationKey="My bookings" style={styles.heading} />
+          <View style={{ flex: 1, alignItems: 'flex-end' }}>
+            <TouchableOpacity onPress={() => printTable(heading, Staticdata as string[][])}>
+              <CustomText translationKey="Download" style={[textStyles.buttonTextUnderline,{marginRight:24}]} />
+            </TouchableOpacity>
+          </View>
+        </View>
+
+
+
         <View style={styles.navigationButtonContainer}>
           <TouchableOpacity
             style={

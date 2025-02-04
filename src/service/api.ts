@@ -806,7 +806,7 @@ const Booking = {
     console.log(1);
 
     try {
-      const url = `/api/booking/owner-warehouses/all-bookings`;
+      const url = `/api/booking/all-bookings`;
       const response = await api.get<ApiRes<FarmerBooking[]>>(url);
       console.log(response.data.data);
       return response.data.data;
@@ -1418,6 +1418,59 @@ const SendMlmessage = async (bookingId: string) => {
   }
 };
 
+const AddCommodityAdmin = async (name :string,bagSize : string[]) => {
+  try {
+    const url = `/api/commodity/add-commodity`;
+    const response = await api.post<ApiRes<any>>(url, {
+      "name": name,
+      "bags": bagSize
+    });
+    return response.data;
+  } catch (error) {
+    if (error instanceof AxiosError) {
+      console.log(error.response?.data.message);
+      throw error.response?.data.message;
+    } else {
+      console.log(error);
+      console.log('An error occurred!');
+      throw 'An error occurred!';
+    }
+  }
+};
+
+const AddBagsizeAdmin = async (id :string,bagSize : string[]) => {
+  try {
+    const url = `/api/commodity/add-bag/${id}`;
+    const response = await api.post<ApiRes<any>>(url, {
+      "bags": bagSize
+    });
+    return response.data;
+  } catch (error) {
+    if (error instanceof AxiosError) {
+      console.log(error.response?.data.message);
+      throw error.response?.data.message;
+    } else {
+      console.log(error);
+      console.log('An error occurred!');
+      throw 'An error occurred!';
+    }
+  }
+};
+
+const getallCommodity = async () => {
+  const url = '/api/commodity/fetch-all'
+
+  try {
+    const response = await api.get<ApiRes<any>>(url);
+    return response.data.data;
+  } catch (error: any) {
+    console.log(error.response.data.error);
+    throw error;
+  }
+}
+
+
+
 const getallBookings = async () => {
   const url = '/api/admin/get-all-bookings'
 
@@ -1501,6 +1554,21 @@ const verifyKYC = async (userId: string) => {
   }
 }
 
+const UpdateBank = async (status: string) => {
+  const url = '/api/admin/update-bank-status'
+
+  try {
+    const response1 = await api.put<ApiRes<any>>(url, {
+      status
+    });
+    
+    return response1.data.data;
+  } catch (error: any) {
+    console.log(error.response.data.error);
+    throw error;
+  }
+}
+
 const addWarehousebyAdmin = async (data: any): Promise<AxiosResponse<ApiResponse>> => {
 
   const url = `/api/admin/add-warehouse`;
@@ -1560,5 +1628,9 @@ export {
   getAllBanks,
   addWarehousebyAdmin,
   addBankbyAdmin,
-  getliveWarehouse
+  getliveWarehouse,
+  UpdateBank,
+  AddCommodityAdmin,
+  getallCommodity,
+  AddBagsizeAdmin
 };

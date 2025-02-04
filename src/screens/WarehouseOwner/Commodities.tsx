@@ -112,7 +112,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
       setData(Staticdata.slice(max, max + 10));
     };
     const handlePrev = () => {
-      if (max % 10 > 1) {
+      if (max % 10 >= 1) {
         setMax(max - (max % 10));
         setMin(min - 10);
         setData(Staticdata.slice(min - 10, max - (max % 10)));
@@ -139,7 +139,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
       setLoading(true);
       setError(null);
       try {
-        let temp = await warehouseApi.getAllWarehouses();
+        let temp = await warehouseApi.getAllWarehousesForOwner();
         console.log('Initial data:', temp);
     
         let tempy : Tempy = [];

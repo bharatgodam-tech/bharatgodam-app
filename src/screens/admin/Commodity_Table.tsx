@@ -20,7 +20,7 @@ import {
   import Next from '../../assets/Next';
   import Prev from '../../assets/Prev';
   import { convertDate } from '../../utils/date';
-  import { Booking, authApi, getallusers } from '../../service/api';
+  import { Booking, authApi, getallCommodity, getallusers } from '../../service/api';
   import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types';
   import { RootStackParamList } from '../../types/navigationTypes';
   import { ActivityIndicator } from 'react-native-paper';
@@ -28,6 +28,7 @@ import {
   import textStyles from '../../components/textStyles';
   import InvoiceDropdown from '../../components/InvoiceDropdown';
 import Plus from '../../assets/Plus';
+import { useNavigation } from '@react-navigation/native';
   
   
   
@@ -45,6 +46,7 @@ import Plus from '../../assets/Plus';
     const [max, setMax] = useState(10);
     const [reload, setReload] = useState(true);
     const [loading, setLoading] = useState(true);
+    const navigation = useNavigation();
     //const SortcontainerHeight = variant === 'accepted' ? '650%' : '850%';
     
     let heading = [
@@ -132,78 +134,91 @@ import Plus from '../../assets/Plus';
     const getData = async () => {
       try {
         setLoading(true);
-        let temp = ['Bajra','Rice','Jowar','Ajwain','Wheat'];
-        // if (variant === 'accepted') {
-        //   temp = temp.filter(item => item.isAccepted);
-        // }
+        const commodities = await getallCommodity();
+        console.log(commodities);
+    
         const tempy = [];
-        for (const item of temp) {
+        for (const item of commodities) {
           const data = [
-            item,
-            <View style={{
-              flexDirection:'row',
-              gap:5,
-              marginLeft:100
-              //justifyContent:'space-between',
-            }}>
-              {[25,50,75,100].map((item)=>(
-                <View style={{
-                  height:25,
-                  width:47,
-                  borderWidth:1,
-                  borderColor:'rgba(193, 196, 194, 1)',
-                  alignContent: 'center',
-                  justifyContent: 'center',
-                }}>
-                  <Text style={{
-                    fontSize:14,
-                    color:'rgba(28, 28, 28, 1)',
-                    textAlign: 'center',
-                    fontFamily:'NotoSerif-Regular'
-                  }}>{item} kg</Text> 
+            item.name, // Commodity name
+            <View
+              style={{
+                flexDirection: 'row',
+                gap: 5,
+                marginLeft: 100,
+              }}
+            >
+              {(item.bags || []).map((bag) => (
+                <View
+                  key={bag}
+                  style={{
+                    height: 25,
+                    width: 47,
+                    borderWidth: 1,
+                    borderColor: 'rgba(193, 196, 194, 1)',
+                    alignContent: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontSize: 14,
+                      color: 'rgba(28, 28, 28, 1)',
+                      textAlign: 'center',
+                      fontFamily: 'NotoSerif-Regular',
+                    }}
+                  >
+                    {bag}
+                  </Text>
                 </View>
               ))}
-              <TouchableOpacity onPress={()=>{
-                console.log('hello');
-              }} style={{
-                flexDirection:'row',
-                  width:47,
-                  height:25,
-                  borderWidth:1,
-                  borderColor:'rgba(193, 196, 194, 1)',
-                  alignItems:'center',
-                  //alignContent: 'center',
+              <TouchableOpacity
+                onPress={() => {
+                  console.log('hello');
+                }}
+                style={{
+                  flexDirection: 'row',
+                  width: 47,
+                  height: 25,
+                  borderWidth: 1,
+                  borderColor: 'rgba(193, 196, 194, 1)',
+                  alignItems: 'center',
                   justifyContent: 'center',
-                }}>
-                  <Plus color={'black'} props={undefined}/>
-                </TouchableOpacity>
+                }}
+              >
+                <Plus color={'black'} props={undefined} />
+              </TouchableOpacity>
             </View>,
             '',
-            <View style = {{
-                height:25,
-                width:40,
-                backgroundColor:'rgba(193, 196, 194, 1)'
-            }}>
-                <Text style={{
-                    fontWeight:'600',
-                    fontSize:14,
-                    color:'white',
-                    textAlign:'center'
-                }}>Yes</Text>
+            <View
+              style={{
+                height: 25,
+                width: 40,
+                backgroundColor: 'rgba(193, 196, 194, 1)',
+              }}
+            >
+              <Text
+                style={{
+                  fontWeight: '600',
+                  fontSize: 14,
+                  color: 'white',
+                  textAlign: 'center',
+                }}
+              >
+                Yes
+              </Text>
             </View>,
-            
-            item
+            item.name, // Adding the name again for the 5th column
           ];
-  
-          //console.log(data[4]);
-  
+    
           tempy.push(data);
         }
+    
         const max = tempy.length >= 10 ? 10 : tempy.length;
         const condition = tempy.length >= 10;
         setFront(condition);
         setMax(max);
-        setMin(0)
+        setMin(0);
         setStaticData(tempy);
         setData(tempy.slice(0, max));
         setReload(false);
@@ -213,6 +228,7 @@ import Plus from '../../assets/Plus';
         setLoading(false);
       }
     };
+    
   
     useEffect(() => {
       getData();
@@ -230,7 +246,7 @@ import Plus from '../../assets/Plus';
           />
           <View style={styles.rowContainer}>
           <Text style={styles.heading}>Admin Panel</Text>
-          <TouchableOpacity style={styles.sortContainer}>
+          <TouchableOpacity style={styles.sortContainer} onPress={()=>navigation.navigate('Add Commodity')}>
             <Text style={[textStyles.headingH8, { color: 'white' }]}>Add Commodity</Text>
           </TouchableOpacity>
         </View>

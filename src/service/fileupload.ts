@@ -179,7 +179,7 @@ export const UploadUserData = async (files: FileType) => {
    
   const formData = new FormData();
 
-  formData.append('warehouses', files);
+  formData.append('users', files);
   console.log(formData);
   try {
     const response = await api.post(`/api/admin/user-upload`, formData);
@@ -192,7 +192,7 @@ export const UploadUserData = async (files: FileType) => {
     Toast.show({
       type:"error",
       text1:"Oops!",
-      text2:"An error occurred while uploading the files",
+      text2:error?.response?.data?.error||"An error occurred while uploading the files",
     })
     console.error('Upload Error', error.response);
   }

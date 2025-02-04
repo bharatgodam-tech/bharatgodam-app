@@ -208,10 +208,10 @@ const OwnerDashboard = () => {
             <WarehousesList warehouses={warehouses} onviewLive={fetchStreamUrl}/>
             <CapacityChart warehouses = {warehouses}/>
             <DetectedErrors />
-            <DashboardCommodities bookings = {bookings}/>
+            <DashboardCommodities bookings = {bookings.filter((item)=>item.isAccepted)}/>
             <PostHarvestLoan length = {warehouses.length} pledgeLength={totalBankAccounts}/>
             <TotalFarmerFPOTraders />
-            <ExpiredQuantity bookings={bookings.filter((item) => item.status==="Expired")}/>
+            <ExpiredQuantity bookings={bookings.filter((item) => item.isAccepted&&item.status==="Expired")}/>
             <FutureBookings bookings={bookings.filter((item) => !item.isAccepted && item.status!=="Expired")} />
             <DepositAndWithdrawal bookings={bookings.filter((item) => item.isAccepted &&!item.isBookingDeposited && item.status!=="Expired")} />
           </>}
