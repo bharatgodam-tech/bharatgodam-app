@@ -86,13 +86,13 @@ const LoanRequestsHomePage = () => {
           <Text style={[textStyles.buttonTextUnderline]}>View details</Text>
         </TouchableOpacity>
       </View>
-      <View style={styles.headerContainer}>
+      {/* <View style={styles.headerContainer}>
         <Text style={[textStyles.bodyB3, { color: '#1C1C1C' }]}>
           {timeAgo(item.createdAt)}
         </Text>
         
-      </View>
-      <Text style={[textStyles.bodyB4, { color: '#989E9A' }]}>{item.time}</Text>
+      </View> */}
+      <Text style={[textStyles.bodyB4, { color: '#989E9A' }]}>{timeAgo(item.createdAt)}</Text>
       {renderDetailRow('Commodity', item.commodity)}
       {renderDetailRow('Warehouse name', item.warehouseName)}
       {renderDetailRow('Loan amount', `₹${item.loanAmount}`)}
