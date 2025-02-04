@@ -1,33 +1,33 @@
-import {StyleSheet, Text, View, ScrollView, Dimensions} from 'react-native';
+import { StyleSheet, Text, View, ScrollView, Dimensions } from 'react-native';
 import React from 'react';
-import {TouchableOpacity} from 'react-native-gesture-handler';
+import { TouchableOpacity } from 'react-native-gesture-handler';
 import Dropdown from '../assets/Dropdown';
-import {useNavigation, NavigationProp} from '@react-navigation/native';
+import { useNavigation, NavigationProp } from '@react-navigation/native';
 
 const width = Dimensions.get('window').width;
 
 interface TableProps {
   height: number;
   heading: string[];
-  data: (React.ReactNode | string | boolean | undefined)[][];
+  data: (React.ReactNode | string | boolean | undefined)[][] | undefined;
   commodity?: number;
   weight?: number;
   action?: boolean;
   expiry?: number;
   grading?: number;
-  componentIndexes?: number[]; // Add a prop for indexes that contain components
+  componentIndexes?: number[];
 }
 
 export default function Table(props: TableProps) {
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
-  const { data, heading, componentIndexes = [] } = props;
+  const { data = [], heading, componentIndexes = [] } = props;
 
   // Calculate height and proportion based on data length
   const tableHeight = data.length === 0 ? props.height * 0.1 : props.height * ((data.length + 1) * 0.1);
   const proportion = data.length === 0 ? 100 : 100 / (data.length + 1);
 
   const handleAction = (rowData: (React.ReactNode | string | boolean | undefined)[]) => {
-    navigation.navigate("Action", { "data": rowData });
+    navigation.navigate('Action', { data: rowData });
   };
 
   return (
@@ -41,62 +41,71 @@ export default function Table(props: TableProps) {
       <View style={[styles.headingContainer, { height: `${proportion}%` }]}>
         {heading.map((item, index) => (
           <View key={`heading-${index}`} style={styles.heading}>
-            <Text style={index === 7 && props.action ? styles.heading2 : styles.heading1}>
+            <Text
+              style={[
+                index === 7 && props.action ? styles.heading2 : styles.heading1,
+                { fontWeight: 'bold' },
+              ]}
+            >
               {item}
             </Text>
           </View>
         ))}
       </View>
-
-      {/* Render data rows */}
-      {data.map((row, rowIndex) => (
-        <View key={`row-${rowIndex}`} style={[styles.rowContainer, { height: `${proportion}%` }]}>
-          {row.map((cell, cellIndex) => {
-            // Skip the last item in the row if needed
-            if (cellIndex === row.length - 1) return null;
-
-            return (
-              <View key={`cell-${rowIndex}-${cellIndex}`} style={styles.row}>
-                {/* Render React component if cell is an element or matches a component index */}
-                {React.isValidElement(cell) || componentIndexes.includes(cellIndex) ? (
-                  React.isValidElement(cell) ? cell : null
-                ) : (
-                  // Render action button if index matches the action column
-                  cellIndex === 7 && props.action ? (
-                    <TouchableOpacity
-                      style={
-                        cell === 'Accepted' ? styles.accept :
-                        cell === 'Rejected' ? styles.reject :
-                        styles.action
-                      }
-                      onPress={() => handleAction(row)}
-                      disabled={cell !== 'Action'}
-                    >
-                      <Text style={cell === 'Action' ? styles.text2 : styles.text3}>
+      {Array.isArray(data) &&
+        data.map((row, rowIndex) => (
+          <View
+            key={`row-${rowIndex}`}
+            style={[styles.rowContainer, { height: `${proportion}%` }]}
+          >
+            {Array.isArray(row) &&
+              row.map((cell, cellIndex) => {
+                if (cellIndex === row.length - 1) return null;
+                return (
+                  <View key={`cell-${rowIndex}-${cellIndex}`} style={styles.row}>
+                    {React.isValidElement(cell) || componentIndexes.includes(cellIndex) ? (
+                      React.isValidElement(cell) ? (
+                        cell
+                      ) : null
+                    ) : cellIndex === 7 && props.action ? (
+                      <TouchableOpacity
+                        style={
+                          cell === 'Accepted'
+                            ? styles.accept
+                            : cell === 'Rejected'
+                            ? styles.reject
+                            : styles.action
+                        }
+                        onPress={() => handleAction(row)}
+                        disabled={cell !== 'Action'}
+                      >
+                        <Text style={cell === 'Action' ? styles.text2 : styles.text3}>
+                          {cell}
+                        </Text>
+                        {cell === 'Action' && <Dropdown color={'white'} />}
+                      </TouchableOpacity>
+                    ) : (
+                      <Text
+                        style={
+                          cellIndex === props.commodity
+                            ? styles.commodity
+                            : cellIndex === props.weight
+                            ? styles.weight
+                            : cellIndex === props.expiry
+                            ? styles.expiry
+                            : cellIndex === props.grading
+                            ? styles.grading
+                            : styles.text1
+                        }
+                      >
                         {cell}
                       </Text>
-                      {cell === 'Action' && <Dropdown color={'white'} />}
-                    </TouchableOpacity>
-                  ) : (
-                    // Render normal text cell
-                    <Text
-                      style={
-                        cellIndex === props.commodity ? styles.commodity :
-                        cellIndex === props.weight ? styles.weight :
-                        cellIndex === props.expiry ? styles.expiry :
-                        cellIndex === props.grading ? styles.grading :
-                        styles.text1
-                      }
-                    >
-                      {cell}
-                    </Text>
-                  )
-                )}
-              </View>
-            );
-          })}
-        </View>
-      ))}
+                    )}
+                  </View>
+                );
+              })}
+          </View>
+        ))}
     </ScrollView>
   );
 }
@@ -122,7 +131,6 @@ const styles = StyleSheet.create({
     color: 'black',
     fontSize: 14,
     textAlign: 'center',
-    //fontWeight:'600'
   },
   heading2: {
     fontFamily: 'Poppins-Regular',
@@ -218,5 +226,5 @@ const styles = StyleSheet.create({
     backgroundColor: '#C8FFF5',
     padding: 4,
     borderRadius: 6,
-  }
+  },
 });
