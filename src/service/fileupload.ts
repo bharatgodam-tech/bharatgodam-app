@@ -93,13 +93,15 @@ export const UploadMultipleFiles = async (id: string, files: { [key: string]: Fi
       text1:"success!",
       text2:"File uploaded successfully",
     })
+    return response.data
   } catch (error : any) {
+    console.error("Upload Error:", error?.response?.data || error.message || error);
+
     Toast.show({
-      type:"error",
-      text1:"Oops!",
-      text2:"An error occurred while uploading the files",
-    })
-    console.error('Upload Error', error.response);
+      type: "error",
+      text1: "Oops!",
+      text2: error?.response?.data?.message || "An error occurred while uploading the files",
+    });
   }
 };
 
@@ -171,29 +173,42 @@ export const UploadWarehouseData = async (id : string,files: FileType) => {
   }
 };
 
-export const UploadUserData = async (files: FileType) => {
-  if (!token) {
-    return null;
+export const UploadUserData = async (file: FileType) => {
+  if (!file?.uri || !file?.name) {
+    console.error("Invalid file:", file);
+    return;
   }
-   console.log("Warehouse upload",files);
-   
-  const formData = new FormData();
 
-  formData.append('users', files);
-  console.log(formData);
+  const formData = new FormData();
+  formData.append("file", { // Change to correct field name (check backend)
+    uri: file.uri,
+    name: file.name,
+    type: file.type || "application/pdf",
+  } as any);
+
+  console.log("Uploading file:", formData);
+
   try {
-    const response = await api.post(`/api/admin/user-upload`, formData);
-    console.log('Upload Success', response.data.data);
+    const response = await api.post("/api/admin/user-upload", formData, {
+      headers: {
+        "Authorization": `Bearer ${token}`, // Include if required
+      },
+    });
+
+    console.log("Upload Success", response.data);
     Toast.show({
-      text1:"success!",
-      text2:"File uploaded successfully",
-    })
-  } catch (error : any) {
+      type: "success",
+      text1: "Success!",
+      text2: "File uploaded successfully",
+    });
+
+  } catch (error: any) {
+    console.error("Upload Error:", error?.response?.data || error);
     Toast.show({
-      type:"error",
-      text1:"Oops!",
-      text2:error?.response?.data?.error||"An error occurred while uploading the files",
-    })
-    console.error('Upload Error', error.response);
+      type: "error",
+      text1: "Upload Failed",
+      text2: error?.response?.data?.error || "An error occurred while uploading.",
+    });
   }
 };
+

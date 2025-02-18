@@ -120,7 +120,7 @@ const User_table = ({ route }) => {
   const pickDocument = async (): Promise<void> => {
     try {
       const res: DocumentPickerResponse[] = await DocumentPicker.pick({
-        type: [DocumentPicker.types.csv],
+        type: [DocumentPicker.types.csv,DocumentPicker.types.pdf],
       });
 
       if (res.length > 0) {

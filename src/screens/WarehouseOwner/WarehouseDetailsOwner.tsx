@@ -29,6 +29,7 @@ import DropdownInput from '../../components/Dropdown'
 import Cross from '../../assets/Cross'
 import Gallery from '../../assets/Gallery'
 import Camera from '../../assets/Camera'
+import ListManager from './ListManager'
 import TakePhoto from '../../assets/TakePhoto'
 import CustomText from '../../components/Customtext'
 import { useTranslation } from 'react-i18next'
@@ -149,20 +150,63 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
 
 
     const handleUpload = async () => {
-        const files = {
-            main_photo: mainPhotos,
-            other_photo: otherPhotos,
-            wdra_certificate: wdraCertificate,
-            logo: warehouselogo
-        };
-
-        await UploadMultipleFiles(warehouse?._id || "", files);
-
-        setMainPhotos([]);
-        setOtherPhotos([]);
-        setWdraCertificate([])
-        setWarehouselogo([]);
+        const formData = new FormData();
+        
+        mainPhotos.forEach((photo, index) => {
+            formData.append(`main_photo[${index}]`, {
+                uri: photo.uri,
+                type: photo.type,
+                name: photo.name
+            });
+        });
+    
+        otherPhotos.forEach((photo, index) => {
+            formData.append(`other_photo[${index}]`, {
+                uri: photo.uri,
+                type: photo.type,
+                name: photo.name
+            });
+        });
+    
+        wdraCertificate.forEach((photo, index) => {
+            formData.append(`wdra_certificate[${index}]`, {
+                uri: photo.uri,
+                type: photo.type,
+                name: photo.name
+            });
+        });
+    
+        if (warehouselogo.length > 0) {
+            formData.append("logo", {
+                uri: warehouselogo[0].uri,
+                type: warehouselogo[0].type,
+                name: warehouselogo[0].name
+            });
+        }
+    
+        try {
+            const response = await UploadMultipleFiles(warehouse?._id || "", formData);
+        
+            console.log("Upload response:", response);
+        
+            if (!response || response.status === 500) {
+                throw new Error("Upload failed: No valid response from server");
+            }
+        
+            console.log("Upload successful:", response.data);
+        
+            setMainPhotos([]);
+            setOtherPhotos([]);
+            setWdraCertificate([]);
+            setWarehouselogo([]);
+        
+        } catch (error) {
+            console.error(" ", error?.response?.data || error.message || error);
+        }
+        
     };
+    
+      
 
 
     const openDeleteModal = (photoUri: string, type: 'main' | 'other') => {
@@ -413,94 +457,69 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                             <Text style={[textStyles.headingH7, { color: '#1C1C1C' }]}>{warehouse?.remainingCapacity}</Text>
                         </View>
                     </View>
-                    <ScrollView style={{ gap: 16, marginTop: 24 }}>
-                        <Text style={[textStyles.headingH6_5, { color: '#1C1C1C' }]}>warehouse Logo</Text>
-                        <View>
-                            {/* Warehouse Logo Section */}
-                            {warehouselogo.length > 0 ? (
-                                <FlatList
-                                    data={warehouselogo}
-                                    keyExtractor={(item, index) => index.toString()}
-                                    numColumns={5}
-                                    renderItem={({ item, index }) => (
-                                        <View style={{ marginRight: 12, position: 'relative' }}>
-                                            <Image
-                                                source={{ uri: item.uri }}
-                                                style={{ width: 56, height: 56, borderRadius: 4 }}
-                                            />
-                                            <TouchableOpacity
-                                                style={{
-                                                    position: 'absolute',
-                                                    top: -5,
-                                                    right: -5,
-                                                    //backgroundColor: 'gray',
-                                                    borderRadius: 50,
-                                                    padding: 3,
-                                                    zIndex: 1,
-                                                }}
-                                                onPress={() => setIsDeleteVisible(true)}
-                                            >
-                                                <Cross color={'white'} />
-                                            </TouchableOpacity>
-                                        </View>
-                                    )}
-                                    contentContainerStyle={{ flexGrow: 1 }}
-                                />
-                            ) : (
-                                <View
-                                    style={{
-                                        alignItems: 'center',
-                                        height: 137,
-                                        gap: 8,
-                                        paddingHorizontal: 12,
-                                        paddingVertical: 16,
-                                        borderStyle: 'dashed',
-                                        borderWidth: 1,
-                                        borderColor: '#86A2BE',
-                                        borderRadius: 8,
-                                        backgroundColor: 'UI',
-                                        marginVertical: 4,
-                                    }}
-                                >
-                                    <Text
-                                        style={[
-                                            textStyles.headingH7,
-                                            {
-                                                color: 'black',
-                                            },
-                                        ]}
-                                    >
-                                        Warehouse Logo
-                                    </Text>
-                                    <Text
-                                        style={[
-                                            textStyles.bodyB3,
-                                            {
-                                                color: '#707371',
-                                            },
-                                        ]}
-                                    >
-                                        File format: JPG, PNG
-                                    </Text>
-                                    <View style={{ width: '42%' }}>
-                                        <ButtonWithAutoWidth
-                                            text="  Upload"
-                                            role="iButton"
-                                            component={() => <ArrowUpload />}
-                                            txtcolor="#FFFFFF"
-                                            bgcolor="#0C447D"
-                                            borderColor="#0C447D"
-                                            onPress={() => {
-                                                setPhotoType(null);
-                                                setIsVisible(true);
-                                            }}
-                                        />
-                                    </View>
-                                </View>
-                            )}
-                        </View>
+                    <FlatList
+    ListHeaderComponent={
+        <Text style={[textStyles.headingH6_5, { color: '#1C1C1C', marginBottom: 10 }]}>
+            Warehouse Logo
+        </Text>
+    }
+    data={warehouselogo}
+    keyExtractor={(item, index) => index.toString()}
+    numColumns={5}
+    renderItem={({ item }) => (
+        <View style={{ marginRight: 12, position: 'relative' }}>
+            <Image source={{ uri: item.uri }} style={{ width: 56, height: 56, borderRadius: 4 }} />
+            <TouchableOpacity
+                style={{
+                    position: 'absolute',
+                    top: -5,
+                    right: -5,
+                    borderRadius: 50,
+                    padding: 3,
+                    zIndex: 1,
+                }}
+                onPress={() => setIsDeleteVisible(true)}
+            >
+                <Cross color={'white'} />
+            </TouchableOpacity>
+        </View>
+    )}
+    ListFooterComponent={
+        warehouselogo.length === 0 ? (
+            <View style={{
+                alignItems: 'center',
+                height: 137,
+                gap: 8,
+                paddingHorizontal: 12,
+                paddingVertical: 16,
+                borderStyle: 'dashed',
+                borderWidth: 1,
+                borderColor: '#86A2BE',
+                borderRadius: 8,
+                marginVertical: 4,
+            }}>
+                <Text style={[textStyles.headingH7, { color: 'black' }]}>Warehouse Logo</Text>
+                <Text style={[textStyles.bodyB3, { color: '#707371' }]}>File format: JPG, PNG</Text>
+                <View style={{ width: '42%' }}>
+                    <ButtonWithAutoWidth
+                        text="  Upload"
+                        role="iButton"
+                        component={() => <ArrowUpload />}
+                        txtcolor="#FFFFFF"
+                        bgcolor="#0C447D"
+                        borderColor="#0C447D"
+                        onPress={() => {
+                            setPhotoType(null);
+                            setIsVisible(true);
+                        }}
+                    />
+                </View>
+            </View>
+        ) : null
+    }
+    contentContainerStyle={{ flexGrow: 1 }}
+/>
 
-                    </ScrollView>
                     <ScrollView style={{ gap: 16, marginTop: 24 }}>
                         <CustomText translationKey='warehouse photos' style={[textStyles.headingH6_5, { color: '#1C1C1C' }]} />
                         <View>
@@ -510,6 +529,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                                     data={mainPhotos}
                                     keyExtractor={(item, index) => index.toString()}
                                     numColumns={5}
+                                    nestedScrollEnabled={true}
                                     renderItem={({ item, index }) => (
                                         <View style={{ marginRight: 12, position: 'relative' }}>
                                             <Image
@@ -598,6 +618,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                                     data={otherPhotos}
                                     keyExtractor={(item, index) => index.toString()}
                                     numColumns={5}
+                                    nestedScrollEnabled={true}
                                     renderItem={({ item, index }) => (
                                         <View style={{ marginRight: 12, position: 'relative' }}>
                                             <Image

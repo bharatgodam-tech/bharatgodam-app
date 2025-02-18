@@ -97,15 +97,30 @@ import { getwarehousename } from '../../utils/api';
       }
     }
 
-    const generateHTML = (headings: string[], data: string[][]): string => {
-      const tableHead = `<tr>${headings.map((head) => `<th>${head}</th>`).join('')}</tr>`;
+    const escapeHtml = (str: string): string => {
+      return str.replace(/[&<>"']/g, (char) => {
+        const map: Record<string, string> = {
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#039;',
+        };
+        return map[char] || char;
+      });
+    };
+    
+    const generateHTML = (headings: string[], data: any[][]): string => {
+      const tableHead = `<tr>${headings.map(head => `<th>${head}</th>`).join('')}</tr>`;
+    
       const tableRows = data
-        .map(
-          (row) =>
-            `<tr>${row.slice(0, -1).map((cell) => `<td style="border: 1px solid #ddd; padding: 8px;">${cell}</td>`).join('')}</tr>`,
+        .map(row => 
+          `<tr>${row.map(cell => 
+            `<td style="border: 1px solid #ddd; padding: 8px;">${escapeHtml(formatCell(cell))}</td>`).join('')}
+          </tr>`
         )
         .join('');
-  
+    
       return `
         <html>
           <head>
@@ -136,22 +151,37 @@ import { getwarehousename } from '../../utils/api';
         </html>
       `;
     };
+    
+    
+    const formatCell = (cell: any): string => {
+      if (cell === null || cell === undefined) return ''; 
+      if (typeof cell === 'object') {
+        if (cell._id) return cell._id.toString(); 
+        return JSON.stringify(cell); 
+      }
+      return cell.toString();
+    };
+    
+    
   
-    const printTable = async (headings: string[], data: string[][]): Promise<void> => {
+    const printTable = async (headings: string[], data: any[][]): Promise<void> => {
       try {
-        const htmlContent = generateHTML(headings, data);
-  
-        // Print the HTML content
-        await RNPrint.print({
-          html: htmlContent,
-        });
-  
-        
+        const cleanedData = data.map(row => 
+          row.map(cell => 
+            (typeof cell === 'object' && cell !== null ? (cell._id ? cell._id.toString() : JSON.stringify(cell)) : cell)
+          )
+        );
+    
+        const htmlContent = generateHTML(headings, cleanedData);
+    
+        await RNPrint.print({ html: htmlContent });
+    
       } catch (error) {
         console.error('Error printing table:', error);
-        
       }
     };
+    
+    
   
   
   
@@ -219,39 +249,60 @@ import { getwarehousename } from '../../utils/api';
         setLoading(true);
         let temp = await getallusers();
         const temp1 = await api.get('/api/admin/get-all-bookings');
-        console.log(temp1.data.data.filter(item=>item.status!=="Expired")[0]);
         
-  
-        temp = temp.filter((item)=>item.role!=='manager'&& item.role!=='admin')
+        temp = temp.filter((item) => item.role !== 'manager' && item.role !== 'admin');
         const tempy = [];
-        for (const item of temp1.data.data.filter(item=>item.status!=="Expired"&& item.isBookingWithdrawn)) {
+    
+        for (const item of temp1.data.data.filter(item => item.status !== "Expired" && item.isBookingWithdrawn)) {
+          const withdrawalID = item?.gradeDetails?._id ? item.gradeDetails._id.toString() : "Invalid ID";
+          console.log("Withdrawal ID before processing:", withdrawalID);
+    
+          if (withdrawalID === "Invalid ID") {
+            console.log(`Invalid Withdrawal ID for item with _id: ${item?._id}`);
+          } else {
+            console.log(`Valid Withdrawal ID: ${withdrawalID}`)
+          }
+    
           const warehouseName = await getwarehousename(item?.warehouse);
+    
           const data = [
             warehouseName,
             formatDate(item?.gradeDetails?.depositDate),
             item?.gradeDetails?.slotNumber,
-            item?.gradeDetails?._id,
+            withdrawalID,
             item.totalWeight,
             formatDate(item?.gradeDetails?.createdAt),
             item.Commodity[0].name,
-            item._id,
+            item._id?.toString(),
           ];
-          tempy.push(data);
+    
+          if (withdrawalID !== "Invalid ID") {
+            console.log("Adding valid data to temp:", data);
+            tempy.push(data);
+          } else {
+            console.log(`Skipping item with invalid Withdrawal ID: ${item?.gradeDetails?._id}`);
+          }
         }
+    
         const max = tempy.length >= 10 ? 10 : tempy.length;
-        const condition = tempy.length >= 10;
-        setFront(condition);
+        console.log(`Final data array length: ${tempy.length}`);
+        setFront(tempy.length >= 10);
         setMax(max);
-        setMin(0)
+        setMin(0);
         setStaticData(tempy);
         setData(tempy.slice(0, max));
         setReload(false);
       } catch (error) {
-        console.error(error);
+        console.error("Error in getData:", error);
       } finally {
         setLoading(false);
       }
     };
+    
+    
+    
+    
+    
   
     useEffect(() => {
       getData();

@@ -28,6 +28,7 @@ import AddWarehouse from '../admin/AddWarehouse';
 import Transition_Table from '../admin/TransitionDetails';
 import WarehouseDetailsOwner from '../WarehouseOwner/WarehouseDetailsOwner';
 import AddCommodity from '../admin/AddCommodity';
+import ListManager from '../WarehouseOwner/ListManager';
 
 
 const Stack = createStackNavigator<RootStackParamList>();
@@ -46,6 +47,7 @@ const AdminStack = () => {
       <Stack.Screen name="Addwarehouse" component={AddWarehouse} />
       <Stack.Screen name="Transition details" component={Transition_Table} />
       <Stack.Screen name="Add Commodity" component={AddCommodity} />
+      <Stack.Screen name="ListManager" component={ListManager} />
       <Stack.Screen
         name="WarehouseDetailOwner"
         component={WarehouseDetailsOwner}
