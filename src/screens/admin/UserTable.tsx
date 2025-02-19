@@ -120,23 +120,26 @@ const User_table = ({ route }) => {
   const pickDocument = async (): Promise<void> => {
     try {
       const res: DocumentPickerResponse[] = await DocumentPicker.pick({
-        type: [DocumentPicker.types.csv,DocumentPicker.types.pdf],
+        type: [DocumentPicker.types.csv, DocumentPicker.types.pdf],
       });
-
+  
       if (res.length > 0) {
         const file = res[0];
-        setFile(file)
+        console.log("File selected:", file);
+  
+        setFile(file);
         setFileUri(file.uri);
         setFileName(file.name);
       }
     } catch (err: unknown) {
       if (DocumentPicker.isCancel(err)) {
-        console.log('User canceled the picker');
+        console.log("User canceled the picker");
       } else {
-        console.error('DocumentPicker Error: ', err instanceof Error ? err.message : err);
+        console.error("DocumentPicker Error: ", err instanceof Error ? err.message : err);
       }
     }
   };
+  
 
   const truncateFileName = (name: string | null): string => {
     if (!name) return '';
@@ -149,10 +152,24 @@ const User_table = ({ route }) => {
   };
 
   const uploadDocument = async () => {
-      const res = await UploadUserData(file!)
+    if (!file) {
+      console.log("No file selected!");
+      return;
+    }
+    
+    console.log("Uploading file:", file);
+  
+    try {
+      const res = await UploadUserData(file);
+      console.log("Upload response:", res);
+  
       setFileUri(null);
       setFileName(null);
-    };
+    } catch (error) {
+      console.error("Upload failed:", error);
+    }
+  };
+  
 
   const handleNext = () => {
     if (max + 10 > Staticdata.length) {

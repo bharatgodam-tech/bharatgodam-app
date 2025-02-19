@@ -44,15 +44,16 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
   const [toggleRange, setToggleRange] = useState(false);
   const [bookings, setbookings] = useState<Partial<FarmerBooking[]>>([]);
   const [XAxisLabels, setXAxisLabels] = useState([]);
-  const {t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const [, forceUpdate] = useState(0);
 
   const rangeOptions = [
-    'Today',
+    t('today'),
     'This week',
     'This month',
     'Last 3 months',
     'Last 6 months',
-    'Last year',
+    t('last_year'),
   ];
   const dashboardOptions = [
     ['Current\nbookings', '#FFE4F2'],
@@ -138,49 +139,27 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
     };
     getData();
   },[range]);
+  useEffect(() => {
+    i18n.on('languageChanged', () => forceUpdate(prev => prev + 1));
+  }, []);
   return (
     <View style={styles.container}>
       <ScrollView style={styles.container}>
-      {variant === 'manager'&& (
-          <View
-            
-            style={styles.managerHeadContainer}>
-            <HomeHeader
-              menuCallBack={handleMenu}
-              notificationCallBack={handleNotification}
-              occupy={true}
-            />
-           
+        {variant === 'manager' && (
+          <View style={styles.managerHeadContainer}>
+            <HomeHeader menuCallBack={handleMenu} notificationCallBack={handleNotification} occupy={true} />
           </View>
         )}
 
-        {variant === 'owner'&& (
-          <LinearGradient
-            colors={['rgba(226, 255, 212, 1)', 'rgba(255, 250, 210, 1)']}
-            style={styles.ownerHeadContainer}>
-            <HomeHeader
-              menuCallBack={handleMenu}
-              notificationCallBack={handleNotification}
-              occupy={true}
-            />
+        {variant === 'owner' && (
+          <LinearGradient colors={['rgba(226, 255, 212, 1)', 'rgba(255, 250, 210, 1)']} style={styles.ownerHeadContainer}>
+            <HomeHeader menuCallBack={handleMenu} notificationCallBack={handleNotification} occupy={true} />
             <View style={styles.addWarehouseContainer}>
-              
-              <Text
-                style={[
-                  {
-                    textAlign: 'center',
-                  },
-                  styles.dropDownText,
-                ]}>
-                Adding 10 warehouses at once unlocks greater efficiency and
-                saves you 20% on your monthly plan.
+              <Text style={[{ textAlign: 'center' }, styles.dropDownText]}>
+                {t('adding_warehouses')}
               </Text>
-              <TouchableOpacity
-                style={styles.addWarehouseButton}
-                onPress={() => {
-                  navigation.navigate('AddWarehouse');
-                }}>
-                <CustomText translationKey='Add warehouse' style={styles.buttonText}/>
+              <TouchableOpacity style={styles.addWarehouseButton} onPress={() => navigation.navigate('AddWarehouse')}>
+                <CustomText translationKey="Add warehouse" style={styles.buttonText} />
               </TouchableOpacity>
             </View>
           </LinearGradient>
@@ -189,19 +168,14 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
         <View style={styles.dashboardContainer}>
           {variant === 'user' && (
             <>
-              <HomeHeader
-                menuCallBack={handleMenu}
-                notificationCallBack={handleNotification}
-              />
-              <Text style={styles.heading}>{t("Dashboard")}</Text>
+              <HomeHeader menuCallBack={handleMenu} notificationCallBack={handleNotification} />
+              <Text style={styles.heading}>{t('Dashboard')}</Text>
             </>
           )}
 
           <View style={styles.dropDownContainer}>
-            <Text style={styles.bookings}>{t("Bookings")}</Text>
-            <TouchableOpacity
-              onPress={handleToggleRange}
-              style={styles.dropDownButton}>
+            <Text style={styles.bookings}>{t('Bookings')}</Text>
+            <TouchableOpacity onPress={handleToggleRange} style={styles.dropDownButton}>
               <Text style={styles.dropDownText}>{t(range)}</Text>
               <Dropdown />
             </TouchableOpacity>
@@ -211,32 +185,29 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
               </View>
             )}
           </View>
+
           <View style={styles.dashboardOptionsContainer}>
             <View style={styles.dashboardOptionRowContainer}>
-              {dashboardOptions
-                .splice(0, 3)
-                .map((option,index) => renderDashboardOptions(option,index))}
+              {dashboardOptions.splice(0, 3).map((option, index) => renderDashboardOptions(option, index))}
             </View>
             <View style={styles.dashboardOptionRowContainer}>
-              {dashboardOptions
-                .splice(0, 3)
-                .map((option,index) => renderDashboardOptions(option,index+3))}
+              {dashboardOptions.splice(0, 3).map((option, index) => renderDashboardOptions(option, index + 3))}
             </View>
           </View>
 
           <View style={styles.graphContainer}>
             <BarChart
-            key={JSON.stringify(graphData)}
+              key={JSON.stringify(graphData)}
               data={graphData}
               height={height * 0.23}
               width={width * 0.7}
               rulesLength={width * 0.65}
               xAxisLabelTexts={XAxisLabels}
-              xAxisLabelTextStyle={{color: 'black'}}
+              xAxisLabelTextStyle={{ color: 'black' }}
               xAxisColor={'transparent'}
               yAxisColor={'transparent'}
               noOfSections={6}
-              yAxisTextStyle={{color: 'black'}}
+              yAxisTextStyle={{ color: 'black' }}
               spacing={width * 0.15}
               barWidth={width * 0.06}
               frontColor={'#6AC1FF'}
@@ -245,7 +216,7 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
               disableScroll={true}
               disablePress={true}
               showValuesAsTopLabel={true}
-              topLabelTextStyle={{color: 'black', fontSize: 10}}
+              topLabelTextStyle={{ color: 'black', fontSize: 10 }}
               topLabelContainerStyle={{
                 width: 20,
                 aspectRatio: 1,
@@ -255,12 +226,14 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
             />
             <View style={styles.colorIndicator}>
               <View style={styles.colorIndicatorText}></View>
-              <CustomText translationKey='Bookings in MT' style={styles.dashboardOptionText}/>
+              <CustomText translationKey="Bookings in MT" style={styles.dashboardOptionText} />
             </View>
           </View>
         </View>
       </ScrollView>
-      <NavBar current={variant==='user'?'Home':'Dashboard'} />
+
+      <NavBar current={variant === 'user' ? 'Home' : 'Dashboard'} />
+
       <Modal visible={menu} transparent={true}>
         <HomeMenu exitCallBack={handleMenu} />
       </Modal>
