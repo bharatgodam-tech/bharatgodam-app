@@ -8,13 +8,13 @@ import {
   ScrollView,
   SafeAreaView,
 } from 'react-native';
-import React, {useEffect, useState} from 'react';
+import React, { useEffect, useState } from 'react';
 import HomeHeader from '../../components/HomeHeader';
 import NavBar from '../../components/NavBar';
 import HomeMenu from '../../components/HomeMenu';
 import HomeNotification from '../../components/HomeNotification';
 import Dropdown from '../../assets/Dropdown';
-import {BarChart} from 'react-native-gifted-charts';
+import { BarChart } from 'react-native-gifted-charts';
 import LinearGradient from 'react-native-linear-gradient';
 import {useSelector} from 'react-redux';
 import {RootState} from '../../redux/store';
@@ -30,7 +30,7 @@ const height = Dimensions.get('window').height;
 type DashboardProps = NativeStackScreenProps<RootStackParamList, 'Dashboard'>;
 
 // Bar should be config based on api response
-const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
+const Dashboard: React.FC<DashboardProps> = ({ navigation }) => {
   const variant = useSelector((state: RootState) => state.user.role);
   const width = Dimensions.get('window').width;
   const [data, setData] = useState([]);
@@ -92,7 +92,7 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
   };
   const renderDashboardOptions = (options: string[], index: number) => {
     return (
-      <View style={[styles.dashboardOption, {backgroundColor: options[1]}]}>
+      <View style={[styles.dashboardOption, { backgroundColor: options[1] }]}>
         <CustomText
           translationKey={options[0]}
           style={styles.dashboardOptionText}
@@ -167,6 +167,22 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
               notificationCallBack={handleNotification}
               occupy={true}
             />
+            {/* <View style={styles.addWarehouseContainer}>
+              <Text style={[styles.dropDownText, { textAlign: 'center' }]}>
+                Adding 10 warehouses at once unlocks greater efficiency and
+                saves you 20% on your monthly plan.
+              </Text>
+              <TouchableOpacity
+                style={styles.addWarehouseButton}
+                onPress={() => {
+                  navigation.navigate('AddWarehouse');
+                }}>
+                <CustomText translationKey='Add warehouse' style={styles.buttonText} />
+              </TouchableOpacity>
+            </View> */}
+          </LinearGradient>
+        )}
+        {variant === 'owner' && (
             <View style={styles.addWarehouseContainer}>
               <Text style={[{textAlign: 'center'}, styles.dropDownText]}>
                 {t('adding_warehouses')}
@@ -180,7 +196,6 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
                 />
               </TouchableOpacity>
             </View>
-          </LinearGradient>
         )}
       <ScrollView style={styles.container}>
 
@@ -225,7 +240,7 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
             </View>
           </View>
 
-          <View style={styles.graphContainer}>
+          <View style={[styles.graphContainer, {marginBottom: 200}]}>
             <BarChart
               key={JSON.stringify(graphData)}
               data={graphData}
@@ -237,7 +252,7 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
               xAxisColor={'transparent'}
               yAxisColor={'transparent'}
               noOfSections={6}
-              yAxisTextStyle={{color: 'black'}}
+              yAxisTextStyle={{ color: 'black' }}
               spacing={width * 0.15}
               barWidth={width * 0.06}
               frontColor={'#6AC1FF'}
@@ -246,7 +261,7 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
               disableScroll={true}
               disablePress={true}
               showValuesAsTopLabel={true}
-              topLabelTextStyle={{color: 'black', fontSize: 10}}
+              topLabelTextStyle={{ color: 'black', fontSize: 10 }}
               topLabelContainerStyle={{
                 width: 20,
                 aspectRatio: 1,
@@ -280,10 +295,13 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
 export default Dashboard;
 
 const styles = StyleSheet.create({
-  container: {backgroundColor: 'white', height: '100%'},
+  container: { backgroundColor: 'white', height: '100%', 
+    // justifyContent: 'center',
+    // alignItems: 'center',
+  },
   ownerHeadContainer: {
     width: '100%',
-    height: height * 0.3,
+    height: '30%',
     alignItems: 'center',
     marginTop: -20,
     marginBottom: height * 0.04,
@@ -296,10 +314,14 @@ const styles = StyleSheet.create({
     marginBottom: height * 0.01,
   },
   addWarehouseContainer: {
+    top: '12%',
+    left: '5%',
+    position: 'absolute',
     borderWidth: 1,
     borderColor: 'rgba(206, 218, 229, 1)',
     width: '90%',
-    height: '60%',
+    height: '25%',
+    padding: '10%',
     backgroundColor: 'white',
     alignItems: 'center',
     justifyContent: 'center',
@@ -307,6 +329,7 @@ const styles = StyleSheet.create({
     marginTop: -20,
     paddingHorizontal: 10,
     borderRadius: 10,
+    zIndex: 12,
   },
   addWarehouseButton: {
     width: '70%',
@@ -355,8 +378,9 @@ const styles = StyleSheet.create({
     color: '#989E9A',
     fontSize: 16,
   },
-  bookings: {color: 'black', fontSize: 18, fontFamily: 'Poppins-SemiBold'},
+  bookings: { color: 'black', fontSize: 18, fontFamily: 'Poppins-SemiBold' },
   dashboardContainer: {
+    marginTop: '10%',
     flexGrow: 1,
     backgroundColor: 'white',
     alignItems: 'center',
@@ -396,7 +420,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 8,
     shadowColor: '#000',
-    shadowOffset: {width: 5, height: 2},
+    shadowOffset: { width: 5, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 5,
@@ -404,7 +428,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     // overflow: 'hidden',
   },
-  dropDownOptions: {height: '16.66%', width: '80%', justifyContent: 'center'},
+  dropDownOptions: { height: '16.66%', width: '80%', justifyContent: 'center' },
   dashboardOptionsContainer: {
     width: '100%',
 

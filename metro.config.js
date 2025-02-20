@@ -1,4 +1,4 @@
-const {getDefaultConfig, mergeConfig} = require('@react-native/metro-config');
+const { getDefaultConfig, mergeConfig } = require('@react-native/metro-config');
 
 /**
  * Metro configuration
@@ -6,6 +6,13 @@ const {getDefaultConfig, mergeConfig} = require('@react-native/metro-config');
  *
  * @type {import('metro-config').MetroConfig}
  */
-const config = {};
+const defaultConfig = getDefaultConfig(__dirname);
 
-module.exports = mergeConfig(getDefaultConfig(__dirname), config);
+const customConfig = {
+    watchFolders: [], // Add additional watch folders if needed
+    resolver: {
+        blacklistRE: /node_modules\/.*\/node_modules\/.*/, // Example: blacklist nested node_modules
+    },
+};
+
+module.exports = mergeConfig(defaultConfig, customConfig);

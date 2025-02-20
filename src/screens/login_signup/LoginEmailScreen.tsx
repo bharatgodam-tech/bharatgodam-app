@@ -11,11 +11,11 @@ import CustomInputText from '../../components/CustomInputText';
 import Layout from '../../layouts/layout';
 import { authApi } from '../../service/api';
 import { RootState } from '../../redux/store';
-import { updateLoggedIn,setRole,setToken,setName  } from '../../redux/slices/user';
+import { updateLoggedIn, setRole, setToken, setName } from '../../redux/slices/user';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ActivityIndicator } from 'react-native-paper';
 import CustomModal from '../../components/LoadingModal';
-import { storeRole,storeToken,storeName} from '../../utils/auth';
+import { storeRole, storeToken, storeName } from '../../utils/auth';
 import { AxiosError } from 'axios';
 import Toast from 'react-native-toast-message';
 import { cacheNotifications, fetchNotificationsFromAPI } from '../../utils/Notification';
@@ -50,29 +50,29 @@ const Home = () => {
             const response = await authApi.LOGIN_WITH_EMAIL(Email, Pass);
             console.log(response);
 
-            if(response.data.data.role === 'Pledge'){
+            if (response.data.data.role === 'Pledge') {
                 Toast.show({
-                    type:'error',
-                    text1:"Invalid credentials",
+                    type: 'error',
+                    text1: "Invalid credentials",
                 })
             }
-            
+
             if (response.data && response.data.data.role !== 'Pledge') {
                 const role =
-                response.data.data.role === 'Farmer'
-                  ? 'user'
-                  : response.data.data.role === 'manager'
-                  ? 'manager'
-                  : response.data.data.role === 'admin'
-                  ? 'Admin'
-                  : 'owner';
-                const name = response.data.data.role === "manager"?response.data.data.name:response.data.data.firstName
+                    response.data.data.role === 'Farmer'
+                        ? 'user'
+                        : response.data.data.role === 'manager'
+                            ? 'manager'
+                            : response.data.data.role === 'admin'
+                                ? 'Admin'
+                                : 'owner';
+                const name = response.data.data.role === "manager" ? response.data.data.name : response.data.data.firstName
                 const token = response.data.token
-                
-                console.log("Token in login screen",token);
+
+                console.log("Token in login screen", token);
                 console.log(response.data.data.role);
                 console.log(role);
-                
+
                 await storeRole(role)
                 await storeToken(token)
                 await storeName(name)
@@ -80,19 +80,21 @@ const Home = () => {
                 dispatch(setRole(role));
                 dispatch(setToken(token))
                 dispatch(setName(name))
-                
+
             }
         } catch (error) {
-            if(error instanceof AxiosError){
+            if (error instanceof AxiosError) {
+                console.log('error');
+                console.log(error);
                 Toast.show({
-                    type:'error',
-                    text1:"An error occurred",
-                    text2:error?.response?.data.error,
-                 })
-                }else{
-               console.error(error);  
+                    type: 'error',
+                    text1: "An error occurred",
+                    text2: error?.response?.data?.error || "Unknown error",
+                });
+            } else {
+                console.error("Non-Axios error:", error);
+            }
         }
-    }
         finally { setisVisible(false) }
     };
 
@@ -110,7 +112,7 @@ const Home = () => {
                                 {err}
                             </Text>}
                         </View>
-                        <PasswordInput onTextChange={text => setPass(text)} PlaceHolder='Password'/>
+                        <PasswordInput onTextChange={text => setPass(text)} PlaceHolder='Password' />
                     </View>
                     <TouchableOpacity style={styles.forgotPassword} onPress={() => navigation.navigate('ResetPassword', { Email })}>
                         <Text style={styles.forgotPasswordText}>Forgot password?</Text>

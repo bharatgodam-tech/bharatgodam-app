@@ -104,6 +104,8 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation,route}) =
     const hours = timestamp.getHours();
     const minutes = String(timestamp.getMinutes()).padStart(2, '0');
     setTime(`${hours}:${minutes}`);
+
+    handleTimeToggle()
   };
   const Unit = [{unit: 'MT'}, {unit: 'QT'}];
 
@@ -270,12 +272,12 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation,route}) =
                 {SelectedCommodity == '' ? t(placeholdertext) : SelectedCommodity}
               </Text>
             </View>
-            
           </TouchableOpacity>
           {isClickedCommodity ? (
             <ScrollView
               showsVerticalScrollIndicator={false}
               style={styles.commodityScrollView}>
+                {console.log(booking)}
               {booking.map((item, index) => (
                 <TouchableOpacity
                   key={index}
@@ -408,6 +410,8 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation,route}) =
                   txt={Txt}
                   onTextChange={txt => setTxt(txt)}
                   keyboard="numeric"
+                  onSubmitEditing={() => Keyboard.dismiss()}
+
                 />
               )}
               {!trigger && (
@@ -416,6 +420,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation,route}) =
                   txt={Txt}
                   onTextChange={txt => setTxt(txt)}
                   keyboard="numeric"
+                  onSubmitEditing={() => Keyboard.dismiss()}
                 />
               )}
             </View>
@@ -514,6 +519,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation,route}) =
                   txt={Txt1}
                   onTextChange={txt => setTxt1(txt)}
                   keyboard="numeric"
+                  onSubmitEditing={() => Keyboard.dismiss()}
                 />
               )}
               {!trigger && (
@@ -522,6 +528,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({navigation,route}) =
                   txt={Txt1}
                   onTextChange={txt => setTxt1(txt)}
                   keyboard="numeric"
+                  onSubmitEditing={() => Keyboard.dismiss()}
                 />
               )}
             </View>

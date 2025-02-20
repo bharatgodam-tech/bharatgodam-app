@@ -77,7 +77,7 @@ const SearchWarehouse = () => {
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
   const [allFieldsFilled, setAllFieldsFilled] = useState<boolean>(false);
-  const {t} = useTranslation();
+  const { t } = useTranslation();
 
   const handleMenu = () => {
     setMenu(!menu);
@@ -377,6 +377,7 @@ const SearchWarehouse = () => {
                 height: '9%',
                 justifyContent: 'space-between',
                 flexDirection: 'row',
+                zIndex: 2,
               }}>
               <View
                 style={{
@@ -413,6 +414,7 @@ const SearchWarehouse = () => {
                 height: '9%',
                 justifyContent: 'space-between',
                 flexDirection: 'row',
+                zIndex: 1,
               }}>
               <View
                 style={{
@@ -528,7 +530,7 @@ const styles = StyleSheet.create({
   calender: {
     backgroundColor: 'white',
     width: '100%',
-    zIndex: 1,
+    zIndex: 10,
     position: 'absolute',
     top: '23%',
     // left: '5%',
