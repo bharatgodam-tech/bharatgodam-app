@@ -2,6 +2,7 @@ import {
   Dimensions,
   FlatList,
   Image,
+  Keyboard,
   ScrollView,
   StyleSheet,
   Switch,
@@ -152,7 +153,8 @@ const AddWarehouse = ({ route }) => {
       }));
     }
   }, [Address]);
-  const handleAddWarehouse = async () => {
+  
+  const handleAddWarehouse = async () => {    
     const wError = validateWarehouseName(inputs.warehouse_name);
     const mobError = validatePhone(inputs.mobile_number);
     const pError = validatePinCode(inputs.pincode.length);
@@ -167,14 +169,18 @@ const AddWarehouse = ({ route }) => {
       return;
     }
 
+    console.log(inputs)
+
     try {
       console.log(inputs, 100);
       const filteredInputs = Object.fromEntries(
         Object.entries(inputs).filter(([key, value]) => value !== '')
       );
       
+      
       const response = await warehouseApi.addWarehouse(filteredInputs);
-      // console.log(response.data, 100);
+      
+      console.log(response);
       if (response.data) {
         Toast.show({
           text1: 'Success!',
@@ -185,6 +191,7 @@ const AddWarehouse = ({ route }) => {
         setMenu(1);
       }
     } catch (error: any) {
+      console.log('asdsss')
       console.error(error);
       if (error instanceof AxiosError) {
         console.log(error?.response?.data);
@@ -231,6 +238,8 @@ const AddWarehouse = ({ route }) => {
   return (
     <View style={{ flex: 1, backgroundColor: '#ffffff' }}>
       <Layout>
+      {console.log('inputs')}
+      {console.log(inputs)}
         <HeaderComponent title={'Add warehouse'} />
         <View style={{ marginHorizontal: 16, flex: 1 }}>
           {menu == 0 ? (
@@ -473,6 +482,7 @@ const AddWarehouse = ({ route }) => {
                         PlaceHolder="Total capacity"
                         onTextChange={handleTextChange('total_capacity', true)}
                         keyboard="numeric"
+                        onSubmitEditing={() => Keyboard.dismiss()}
                       />
                     </View>
                     <TouchableOpacity
@@ -521,6 +531,7 @@ const AddWarehouse = ({ route }) => {
                         PlaceHolder="Filled capacity"
                         onTextChange={handleTextChange('filled_capacity', true)}
                         keyboard="numeric"
+                        onSubmitEditing={() => Keyboard.dismiss()}
                       />
                     </View>
                     <TouchableOpacity
@@ -591,6 +602,7 @@ const AddWarehouse = ({ route }) => {
                   )}
                 </View>
 
+
                 <CustomButton
                   text="Save and continue"
                   txtcolor="#FFFFFF"
@@ -598,7 +610,7 @@ const AddWarehouse = ({ route }) => {
                   borderColor="#0C447D"
                   role="iButton"
                   onPress={() => handleAddWarehouse()}
-                  disabled={!allFieldsFilled}
+                  // disabled={!allFieldsFilled}
                 />
               </ScrollView>
             </>

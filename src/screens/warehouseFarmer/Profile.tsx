@@ -100,6 +100,9 @@ export const Profile: React.FC<ProfileProps> = ({ navigation }) => {
   };
 
   const {t} = useTranslation();
+  
+  console.log('user')
+  console.log(user)
 
   return (
     <SafeAreaView style={styles.container}>

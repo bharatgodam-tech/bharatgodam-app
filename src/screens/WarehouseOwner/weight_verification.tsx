@@ -53,7 +53,7 @@ const weight_verification = () => {
 
     const handleSelected = async (item: string) => {
         console.log('Triggerered');
-        
+
         setselectedBooking(item);
         const temp = StaticData[booking.indexOf(item)];
         console.log(temp, 990)
@@ -112,48 +112,51 @@ const weight_verification = () => {
 
 
     return (
-        <SafeAreaView style = {{flex:1}}>
+        <SafeAreaView style={{ flex: 1 }}>
             <HeaderComponent title='Weight verification' />
-            <View style={{
-                width:'90%',
-                justifyContent: 'center',
-                alignItems: 'center',
-                marginLeft:15
-            }}>
-            <DropdownInput label='BookingId' placeholder='BookingID' items={booking} selectedValue={selectedBooking} setSelectedValue={handleSelected} />
-            </View>
-            
-            {bookingDetails.length > 0 && (
-                <View style={styles.requestContainer}>
-                    {heading.map((item, index) => renderText(item, index))}
-                </View>
-            )}
-            <View
-                style={{
-                    marginHorizontal: '5%',
-                    marginVertical: '2%',
-                    borderWidth: 1,
-                    borderRadius: 7,
+            <View style={{flex: 1, alignItems: 'center'}}>
+                <View style={{
+                    width: '90%',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    zIndex: 1,
+                    // marginLeft:15
                 }}>
-                <CustomInputText
-                    placeholder='Lot number'
-                    onTextChange={setLot}
+                    <DropdownInput label='BookingId' placeholder='BookingID' items={booking} selectedValue={selectedBooking} setSelectedValue={handleSelected} />
+                </View>
+
+                {bookingDetails.length > 0 && (
+                    <View style={styles.requestContainer}>
+                        {heading.map((item, index) => renderText(item, index))}
+                    </View>
+                )}
+                <View
+                    style={{
+                        // marginHorizontal: '5%',
+                        marginVertical: '2%',
+                        borderWidth: 1,
+                        borderRadius: 7,
+                    }}>
+                    <CustomInputText
+                        placeholder='Lot number'
+                        onTextChange={setLot}
+                    />
+                </View>
+            </View>
+
+
+            <View style={{ marginLeft: 15, margin: '3%' }}>
+                <CustomButton
+                    role="iButton"
+                    disabled={selectedBooking === ''}
+                    text="Verify and send message"
+                    txtcolor="#FFFFFF"
+                    bgcolor="#0C447D"
+                    borderColor="#0C447D"
+                    onPress={handleSendmessage}
                 />
             </View>
 
-
-            <View  style={{marginLeft:15, margin:'3%'}}>
-            <CustomButton
-              role="iButton"
-              disabled={selectedBooking===''}
-              text="Verify and send message"
-              txtcolor="#FFFFFF"
-              bgcolor="#0C447D"
-              borderColor="#0C447D"
-              onPress={handleSendmessage}
-            />
-            </View>
-            
         </SafeAreaView>
     )
 }

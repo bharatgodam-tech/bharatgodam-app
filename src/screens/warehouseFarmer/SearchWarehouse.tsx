@@ -76,7 +76,7 @@ const SearchWarehouse = () => {
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
   const [allFieldsFilled, setAllFieldsFilled] = useState<boolean>(false);
-  const {t} = useTranslation();
+  const { t } = useTranslation();
 
   const handleMenu = () => {
     setMenu(!menu);
@@ -87,9 +87,9 @@ const SearchWarehouse = () => {
 
   const minDate = startDate?.dateString || today;
 
-  useEffect(()=>{
-    console.log("Min Date : ",minDate);
-},[startDate])
+  useEffect(() => {
+    console.log("Min Date : ", minDate);
+  }, [startDate])
 
   const GetNoOfBags = (bagsize: string, weight: string) => {
     const Bag = parseInt(bagsize.split(" ")[0]);
@@ -128,7 +128,7 @@ const SearchWarehouse = () => {
     { commodity: 'Ajwain', code: 'AJ1', iso: 'AJF1' },
     { commodity: 'Rice', code: 'RC1', iso: 'RCF1' },
     { commodity: 'Jowar', code: 'JW1', iso: 'JWF1' },
-    
+
   ];
   const Unit = [{ unit: 'MT' }, { unit: 'QT' }];
   const BagSize = [
@@ -146,7 +146,7 @@ const SearchWarehouse = () => {
     setModalType('');
   };
 
-const handlePressedStartDate = () => {
+  const handlePressedStartDate = () => {
     setIsClickedUnit(false);
     setIsClickedBagsize(false);
     setIsClickedCommodity(false);
@@ -334,19 +334,20 @@ const handlePressedStartDate = () => {
               <></>
             )}
             <DropdownInput
-                selectedValue={SelectedCommodity}
-                setSelectedValue={setSelectedCommodity}
-                items={Commodities.map(c => c.commodity)}
-                label="Commodity"
-                placeholder="Commodity"
-                icon={<Commodity/>}
-              />
+              selectedValue={SelectedCommodity}
+              setSelectedValue={setSelectedCommodity}
+              items={Commodities.map(c => c.commodity)}
+              label="Commodity"
+              placeholder="Commodity"
+              icon={<Commodity />}
+            />
             <View
               style={{
                 width: '100%',
                 height: '9%',
                 justifyContent: 'space-between',
                 flexDirection: 'row',
+                zIndex: 2,
               }}>
               <View
                 style={{
@@ -360,7 +361,7 @@ const handlePressedStartDate = () => {
                 <View style={{ justifyContent: 'center', marginLeft: 14 }}>
                   <Weight />
                 </View>
-                <CustomInput PlaceHolder="Weight" onTextChange={(value) => setweight(value)} keyboard='numeric'/>
+                <CustomInput PlaceHolder="Weight" onTextChange={(value) => setweight(value)} keyboard='numeric' />
               </View>
               <DropdownInput
                 selectedValue={SelectedUnit}
@@ -370,7 +371,7 @@ const handlePressedStartDate = () => {
                 placeholder="Unit"
                 height='100%'
                 width="35%" // Specify the width here
-                />
+              />
             </View>
             <View
               style={{
@@ -378,6 +379,7 @@ const handlePressedStartDate = () => {
                 height: '9%',
                 justifyContent: 'space-between',
                 flexDirection: 'row',
+                zIndex: 1,
               }}>
               <View
                 style={{
@@ -393,7 +395,7 @@ const handlePressedStartDate = () => {
                 </View>
                 <CustomInput PlaceHolder="No. of bags" txt={weight && SelectedUnit && SelectedBagsize ? GetNoOfBags(SelectedBagsize, weight) : ''} />
               </View>
-               <DropdownInput
+              <DropdownInput
                 selectedValue={SelectedBagsize}
                 setSelectedValue={setSelectedBagsize}
                 items={BagSize.map(b => b.BagSize)}
@@ -483,7 +485,7 @@ const styles = StyleSheet.create({
   calender: {
     backgroundColor: 'white',
     width: '100%',
-    zIndex: 1,
+    zIndex: 10,
     position: 'absolute',
     top: '23%',
     // left: '5%',

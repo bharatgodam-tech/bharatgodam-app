@@ -30,6 +30,7 @@ import {
   import Layout from '../../layouts/layout';
   import Dismiss from '../../assets/Dissmiss';
 import { useTranslation } from 'react-i18next';
+import { SafeAreaView } from 'react-native-safe-area-context';
   
   interface DateObject {
     dateString: string;
@@ -144,7 +145,7 @@ import { useTranslation } from 'react-i18next';
     };
   
     return (
-      <View style={{backgroundColor: '#FFFFFF', flex: 1}}>
+      <SafeAreaView style={{backgroundColor: '#FFFFFF', flex: 1}}>
         <Layout>
           <HeaderComponent title={'Book warehouse'} />
           <View style={{alignItems: 'center', justifyContent: 'space-between'}}>
@@ -586,7 +587,7 @@ import { useTranslation } from 'react-i18next';
             </View>
           </View>
         </Modal>
-      </View>
+      </SafeAreaView>
     );
   };
   

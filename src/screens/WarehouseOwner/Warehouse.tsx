@@ -23,6 +23,7 @@ import {Booking, authApi, warehouseApi} from '../../service/api';
 import {  Warehouse as warehouse } from '../../types/entities';
 import CustomText from '../../components/Customtext';
 import { useTranslation } from 'react-i18next';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const Warehouse = ({route}) => {
   const data = route.params && route.params.data ? route.params.data : [];
@@ -61,7 +62,7 @@ const Warehouse = ({route}) => {
   };
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
   return (
-    <View style={{flex: 1, backgroundColor: '#FFFFFF'}}>
+    <SafeAreaView style={{flex: 1, backgroundColor: '#FFFFFF'}}>
       <Layout>
         <HomeHeader
           menuCallBack={handleMenu}
@@ -339,7 +340,7 @@ const Warehouse = ({route}) => {
         </Modal>
       </Layout>
       <NavBar current="Warehouse" />
-    </View>
+    </SafeAreaView>
   );
 };
 

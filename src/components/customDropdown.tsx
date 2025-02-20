@@ -10,7 +10,7 @@ import CustomText from './Customtext';
 const sharedScrollViewStyle: ViewStyle = {
   backgroundColor: 'white',
   width: '100%',
-  zIndex: 1,
+  zIndex: 100,
   position: 'absolute',
   top: '108%',
   height: 'auto',
@@ -73,7 +73,7 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
       justifyContent: 'center',
       paddingLeft: 12,
       position: 'relative',
-      zIndex: isClicked ? 1 : 0
+      zIndex: isClicked ? 3 : 0
     }}>
       <TouchableOpacity
         onPress={() => {
@@ -115,12 +115,14 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
           showsVerticalScrollIndicator={false}
           style={[sharedScrollViewStyle,scrollViewStyle]}
         >
-          {items.map((item, index) => (
+          {items?.map((item, index) => (
             <TouchableOpacity
               key={index}
               style={{
                 width: '100%',
                 borderRadius: 8,
+                // backgroundColor: 'white',
+                zIndex: 100,
                 height: 50,
                 justifyContent: 'flex-start',
                 flexDirection: 'row',
