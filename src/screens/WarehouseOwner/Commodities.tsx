@@ -13,6 +13,7 @@ import {
   import HomeNotification from '../../components/HomeNotification';
   import Sort from '../../assets/Sort';
   import Searching from '../../assets/Searching';
+  import { useTranslation } from 'react-i18next';
   import {ScrollView} from 'react-native-gesture-handler';
   import Next from '../../assets/Next';
   import Prev from '../../assets/Prev';
@@ -47,6 +48,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
     const [max, setMax] = useState(10);
     const [reload, setReload] = useState(true);
     const [loading, setLoading] = useState(false);
+    const { t, i18n } = useTranslation();
     const [error, setError] = useState<string| null>(null);
 
     type TempEntry = [string, string, string, string, string,string];
@@ -199,7 +201,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
               <Searching />
               <TextInput
                 style={styles.search}
-                placeholder="Search"
+                placeholder={t('Search')}
                 placeholderTextColor={'#707371'}
                 onChangeText={text => setSearch(text)}
                 onSubmitEditing={handleSearch}
@@ -228,7 +230,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
               <Prev color={back && 'white'} />
             </TouchableOpacity>
             <Text style={styles.navText}>
-              Showing {min + 1} to {max} of {Staticdata.length}
+              {t('showing') } {min + 1} {t('to')} {max} {t('of')} {Staticdata.length}
             </Text>
             <TouchableOpacity
               style={[
