@@ -35,6 +35,7 @@ import RNHTMLtoPDF from 'react-native-html-to-pdf';
 import Download from '../../assets/Download';
 import Tick_green from '../../assets/Tick_green';
 import { getUsername } from '../../utils/api';
+import { useTranslation } from 'react-i18next';
 
 type BookingsProps = NativeStackScreenProps<RootStackParamList, 'Invoices'>;
 
@@ -52,6 +53,7 @@ const InvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => {
   const [max, setMax] = useState(10);
   const [reload, setReload] = useState(true);
   const [loading, setLoading] = useState(true);
+  const { t, i18n } = useTranslation();
   const [downloadingInvoice, setDownloadingInvoice] = useState('');
   const [completedInvoice, setCompletedInvoice] = useState<string[]>([]);
 
@@ -112,15 +114,15 @@ const renderIcon = (invoiceId : string) => {
   }
 };
   let heading = [
-    'Booking ID',
-    'Invoice no.',
-    'Customer name',
-    'Commodity',
-    'Warehouse',
-    'Withdrawal date',
-    'Total amount',
-    'Pending amount',
-    'Action',
+    t('Booking ID'),
+    t('invoice_no'),
+    t('Customer name'),
+    t('Commodity'),
+    t('Warehouse'),
+    t('withdrawal_date'),
+    t('total_amount'),
+    t('pending_amount'),
+    t('Action'),
   ];
 
   if (variant === 'accepted') {
@@ -339,7 +341,7 @@ const renderIcon = (invoiceId : string) => {
             <Searching />
             <TextInput
               style={styles.search}
-              placeholder="Search"
+              placeholder={t('Search')}
               placeholderTextColor={'#707371'}
               onChangeText={text => setSearch(text)}
               onSubmitEditing={handleSearch}
@@ -360,7 +362,7 @@ const renderIcon = (invoiceId : string) => {
                   ? styles.buttonTextIdle
                   : [styles.buttonText]
               }>
-              Pending
+              {t('Pending')}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -375,7 +377,7 @@ const renderIcon = (invoiceId : string) => {
                   ? styles.buttonTextIdle
                   : [styles.buttonText]
               }>
-              Paid
+              {t('paid')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -410,7 +412,7 @@ const renderIcon = (invoiceId : string) => {
             <Prev color={back && 'white'} />
           </TouchableOpacity>
           <Text style={styles.navText}>
-            Showing {min + 1} to {max} of {Staticdata.length}
+          {t('showing') } {min + 1} {t('to')} {max} {t('of')} {Staticdata.length}
           </Text>
           <TouchableOpacity
             style={[

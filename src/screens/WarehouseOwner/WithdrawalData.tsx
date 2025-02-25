@@ -34,6 +34,7 @@ import { WithdrawalDetails, addShipping, addShippingParams } from '../../types/e
 import { convertDate } from '../../utils/date';
 import { set } from '../../utils/auth';
 import Toast from 'react-native-toast-message';
+import { useTranslation } from 'react-i18next';
 
 type WithdrawalDataProps = NativeStackScreenProps<
   RootStackParamList,
@@ -66,6 +67,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
   const [otp, setOtp] = useState(false);
   const [verifyOtp, setVerifyOtp] = useState(false);
   const [error, setError] = useState(false);
+  const { t, i18n } = useTranslation();
   const [condition,setCondition] = useState(false)
   const heading = [
     'Name',
@@ -267,7 +269,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <Back />
         </TouchableOpacity>
-        <Text style={styles.heading}>Withdrawal data</Text>
+        <Text style={styles.heading}>{t('Withdrawal data')}</Text>
       </View>
       {variant  !== "user"  &&
       <TouchableOpacity style={styles.sortby} onPress={handleToggleDeposite}>
@@ -277,7 +279,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
           height: '70%',
         }}>
         <Text style={searchID ? styles.sortText1 : styles.sortText2}>
-          Deposite ID
+          {t('deposit_id')}
         </Text>
         {searchID && <Text style={styles.selectedText}>{searchID}</Text>}
       </View>
@@ -312,7 +314,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
               height: '70%',
               width: '75%',
             }}>
-            <Text style={styles.sortText1}>Initial Date</Text>
+            <Text style={styles.sortText1}>{t('initial_date')}</Text>
             <Text style={styles.selectedText}>{date}</Text>
           </View>
         </View>
@@ -325,7 +327,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
               width: '75%',
             }}>
             <Text style={tentative ? styles.sortText1 : styles.sortText2}>
-              Tentative wi...
+            {t('tentative_withdrawal')}
             </Text>
             {tentative && <Text style={styles.selectedText}>{tentative}</Text>}
           </View>
@@ -341,7 +343,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
             height: '70%',
           }}>
           <Text style={withdrawal ? styles.sortText1 : styles.sortText2}>
-            Withdrawal
+            {t('Withdrawal')}
           </Text>
           {withdrawal && <Text style={styles.selectedText}>{withdrawal}</Text>}
         </View>
@@ -355,7 +357,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
       {withdrawal === 'Partial withdrawal' && data.length>0 && (
         <View style={[styles.sortby, {marginTop: 16}]}>
           <CustomInputText
-            PlaceHolder="Weight to be withdrawn"
+            PlaceHolder={t('Weight to be withdrawn')}
             onTextChange={handleValue}
             keyboard="numeric"
             metric = {(variant !== "user") ? data[7].split(" ")[1] : data[4].split(" ")[1]}
@@ -370,7 +372,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
               height: '70%',
               width: '100%',
             }}>
-            <Text style={styles.sortText1}>Weight to be withdrawn</Text>
+            <Text style={styles.sortText1}>{t('Weight to be withdrawn')}</Text>
             <Text style={styles.selectedText}>{(variant === "user") ? data[4] : data[7]}</Text>
           </View>
         </View>
@@ -379,11 +381,11 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
       (withdrawal === 'Full withdrawal' || withdrawalValue) &&
       tentative ? (
         <TouchableOpacity style={styles.withdrawButton} onPress={(variant !== "user" && !condition) ? handleotp : handleWithdrawalRequest}>
-          <Text style={[styles.selectedText, {color: 'white'}]}>Withdraw</Text>
+          <Text style={[styles.selectedText, {color: 'white'}]}>{t('withdraw')}</Text>
         </TouchableOpacity>
       ) : (
         <TouchableOpacity style={styles.withdrawButtonIdle} disabled={true}>
-          <Text style={styles.selectedText}>Withdraw</Text>
+          <Text style={styles.selectedText}>{t('withdraw')}</Text>
         </TouchableOpacity>
       )}
       <CalendarModal toggleCalendar={toggleCalendar} handleToggleCalendar={handleToggleCalendar} setDate={setTentative}/>
@@ -409,7 +411,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
                     setVerifyOtp(!verifyOtp)
                     setOtp(!otp);
                   }}>
-                  Verify OTP
+                  {t('verify_otp')}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -427,10 +429,10 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
               <Cross />
             </TouchableOpacity>
             <Text style={[styles.selectedText, {textAlign: 'center'}]}>
-              Verify OTP
+              {t('verify_otp')}
             </Text>
             <Text style={styles.otpPrompt}>
-              Enter the 4 digit code sent to farmer/trader/FPOs in sms
+              {t('enter_otp')}
             </Text>
             <CodeField
               ref={ref}
@@ -455,14 +457,14 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
                 <Text
                   style={styles.acceptText}
                   onPress={handleverifyotp}>
-                  Verify OTP
+                  {t('verify_otp')}
                 </Text>
               </TouchableOpacity>
             ) : (
               <TouchableOpacity
                 style={[styles.OTPButton, {backgroundColor: '#989E9A'}]}>
                 <Text style={[styles.rejectText, {color: 'black'}]} disabled>
-                  Verify OTP
+                  {t('verify_otp')}
                 </Text>
               </TouchableOpacity>
             )}
