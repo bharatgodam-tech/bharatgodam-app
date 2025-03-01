@@ -21,6 +21,7 @@ const sharedScrollViewStyle: ViewStyle = {
   shadowOpacity: 0.25,
   shadowRadius: 3.84,
   elevation: 5,
+  maxHeight: 450,
 };
 
 interface DropdownInputProps {
@@ -65,7 +66,7 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
   return (
     <View style={{
       width: width as any, // Use the width prop here
-      borderWidth: 0.5,
+      borderWidth: 1,
       borderRadius: 8,
       height: height as any,
       flexDirection: 'row',
@@ -114,6 +115,7 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
         <ScrollView
           showsVerticalScrollIndicator={false}
           style={[sharedScrollViewStyle,scrollViewStyle]}
+         
         >
           {items.map((item, index) => (
             <TouchableOpacity

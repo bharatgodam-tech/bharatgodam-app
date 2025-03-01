@@ -64,13 +64,15 @@ const styles = StyleSheet.create({
   errorText: {
     color: '#1C1C1C',
     paddingVertical: 2,
+    fontWeight:'500',
+    fontSize:16
   },
   subtitle: {
     color: '#1C1C1C',
     paddingVertical: 2,
   },
   navButton: {
-    width: '14%',
+    width: 24,
     aspectRatio: 1,
     borderRadius: 100,
     alignItems: 'center',

@@ -23,6 +23,7 @@ import {RootStackParamList} from '../../types/navigationTypes';
 import CustomModal from '../../components/LoadingModal';
 import { convertDate, convertToReadableTime } from '../../utils/date';
 import { Warehouse } from '../../types/entities';
+import HeaderComponent from '../../components/Header';
 
 type WeighbridgeDetailsProps = NativeStackScreenProps<
   RootStackParamList,
@@ -67,8 +68,7 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
     'Gross\nweight',
     'Tare\nweight',
     'Net weight',
-    'Truck\nnumber',
-    'Truck driver\nname',
+    
   ];
   const [Staticdata, setStaticData] = useState<
     (string | boolean | undefined)[][]
@@ -234,7 +234,7 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
     setError(null);
     try {
         let temp = await Weighbridge.get_all_details();
-        //console.log('Initial data:', temp);
+        console.log('Initial data:', temp);
 
         temp = temp.filter(item => item && item.booking_id);
         //console.log('After filtering null and missing booking IDs:', temp);
@@ -260,7 +260,7 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
 
         const tempy = results.map(({ item, warehouse }) => {
             return [
-                item._id,
+                item.booking_id.bookingId,
                 warehouse,
                 item.booking_id.Commodity[0].name,
                 convertDate(item.booking_id.fromDate),
@@ -269,8 +269,7 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
                 item.gross_weight,
                 item.tore_weight,
                 parseInt(item.gross_weight) - parseInt(item.tore_weight),
-                item.truck_number,
-                item.driver_name,
+                
                 '',
             ];
         });
@@ -301,15 +300,11 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
 
   return (
     <View style={styles.container}>
+      <HeaderComponent title={'Weighbridge data\ndetails'}/>
       <ScrollView
         style={styles.container}
         contentContainerStyle={{alignItems: 'center'}}>
-        <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation.goBack()}>
-            <Back />
-          </TouchableOpacity>
-          <Text style={styles.heading}>Weighbridge data{'\n'}details</Text>
-        </View>
+        
         <View style={styles.navigationButtonContainer}>
           <TouchableOpacity
             style={
@@ -560,7 +555,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   navButton: {
-    width: '10%',
+    width: 40,
     aspectRatio: 1,
     borderRadius: 100,
     alignItems: 'center',

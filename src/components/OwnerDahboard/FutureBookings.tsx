@@ -2,14 +2,42 @@ import {FlatList, StyleSheet, Text, View} from 'react-native';
 import React from 'react';
 import textStyles from '../textStyles';
 import {dummyWarehouses} from '../../utils/dummyData.js';
+import { ScrollView } from 'react-native-gesture-handler';
+import { FarmerBooking } from '../../types/entities.js';
 
-const FutureBookings = () => {
+const FutureBookings : React.FC<{bookings ?: FarmerBooking[]}> = ({bookings}) => {
+  const totalWeight = bookings?.reduce(
+    (total, booking) => total + booking.totalWeight,
+    0
+  );
   return (
-    <View style={styles.container}>
+    <ScrollView style={styles.container}>
       <Text style={[textStyles.headingH7, styles.title]}>Future bookings</Text>
       <Text style={[textStyles.bodyB3, styles.subtitle]}>
-        Total future bookings to be deposited 1500 MT
+        Total future bookings to be deposited
       </Text>
+      <Text style={[textStyles.headingH7, styles.title]}>{totalWeight} MT</Text>
+      {bookings?<FlatList
+        data={bookings}
+        keyExtractor={(item, index) => index.toString()}
+        renderItem={({item}) => (
+          <View style={styles.card}>
+            <View style={styles.cardContent}>
+              <Text style={[textStyles.bodyB4, styles.bookingText]}>
+                Booking ID
+              </Text>
+              <View style={styles.cardDetails}>
+                <Text style={[textStyles.headingH8, styles.bookingID]}>
+                  {item.bookingId}
+                </Text>
+                <Text style={[textStyles.headingH7, styles.quantity]}>
+                  {item.totalWeight}MT
+                </Text>
+              </View>
+            </View>
+          </View>
+        )}
+      />:
       <FlatList
         data={dummyWarehouses}
         keyExtractor={(item, index) => index.toString()}
@@ -21,17 +49,18 @@ const FutureBookings = () => {
               </Text>
               <View style={styles.cardDetails}>
                 <Text style={[textStyles.headingH8, styles.bookingID]}>
-                  #78877
+                  #277204
                 </Text>
                 <Text style={[textStyles.headingH7, styles.quantity]}>
-                  10 MT
+                  6MT
                 </Text>
               </View>
             </View>
           </View>
         )}
       />
-    </View>
+      }
+    </ScrollView>
   );
 };
 
@@ -39,7 +68,7 @@ export default FutureBookings;
 
 const styles = StyleSheet.create({
   container: {
-    height: 528,
+    height: 428,
     padding: '4%',
     backgroundColor: '#FFFFFF',
     borderRadius: 10,

@@ -39,6 +39,8 @@ const Home = () => {
             })
             .catch(error => {
                 if(error instanceof AxiosError){
+                    console.log(error.response);
+                    
                     Toast.show({
                         type:'error',
                         text1:"An error occurred",

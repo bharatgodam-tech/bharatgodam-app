@@ -188,7 +188,7 @@ const MyBooking = () => {
                   </Text>
                 </View>
               </View>
-              <View style={{}}>
+              {/* <View style={{}}>
                 <View style={{flexDirection: 'row', alignItems: 'center'}}>
                   <View style={{padding: 5}}>
                     <Logistic />
@@ -205,7 +205,7 @@ const MyBooking = () => {
                     {formatDate(item.updatedAt.toString())}
                   </Text>
                 </View>
-              </View>
+              </View> */}
             </View>
             <View style={{flexDirection: 'row', marginVertical: 10}}>
               <Text style={{

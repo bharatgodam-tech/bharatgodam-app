@@ -31,8 +31,9 @@ const user = createSlice({
     setName: (state, {payload}) => {
       state.name = payload;
     },
+    logout: () => initialState,
   },
 });
 
-export const {updateLoggedIn, setToken, setRole,setName} = user.actions;
+export const {updateLoggedIn, setToken, setRole,setName,logout} = user.actions;
 export default user.reducer;

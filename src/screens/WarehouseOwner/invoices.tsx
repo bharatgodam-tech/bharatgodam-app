@@ -8,7 +8,7 @@ import {
   Dimensions,
 } from 'react-native';
 import React, { useEffect, useState, useCallback } from 'react';
-import Table from '../../components/Table';
+import Table from '../../components/Admin_Table';
 import HomeHeader from '../../components/HomeHeader';
 import HomeMenu from '../../components/HomeMenu';
 import HomeNotification from '../../components/HomeNotification';
@@ -25,6 +25,17 @@ import { RootStackParamList } from '../../types/navigationTypes';
 import { ActivityIndicator } from 'react-native-paper';
 import CustomModal from '../../components/LoadingModal';
 import HeaderComponent from '../../components/Header';
+import textStyles from '../../components/textStyles';
+import Upload from '../../assets/Upload';
+import InvoiceDropdown from '../../components/InvoiceDropdown';
+import { Invoice, User } from '../../types/entities';
+import Tick from '../../assets/Tick';
+import Share from 'react-native-share';
+import RNHTMLtoPDF from 'react-native-html-to-pdf';
+import Download from '../../assets/Download';
+import Tick_green from '../../assets/Tick_green';
+import { getUsername } from '../../utils/api';
+import { useTranslation } from 'react-i18next';
 
 type BookingsProps = NativeStackScreenProps<RootStackParamList, 'Invoices'>;
 
@@ -42,22 +53,101 @@ const InvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => {
   const [max, setMax] = useState(10);
   const [reload, setReload] = useState(true);
   const [loading, setLoading] = useState(true);
+  const { t, i18n } = useTranslation();
+  const [downloadingInvoice, setDownloadingInvoice] = useState('');
+  const [completedInvoice, setCompletedInvoice] = useState<string[]>([]);
+
+ 
+
+  const generateHTMLContent = (invoice: Invoice, user: User) => `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Invoice</title>
+</head>
+<body>
+  <h1>Invoice #${invoice.invoice_no}</h1>
+  <p>Customer: ${user.firstName || user.name!}</p>
+  <p>Date: ${convertDate(invoice.bookingId.toDate)}</p>
+</body>
+</html>
+`;
+
+const handleDownloadPDF = async (invoiceId : string, invoice : Invoice,user : User) => {
+  console.log('jh: Download PDF');
+  try {
+    setDownloadingInvoice(invoiceId);
+    const htmlContent = generateHTMLContent(invoice,user);
+    const options = {
+      html: htmlContent,
+      fileName: `invoice_${invoice.invoice_no}`,
+      directory: 'Download',
+    };
+
+    const file = await RNHTMLtoPDF.convert(options);
+    completedInvoice.push(invoiceId);
+    await Share.open({ url: `file://${file.filePath}`, type: 'application/pdf' });
+  } catch (error) {
+    console.error('Error generating PDF:', error);
+  } finally {
+    setDownloadingInvoice('');
+    getData(variant)
+  }
+};
+
+const renderIcon = (invoiceId : string) => {
+  console.log(completedInvoice.includes(invoiceId));
+  console.log('render');
+  
+  console.log(invoiceId,downloadingInvoice);
+  
+  if (downloadingInvoice === invoiceId) {
+    return <ActivityIndicator size="small" color="#000" />;
+  }
+  else if (completedInvoice.includes(invoiceId)) {
+    
+    return <Tick_green/>;
+  }else{
+    return <Download/>;
+  }
+};
   let heading = [
-    'Booking ID',
-    'Invoice no.',
-    'Customer name',
-    'Commodity',
-    'Warehouse',
-    'Withdrawal date',
-    'Total amount',
-    'Pending amount',
-    'Action',
+    t('Booking ID'),
+    t('invoice_no'),
+    t('Customer name'),
+    t('Commodity'),
+    t('Warehouse'),
+    t('withdrawal_date'),
+    t('total_amount'),
+    t('pending_amount'),
+    t('Action'),
   ];
 
-  // if (variant === 'accepted') {
-  //   heading.pop();
-  //   heading = ['Booking ID', ...heading];
-  // }
+  if (variant === 'accepted') {
+    heading = [...heading,''];
+  }
+
+
+
+  const handleInvoiceOptionSelect = (selectedOption: string,item:any) => {
+    
+    switch (selectedOption) {
+      case 'Generate Bill':
+        navigation.navigate('generateInvoice',{"bookingId" : item._id,"type":"bill"})
+        break;
+      case 'Generate Invoice':
+        navigation.navigate('generateInvoice',{"bookingId" : item._id})
+        break;
+      case 'Download Invoice':
+        //navigation.navigate('printInvoice',{"invoice" : temp_data.at(-1)})
+        console.log(selectedOption);
+        break;
+      default:
+        console.log('Unknown invoice action selected');
+    }
+  };
 
   const [Staticdata, setStaticData] = useState<(string | boolean)[][]>([]);
   const [data, setData] = useState<(string | boolean)[][]>([]);
@@ -141,7 +231,11 @@ const InvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => {
       setLoading(true);
   
       let temp = await InvoiceApi.get_all_invoice();
-      let temp1 = await Booking.get_all_bookings_farmer();
+      console.log(temp[3]);
+      
+      let temp1 = await Booking.get_all_bookings();
+
+      temp1 = temp1.filter((item)=>item.isBookingDeposited)
   
       let dataSource = [];
   
@@ -151,9 +245,6 @@ const InvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => {
           let user;
         try {
           user = await authApi.getUser(item.User);
-          if (user.role === "manager") {
-            user.firstName = user.name
-          }
         } catch (userError: any) {
           console.error(`Error fetching user: ${item.User}`, userError.response.data.error);
           user = { firstName: 'Unknown User' }; // Default value for missing user
@@ -161,15 +252,28 @@ const InvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => {
         const warehouse =await warehouseApi.getWarehouseById(item.bookingId.warehouse)
           const action = 'View';
           const data = [
-            item.bookingId._id,
+            item.bookingId.bookingId||item.bookingId.bookingId,
             item.invoice_no,
             user.firstName,
             item.bookingId.Commodity[0].name,
             warehouse?.warehouse_name || '',
             convertDate(item.bookingId.toDate),
             '₹ ' + item.bookingId.total_price,
-            '₹ ' + "0",
-            action,
+            '₹ ' + item?.pending_payment,
+            <TouchableOpacity onPress={()=>{
+              if(item.invoice_type=== "bill"){
+                navigation.navigate('printBill',{Bill:item})
+              }else{
+                navigation.navigate('printInvoice',{"invoice" : item._id})
+              }
+              }}>
+              <Text style={textStyles.buttonTextUnderline}>
+                View
+              </Text>
+            </TouchableOpacity>,
+            <TouchableOpacity onPress={() => handleDownloadPDF(item._id, item,user)}>
+            {renderIcon(item._id)}
+          </TouchableOpacity>,
             item._id,
           ];
   
@@ -177,34 +281,27 @@ const InvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => {
         }
       } else {
         // Use 'for...of' loop for temp1 (bookings)
-        console.log(temp1[0]);
-        console.log(temp1[93]);
+        // console.log(temp1[0]);
+        // console.log(temp1[93]);
         
         
         for (const booking of temp1) {
           
           const action = 'Action';
-          let user;
-          try {
-            user = await authApi.getUser(booking.user);
-            if (user.role === "manager") {
-              user.firstName = user.name
-            }
-          } catch (userError: any) {
-            console.error(`Error fetching user: ${booking.user}`, userError.response.data.error);
-            user = { firstName: 'Unknown User' }; // Default value for missing user
-          }
+          const username = booking.user.firstName
           const data = [
-            booking._id,
+            booking.bookingId||booking._id,
             '',  // No invoice number in bookings
-            user.firstName,
+            username,
             booking.Commodity[0].name,
             booking.warehouse?.warehouse_name || '',
             convertDate(booking.toDate),
             '₹ ' + booking.total_price,
             '₹ ' + booking?.pending_price || booking.total_price,
-            action,
-            '',  // No invoice _id in bookings
+            <InvoiceDropdown onSelect={(selectedOption)=>{
+              handleInvoiceOptionSelect(selectedOption,booking)
+            }}/>,
+            '',  
           ];
   
           dataSource.push(data);
@@ -244,7 +341,7 @@ const InvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => {
             <Searching />
             <TextInput
               style={styles.search}
-              placeholder="Search"
+              placeholder={t('Search')}
               placeholderTextColor={'#707371'}
               onChangeText={text => setSearch(text)}
               onSubmitEditing={handleSearch}
@@ -265,7 +362,7 @@ const InvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => {
                   ? styles.buttonTextIdle
                   : [styles.buttonText]
               }>
-              Pending
+              {t('Pending')}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -280,7 +377,7 @@ const InvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => {
                   ? styles.buttonTextIdle
                   : [styles.buttonText]
               }>
-              Paid
+              {t('paid')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -300,7 +397,6 @@ const InvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => {
           data={data}
           commodity={3}
           weight={variant === 'accepted' ? 8 : 9}
-          invoiceAction={variant === 'accepted' ? false : true}
         />
 
         <View style={styles.navigationContainer}>
@@ -316,7 +412,7 @@ const InvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => {
             <Prev color={back && 'white'} />
           </TouchableOpacity>
           <Text style={styles.navText}>
-            Showing {min + 1} to {max} of {Staticdata.length}
+          {t('showing') } {min + 1} {t('to')} {max} {t('of')} {Staticdata.length}
           </Text>
           <TouchableOpacity
             style={[
@@ -466,7 +562,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   navButton: {
-    width: '10%',
+    width: 40,
     aspectRatio: 1,
     borderRadius: 100,
     alignItems: 'center',

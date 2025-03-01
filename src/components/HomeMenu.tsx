@@ -66,15 +66,23 @@ export default function HomeMenu(props: HomeMenuProps) {
     props.exitCallBack();
     if (route === 'Log out') {
       await AsyncStorage.clear();
+      dispatch(updateLoggedIn(false));
       dispatch(setToken(''));
       dispatch(setRole(''));
-      dispatch(updateLoggedIn(false));
+      console.log("After clearing AsyncStorage and dispatching actions...");
       navigation.navigate('LoginAs');
+
       return;
     }
     if (route === 'Withdrawal' && variant !== 'user') {
       console.log(1001);
       navigation.navigate('WithdrawalData',{});
+      return;
+    }
+
+    if (route === 'Invoices' && variant === 'user') {
+      console.log(1001);
+      navigation.navigate('InvoiceFarmer',{});
       return;
     }
 
@@ -100,6 +108,15 @@ export default function HomeMenu(props: HomeMenuProps) {
     ['Withdrawal', <Withdrawal />, styles.shift1],
     ['Invoices', <Invoices />, styles.shift2],
     ['Language', <Language />, styles.shift2],
+    ['Log out', <Logout />, {}, styles.menuLogout],
+  ];
+
+  const MenuAdminOptions: MenuOption[] = [
+    ['User and KYC details ', <MyBookings />, styles.shift1],
+    ['Bank User details', <Loan />, styles.shift1],
+    ['Warehouses', <WishList />, styles.shift1],
+    ['Transition details', <Withdrawal />, styles.shift1],
+    ['Commodities', <Invoices />, styles.shift2],
     ['Log out', <Logout />, {}, styles.menuLogout],
   ];
 
@@ -137,8 +154,10 @@ export default function HomeMenu(props: HomeMenuProps) {
     ['Weight Verification',<WeightVerification/>,styles.shift1],
     ["Transition history",<TransactionHistory/>,styles.shift2],
     ['Withdrawal', <Withdrawal />, styles.shift1],
+    ['Loan', <Loan />, styles.shift1],
     ['Invoices', <Invoices />, styles.shift2],
     ['Documents', <Documents />, styles.shift2],
+    ['Language', <Language />, styles.shift2],
     ['Log out', <Logout />, {}, styles.menuLogout],
   ];
 
@@ -204,7 +223,7 @@ export default function HomeMenu(props: HomeMenuProps) {
           </>
         )}
 
-{variant === 'pledge' && (
+{variant === 'Admin' && (
           <>
             <View style={styles.menuHeaderContainer}>
               <View style={styles.menuHeader}>
@@ -218,7 +237,39 @@ export default function HomeMenu(props: HomeMenuProps) {
               </View>
             </View>
             <View style={styles.menus}>
-              {MenuOptions.map(item => {
+              {MenuAdminOptions.map(item => {
+                const logout =
+                  item[3] === styles.menuLogout ? styles.menuLogout : {};
+                return (
+                  <>
+                    <TouchableOpacity
+                      style={[styles.menuOptions, item[2]]}
+                      onPress={() => handleNavigation(item[0])}>
+                      {/* {item[1]} */}
+                      <CustomText translationKey={item[0]} style={[styles.menuOptionText, logout]}/>
+                    </TouchableOpacity>
+                  </>
+                );
+              })}
+            </View>
+          </>
+)}
+
+{variant === 'Pledge' && (
+          <>
+            <View style={styles.menuHeaderContainer}>
+              <View style={styles.menuHeader}>
+                <View style={styles.menuHeaderButton}>
+                  <User />
+                  <CustomText translationKey={name} style={styles.menuHeaderText}/>
+                </View>
+                <TouchableOpacity onPress={props.exitCallBack}>
+                  <Cross />
+                </TouchableOpacity>
+              </View>
+            </View>
+            <View style={styles.menus}>
+              {MenuPledge.map(item => {
                 const logout =
                   item[3] === styles.menuLogout ? styles.menuLogout : {};
                 return (
@@ -414,7 +465,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   ownerPhotoContainer: {
-    width: '30%',
+    width: 48,
     aspectRatio: 1,
     borderRadius: 100,
     backgroundColor: 'black',

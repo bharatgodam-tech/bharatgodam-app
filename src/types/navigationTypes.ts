@@ -97,12 +97,21 @@ export type RootStackParamList = {
   },
   printInvoice : {
     invoice ?: Invoice
-  }
+  },
+  printBill : {
+    Bill ?: Invoice
+  },
   AcceptWithdrawal : {
     bookingId : string
-  }
+  },
   Language : undefined;
+  InvoiceFarmer : {
+    variant?:string
+  }
+  Wishlist : undefined;
   //WeightVerification : undefined
 };
+
+
 
 

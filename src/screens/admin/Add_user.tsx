@@ -3,14 +3,15 @@ import { Text } from "react-native";
 import textStyles from "../../components/textStyles";
 import CustomInputText from "../../components/CustomInputText";
 import CustomButton from "../../components/CustomButton";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import PasswordInput from "../../components/PasswordInput";
-import { warehouseApi } from "../../service/api";
+import { addPledge, getAllBanks, warehouseApi } from "../../service/api";
 import { NativeStackScreenProps } from "react-native-screens/lib/typescript/native-stack/types";
 import { RootStackParamList } from "../../types/navigationTypes";
 import HeaderComponent from "../../components/Header";
 import { validateEmail, validateFullName } from "../../utils/ValidateFunctions";
 import DropdownInput from "../../components/customDropdown";
+import Toast from "react-native-toast-message";
 
 type AddBankScreenProps = NativeStackScreenProps<
   RootStackParamList,
@@ -25,11 +26,13 @@ interface Errors {
 const Status = ["Active","Inactive"];
 const Bank_type = ["Commercial","Cooperative","Central"]
 
-const AddBank: React.FC<AddBankScreenProps> = ({ navigation }) => {
+const AddUser: React.FC<AddBankScreenProps> = ({ navigation }) => {
 
   const [status,setStatus] = useState("");
+  const [banks,setBanks] = useState([]);
+  const [selectedbank,setSelectedBank] = useState('');
   const [inputs1, setInputs1] = useState<{ [key: string]: string }>({
-    Name: "",
+    username: "",
     email: "",
     password: ""
   })
@@ -48,7 +51,7 @@ const AddBank: React.FC<AddBankScreenProps> = ({ navigation }) => {
   };
 
   const handleAddManager = async () => {
-    const nError = validateFullName(inputs1.Name);
+    const nError = validateFullName(inputs1.username);
     const emailError = validateEmail(inputs1.email);
 
     setErrors({
@@ -61,16 +64,34 @@ const AddBank: React.FC<AddBankScreenProps> = ({ navigation }) => {
     }
     try {
       console.log(inputs1, 100);
-      const response = await warehouseApi.addWarehouseManager(inputs1);
-      console.log(response, 100);
+      const response = await addPledge(inputs1,selectedbank[0]);
+      //console.log(response, 100);
       if (response.data) {
         console.log("Manager data : ", response.data);
-        navigation.navigate('Warehouse');
+        Toast.show({
+          text1: "Bank user added successfully",
+        })
+        navigation.goBack();
       }
     } catch (error: any) {
-      console.error(error);
+      Toast.show({
+        type:'error',
+        text1:'Oops! Something went wrong',
+        text2: error.response.data.error
+      })
+      console.log(error.response.data);
     }
   };
+
+ const fetchdata = async()=>{
+  const response = await getAllBanks();
+  console.log(response.data.data);
+  setBanks(response.data.data)
+ }
+
+ useEffect(()=>{
+  fetchdata();
+ },[])
 
   // const handleNavigation = () => {
   //   navigation.navigate('Warehouse');
@@ -78,12 +99,16 @@ const AddBank: React.FC<AddBankScreenProps> = ({ navigation }) => {
 
   return (
     <View style={{ marginHorizontal: 16, flex: 1 }}>
-      <HeaderComponent title={'Add manager'} />
+      <HeaderComponent title={'Add Bank User'} />
+      <View
+        style={{ marginVertical: '2%', borderRadius: 7 }}>
+        <DropdownInput label="Bank name" placeholder="Bank Name" items={banks.map((item)=>[item._id,item.bankName])} selectedValue={selectedbank[1]} setSelectedValue={setSelectedBank}/>
+      </View>
       <View
         style={{ marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
         <CustomInputText
           PlaceHolder="Name"
-          onTextChange={handleTextChange1('Name')}
+          onTextChange={handleTextChange1('username')}
         />
       </View>
       {errors.nameError && (
@@ -100,14 +125,14 @@ const AddBank: React.FC<AddBankScreenProps> = ({ navigation }) => {
         <Text style={styles.errorText}>{errors.emailError}</Text>
       )}
       <View
-        style={{ marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
+        style={{ marginVertical: '2%',  borderRadius: 7 }}>
         <PasswordInput onTextChange={handleTextChange1('password')}/>
       </View>
-
+       <View style={{marginVertical:'2%'}}>
       <DropdownInput label="Status" placeholder="Status" items={Status} selectedValue={status} setSelectedValue={setStatus}/>
-      
+      </View>
       <CustomButton
-        text="Add Bank"
+        text="Add Bank User"
         txtcolor="#FFFFFF"
         bgcolor="#0C447D"
         borderColor="#0C447D"
@@ -121,7 +146,7 @@ const AddBank: React.FC<AddBankScreenProps> = ({ navigation }) => {
   )
 }
 
-export default AddBank
+export default AddUser
 
 const styles = StyleSheet.create({
   errorText: {

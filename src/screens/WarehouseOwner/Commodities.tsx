@@ -13,6 +13,7 @@ import {
   import HomeNotification from '../../components/HomeNotification';
   import Sort from '../../assets/Sort';
   import Searching from '../../assets/Searching';
+  import { useTranslation } from 'react-i18next';
   import {ScrollView} from 'react-native-gesture-handler';
   import Next from '../../assets/Next';
   import Prev from '../../assets/Prev';
@@ -47,6 +48,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
     const [max, setMax] = useState(10);
     const [reload, setReload] = useState(true);
     const [loading, setLoading] = useState(false);
+    const { t, i18n } = useTranslation();
     const [error, setError] = useState<string| null>(null);
 
     type TempEntry = [string, string, string, string, string,string];
@@ -112,7 +114,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
       setData(Staticdata.slice(max, max + 10));
     };
     const handlePrev = () => {
-      if (max % 10 > 1) {
+      if (max % 10 >= 1) {
         setMax(max - (max % 10));
         setMin(min - 10);
         setData(Staticdata.slice(min - 10, max - (max % 10)));
@@ -139,7 +141,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
       setLoading(true);
       setError(null);
       try {
-        let temp = await warehouseApi.getAllWarehouses();
+        let temp = await warehouseApi.getAllWarehousesForOwner();
         console.log('Initial data:', temp);
     
         let tempy : Tempy = [];
@@ -199,7 +201,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
               <Searching />
               <TextInput
                 style={styles.search}
-                placeholder="Search"
+                placeholder={t('Search')}
                 placeholderTextColor={'#707371'}
                 onChangeText={text => setSearch(text)}
                 onSubmitEditing={handleSearch}
@@ -228,7 +230,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
               <Prev color={back && 'white'} />
             </TouchableOpacity>
             <Text style={styles.navText}>
-              Showing {min + 1} to {max} of {Staticdata.length}
+              {t('showing') } {min + 1} {t('to')} {max} {t('of')} {Staticdata.length}
             </Text>
             <TouchableOpacity
               style={[
@@ -322,7 +324,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
       alignItems: 'center',
     },
     navButton: {
-      width: '10%',
+      width: 40,
       aspectRatio: 1,
       borderRadius: 100,
       alignItems: 'center',

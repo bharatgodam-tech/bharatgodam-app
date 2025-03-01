@@ -1,4 +1,4 @@
-import { Image, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Dimensions, Image, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Share as RNShare } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth';
@@ -33,6 +33,8 @@ import SearchWarehouseModal from '../../components/BookWarehouseModal';
 import Crop from '../../assets/Crop';
 import Commodity from '../../assets/Commodity';
 //import Warehouse from '../WarehouseOwner/Warehouse';
+
+const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
 
 type WarehouseDetailsRouteProp = RouteProp<RootStackParamList, 'WarehouseDetails'>;
 
@@ -78,6 +80,7 @@ function calculateDaysBetweenDates(startDate: string | undefined, endDate: strin
 
 const WarehouseDetails = ({ route }: Props) => {
     const { warehouse, Bookingdata, simmilarWarehouses } = route.params;
+    
     //console.log(Bookingdata);
 
 
@@ -138,9 +141,7 @@ const WarehouseDetails = ({ route }: Props) => {
       const handleLiked = ()=>{
         setLiked(!liked)
       }
-      
-
-
+     
     return (
         <View style={styles.container}>
             <HeaderComponent
@@ -418,8 +419,8 @@ const WarehouseDetails = ({ route }: Props) => {
                     <View style={{ flexDirection: 'row' }}>
                         <Text style={[textStyles.headingH7, { color: 'black' }]}>{totalCost}</Text><Text style={[textStyles.bodyB3, { color: '#1C1C1C' }]}> for{totalDays} days, {Bookingdata?.weight} {Bookingdata?.SelectedUnit} / {Bookingdata?.numberOfBags} ({Bookingdata?.SelectedBagsize})</Text>
                     </View>
-                    <Text style={textStyles.bodyB4}>+₹ 100 for 20 km transport charge</Text>
-                    <Text style={[textStyles.headingH6_5, { color: 'black' }]}>To pay : ₹ {totalCost + 100}</Text>
+                    {/* <Text style={textStyles.bodyB4}>+₹ 100 for 20 km transport charge</Text> */}
+                    <Text style={[textStyles.headingH6_5, { color: 'black' }]}>To pay : ₹ {totalCost}</Text>
                 </View>
                 <View style={styles.bookButtonContainer}>
                     <ButtonWithAutoWidth
@@ -507,7 +508,6 @@ export default WarehouseDetails;
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        // backgroundColor: 'green',
     },
     headerIcons: {
         flexDirection: 'row',
@@ -515,83 +515,75 @@ const styles = StyleSheet.create({
         right: 0,
     },
     iconButton: {
-        marginRight: 16,
+        marginRight: screenWidth * 0.04, // 4% of screen width
     },
     scrollView: {
-        width: '91%',
+        width: '100%',
         height: 'auto',
-        marginHorizontal: 16,
+        marginHorizontal: '5%',
         marginTop: -8,
-        // backgroundColor: 'red',
     },
     banner: {
-        width: 328,
-        height: 152,
+        width: '90%',
+        height: screenHeight * 0.2, // 20% of screen height
         borderRadius: 8,
-        //backgroundColor: 'blue'
     },
     customView1: {
-        width: 328,
-        height: 324,
-        paddingVertical: 12,
-        paddingHorizontal: 8,
-        marginVertical: 16,
+        width: '90%',
+        height: screenHeight * 0.4, // 40% of screen height
+        paddingVertical: screenHeight * 0.015,
+        paddingHorizontal: screenWidth * 0.02,
+        marginVertical: screenHeight * 0.02,
         borderRadius: 8,
         justifyContent: 'space-between',
         backgroundColor: '#F7F7F7',
     },
     customView3: {
-        width: 312,
-        height: 145,
+        width: '95%',
+        height: screenHeight * 0.18, // 18% of screen height
         justifyContent: 'space-between',
-        // backgroundColor: 'pink',
     },
     customView5: {
         width: 'auto',
         height: 'auto',
     },
     customView6: {
-        width: 312,
+        width: '95%',
         height: 'auto',
-        paddingHorizontal: 8,
+        paddingHorizontal: screenWidth * 0.02,
         justifyContent: 'space-between',
     },
     customView7: {
         width: 'auto',
         height: 'auto',
-        marginVertical: 8,
+        marginVertical: screenHeight * 0.01,
     },
     ViewinC6: {
         width: 'auto',
         height: 'auto',
-        marginVertical: 3,
+        marginVertical: screenHeight * 0.005,
     },
     line: {
-        width: 312,
+        width: '95%',
         height: 0,
-        marginVertical: 0,
         borderTopWidth: 1,
-        borderColor: '#E0E1E1'
+        borderColor: '#E0E1E1',
     },
     customView4: {
-        width: 312,
-        height: 123,
+        width: '95%',
+        height: screenHeight * 0.15, // 15% of screen height
         justifyContent: 'space-between',
-        // backgroundColor: 'pink',
     },
     DetailContainer: {
-        width: 312,
-        height: 88,
-        justifyContent: 'space-between'
+        width: '95%',
+        height: screenHeight * 0.1, // 10% of screen height
+        justifyContent: 'space-between',
     },
     emptyView: {
-        width: 328,
-        height: 64,
-        marginBottom: 16,
-        paddingTop: 12,
-        paddingRight: 8,
-        paddingBottom: 12,
-        paddingLeft: 8,
+        width: '90%',
+        height: screenHeight * 0.08, // 8% of screen height
+        marginBottom: screenHeight * 0.02,
+        padding: screenWidth * 0.02,
         borderRadius: 8,
         alignItems: 'center',
         flexDirection: 'row',
@@ -599,31 +591,28 @@ const styles = StyleSheet.create({
         backgroundColor: '#F7F7F7',
     },
     largeEmptyView: {
-        width: 328,
-        height: 749,  // Since "Hug" implies height based on content
-        paddingTop: 12,
-        paddingRight: 8,
-        paddingBottom: 12,
-        paddingLeft: 8,
-        gap: 16,
+        width: '90%',
+        height: 'auto', // Dynamic height based on content
+        padding: screenWidth * 0.02,
+        gap: screenHeight * 0.02,
         borderRadius: 8,
         backgroundColor: '#F7F7F7',
     },
     bottomEmptyView: {
-        width: 328,
-        height: 261,
+        width: '90%',
+        height: screenHeight * 0.3, // 30% of screen height
         gap: 0,
-        marginVertical: 16,
+        marginVertical: screenHeight * 0.02,
         borderRadius: 8,
         backgroundColor: '#F7F7F7',
     },
     paymentDetails: {
-        padding: 16,
+        padding: screenWidth * 0.04,
         backgroundColor: '#CEDAE5',
     },
     bookInfoContainer: {
-        gap: 8,
-        width: 283
+        gap: screenHeight * 0.01,
+        width: '85%',
     },
     bookButtonContainer: {
         position: 'relative',
@@ -636,34 +625,34 @@ const styles = StyleSheet.create({
         height: '100%',
     },
     modalContainer: {
-        width: 330,
-        height: 222,
-        top: 257,
-        left: 16,
+        width: '90%',
+        height: screenHeight * 0.3, // 30% of screen height
+        top: screenHeight * 0.3,
+        left: '5%',
         borderRadius: 8,
         backgroundColor: '#FFFFFF',
         position: 'absolute',
     },
     DissmissBotton: {
         position: 'absolute',
-        width: 24,
-        height: 24,
+        width: screenWidth * 0.06,
+        height: screenWidth * 0.06,
         justifyContent: 'center',
         alignItems: 'center',
-        right: 22,
-        top: 24,
+        right: screenWidth * 0.05,
+        top: screenHeight * 0.03,
     },
     optionPosition: {
-        top: 70,
+        top: screenHeight * 0.1,
         marginHorizontal: '10%',
         alignItems: 'center',
         justifyContent: 'center',
     },
     modalTitle: {
-        top: 36,
+        top: screenHeight * 0.05,
         position: 'absolute',
-        width: 285,
-        height: 38,
+        width: '85%',
+        height: screenHeight * 0.05,
         justifyContent: 'center',
         alignItems: 'center',
     },
@@ -677,10 +666,9 @@ const styles = StyleSheet.create({
     buttonRow: {
         width: '100%',
         marginHorizontal: '5%',
-        marginVertical: '2%',
         flexDirection: 'row',
         justifyContent: 'space-between',
-        marginTop: 32,
+        marginTop: screenHeight * 0.04,
     },
     buttonHalf: {
         flexDirection: 'row',

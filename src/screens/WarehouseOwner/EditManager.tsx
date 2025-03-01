@@ -10,6 +10,9 @@ import { NativeStackScreenProps } from "react-native-screens/lib/typescript/nati
 import { RootStackParamList } from "../../types/navigationTypes";
 import HeaderComponent from "../../components/Header";
 import { validateEmail, validateFullName } from "../../utils/ValidateFunctions";
+import Toast from "react-native-toast-message";
+import ButtonWithAutoWidth from "../../components/ButtonWithAutoWidth";
+
 
 type EditmanagerScreenProps = NativeStackScreenProps<
   RootStackParamList,
@@ -60,11 +63,18 @@ const EditManager: React.FC<EditmanagerScreenProps> = ({ navigation }) => {
       const response = await warehouseApi.addWarehouseManager(inputs1);
       console.log(response, 100);
       if (response.data) {
+        Toast.show({
+          text1: 'Manager added successfully!',
+        })
         console.log("Manager data : ", response.data);
         navigation.navigate('Warehouse');
       }
     } catch (error: any) {
-      console.error(error);
+      Toast.show({
+        text1: error?.response?.data?.error || "Some error occurred",
+        type: 'error',
+      })
+      console.error(error?.response?.data);
     }
   };
 
@@ -112,17 +122,20 @@ const EditManager: React.FC<EditmanagerScreenProps> = ({ navigation }) => {
         style={[textStyles.bodyB4, { color: '#707371', marginBottom: 16 }]}>
         Use 6 or more characters
       </Text>
-      <CustomButton
-        text="Register"
-        txtcolor="#FFFFFF"
-        bgcolor="#0C447D"
-        borderColor="#0C447D"
-        role="iButton"
-        onPress={() => {
-          handleAddManager();
-        }}
-        disabled={!allFieldsFilled1}
-      />
+      
+        <ButtonWithAutoWidth
+          text="Register"
+          txtcolor="#FFFFFF"
+          bgcolor="#0C447D"
+          borderColor="#0C447D"
+          role="iButton"
+          onPress={() => {
+            handleAddManager();
+          }}
+          disabled={!allFieldsFilled1}
+        />
+      
+
     </View>
   )
 }

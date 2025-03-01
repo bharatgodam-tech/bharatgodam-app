@@ -45,7 +45,9 @@ const InvoiceDropdown: React.FC<InvoiceDropdownProps> = ({ onSelect }) => {
           visible={isOpen}
           onRequestClose={() => setIsOpen(false)}
         >
-          <View style={styles.overlay}>
+          <TouchableOpacity onPress={()=>{
+            setIsOpen(false);
+          }} style={styles.overlay}>
             <View style={[styles.dropdown, { top: buttonLayout.y + buttonLayout.height, left: buttonLayout.x }]}>
               {options.map((option, index) => (
                 <TouchableOpacity
@@ -57,7 +59,7 @@ const InvoiceDropdown: React.FC<InvoiceDropdownProps> = ({ onSelect }) => {
                 </TouchableOpacity>
               ))}
             </View>
-          </View>
+          </TouchableOpacity>
         </Modal>
       )}
     </View>

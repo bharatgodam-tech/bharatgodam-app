@@ -9,6 +9,8 @@ import { NavigationProp, useNavigation } from '@react-navigation/native';
 import { RootStackParamList } from '../types/navigationTypes';
 import { convertDate } from '../utils/Notification';
 import { timeAgo } from '../utils/date';
+import { useTranslation } from 'react-i18next';
+import RatingModal from './RatingsModal';
 
 EStyleSheet.build({ $rem: Dimensions.get('window').width / 380 });
 
@@ -25,11 +27,14 @@ interface HomeMenuProps {
 // }
 
 export default function HomeNotification(props: HomeMenuProps) {
+  const {t} = useTranslation();
   const navigation = useNavigation<NavigationProp<RootStackParamList>>()
   // Dummy data
 
   const [notificationAll, setNotificationAll] = useState<Notification[]>([]);
   const [currentPage, setCurrentPage] = useState<string>('All');
+  const [modalVisible, setModalVisible] = useState<boolean>(false);
+  const [bookingId,setBookingId] = useState("");
 
   const notificationRead = notificationAll.filter(item => item.messageStatus === 'read');
   const notificationUnRead = notificationAll.filter(item => item.messageStatus === 'unread');
@@ -46,7 +51,11 @@ export default function HomeNotification(props: HomeMenuProps) {
     setCurrentPage('Read');
   };
 
+  
+
   const handleNotificationPress = async (notification: Notification) => {
+    // setBookingId('BK-7964');
+    // setModalVisible(true);
     if (notification.messageStatus === 'unread') {
       try {
         const response = await Mark_as_read(notification._id)
@@ -67,6 +76,19 @@ export default function HomeNotification(props: HomeMenuProps) {
         navigation.navigate('AcceptWithdrawal',{bookingId})
        }
     }
+
+    if(notification.message.includes("Withdrawl")){
+      const bookingIdRegex = /BK-[0-9]+/;
+      const match = notification.message.match(bookingIdRegex);
+       if(match){
+       console.log(match);
+        const bookingId = match[0];
+        setBookingId(bookingId);
+        console.log(bookingId);
+        console.log("Hello, " + bookingId);
+        setModalVisible(true);
+       }
+    }
   };
 
   useEffect(() => {
@@ -76,7 +98,6 @@ export default function HomeNotification(props: HomeMenuProps) {
   const fetchNotifications = async () => {
     try {
       const response = await getNotification();
-      
       setNotificationAll(response)
     } catch (error : any) {
       console.log(error.response.data.error);
@@ -92,7 +113,7 @@ export default function HomeNotification(props: HomeMenuProps) {
       <View style={styles.notification}>
         <View style={styles.notificationHeader}>
           <View style={styles.notificationHeaderTextContainer}>
-            <Text style={styles.notificationHeaderText}>{"Notification"}</Text>
+            <Text style={styles.notificationHeaderText}>{t("Notification")}</Text>
           </View>
           <TouchableOpacity
             style={styles.headerButton}
@@ -110,7 +131,7 @@ export default function HomeNotification(props: HomeMenuProps) {
                   ? styles.notificationOptionsTextActive
                   : styles.notificationOptionsTextIdle
               }>
-              All
+              {t("All")}
             </Text>
             {notificationUnRead.length>0&&<View style={styles.notificationOptionCountContainer}>
               <Text style={styles.notificationOptionCount}>
@@ -127,7 +148,7 @@ export default function HomeNotification(props: HomeMenuProps) {
                   ? styles.notificationOptionsTextActive
                   : styles.notificationOptionsTextIdle
               }>
-              Unread
+              {t("Unread")}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -139,7 +160,7 @@ export default function HomeNotification(props: HomeMenuProps) {
                   ? styles.notificationOptionsTextActive
                   : styles.notificationOptionsTextIdle
               }>
-              Read
+              {t("Read")}
             </Text>
           </TouchableOpacity>
         </View>
@@ -156,6 +177,7 @@ export default function HomeNotification(props: HomeMenuProps) {
           )}
         />}
       </View>
+      <RatingModal isVisible = {modalVisible} setIsVisible={setModalVisible} bookingId={bookingId} onclose={()=>setModalVisible(false)}/>
     </View>
   );
 }
@@ -187,7 +209,7 @@ const styles = EStyleSheet.create({
   notificationHeaderText: {
     fontFamily: 'Poppins-SemiBold',
     color: 'black',
-    fontSize: '20rem',
+    fontSize: 20,
   },
   headerButton: {
     flex: 3,
@@ -218,7 +240,7 @@ const styles = EStyleSheet.create({
   },
   notificationOptionCountContainer: {
     backgroundColor: '#0C447D',
-    width: '15%',
+    width: 24,
     aspectRatio: 1,
     borderRadius: 100,
     justifyContent: 'center',
@@ -226,7 +248,7 @@ const styles = EStyleSheet.create({
   },
   notificationOptionCount: {
     color: 'white',
-    fontSize: '9rem',
+    fontSize: 14,
   },
   notificationUnRead: {
     backgroundColor: '#CEDAE5',
@@ -249,12 +271,12 @@ const styles = EStyleSheet.create({
   notificationTitle: {
     color: 'black',
     fontFamily: 'NotoSerif-Bold',
-    fontSize: '16rem',
+    fontSize: 14,
     marginBottom: '2%',
   },
   notificationsTime: {
     color: '#2F6D8C',
-    fontSize: '12rem',
+    fontSize: 12,
     fontFamily: 'Poppins-Regular',
   },
   modalContainer: {

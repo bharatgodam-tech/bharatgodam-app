@@ -7,7 +7,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import HeaderComponent from '../../components/Header';
 import KycPersonalDetail from '../../components/KycPersonalDetail';
 import CustomButton from '../../components/CustomButton';
@@ -24,7 +24,6 @@ import textStyles from '../../components/textStyles';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import DocumentPicker from 'react-native-document-picker';
 import {useSelector} from 'react-redux';
-import {AuthState} from '../../redux/slices/user';
 import {IUpdateUserRequest} from '../../types/entities';
 import {authApi} from '../../service/api';
 import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
@@ -43,6 +42,8 @@ import {
   validatePhone,
   validatePinCode,
 } from '../../utils/ValidateFunctions';
+import Toast from 'react-native-toast-message';
+import { RootState } from '../../redux/store';
 
 interface Document {
   fileCopyUri: string | null;
@@ -76,8 +77,9 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
   const [doc1, setDoc1] = useState<Document | null>(null);
   const [doc2, setDoc2] = useState<Document | null>(null);
   const [doc3, setDoc3] = useState<Document | null>(null);
-  const token = useSelector(state => state.user.token);
-  console.log('User token in kyc : ', token);
+  const user = authApi.getUserProfile();
+  const token = useSelector((state: RootState) => state.user.token);
+  // console.log('User token in kyc : ', token);
   const [errors, setErrors] = useState<Errors>({
     fnameError: '',
     lnameError: '',
@@ -101,15 +103,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
     email: '',
   });
 
-  const saveKycStatus = async (status: boolean) => {
-    try {
-      await AsyncStorage.setItem('@kyc_status_farmer', JSON.stringify(status));
-      setKycStatus(status);
-    } catch (e) {
-      // handle error
-      console.error(e);
-    }
-  };
+  
 
   const selectDoc = async (
     setDoc: React.Dispatch<React.SetStateAction<Document | null>>,
@@ -119,7 +113,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
         type: [DocumentPicker.types.pdf], // You can add more types if needed
       });
       const maxSizeInBytes = 10 * 1024 * 1024; // 10 MB in bytes
-      if (doc.size > maxSizeInBytes) {
+      if (doc.size! > maxSizeInBytes) {
         setErrorMessage('Document size exceeds the limit (10 MB)');
         return;
       } else {
@@ -141,7 +135,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
       field: keyof IUpdateUserRequest,
       nestedField?: keyof IUpdateUserRequest['Address'],
     ) =>
-    (text: string) => {
+    (text: string|number) => {
       if (field === 'phone') {
         text = Number('91' + text);
       }
@@ -174,14 +168,18 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
     if (fnError || lsError || emError || mobError || pError) {
       return;
     }
-
     try {
       console.log('Update called with User Data: ', userData);
       const updatedUser = await authApi.updateUser(userData);
       console.log('Updated user:', updatedUser);
       setIsClickedContinue(true);
-    } catch (error) {
-      console.error('Error in kyc: ', error);
+    } catch (error : any) {
+      console.error('Error in kyc: ', error.response.data.error);
+      Toast.show({
+        type: 'error',
+        text1: 'Error!',
+        text2: error?.response?.data.error||'An error occurred',
+      })
     }
   };
 
@@ -196,6 +194,32 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
     Object.values(userData).every(input => input !== '') &&
     selectedItem !== null;
   const allFieldsFilled = doc1 !== null && doc2 !== null && doc3 !== null;
+
+  useEffect(() => {
+    const fetchUserProfile = async () => {
+      try {
+        const user = await authApi.getUserProfile();
+        setUserData({
+          firstName: user.firstName || '',
+          lastName: user.lastName || '',
+          Address: {
+            street: user.Address?.street || '',
+            landmark: user.Address?.landmark || '',
+            pincode: user.Address?.pincode || '',
+            city: user.Address?.city || '',
+            state: user.Address?.state || '',
+            buildingName: user.Address?.buildingName || '',
+          },
+          phone: user.phone || '',
+          email: user.email || '',
+        });
+      } catch (error) {
+        console.error('Failed to fetch user profile:', error);
+      }
+    };
+
+    fetchUserProfile();
+  }, []);
 
   return (
     <Layout>
@@ -266,6 +290,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                   <CustomInputText
                     PlaceHolder="First Name"
                     onTextChange={handleTextChange('firstName')}
+                    txt={userData.firstName}
                   />
 
                   <View style={{borderTopWidth: 1, width: '100%'}} />
@@ -273,6 +298,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                   <CustomInputText
                     PlaceHolder="Last Name"
                     onTextChange={handleTextChange('lastName')}
+                    txt={userData.lastName}
                   />
                 </View>
                 {errors.fnameError && (
@@ -291,6 +317,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                   <CustomInputText
                     PlaceHolder="Email"
                     onTextChange={handleTextChange('email')}
+                    txt={userData.email}
                   />
                 </View>
                 {errors.emailError && (
@@ -306,6 +333,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                   <CustomInputText
                     PlaceHolder="Mobile"
                     onTextChange={handleTextChange('phone')}
+                    txt={userData.phone}
                   />
                 </View>
                 {errors.mobileError && (
@@ -321,6 +349,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                   <CustomInputText
                     PlaceHolder="Flat no / Building name"
                     onTextChange={handleTextChange('Address', 'buildingName')}
+                    txt={userData.Address.buildingName}
                   />
                 </View>
                 <View
@@ -333,6 +362,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                   <CustomInputText
                     PlaceHolder="Locality / Area / Street "
                     onTextChange={handleTextChange('Address', 'street')}
+                    txt={userData.Address.street}
                   />
                 </View>
                 <View
@@ -345,6 +375,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                   <CustomInputText
                     PlaceHolder="Landmark (optional)"
                     onTextChange={handleTextChange('Address', 'landmark')}
+                    txt={userData.Address.landmark}
                   />
                 </View>
                 <View
@@ -358,6 +389,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                   <CustomInputText
                     PlaceHolder="Pin code"
                     onTextChange={handleTextChange('Address', 'pincode')}
+                    txt={userData.Address.pincode}
                     keyboard="numeric"
                     maxLength={6}
                   />
@@ -375,6 +407,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                   <CustomInputText
                     PlaceHolder="City"
                     onTextChange={handleTextChange('Address', 'city')}
+                    txt={userData.Address.city}
                   />
                 </View>
                 {isClicked ? (

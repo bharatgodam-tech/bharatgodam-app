@@ -7,7 +7,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import HeaderComponent from '../../components/Header';
 import KycPersonalDetail from '../../components/KycPersonalDetail';
 import CustomButton from '../../components/CustomButton';
@@ -197,6 +197,32 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
     selectedItem !== null;
   const allFieldsFilled = doc1 !== null && doc2 !== null && doc3 !== null;
 
+   useEffect(() => {
+      const fetchUserProfile = async () => {
+        try {
+          const user = await authApi.getUserProfile();
+          setUserData({
+            firstName: user.firstName || '',
+            lastName: user.lastName || '',
+            Address: {
+              street: user.Address?.street || '',
+              landmark: user.Address?.landmark || '',
+              pincode: user.Address?.pincode || '',
+              city: user.Address?.city || '',
+              state: user.Address?.state || '',
+              buildingName: user.Address?.buildingName || '',
+            },
+            phone: user.phone || '',
+            email: user.email || '',
+          });
+        } catch (error) {
+          console.error('Failed to fetch user profile:', error);
+        }
+      };
+  
+      fetchUserProfile();
+    }, []);
+
   return (
     <Layout>
       <View style={styles.container}>
@@ -266,6 +292,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                   <CustomInputText
                     PlaceHolder="First Name"
                     onTextChange={handleTextChange('firstName')}
+                    txt={userData.firstName}
                   />
 
                   <View style={{borderTopWidth: 1, width: '100%'}} />
@@ -273,6 +300,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                   <CustomInputText
                     PlaceHolder="Last Name"
                     onTextChange={handleTextChange('lastName')}
+                    txt={userData.lastName}
                   />
                 </View>
                 {errors.fnameError && (
@@ -291,6 +319,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                   <CustomInputText
                     PlaceHolder="Email"
                     onTextChange={handleTextChange('email')}
+                    txt={userData.email}
                   />
                 </View>
                 {errors.emailError && (
@@ -306,6 +335,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                   <CustomInputText
                     PlaceHolder="Mobile"
                     onTextChange={handleTextChange('phone')}
+                    txt={userData.phone}
                   />
                 </View>
                 {errors.mobileError && (
@@ -321,6 +351,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                   <CustomInputText
                     PlaceHolder="Flat no / Building name"
                     onTextChange={handleTextChange('Address', 'buildingName')}
+                    txt={userData.Address.buildingName}
                   />
                 </View>
                 <View
@@ -333,6 +364,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                   <CustomInputText
                     PlaceHolder="Locality / Area / Street "
                     onTextChange={handleTextChange('Address', 'street')}
+                    txt={userData.Address.street}
                   />
                 </View>
                 <View
@@ -345,6 +377,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                   <CustomInputText
                     PlaceHolder="Landmark (optional)"
                     onTextChange={handleTextChange('Address', 'landmark')}
+                    txt={userData.Address.landmark}
                   />
                 </View>
                 <View
@@ -358,6 +391,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                   <CustomInputText
                     PlaceHolder="Pin code"
                     onTextChange={handleTextChange('Address', 'pincode')}
+                    txt={userData.Address.pincode}
                     keyboard="numeric"
                     maxLength={6}
                   />
@@ -375,6 +409,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                   <CustomInputText
                     PlaceHolder="City"
                     onTextChange={handleTextChange('Address', 'city')}
+                    txt={userData.Address.city}
                   />
                 </View>
                 {isClicked ? (
@@ -448,7 +483,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                             : [textStyles.headingH8, {color: 'black'}]
                         }>
                         {selectedItem == null
-                          ? 'State'
+                          ? userData.Address.state
                           : mappingFunction(selectedItem)}
                       </Text>
                     </View>

@@ -17,39 +17,32 @@ type ListScreenProps = NativeStackScreenProps<
     'ListManager'
 >;
 
-const managers = [
-    { id: 1, name: "Alice Johnson" },
-    { id: 2, name: "Ritesh Smith" },
-    { id: 3, name: "Charlie Brown" },
-    { id: 4, name: "David Williams" },
-    { id: 5, name: "Emma Davis" },
-    { id: 6, name: "Fiona Clark" },
-    { id: 7, name: "George Harris" },
-    { id: 8, name: "Hannah Lewis" },
-    { id: 9, name: "Ian Walker" },
-    { id: 10, name: "Julia Scott" }
-];
-
+const staticManagers: Manager[] = [
+    { _id: "1", firstName: "Alice", lastName: "Johnson" },
+    { _id: "2", firstName: "Ritesh", lastName: "Smith" },
+    { _id: "3", firstName: "Charlie", lastName: "Brown" },
+    { _id: "4", firstName: "David", lastName: "Williams" },
+    { _id: "5", firstName: "Emma", lastName: "Davis" },
+  ];
 
 
   
 
 const ListManager: React.FC<ListScreenProps> = ({ navigation, route }) => {
     const [checked, setChecked] = useState('');
-    const [managers,setmanagers] = useState<Manager[]>([])
+    const [managers,setManagers] = useState<Manager[]>(staticManagers)
     const { warehouse } = route.params
 
-    const getmanagers = async () => {
+    const getManagers = async () => {
         try {
-          
           const response = await warehouseApi.getWarehouseManagerbyOwner();
-          console.log(response, 100);
-          if (response) {
-            console.log("Manager data : ",response);
-            setmanagers(response)
+          console.log("API Managers:", response);
+    
+          if (response && Array.isArray(response)) {
+            setManagers([...staticManagers, ...response]);
           }
-        } catch (error: any) {
-          console.error(error);
+        } catch (error) {
+          console.error("Error fetching managers:", error);
         }
       };
       
@@ -69,7 +62,7 @@ const ListManager: React.FC<ListScreenProps> = ({ navigation, route }) => {
 
 
     useEffect(() => {
-        getmanagers();
+        getManagers();
       }, []);
     return (
         <View style={{ flex: 1, backgroundColor: '#ffffff', gap: 4 }}>
@@ -95,7 +88,7 @@ const ListManager: React.FC<ListScreenProps> = ({ navigation, route }) => {
                             status={checked === manager._id ? 'checked' : 'unchecked'}
                             onPress={() => setChecked(manager._id)}
                         />
-                        <Text style={styles.radioButtonText}>{manager.name}</Text>
+                        <Text style={styles.radioButtonText}>{manager.firstName}</Text>
                     </View>
                 ))}
             </ScrollView>

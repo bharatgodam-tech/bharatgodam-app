@@ -17,6 +17,7 @@ import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/nati
 import { RootStackParamList } from '../../types/navigationTypes'
 import { Manager } from '../../types/entities'
 import { warehouseApi } from '../../service/api'
+import { useTranslation } from 'react-i18next'
 
 type DetailsScreenProps = NativeStackScreenProps<
     RootStackParamList,
@@ -26,6 +27,9 @@ type DetailsScreenProps = NativeStackScreenProps<
 
 const ViewDetails: React.FC<DetailsScreenProps> = ({ navigation, route }) => {
     const { warehouse } = route?.params
+    console.log(warehouse);
+    
+    const {t} = useTranslation();
     //console.log(warehouse?.Commodity[0].price_perday);
 
     const [menu, setMenu] = useState<boolean>(false);
@@ -49,34 +53,7 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({ navigation, route }) => {
         getManager();
     }, [warehouse])
 
-    // const Main = [
-    //     { img: 'https://s3-alpha-sig.figma.com/img/430b/3cae/485c51a9a1826dbaf8b9127757e2fcfd?Expires=1717372800&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=ghpx3YE1Otjrgmi4xiD3h84rl-CkUDqVsWmUvrlaArXTvD4jvu0u12MWC3l4LEtG1ugoooS8Cv5Td9m09KJVlW0MpnvGxykGN7MO57IBBjEJE~MginG6U1eFLiGd5BgbXxNuwqoFeccEYfK5uy0xPLvQ7TEZjXxmtL2rdd8cbV3SmwtLqSpikHmtwsVrwjiTc6MSDCIJOMGKm3zx5jOzdiUBpb7kSUY18xDSEVjzqvg~F21KejzE0hJfVwUpRuWHuwVNK5Ea1JRK1a-f~Xpu02fK3ST78iMMeSo1~uGMA9p-HckfFsZ6A-1dWVW~FeNtBp33-bqYZ8Co~UlEguNtlw__' },
-    //     { img: 'https://s3-alpha-sig.figma.com/img/430b/3cae/485c51a9a1826dbaf8b9127757e2fcfd?Expires=1717372800&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=ghpx3YE1Otjrgmi4xiD3h84rl-CkUDqVsWmUvrlaArXTvD4jvu0u12MWC3l4LEtG1ugoooS8Cv5Td9m09KJVlW0MpnvGxykGN7MO57IBBjEJE~MginG6U1eFLiGd5BgbXxNuwqoFeccEYfK5uy0xPLvQ7TEZjXxmtL2rdd8cbV3SmwtLqSpikHmtwsVrwjiTc6MSDCIJOMGKm3zx5jOzdiUBpb7kSUY18xDSEVjzqvg~F21KejzE0hJfVwUpRuWHuwVNK5Ea1JRK1a-f~Xpu02fK3ST78iMMeSo1~uGMA9p-HckfFsZ6A-1dWVW~FeNtBp33-bqYZ8Co~UlEguNtlw__' },
-    //     { img: 'https://s3-alpha-sig.figma.com/img/430b/3cae/485c51a9a1826dbaf8b9127757e2fcfd?Expires=1717372800&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=ghpx3YE1Otjrgmi4xiD3h84rl-CkUDqVsWmUvrlaArXTvD4jvu0u12MWC3l4LEtG1ugoooS8Cv5Td9m09KJVlW0MpnvGxykGN7MO57IBBjEJE~MginG6U1eFLiGd5BgbXxNuwqoFeccEYfK5uy0xPLvQ7TEZjXxmtL2rdd8cbV3SmwtLqSpikHmtwsVrwjiTc6MSDCIJOMGKm3zx5jOzdiUBpb7kSUY18xDSEVjzqvg~F21KejzE0hJfVwUpRuWHuwVNK5Ea1JRK1a-f~Xpu02fK3ST78iMMeSo1~uGMA9p-HckfFsZ6A-1dWVW~FeNtBp33-bqYZ8Co~UlEguNtlw__' },
-    //     { img: 'https://s3-alpha-sig.figma.com/img/430b/3cae/485c51a9a1826dbaf8b9127757e2fcfd?Expires=1717372800&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=ghpx3YE1Otjrgmi4xiD3h84rl-CkUDqVsWmUvrlaArXTvD4jvu0u12MWC3l4LEtG1ugoooS8Cv5Td9m09KJVlW0MpnvGxykGN7MO57IBBjEJE~MginG6U1eFLiGd5BgbXxNuwqoFeccEYfK5uy0xPLvQ7TEZjXxmtL2rdd8cbV3SmwtLqSpikHmtwsVrwjiTc6MSDCIJOMGKm3zx5jOzdiUBpb7kSUY18xDSEVjzqvg~F21KejzE0hJfVwUpRuWHuwVNK5Ea1JRK1a-f~Xpu02fK3ST78iMMeSo1~uGMA9p-HckfFsZ6A-1dWVW~FeNtBp33-bqYZ8Co~UlEguNtlw__' },
-    //     { img: 'https://s3-alpha-sig.figma.com/img/430b/3cae/485c51a9a1826dbaf8b9127757e2fcfd?Expires=1717372800&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=ghpx3YE1Otjrgmi4xiD3h84rl-CkUDqVsWmUvrlaArXTvD4jvu0u12MWC3l4LEtG1ugoooS8Cv5Td9m09KJVlW0MpnvGxykGN7MO57IBBjEJE~MginG6U1eFLiGd5BgbXxNuwqoFeccEYfK5uy0xPLvQ7TEZjXxmtL2rdd8cbV3SmwtLqSpikHmtwsVrwjiTc6MSDCIJOMGKm3zx5jOzdiUBpb7kSUY18xDSEVjzqvg~F21KejzE0hJfVwUpRuWHuwVNK5Ea1JRK1a-f~Xpu02fK3ST78iMMeSo1~uGMA9p-HckfFsZ6A-1dWVW~FeNtBp33-bqYZ8Co~UlEguNtlw__' },
-    // ]
-    // const other = [
-    //     { img: 'https://s3-alpha-sig.figma.com/img/430b/3cae/485c51a9a1826dbaf8b9127757e2fcfd?Expires=1717372800&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=ghpx3YE1Otjrgmi4xiD3h84rl-CkUDqVsWmUvrlaArXTvD4jvu0u12MWC3l4LEtG1ugoooS8Cv5Td9m09KJVlW0MpnvGxykGN7MO57IBBjEJE~MginG6U1eFLiGd5BgbXxNuwqoFeccEYfK5uy0xPLvQ7TEZjXxmtL2rdd8cbV3SmwtLqSpikHmtwsVrwjiTc6MSDCIJOMGKm3zx5jOzdiUBpb7kSUY18xDSEVjzqvg~F21KejzE0hJfVwUpRuWHuwVNK5Ea1JRK1a-f~Xpu02fK3ST78iMMeSo1~uGMA9p-HckfFsZ6A-1dWVW~FeNtBp33-bqYZ8Co~UlEguNtlw__' },
-    //     { img: 'https://s3-alpha-sig.figma.com/img/430b/3cae/485c51a9a1826dbaf8b9127757e2fcfd?Expires=1717372800&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=ghpx3YE1Otjrgmi4xiD3h84rl-CkUDqVsWmUvrlaArXTvD4jvu0u12MWC3l4LEtG1ugoooS8Cv5Td9m09KJVlW0MpnvGxykGN7MO57IBBjEJE~MginG6U1eFLiGd5BgbXxNuwqoFeccEYfK5uy0xPLvQ7TEZjXxmtL2rdd8cbV3SmwtLqSpikHmtwsVrwjiTc6MSDCIJOMGKm3zx5jOzdiUBpb7kSUY18xDSEVjzqvg~F21KejzE0hJfVwUpRuWHuwVNK5Ea1JRK1a-f~Xpu02fK3ST78iMMeSo1~uGMA9p-HckfFsZ6A-1dWVW~FeNtBp33-bqYZ8Co~UlEguNtlw__' },
-    //     { img: 'https://s3-alpha-sig.figma.com/img/430b/3cae/485c51a9a1826dbaf8b9127757e2fcfd?Expires=1717372800&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=ghpx3YE1Otjrgmi4xiD3h84rl-CkUDqVsWmUvrlaArXTvD4jvu0u12MWC3l4LEtG1ugoooS8Cv5Td9m09KJVlW0MpnvGxykGN7MO57IBBjEJE~MginG6U1eFLiGd5BgbXxNuwqoFeccEYfK5uy0xPLvQ7TEZjXxmtL2rdd8cbV3SmwtLqSpikHmtwsVrwjiTc6MSDCIJOMGKm3zx5jOzdiUBpb7kSUY18xDSEVjzqvg~F21KejzE0hJfVwUpRuWHuwVNK5Ea1JRK1a-f~Xpu02fK3ST78iMMeSo1~uGMA9p-HckfFsZ6A-1dWVW~FeNtBp33-bqYZ8Co~UlEguNtlw__' },
-    //     { img: 'https://s3-alpha-sig.figma.com/img/430b/3cae/485c51a9a1826dbaf8b9127757e2fcfd?Expires=1717372800&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=ghpx3YE1Otjrgmi4xiD3h84rl-CkUDqVsWmUvrlaArXTvD4jvu0u12MWC3l4LEtG1ugoooS8Cv5Td9m09KJVlW0MpnvGxykGN7MO57IBBjEJE~MginG6U1eFLiGd5BgbXxNuwqoFeccEYfK5uy0xPLvQ7TEZjXxmtL2rdd8cbV3SmwtLqSpikHmtwsVrwjiTc6MSDCIJOMGKm3zx5jOzdiUBpb7kSUY18xDSEVjzqvg~F21KejzE0hJfVwUpRuWHuwVNK5Ea1JRK1a-f~Xpu02fK3ST78iMMeSo1~uGMA9p-HckfFsZ6A-1dWVW~FeNtBp33-bqYZ8Co~UlEguNtlw__' },
-    //     { img: 'https://s3-alpha-sig.figma.com/img/430b/3cae/485c51a9a1826dbaf8b9127757e2fcfd?Expires=1717372800&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=ghpx3YE1Otjrgmi4xiD3h84rl-CkUDqVsWmUvrlaArXTvD4jvu0u12MWC3l4LEtG1ugoooS8Cv5Td9m09KJVlW0MpnvGxykGN7MO57IBBjEJE~MginG6U1eFLiGd5BgbXxNuwqoFeccEYfK5uy0xPLvQ7TEZjXxmtL2rdd8cbV3SmwtLqSpikHmtwsVrwjiTc6MSDCIJOMGKm3zx5jOzdiUBpb7kSUY18xDSEVjzqvg~F21KejzE0hJfVwUpRuWHuwVNK5Ea1JRK1a-f~Xpu02fK3ST78iMMeSo1~uGMA9p-HckfFsZ6A-1dWVW~FeNtBp33-bqYZ8Co~UlEguNtlw__' },
-    // ]
-
-    // const Commodities = [
-    //     { commodity: 'Bajra', code: 'BJ1', iso: 'BJF1' },
-    //     { commodity: 'Wheat', code: 'WH1', iso: 'WHF1' },
-    //     { commodity: 'Ajwain', code: 'AJ1', iso: 'AJF1' },
-    //     { commodity: 'Rice', code: 'RC1', iso: 'RCF1' },
-    //     { commodity: 'Jowar', code: 'JW1', iso: 'JWF1' },
-    //     { commodity: 'Bajra', code: 'BJ1', iso: 'BJF1' },
-    //     { commodity: 'Wheat', code: 'WH1', iso: 'WHF1' },
-    //     { commodity: 'Ajwain', code: 'AJ1', iso: 'AJF1' },
-    //     { commodity: 'Rice', code: 'RC1', iso: 'RCF1' },
-    //     { commodity: 'Jowar', code: 'JW1', iso: 'JWF1' },
-    // ];
-
+    
     const handleMenu = () => {
         setMenu(!menu);
     };
@@ -102,28 +79,44 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({ navigation, route }) => {
                         </View>
                     </View>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 24 }}>
-                        <Text style={[textStyles.headingH7, { color: 'black' }]}>{'Warehouse manager'}</Text>
-                        <Text style={[textStyles.bodyB2, { color: 'black' }]}>{Manager?.name}</Text>
+                        <Text style={[textStyles.headingH7, { color: 'black' }]}>{t('Warehouse manager')}</Text>
+                        <Text style={[textStyles.bodyB2, { color: 'black' }]}>{Manager?.name||Manager?.firstName}</Text>
 
                     </View>
                     <View style={{ gap: 24, flexDirection: 'row', marginTop: 24 }}>
                         <View style={{ borderRadius: 8, gap: 8, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: '#FFE4F2', alignItems: 'center' }}>
-                            <Text style={[textStyles.bodyTable, { color: '#1C1C1C', width: 70 }]}>Total capacity</Text>
+                            <Text style={[textStyles.bodyTable, { color: '#1C1C1C', width: 70 }]}>{t("Total capacity")}</Text>
                             <Text style={[textStyles.headingH7, { color: '#1C1C1C' }]}>{warehouse?.total_capacity} MT</Text>
                         </View>
                         <View style={{ borderRadius: 8, gap: 8, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: '#C8FFF5', alignItems: 'center' }}>
-                            <Text style={[textStyles.bodyTable, { color: '#1C1C1C', width: 65 }]}>Filled capacity</Text>
+                            <Text style={[textStyles.bodyTable, { color: '#1C1C1C', width: 65 }]}>{t("Filled capacity")}</Text>
                             <Text style={[textStyles.headingH7, { color: '#1C1C1C' }]}>{warehouse?.filled_capacity} MT</Text>
                         </View>
                         <View style={{ borderRadius: 8, gap: 8, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: '#FFE3AC', alignItems: 'center' }}>
-                            <Text style={[textStyles.bodyTable, { color: '#1C1C1C', width: 78 }]}>Remaining capacity</Text>
+                            <Text style={[textStyles.bodyTable, { color: '#1C1C1C', width: 78 }]}>{t("Remaining capacity")}</Text>
                             <Text style={[textStyles.headingH7, { color: '#1C1C1C' }]}>{warehouse?.remainingCapacity} MT</Text>
                         </View>
                     </View>
                     <View style={{ gap: 16, marginTop: 24 }}>
-                        <Text style={[textStyles.headingH6_5, { color: '#1C1C1C' }]}>warehouse photos</Text>
+                        <Text style={[textStyles.headingH6_5, { color: '#1C1C1C' }]}>{t("Warehouse logo")}</Text>
+
+                        <Image source={{uri : warehouse?.logo}} style={{ width: 56, height: 56, borderRadius: 4 }}/>
+                    </View>
+                    <View style={{ gap: 8, marginTop: 24 }}>
+                        <Text style={[textStyles.headingH6_5, { color: '#1C1C1C' }]}>{t("Banks")}</Text>
+                        {warehouse?.bank_accounts?.map((bankAccount : any) =>{
+                            return(
+                                <Text style={[textStyles.bodyB3, { color: '#1C1C1C' }]}>{t(bankAccount)}</Text>
+                            )
+                        })}
+                        {/* <Text style={[textStyles.bodyB3, { color: '#1C1C1C' }]}>{t("SBI")}</Text>
+                        <Text style={[textStyles.bodyB3, { color: '#1C1C1C' }]}>{t("Bank of india")}</Text>
+                        <Text style={[textStyles.bodyB3, { color: '#1C1C1C' }]}>{t("Central Bank of India")}</Text> */}
+                    </View>
+                    <View style={{ gap: 16, marginTop: 24 }}>
+                        <Text style={[textStyles.headingH6_5, { color: '#1C1C1C' }]}>{t("warehouse photos")}</Text>
                         <View style={{ gap: 8 }}>
-                            <Text style={[textStyles.headingH7, { color: '#1C1C1C' }]}>Main photos</Text>
+                            <Text style={[textStyles.headingH7, { color: '#1C1C1C' }]}>{t("Main photos")}</Text>
                             <FlatList
                                 data={warehouse?.main_photo}
                                 keyExtractor={(item, index) => index.toString()}
@@ -137,7 +130,7 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({ navigation, route }) => {
                             />
                         </View>
                         <View style={{ gap: 8 }}>
-                            <Text style={[textStyles.headingH7, { color: '#1C1C1C' }]}>Other photos</Text>
+                            <Text style={[textStyles.headingH7, { color: '#1C1C1C' }]}>{t("Other photos")}</Text>
                             <FlatList
                                 data={warehouse?.other_photo}
                                 keyExtractor={(item, index) => index.toString()}
@@ -156,17 +149,17 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({ navigation, route }) => {
                         {warehouse?.Commodity?.map((commodity) => (
                             <>
                                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                                    <Text style={[textStyles.bodyB2, { color: '#1C1C1C' }]}>Commodity :</Text>
+                                    <Text style={[textStyles.bodyB2, { color: '#1C1C1C' }]}>{t("Commodity")} :</Text>
                                     <Text style={[textStyles.headingH7, { color: '#1C1C1C' }]}>{commodity?.name}</Text>
 
                                 </View>
                                 <View style={{ gap: 4 }}>
                                     <View style={{ borderBottomWidth: 1, borderColor: '#E0E1E1', flexDirection: 'row', height: 62 }}>
                                         <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 164, alignItems: 'center', justifyContent: 'center' }}>
-                                            <Text style={[textStyles.headingH7, { color: '#000000', width: 92, height: 38, textAlign: 'center' }]}>Available options</Text>
+                                            <Text style={[textStyles.headingH7, { color: '#000000', width: 92, height: 38, textAlign: 'center' }]}>{t("Available options")}</Text>
                                         </View>
                                         <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 164, alignItems: 'center', justifyContent: 'center' }}>
-                                            <Text style={[textStyles.headingH7, { color: '#000000', width: 90, height: 41, textAlign: 'center' }]}>Set price per day</Text>
+                                            <Text style={[textStyles.headingH7, { color: '#000000', width: 90, height: 41, textAlign: 'center' }]}>{t("Set price per day")}</Text>
                                         </View>
                                     </View>
                                     {commodity.price_perday.map((item) => (

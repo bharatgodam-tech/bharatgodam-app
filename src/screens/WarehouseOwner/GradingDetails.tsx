@@ -19,6 +19,7 @@ import {RootStackParamList} from '../../types/navigationTypes';
 import {Booking, GradeAndDeposit} from '../../service/api';
 import { convertDate } from '../../utils/date';
 import CustomModal from '../../components/LoadingModal';
+import CustomText from '../../components/Customtext';
 
 type GradingDetailsProps = NativeStackScreenProps<
   RootStackParamList,
@@ -213,7 +214,7 @@ const GradingDetails: React.FC<GradingDetailsProps> = ({navigation}) => {
           <TouchableOpacity onPress={() => navigation.goBack()}>
             <Back />
           </TouchableOpacity>
-          <Text style={styles.heading}>Grading & expiry date{'\n'}details</Text>
+          <CustomText translationKey={'Grading & expiry date\ndetails'} style={styles.heading}/>
         </View>
         <View style={styles.filterContainer}>
           <View style={styles.searchContainer}>
@@ -376,7 +377,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   navButton: {
-    width: '10%',
+    width: 40,
     aspectRatio: 1,
     borderRadius: 100,
     alignItems: 'center',

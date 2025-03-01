@@ -15,14 +15,19 @@ import { I18nextProvider } from 'react-i18next';
 import i18n from './src/i18n/i18n';
 import { initializeI18n } from './src/i18n/i18n';
 import AdminStack from './src/screens/navigation/AdminStack';
+import { navigationRef } from './src/utils/navigation';
 
 const AppContent: React.FC = () => {
   const dispatch = useDispatch();
   const loggedIn = useSelector((state: RootState) => state.user.loggedIn);
   const role = useSelector((state: RootState) => state.user.role);
+  console.log(role);
+  
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    console.log(role);
+    
     const fetchData = async () => {
       try {
         const storedData = await getToken();
@@ -51,23 +56,22 @@ const AppContent: React.FC = () => {
   return (
     <SafeAreaProvider>
       <I18nextProvider i18n={i18n}>
-        <NavigationContainer>
-          {loggedIn ? (
-            role === 'Pledge' ? (
-              <PledgeStack />
-            ) : (
-              <UserStack />
-            )
+        <NavigationContainer ref={navigationRef}>
+        {loggedIn ? (
+          role === 'Admin' ? (
+            <AdminStack/>
           ) : (
-            <AuthStack />
-          )}
+            <UserStack />
+          )
+        ) : (
+          <AuthStack />
+        )}
           <Toast />
         </NavigationContainer>
       </I18nextProvider>
     </SafeAreaProvider>
   );
 };
-
 const App: React.FC = () => (
   <Provider store={store}>
     <AppContent />

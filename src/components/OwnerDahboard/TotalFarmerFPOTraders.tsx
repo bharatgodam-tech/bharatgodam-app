@@ -1,6 +1,8 @@
 import {SectionList, StyleSheet, Text, View} from 'react-native';
 import React from 'react';
 import {usersData} from '../../utils/dummyData.js';
+import { ScrollView } from 'react-native-gesture-handler';
+import textStyles from '../textStyles.js';
 
 const groupByState = data => {
   const groupedData = data.reduce((acc, item) => {
@@ -37,7 +39,10 @@ const TotalFarmerFPOTraders = () => {
   );
 
   return (
-    <View style={styles.container}>
+    <ScrollView style={styles.container}>
+      <Text style={[textStyles.headingH6_5, styles.subtitle]}>
+        Total Farmer/FPO/Trader
+      </Text>
       <SectionList
         sections={sections}
         keyExtractor={(item, index) => item.city + index}
@@ -52,7 +57,7 @@ const TotalFarmerFPOTraders = () => {
           </View>
         }
       />
-    </View>
+    </ScrollView>
   );
 };
 
@@ -60,7 +65,7 @@ export default TotalFarmerFPOTraders;
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    height:428,
     padding: 16,
     backgroundColor: '#fff',
   },
@@ -93,5 +98,9 @@ const styles = StyleSheet.create({
   },
   header: {
     fontWeight: 'bold',
+  },
+  subtitle: {
+    color: '#1C1C1C',
+    paddingVertical: 6,
   },
 });

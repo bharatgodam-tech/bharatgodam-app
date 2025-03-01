@@ -8,7 +8,7 @@ import {
     TouchableOpacity,
     Modal,
 } from 'react-native';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Arrow from '../../assets/Arrow';
 import Dissmiss from '../../assets/Dissmiss';
 import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth';
@@ -16,178 +16,220 @@ import HeaderComponent from '../../components/Header';
 import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types';
 import { RootStackParamList } from '../../types/navigationTypes';
 import Toast from 'react-native-toast-message';
+import { Booking, shippingApi } from '../../service/api';
+import { FarmerBooking } from '../../types/entities';
+import { formatDate } from '../../utils/date';
 //import Arrow from '../Assets/arrow.svg';
 
 type AcceptWithdrawalScreenProps = NativeStackScreenProps<
-  RootStackParamList,
-  'AcceptWithdrawal'
+    RootStackParamList,
+    'AcceptWithdrawal'
 >;
 
 type DetailProps = {
     label: string;
     value: string;
 }
-const AcceptWithdrawal : React.FC<AcceptWithdrawalScreenProps> = ({navigation,route}) => {
-    const [modalVisible, setModalVisible] = React.useState<boolean|undefined>(false);
-    const {bookingId} = route.params
+const AcceptWithdrawal: React.FC<AcceptWithdrawalScreenProps> = ({ navigation, route }) => {
+    const [modalVisible, setModalVisible] = React.useState<boolean | undefined>(false);
+    const [booking, setBooking] = useState<FarmerBooking | null>(null)
+    const { bookingId } = route.params
+     console.log(bookingId);
+     
+    useEffect(() => {
+        const fetchData = async () => {
+            const response = await Booking.get_bookings_by_bookingid(bookingId)
+            console.log(response);
+            
+            setBooking(response)
+            console.log(response.shippingDetails);
 
-    
-    const handleAccept = async ()=>{
-        console.log("accepted");
-        Toast.show({
-            type: 'success',
-            text1: 'Success',
-            text2: 'Grading accepted Successfully',
-        })
+        }
+        fetchData()
+    }, [])
+
+
+    const handleAccept = async () => {
+        try {
+            // const res = await shippingApi.updateShipping(booking.shippingDetails[0], {
+            //     'status': 'Approved'
+            // })
+            // console.log(res.data.data);
+
+            console.log("accepted");
+            Toast.show({
+                type: 'success',
+                text1: 'Success',
+                text2: 'Grading accepted Successfully',
+            })
+            navigation.navigate('Dashboard')
+        } catch (error: any) {
+            console.log(error?.response.data.error);
+            
+            Toast.show({
+                type: 'error',
+                text1: 'An error occurred',
+                text2: error?.response.data.error||error?.response.data.message,
+            })
+            throw error
+        }
     }
 
-    const handleReject = async ()=>{
-        console.log("Rejected");
-        Toast.show({
-            type: 'success',
-            text1: 'Success',
-            text2: 'Booking rejected Successfully',
-        })
-        setModalVisible(false)
+    const handleReject = async () => {
+        try {
+            // const res = await shippingApi.updateShipping(booking.shippingDetails[booking.shippingDetails.length - 1], {
+            //     'status': 'Rejected'
+            // })
+            // console.log(res.data.data);
+            Toast.show({
+                type: 'error',
+                text1: 'Rejected',
+                text2: 'Grading is rejected',
+            })
+            setModalVisible(false)
+        } catch (error: any) {
+            console.log(error.response.data.error);
+        }
+
     }
     return (
-        <>
-        <View style={{ flex: 1, backgroundColor: '#F7F7F7' }}>
-            <HeaderComponent title='Grading and expiry date confirmation'onPressBack={()=>{
-                navigation.navigate('Dashboard')
-            }}/>
-            <ScrollView>
-                <View style={{ marginTop: 20 }}>
-                    <Text
+        <>{booking&&
+            <View style={{ flex: 1, backgroundColor: '#F7F7F7' }}>
+                <HeaderComponent title='Grading and expiry date confirmation' onPressBack={() => {
+                    navigation.navigate('Dashboard')
+                }} />
+                <ScrollView>
+                    <View style={{ marginTop: 20 }}>
+                        <Text
+                            style={{
+                                color: '#1C1C1C',
+                                fontSize: 15,
+                                fontFamily: 'Poppins-Regular',
+                                marginLeft: 20,
+                            }}>
+                            Please accept or reject this request for
+                        </Text>
+                        <Text
+                            style={{
+                                color: '#1C1C1C',
+                                fontSize: 15,
+                                fontFamily: 'Poppins-SemiBold',
+                                marginLeft: 20,
+                            }}>
+                            booking ID {bookingId}
+                        </Text>
+                    </View>
+                    <View style={{ marginLeft: 20, flexDirection: 'row', marginTop: 20 }}>
+                        <Text
+                            style={{
+                                color: '#1C1C1C',
+                                fontSize: 15,
+                                fontFamily: 'Poppins-Regular',
+                            }}>
+                            Commodity :
+                        </Text>
+                        <Text
+                            style={{
+                                color: '#1C1C1C',
+                                fontSize: 15,
+                                fontFamily: 'Poppins-SemiBold',
+                            }}>
+                            {'  '} {booking?.Commodity[0].name}
+                        </Text>
+                    </View>
+                    <View
                         style={{
-                            color: '#1C1C1C',
-                            fontSize: 15,
-                            fontFamily: 'Poppins-Regular',
-                            marginLeft: 20,
+                            backgroundColor: '#FFFFFF',
+                            margin: 20,
+                            borderRadius: 8,
+                            padding: 10,
                         }}>
-                        Please accept or reject this request for
-                    </Text>
-                    <Text
-                        style={{
-                            color: '#1C1C1C',
-                            fontSize: 15,
-                            fontFamily: 'Poppins-SemiBold',
-                            marginLeft: 20,
-                        }}>
-                        booking ID {bookingId}
-                    </Text>
-                </View>
-                <View style={{ marginLeft: 20, flexDirection: 'row', marginTop: 20 }}>
-                    <Text
-                        style={{
-                            color: '#1C1C1C',
-                            fontSize: 15,
-                            fontFamily: 'Poppins-Regular',
-                        }}>
-                        Commodity :
-                    </Text>
-                    <Text
-                        style={{
-                            color: '#1C1C1C',
-                            fontSize: 15,
-                            fontFamily: 'Poppins-SemiBold',
-                        }}>
-                        {'  '} Wheat
-                    </Text>
-                </View>
-                <View
-                    style={{
-                        backgroundColor: '#FFFFFF',
-                        margin: 20,
-                        borderRadius: 8,
-                        padding: 10,
-                    }}>
-                    <View style={{ flexDirection: 'row' }}>
-                        <Image
-                            source={require('../../assets/images/company.png')}
-                            style={{ height: 80, width: 80 }}
+                        <View style={{ flexDirection: 'row' }}>
+                            <Image
+                                source={{uri : booking?.warehouse?.logo}}
+                                style={{ height: 80, width: 80 }}
+                            />
+                            <View style={{ marginLeft: 10, marginTop: 15 }}>
+                                <Text
+                                    style={{
+                                        color: '#1C1C1C',
+                                        fontSize: 15,
+                                        fontFamily: 'Poppins-Medium',
+                                    }}>
+                                    Photo
+                                </Text>
+                                <Text
+                                    style={{
+                                        color: '#707371',
+                                        fontSize: 15,
+                                        fontFamily: 'Poppins-Medium',
+                                    }}>
+                                    2 MB
+                                </Text>
+                            </View>
+                        </View>
+                        <DetailItem label="Foreign matter (% by weight)" value={booking.gradeDetails.foreignMatter} />
+                        <DetailItem label="Other food grains (% by weight)" value={booking.gradeDetails.otherFoodGrain} />
+                        <DetailItem label="Other wheat (% by weight)" value={booking.gradeDetails.other} />
+                        <DetailItem label="Damaged grain (% by weight)" value={booking.gradeDetails.damagedGrain} />
+                        <DetailItem
+                            label="Immature and shrivelled grains (% by weight)"
+                            value={booking.gradeDetails.foreignMatter}
                         />
-                        <View style={{ marginLeft: 10, marginTop: 15 }}>
-                            <Text
-                                style={{
-                                    color: '#1C1C1C',
-                                    fontSize: 15,
-                                    fontFamily: 'Poppins-Medium',
-                                }}>
-                                Photo
-                            </Text>
-                            <Text
-                                style={{
-                                    color: '#707371',
-                                    fontSize: 15,
-                                    fontFamily: 'Poppins-Medium',
-                                }}>
-                                2 MB
-                            </Text>
+                        <DetailItem label="Weevilled grains (% by weight)" value={booking.gradeDetails.weevilledGrain} />
+                        <View style={styles.gradeContainer}>
+                            <Text style={styles.gradeLabel}>Overall grade</Text>
+                            <View style={styles.gradeBox}>
+                                <Text style={styles.gradeText}>{booking.gradeDetails.grade}</Text>
+                            </View>
                         </View>
+                        <DetailItem label="Revalidation date" value={formatDate(booking.gradeDetails.depositDate)} />
+                        <DetailItem label="Expiry date" value={formatDate(booking.gradeDetails.expiraryDate)} />
                     </View>
-                    <DetailItem label="Foreign matter (% by weight)" value="1.5" />
-                    <DetailItem label="Other food grains (% by weight)" value="1.6" />
-                    <DetailItem label="Other wheat (% by weight)" value="5" />
-                    <DetailItem label="Damaged grain (% by weight)" value="2" />
-                    <DetailItem
-                        label="Immature and shrivelled grains (% by weight)"
-                        value="2"
-                    />
-                    <DetailItem label="Weevilled grains (% by weight)" value="1" />
-                    <View style={styles.gradeContainer}>
-                        <Text style={styles.gradeLabel}>Overall grade</Text>
-                        <View style={styles.gradeBox}>
-                            <Text style={styles.gradeText}>Grade I</Text>
-                        </View>
+                    <View
+                        style={{
+                            flexDirection: 'row',
+                            justifyContent: 'space-evenly',
+                            marginBottom: 20,
+                        }}>
+                        <TouchableOpacity
+                            style={{
+                                width: 150,
+                                paddingVertical: 15,
+                                borderRadius: 8,
+                                alignItems: 'center',
+                                marginVertical: 10,
+                                borderColor: '#07294B',
+                                borderWidth: 1,
+                            }}
+                            onPress={() => {
+                                setModalVisible(true)
+                            }}>
+                            <Text style={{ fontSize: 18, color: '#07294B', fontWeight: '600' }}>
+                                Reject{' '}
+                            </Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                            style={{
+                                width: 150,
+                                paddingVertical: 15,
+                                borderRadius: 8,
+                                alignItems: 'center',
+                                marginVertical: 10,
+                                backgroundColor: '#0C447D',
+                            }}
+                            onPress={() => {
+                                handleAccept()
+                            }}>
+                            <Text style={{ fontSize: 18, color: '#FFFFFF', fontWeight: '600' }}>
+                                Accept
+                            </Text>
+                        </TouchableOpacity>
                     </View>
-                    <DetailItem label="Revalidation date" value="21 Nov 2024" />
-                    <DetailItem label="Expiry date" value="21 Dec 2024" />
-                </View>
-                <View
-                    style={{
-                        flexDirection: 'row',
-                        justifyContent: 'space-evenly',
-                        marginBottom: 20,
-                    }}>
-                    <TouchableOpacity
-                        style={{
-                            width: 150,
-                            paddingVertical: 15,
-                            borderRadius: 8,
-                            alignItems: 'center',
-                            marginVertical: 10,
-                            borderColor: '#07294B',
-                            borderWidth: 1,
-                        }}
-                        onPress={() => {
-                            setModalVisible(true)
-                        }}>
-                        <Text style={{ fontSize: 18, color: '#07294B', fontWeight: '600' }}>
-                            Reject{' '}
-                        </Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                        style={{
-                            width: 150,
-                            paddingVertical: 15,
-                            borderRadius: 8,
-                            alignItems: 'center',
-                            marginVertical: 10,
-                            backgroundColor: '#0C447D',
-                        }}
-                        onPress={()=>{
-                            handleAccept()
-                        }}>
-                        <Text style={{ fontSize: 18, color: '#FFFFFF', fontWeight: '600' }}>
-                            Accept
-                        </Text>
-                    </TouchableOpacity>
-                </View>
-            </ScrollView>
-        </View>
-
-        <Modal
+                </ScrollView>
+            </View>
+}
+            <Modal
                 animationType="fade"
                 transparent={true}
                 visible={modalVisible}
@@ -201,7 +243,7 @@ const AcceptWithdrawal : React.FC<AcceptWithdrawalScreenProps> = ({navigation,ro
                     <View style={styles.optionPosition1}>
                         <View style={styles.modalTitle1}>
                             <Text style={styles.modalText1}>
-                            Are you sure you want to reject the the request for grading & expiry date? 
+                                Are you sure you want to reject the the request for grading & expiry date?
                             </Text>
                             <View style={styles.buttonRow1}>
                                 <View style={styles.buttonHalf1}>
@@ -220,7 +262,7 @@ const AcceptWithdrawal : React.FC<AcceptWithdrawalScreenProps> = ({navigation,ro
                                         bgcolor="#0C447D"
                                         borderColor="#0C447D"
                                         txtcolor="#FFFFFF"
-                                        onPress={()=>handleReject()}
+                                        onPress={() => handleReject()}
                                     />
                                 </View>
                             </View>
@@ -230,7 +272,7 @@ const AcceptWithdrawal : React.FC<AcceptWithdrawalScreenProps> = ({navigation,ro
             </Modal>
 
         </>
-        
+
     );
 };
 const DetailItem: React.FC<DetailProps> = ({ label, value }) => {

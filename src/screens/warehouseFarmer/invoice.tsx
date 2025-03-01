@@ -13,8 +13,8 @@ import CustomButton from '../../components/CustomButton';
 import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types';
 import { RootStackParamList } from '../../types/navigationTypes';
 import { convertDate, formatDate, ReadDate } from '../../utils/date';
-import { InvoiceApi } from '../../service/api';
-
+import { InvoiceApi, warehouseApi } from '../../service/api';
+import RNPrint from 'react-native-print';
 const { width, height } = Dimensions.get('window');
 
 interface BookingPaymentDetail {
@@ -27,16 +27,16 @@ const Invoice: FC<InvoiceProps> = ({ navigation, route }) => {
   const { invoice } = route.params
   console.log("Invoice : ",invoice);
   const [invoiceData,setInvoice] = useState(null)
-  
-  const handlePrintInvoice = async (): Promise<void> => {
-    // Implement the print invoice functionality here
-  };
+  const [warehouse,setWarehouse] = useState(null)
+
   
   useEffect(()=>{
     const getdata = async()=>{
       const response =await  InvoiceApi.get_invoice_by_invoice_id(invoice||'')
-      console.log(response[0], 99);
+      const warehouse = await warehouseApi.getWarehouseById(response[0]?.bookingId?.warehouse)
+      console.log(warehouse, 99);
       setInvoice(response[0])
+      setWarehouse(warehouse)
     }
     getdata()
   },[route.params])
@@ -46,10 +46,10 @@ const Invoice: FC<InvoiceProps> = ({ navigation, route }) => {
       name: `Storage cost : 30 days (April 21 - May 21) for ${invoiceData?.bookingId.requestcapacity} MT / ${invoiceData?.bookingId.noOfbags} (${invoiceData?.bookingId.bagSize})`,
       price: (invoiceData?.bookingId.total_price.toString()),
     },
-    {
-      name: 'Transportation charge for 30 km',
-      price: '₹ ' + invoiceData?.transportation_charge,
-    },
+    // {
+    //   name: 'Transportation charge for 30 km',
+    //   price: '₹ ' + invoiceData?.transportation_charge,
+    // },
     {
       name: 'Service cost',
       price: '₹' + invoiceData?.service_cost,
@@ -63,6 +63,126 @@ const Invoice: FC<InvoiceProps> = ({ navigation, route }) => {
       price: '₹ '+invoiceData?.expirydate_charge,
     },
   ]:[];
+
+  const handlePrintInvoice = async (): Promise<void> => {
+    const html = `
+      <html>
+        <head>
+          <style>
+            body {
+              font-family: 'Arial', sans-serif;
+              padding: 20px;
+              margin: 0;
+              background-color: #f4f4f4;
+            }
+            .container {
+              background-color: white;
+              padding: 20px;
+              border-radius: 8px;
+              box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+              max-width: 800px;
+              margin: 40px auto;
+            }
+            h1, h2 {
+              margin: 0 0 10px;
+              color: #333;
+              text-align: center;
+            }
+            p {
+              font-size: 14px;
+              line-height: 1.6;
+              margin: 5px 0;
+              color: #555;
+            }
+            .invoice-header {
+              text-align: center;
+              margin-bottom: 20px;
+            }
+            .invoice-details {
+              margin-bottom: 30px;
+            }
+            table {
+              width: 100%;
+              border-collapse: collapse;
+              margin-top: 10px;
+            }
+            th, td {
+              padding: 12px;
+              text-align: left;
+              border-bottom: 1px solid #ddd;
+            }
+            th {
+              background-color: #f8f8f8;
+              font-weight: bold;
+            }
+            .payment-summary {
+              margin-top: 20px;
+            }
+            .total {
+              font-weight: bold;
+              font-size: 16px;
+              color: #333;
+            }
+            .footer-note {
+              margin-top: 20px;
+              font-style: italic;
+              color: #777;
+              text-align: center;
+            }
+          </style>
+        </head>
+        <body>
+          <div class="container">
+            <div class="invoice-header">
+              <h1>Invoice #${invoiceData?.invoice_no}</h1>
+              <p><strong>Date:</strong> ${formatDate(invoiceData?.updatedAt)}</p>
+              <p><strong>From:</strong> Raunak, Gujarat-388001, India</p>
+              <p><strong>Bill to:</strong> Preshika Kumar</p>
+            </div>
+            
+            <div class="invoice-details">
+              <h2>Booking Payment Details</h2>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Service</th>
+                    <th>Price</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${bookingPaymentDetails
+                    .map(
+                      (booking) => `
+                      <tr>
+                        <td>${booking.name}</td>
+                        <td>${booking.price}</td>
+                      </tr>
+                    `
+                    )
+                    .join('')}
+                </tbody>
+              </table>
+            </div>
+            
+            <div class="payment-summary">
+              <p class="total"><strong>Total Paid:</strong> ₹${invoiceData?.bookingId.total_price || 0}</p>
+             
+            </div>
+            
+            <p class="footer-note">Thank you for your business!</p>
+          </div>
+        </body>
+      </html>
+    `;
+  
+    try {
+      await RNPrint.print({ html });
+    } catch (error) {
+      console.error('Error while printing the invoice:', error);
+    }
+  };
+  
+  
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -78,7 +198,7 @@ const Invoice: FC<InvoiceProps> = ({ navigation, route }) => {
                 </Text>
               </View>
               <Image
-                source={require('../../assets/images/company.png')}
+                source={{uri : warehouse?.logo}}
                 style={styles.image}
               />
             </View>
@@ -86,7 +206,7 @@ const Invoice: FC<InvoiceProps> = ({ navigation, route }) => {
               <Text style={styles.header5}>From</Text>
               <Text style={styles.regularText}>
                 {
-                  `${invoiceData?.bookingId.user.firstName}, Gujarat-388001 \nIndia \n+91 9082994158 \nbharatgodam.techsolutions@gmail.com`
+                  `Raunak, Gujarat-388001 \nIndia \n+91 9082994158 \nbharatgodam.techsolutions@gmail.com`
                 }
               </Text>
             </View>
@@ -121,12 +241,7 @@ const Invoice: FC<InvoiceProps> = ({ navigation, route }) => {
               </View>
             </View>
             <View style={styles.additionalInfoContainer}>
-              <View style={styles.twoColRow}>
-                <Text style={styles.additionalInfoLabel}>
-                  Estimated truck arrival date
-                </Text>
-                <Text style={styles.additionalInfoValue}>{convertDate(invoiceData?.bookingId.fromDate||0 + 3)}</Text>
-              </View>
+              
               <View style={styles.twoColRow}>
                 <Text style={styles.additionalInfoLabel}>Tracking ID</Text>
                 <Text style={styles.additionalInfoValue}>{invoiceData?.trackingid}</Text>
