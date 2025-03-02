@@ -1,10 +1,9 @@
-import { StyleSheet, Text, View, TouchableOpacity, Modal,Image, Pressable, ScrollView } from 'react-native';
+import { 
+  StyleSheet, Text, View, TouchableOpacity, Modal, Image, Pressable, ScrollView, ActivityIndicator 
+} from 'react-native';
 import React, { ReactNode, useEffect, useRef, useState } from 'react';
 import NavBar from '../../components/NavBar';
-import {
-  Verified,
-  NotVerified,
-} from '../../components/ProfileComponents';
+import { Verified, NotVerified } from '../../components/ProfileComponents';
 import CameraModal from '../../components/ProfileComponents';
 import Camera from '../../assets/Camera';
 import Edit from '../../assets/Edit';
@@ -25,166 +24,159 @@ import CustomText from '../../components/Customtext';
 type ProfileProps = NativeStackScreenProps<RootStackParamList, 'Profile'>;
 
 type Documents = [string, string, ReactNode];
-export const Profile: React.FC<ProfileProps> = ({ navigation }) => {
 
+export const Profile: React.FC<ProfileProps> = ({ navigation }) => {
   const [user, setUser] = useState<Partial<User>>({});
-  const [status,setStatus] = useState(true)
-  const role = useSelector((state : RootState) => state.user.role);
+  const [status, setStatus] = useState(true);
+  const [loading, setLoading] = useState(true); 
+  const role = useSelector((state: RootState) => state.user.role);
   const variant = useSelector((state: RootState) => state.user.role);
   const [camera, setCamera] = useState(false);
   const [isModalVisible, setModalVisible] = useState(false);
   const scaleAnim = useRef(new Animated.Value(0)).current;
 
-  const handleImagePress = () => {
-    setModalVisible(true);
-    Animated.spring(scaleAnim, {
-      toValue: 1, // Fully scaled when modal opens
-      useNativeDriver: true,
-    }).start();
-  };
-
-  // Function to close the modal with shrink animation
-  const closeModal = () => {
-    Animated.timing(scaleAnim, {
-      toValue: 0, // Shrink down when closing
-      duration: 300, // Duration of the shrinking animation
-      useNativeDriver: true,
-    }).start(() => {
-      setModalVisible(false); // Close modal after animation finishes
-    });
-  };
-
   const fetchUser = async () => {
-    const response = await authApi.getUserProfile();
-    console.log(response)
-    setUser(response);
-    setStatus(response.isKycDone);
-  }
-  //console.log("Token : ", token);
-
-  const handleUploadComplete = () => {
-    handleCamera(); 
-    fetchUser();
+    setLoading(true);
+    try {
+      const response = await authApi.getUserProfile();
+      if (response) {
+        setUser(response);
+        setStatus(response.isKycDone);
+      }
+    } catch (error) {
+      console.error("Error fetching user profile:", error);
+    } finally {
+      setLoading(false);
+    }
   };
-
-
 
   useEffect(() => {
     fetchUser();
-    console.log("User : ", user);
-  }, [])
+  }, []);
 
-  const handleCamera = () => {
-    setCamera(!camera);
+  useEffect(() => {
+    if (user.profilePicture) {
+      fetchUser();
+    }
+  }, [user.profilePicture]);
+
+  const handleUploadComplete = () => {
+    setCamera(false);
+    fetchUser();
   };
+
+  const handleImagePress = () => {
+    setModalVisible(true);
+    Animated.spring(scaleAnim, { toValue: 1, useNativeDriver: true }).start();
+  };
+
+  const closeModal = () => {
+    Animated.timing(scaleAnim, { toValue: 0, duration: 300, useNativeDriver: true })
+      .start(() => setModalVisible(false));
+  };
+
+  const handleCamera = () => setCamera(!camera);
+
   const documents: Documents[] = [
     ['Aadhar Card', '2 MB', <Aadhar />],
     ['PAN Card', '2 MB', <PAN />],
   ];
-  variant==='user'?documents.push(
-    ['Goods and Service task (GST)', '4 MB', <GST/>],
-  ):documents.push(
-    ['7/12 Agreement', '4 MB', <GST/>],
-  )
-  
-  const renderDocuments = (item: Documents, user: Partial<User>) => {
-    return (
-      <View style={styles.documentOptionContainer}>
-        <View style={styles.documentOptionPhotoContainer}>{item[2]}</View>
-        <View style={styles.documentOptionDetailsContainer}>
-          <Text style={styles.addressHeaderText}>{item[0]}</Text>
-          <Text style={styles.documentSize}>{item[1]}</Text>
-        </View>
-      </View>
-    );
-  };
 
-  const {t} = useTranslation();
+  if (variant === 'user') {
+    documents.push(['Goods and Service task (GST)', '4 MB', <GST />]);
+  } else {
+    documents.push(['7/12 Agreement', '4 MB', <GST />]);
+  }
+
+  const renderDocuments = (item: Documents) => (
+    <Pressable onPress={closeModal} style={styles.documentOptionContainer}>
+      <View style={styles.documentOptionPhotoContainer}>{item[2]}</View>
+      <View style={styles.documentOptionDetailsContainer}>
+        <Text style={styles.addressHeaderText}>{item[0]}</Text>
+        <Text style={styles.documentSize}>{item[1]}</Text>
+      </View>
+    </Pressable>
+  );
+
+  const { t } = useTranslation();
 
   return (
     <View style={styles.container}>
+      {loading && (
+        <View style={styles.loaderContainer}>
+          <ActivityIndicator size="large" color="#007AFF" />
+        </View>
+      )}
+
       <View style={styles.header}>
         <Text style={styles.headerText}>{t("Profile")}</Text>
       </View>
-    <ScrollView >
-      
-      <View style={styles.basicInfoContainer}>
-        <View style={styles.photoContainer}>
-          {user.profilePicture
-            ? <TouchableOpacity onPress={handleImagePress}><Image source={{ uri: user.profilePicture }} style={styles.photo}/></TouchableOpacity> : <Profiles filled={true} fill={true} color={'#545554'} />}
-          <TouchableOpacity
-            style={styles.cameraIconContainer}
-            onPress={handleCamera}>
-            <Camera />
+
+      <ScrollView>
+        <View style={styles.basicInfoContainer}>
+          <View style={styles.photoContainer}>
+            {user.profilePicture ? (
+              <TouchableOpacity onPress={handleImagePress}>
+                <Image source={{ uri: user.profilePicture }} style={styles.photo} />
+              </TouchableOpacity>
+            ) : (
+              <Profiles filled={true} fill={true} color={'#545554'} />
+            )}
+            <TouchableOpacity style={styles.cameraIconContainer} onPress={handleCamera}>
+              <Camera />
+            </TouchableOpacity>
+          </View>
+
+          <View>
+            <Text style={styles.headerText}>{user.firstName}</Text>
+            <Text style={styles.detailsMail}>{user.email}</Text>
+            <Text style={styles.detailsNumber}>+91 {user.phone}</Text>
+          </View>
+
+          <TouchableOpacity style={styles.editButton} onPress={() => navigation.navigate(variant === 'user' ? 'KycFarmer' : 'KycOwner')}>
+            <Edit />
+            <CustomText translationKey='Edit profile' style={styles.editText} />
           </TouchableOpacity>
         </View>
-        <View>
-          <Text style={styles.headerText}>{user.firstName}</Text>
-          <Text style={styles.detailsMail}>{user.email}</Text>
-          <Text style={styles.detailsNumber}>+91 {user.phone}</Text>
-        </View>
-        <TouchableOpacity style={styles.editButton} onPress={()=>{
-          if(variant==='user'){
-          navigation.navigate('KycFarmer')
-          }else{
-            navigation.navigate('KycOwner')
-          }
-        }}>
-          <Edit />
-          <CustomText translationKey='Edit profile' style={styles.editText}/>
-        </TouchableOpacity>
-      </View>
-      <View style={styles.addressContainer}>
-        <View style={styles.addressHeaderContiner}>
-          <Text style={styles.addressHeaderText}>{t("Address")}</Text>
-          <View style={styles.statusContainer}>
-            {status ? <Verified /> : <NotVerified />}
-          </View>
-        </View>
-        <Text style={styles.addressText}>{user.Address?.buildingName}</Text>
-        <Text style={styles.addressText}>{user.Address?.street}</Text>
-        <Text style={styles.addressText}>Near{user.Address?.landmark}</Text>
-        <Text style={styles.addressText}>{user.Address?.city} - {user.Address?.pincode}</Text>
-        <Text style={styles.addressText}>{user.Address?.state}</Text>
-      </View>
-      <View style={styles.documentsContainer}>
-        <View style={styles.addressHeaderContiner}>
-          <Text style={styles.addressHeaderText}>Documents</Text>
-          <View style={styles.statusContainer}>
-            {status ? <Verified /> : <NotVerified />}
-          </View>
-        </View>
-        {documents.map(item => renderDocuments(item, user))}
-      </View>
-      
-      <Modal visible={camera} transparent={true}>
-        <CameraModal exitCallBack={handleUploadComplete} />
-      </Modal>
-      <Modal
-        visible={isModalVisible}
-        transparent={true}
-        animationType="fade"
-        onRequestClose={closeModal}>
-        <View style={styles.modalContainer}>
-          {/* <TouchableOpacity style={styles.modalCloseArea} onPress={closeModal}>
-            <Image source={{ uri: user.profilePicture }} style={styles.enlargedPhoto} />
-          </TouchableOpacity> */}
-          <Pressable style={styles.modalOverlay} onPress={closeModal}>
-            {/* Empty pressable background to capture touches outside the modal */}
-          </Pressable>
 
-          {/* Centered image inside the modal */}
-          <Animated.View style={[styles.modalContent, { transform: [{ scale: scaleAnim }] }]}>
-            <Image source={{ uri: user.profilePicture }} style={styles.enlargedPhoto} />
-          </Animated.View>
+        <View style={styles.addressContainer}>
+          <View style={styles.addressHeaderContiner}>
+            <Text style={styles.addressHeaderText}>{t("Address")}</Text>
+            <View style={styles.statusContainer}>{status ? <Verified /> : <NotVerified />}</View>
+          </View>
+          <Text style={styles.addressText}>{user.Address?.buildingName}</Text>
+          <Text style={styles.addressText}>{user.Address?.street}</Text>
+          <Text style={styles.addressText}>Near {user.Address?.landmark}</Text>
+          <Text style={styles.addressText}>{user.Address?.city} - {user.Address?.pincode}</Text>
+          <Text style={styles.addressText}>{user.Address?.state}</Text>
         </View>
-      </Modal>
-    </ScrollView>
-    {role!=='Pledge'&&<NavBar current="Profile" />}
+
+        <View style={styles.documentsContainer}>
+          <View style={styles.addressHeaderContiner}>
+            <Text style={styles.addressHeaderText}>Documents</Text>
+            <View style={styles.statusContainer}>{status ? <Verified /> : <NotVerified />}</View>
+          </View>
+          {documents.map(renderDocuments)}
+        </View>
+
+        <Modal visible={camera} transparent={true}>
+          <CameraModal exitCallBack={handleUploadComplete} />
+        </Modal>
+
+        <Modal visible={isModalVisible} transparent={true} animationType="fade" onRequestClose={closeModal}>
+          <Pressable style={styles.modalOverlay} onPress={closeModal} />
+          <Animated.View style={[styles.modalContent, { transform: [{ scale: scaleAnim }] }]}>
+            <Pressable onPress={closeModal}>
+              <Image source={{ uri: user.profilePicture }} style={styles.enlargedPhoto} />
+            </Pressable>
+          </Animated.View>
+        </Modal>
+      </ScrollView>
+
+      {role !== 'Pledge' && <NavBar current="Profile" />}
     </View>
   );
 };
-
 
 
 const styles = StyleSheet.create({

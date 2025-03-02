@@ -5,9 +5,10 @@ import {
   TouchableOpacity,
   ViewStyle,
   ScrollView,
-  Dimensions
+  Dimensions,
+  Image
 } from 'react-native';
-import React, { ReactNode, useState } from 'react';
+import React, { ReactNode, useEffect, useState } from 'react';
 import User from '../assets/User';
 import Cross from '../assets/Cross';
 import MyBookings from '../assets/MyBookings';
@@ -37,6 +38,8 @@ import { useNavigation, NavigationProp } from '@react-navigation/native';
 import CustomText from './Customtext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { RootStackParamList } from '../types/navigationTypes';
+import { authApi } from '../service/api';
+import { User as UserValue } from '../types/entities';
 
 interface HomeMenuProps {
   exitCallBack: () => void;
@@ -62,6 +65,21 @@ export default function HomeMenu(props: HomeMenuProps) {
   const variant = useSelector((state: RootState) => state.user.role);
   const name = useSelector((state: RootState) => state.user.name);
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
+const [userData, setUserData] = useState<Partial<UserValue>>({});
+  
+  const fetchUser = async () => {
+    try {
+      const response = await authApi.getUserProfile();
+      if (response) {        
+        setUserData(response);
+      }
+    } catch (error) {
+      console.error("Error fetching user profile:", error);
+    }
+  };
+  useEffect(() => {
+    fetchUser();
+  }, []);
   const handleNavigation = async (route: any) => {
     props.exitCallBack();
     if (route === 'Log out') {
@@ -197,7 +215,10 @@ export default function HomeMenu(props: HomeMenuProps) {
               <View style={styles.menuHeader}>
                 <View style={styles.menuHeaderButton}>
                   <User />
-                  <CustomText translationKey={name} style={styles.menuHeaderText}/>
+                  <CustomText
+                    translationKey={name}
+                    style={styles.menuHeaderText}
+                  />
                 </View>
                 <TouchableOpacity onPress={props.exitCallBack}>
                   <Cross />
@@ -214,7 +235,10 @@ export default function HomeMenu(props: HomeMenuProps) {
                       style={[styles.menuOptions, item[2]]}
                       onPress={() => handleNavigation(item[0])}>
                       {item[1]}
-                      <CustomText translationKey={item[0]} style={[styles.menuOptionText, logout]}/>
+                      <CustomText
+                        translationKey={item[0]}
+                        style={[styles.menuOptionText, logout]}
+                      />
                     </TouchableOpacity>
                   </>
                 );
@@ -223,13 +247,16 @@ export default function HomeMenu(props: HomeMenuProps) {
           </>
         )}
 
-{variant === 'Admin' && (
+        {variant === 'Admin' && (
           <>
             <View style={styles.menuHeaderContainer}>
               <View style={styles.menuHeader}>
                 <View style={styles.menuHeaderButton}>
                   <User />
-                  <CustomText translationKey={name} style={styles.menuHeaderText}/>
+                  <CustomText
+                    translationKey={name}
+                    style={styles.menuHeaderText}
+                  />
                 </View>
                 <TouchableOpacity onPress={props.exitCallBack}>
                   <Cross />
@@ -246,22 +273,28 @@ export default function HomeMenu(props: HomeMenuProps) {
                       style={[styles.menuOptions, item[2]]}
                       onPress={() => handleNavigation(item[0])}>
                       {/* {item[1]} */}
-                      <CustomText translationKey={item[0]} style={[styles.menuOptionText, logout]}/>
+                      <CustomText
+                        translationKey={item[0]}
+                        style={[styles.menuOptionText, logout]}
+                      />
                     </TouchableOpacity>
                   </>
                 );
               })}
             </View>
           </>
-)}
+        )}
 
-{variant === 'Pledge' && (
+        {variant === 'Pledge' && (
           <>
             <View style={styles.menuHeaderContainer}>
               <View style={styles.menuHeader}>
                 <View style={styles.menuHeaderButton}>
                   <User />
-                  <CustomText translationKey={name} style={styles.menuHeaderText}/>
+                  <CustomText
+                    translationKey={name}
+                    style={styles.menuHeaderText}
+                  />
                 </View>
                 <TouchableOpacity onPress={props.exitCallBack}>
                   <Cross />
@@ -278,7 +311,10 @@ export default function HomeMenu(props: HomeMenuProps) {
                       style={[styles.menuOptions, item[2]]}
                       onPress={() => handleNavigation(item[0])}>
                       {item[1]}
-                      <CustomText translationKey={item[0]} style={[styles.menuOptionText, logout]}/>
+                      <CustomText
+                        translationKey={item[0]}
+                        style={[styles.menuOptionText, logout]}
+                      />
                     </TouchableOpacity>
                   </>
                 );
@@ -293,11 +329,19 @@ export default function HomeMenu(props: HomeMenuProps) {
                 <Cross width={32} height={32} />
               </TouchableOpacity>
             </View>
-
             <View style={styles.ownerNamePhotoContainer}>
-              <View style={styles.ownerPhotoContainer}></View>
-              <Text style={styles.ownerName}>{name}</Text>
+              <Image
+                source={
+                  userData.profilePicture
+                    ? {uri: userData.profilePicture}
+                    : require('../assets/images/user.png') 
+                }
+                style={styles.ownerPhoto}
+                resizeMode="cover"
+              />
+              <Text style={styles.ownerName}> {name}</Text>
             </View>
+
             <ScrollView contentContainerStyle={styles.menus}>
               {MenuOwnerOptions.map(item => {
                 const logout =
@@ -313,7 +357,10 @@ export default function HomeMenu(props: HomeMenuProps) {
                         !item[4] && handleNavigation(item[0]);
                       }}>
                       {item[1]}
-                      <CustomText translationKey={item[0]} style={[styles.menuOptionText, logout]}/>
+                      <CustomText
+                        translationKey={item[0]}
+                        style={[styles.menuOptionText, logout]}
+                      />
                       {item[4] && <Dropdown />}
                     </TouchableOpacity>
                     {visible &&
@@ -322,8 +369,10 @@ export default function HomeMenu(props: HomeMenuProps) {
                         <TouchableOpacity
                           style={styles.dropDownOption}
                           onPress={() => handleNavigation(item)}>
-                          <CustomText translationKey={item} style={[styles.menuOptionText, { flexGrow: 0 }]}/>
-                           
+                          <CustomText
+                            translationKey={item}
+                            style={[styles.menuOptionText, {flexGrow: 0}]}
+                          />
                         </TouchableOpacity>
                       ))}
                   </>
@@ -340,7 +389,6 @@ export default function HomeMenu(props: HomeMenuProps) {
                 <Cross width={32} height={32} />
               </TouchableOpacity>
             </View>
-            
 
             <View style={styles.ownerNamePhotoContainer}>
               <View style={styles.ownerPhotoContainer}></View>
@@ -361,8 +409,11 @@ export default function HomeMenu(props: HomeMenuProps) {
                         !item[4] && handleNavigation(item[0]);
                       }}>
                       {item[1]}
-                      <CustomText translationKey={item[0]} style={[styles.menuOptionText, logout]}/>
-                        
+                      <CustomText
+                        translationKey={item[0]}
+                        style={[styles.menuOptionText, logout]}
+                      />
+
                       {item[4] && <Dropdown />}
                     </TouchableOpacity>
                     {visible &&
@@ -371,7 +422,10 @@ export default function HomeMenu(props: HomeMenuProps) {
                         <TouchableOpacity
                           style={styles.dropDownOption}
                           onPress={() => handleNavigation(item)}>
-                          <CustomText translationKey={item} style={[styles.menuOptionText, { flexGrow: 0 }]}/>
+                          <CustomText
+                            translationKey={item}
+                            style={[styles.menuOptionText, {flexGrow: 0}]}
+                          />
                         </TouchableOpacity>
                       ))}
                   </>
@@ -464,6 +518,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'center',
   },
+  ownerPhoto: {
+    width: 50, 
+    height: 50,
+    borderRadius: 25, 
+    backgroundColor: '#ddd',
+  },  
   ownerPhotoContainer: {
     width: 48,
     aspectRatio: 1,
