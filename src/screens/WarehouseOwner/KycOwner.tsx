@@ -157,6 +157,8 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
     };
 
   const handleUpdate = async () => {
+    console.log('check==');
+    
     const fnError = validateFirstName(userData.firstName);
     const lsError = validateLastName(userData.lastName);
     const emError = validateEmail(userData.email);
@@ -195,6 +197,8 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
   const allFieldsFilled1 =
     Object.values(userData).every(input => input !== '') &&
     selectedItem !== null;
+    console.log('==12',allFieldsFilled1);
+    
   const allFieldsFilled = doc1 !== null && doc2 !== null && doc3 !== null;
 
    useEffect(() => {

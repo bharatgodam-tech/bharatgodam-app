@@ -67,7 +67,7 @@ const FinishWithEmail = ({ route }) => {
             </View>
             <View style={styles.inputContainer}>
                 <Text style={[textStyles.bodyB4, styles.text]}>Email</Text>
-                <Text style={[textStyles.headingH8, { color: '#222222' }]}>{email}</Text>
+                <Text style={[textStyles.headingH8, { color: '#222222', marginLeft:10 }]}>{email}</Text>
             </View>
             <View style={styles.EmailContainer}>
                 <PasswordInput onTextChange={text => setPass(text)} />
