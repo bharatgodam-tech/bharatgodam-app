@@ -1,22 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import { View, StyleSheet } from 'react-native';
 import MapView, { Marker, Region } from 'react-native-maps';
-import {  fetchGeocodeData} from '../utils/Location';
-import getAddressFromLocation from '../utils/Location';
-import Geolocation from '@react-native-community/geolocation';
+import getAddressFromLocation, { fetchGeocodeData } from '../utils/Location';
 
 export type Address = {
-    locality_area: string;
-    landmark: string;
-    pincode: string;
-    city: string;
-    State: string;
-  };
+  locality_area: string;
+  landmark: string;
+  pincode: string;
+  city: string;
+  State: string;
+};
 
-  export type Location = {
-    latitude: number;
-    longitude: number;
-  };
+export type Location = {
+  latitude: number;
+  longitude: number;
+};
 
 interface MapComponentProps {
   onAddressSelected: (address: Address | undefined) => void;
@@ -29,26 +27,26 @@ const MapComponent: React.FC<MapComponentProps> = ({ onAddressSelected }) => {
     latitudeDelta: 0.0922,
     longitudeDelta: 0.0421,
   });
-  const [markerPosition, setMarkerPosition] = useState<{ latitude: number; longitude: number }>({
+
+  const [markerPosition, setMarkerPosition] = useState<Location>({
     latitude: 37.78825,
     longitude: -122.4324,
   });
 
   useEffect(() => {
-    console.log("Component mounted");
+    console.log('Fetching user location...');
     
-    getAddressFromLocation((address : Address, location : Location) => {
+    getAddressFromLocation((address: Address, location: Location) => {
       if (address && location) {
-        const { latitude, longitude } = location;
-        console.log(latitude, longitude);
+        console.log('User location:', location.latitude, location.longitude);
         
-        setMarkerPosition({ latitude, longitude });
+        setMarkerPosition(location);
         onAddressSelected(address);
-        
+
         setRegion((prevRegion) => ({
           ...prevRegion,
-          latitude: latitude,
-          longitude: longitude,
+          latitude: location.latitude,
+          longitude: location.longitude,
         }));
       }
     });
@@ -56,11 +54,14 @@ const MapComponent: React.FC<MapComponentProps> = ({ onAddressSelected }) => {
 
   const handleDragEnd = async (e: any) => {
     const { latitude, longitude } = e.nativeEvent.coordinate;
-    console.log("Dragged to ",latitude);
-    
+    console.log('Marker dragged to:', latitude, longitude);
+
     setMarkerPosition({ latitude, longitude });
     const address = await fetchGeocodeData(latitude, longitude);
-    onAddressSelected(address);
+    
+    if (address) {
+      onAddressSelected(address);
+    }
   };
 
   return (
@@ -72,7 +73,7 @@ const MapComponent: React.FC<MapComponentProps> = ({ onAddressSelected }) => {
       >
         <Marker
           coordinate={markerPosition}
-          draggable={true}
+          draggable
           onDragEnd={handleDragEnd}
         />
       </MapView>
@@ -88,8 +89,8 @@ const styles = StyleSheet.create({
   },
   map: {
     ...StyleSheet.absoluteFillObject,
-    height:'100%',
-    width:'100%'
+    height: '100%',
+    width: '100%',
   },
 });
 
