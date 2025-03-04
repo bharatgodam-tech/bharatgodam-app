@@ -184,8 +184,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    width: '100%',
     height: '8%',
+    width: '100%',
     justifyContent: 'flex-end',
     alignItems: 'center',
   },
