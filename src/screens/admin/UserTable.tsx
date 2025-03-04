@@ -49,14 +49,16 @@ const User_table = ({ route }) => {
   const [max, setMax] = useState(10);
   const [reload, setReload] = useState(true);
   const [loading, setLoading] = useState(true);
-   const [file, setFile] = useState<FileType | null>(null);
+  const [file, setFile] = useState<FileType | null>(null);
+
+  const [selectedOptionActive, setSelectedOptionActive] = useState(true);
   //const SortcontainerHeight = variant === 'accepted' ? '650%' : '850%';
 
   let heading = [
     'Profile',
     'Name',
     'Role',
-    'Adhaar',
+    'Aadhaar',
     'GST',
     'PAN',
     'Verify',
@@ -78,39 +80,39 @@ const User_table = ({ route }) => {
   // handle search logic here
 
 
-  const handleSelect = async (option: string,userId : string) => {
-    if(option==='Verify'){
-      try{
+  const handleSelect = async (option: string, userId: string) => {
+    if (option === 'Verify') {
+      try {
         const res = await verifyKYC(userId);
         Toast.show({
-          type:'success',
+          type: 'success',
           text1: 'Success',
           text2: 'KYC verified successfully',
         })
         getData();
-      }catch(error : any){
-          Toast.show({
-            type: 'error',
-            text1: 'Oops!',
-            text2: error.response.data.error||'An error occurred while verifying KYC',
-          })
+      } catch (error: any) {
+        Toast.show({
+          type: 'error',
+          text1: 'Oops!',
+          text2: error.response.data.error || 'An error occurred while verifying KYC',
+        })
       }
-    }else{
+    } else {
       console.log(option);
       console.log(userId);
     }
   }
 
-  const handlePress = async (url : string) => {
+  const handlePress = async (url: string) => {
     console.log(url);
-    
+
     try {
       const supported = await Linking.canOpenURL(url);
       if (supported) {
         await Linking.openURL(url);
       } else {
         console.log('Could not open URL');
-        
+
       }
     } catch (error) {
       console.error('An error occurred while trying to open the URL:', error);
@@ -122,11 +124,11 @@ const User_table = ({ route }) => {
       const res: DocumentPickerResponse[] = await DocumentPicker.pick({
         type: [DocumentPicker.types.csv, DocumentPicker.types.pdf],
       });
-  
+
       if (res.length > 0) {
         const file = res[0];
         console.log("File selected:", file);
-  
+
         setFile(file);
         setFileUri(file.uri);
         setFileName(file.name);
@@ -139,7 +141,7 @@ const User_table = ({ route }) => {
       }
     }
   };
-  
+
 
   const truncateFileName = (name: string | null): string => {
     if (!name) return '';
@@ -156,20 +158,20 @@ const User_table = ({ route }) => {
       console.log("No file selected!");
       return;
     }
-    
+
     console.log("Uploading file:", file);
-  
+
     try {
       const res = await UploadUserData(file);
       console.log("Upload response:", res);
-  
+
       setFileUri(null);
       setFileName(null);
     } catch (error) {
       console.error("Upload failed:", error);
     }
   };
-  
+
 
   const handleNext = () => {
     if (max + 10 > Staticdata.length) {
@@ -230,43 +232,98 @@ const User_table = ({ route }) => {
   //     </TouchableOpacity>
   //   );
   // };
+
+  
+  
   const getData = async () => {
     try {
       setLoading(true);
       let temp = await getallusers();
-
-      temp = temp.filter((item)=>item.role!=='admin' && item.kyc)
-      const tempy = [];
-      for (const item of temp) {
-        const data = [
+  
+      temp = temp.filter((item) => item.role !== 'admin' && item.kyc);
+  
+      const handleActiveStatusChange = (selectedOption: string, userId: string) => {
+        const isActive = selectedOption === 'Active';
+  
+        // Update the `temp` array directly
+        const updatedTemp = temp.map(item => {
+          if (item._id === userId) {
+            return { ...item, isActive };
+          }
+          return item;
+        });
+  
+        // Rebuild the tempy array after updating the status
+        const tempy = updatedTemp.map(item => {
+          return [
+            <Image source={{ uri: item.profilePicture || '' }} style={{ width: 40, height: 40, borderRadius: 99, backgroundColor: '#00000033' }} />,
+            item.firstName,
+            item.role,
+            <TouchableOpacity style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }} onPress={async () => await handlePress(item.kyc.aadharcard)} />,
+            <TouchableOpacity style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }} />,
+            <TouchableOpacity style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }} onPress={async () => await handlePress(item.kyc.pancard)} />,
+            <Dropdown_btn onSelect={(selectedOption) => {
+              handleSelect(selectedOption, item._id);
+            }} options={['Verify', 'Reject']} title={item.isKycDone ? 'verified' : 'rejected'} bgcolor={item.isKycDone ? 'green' : 'rgba(255, 32, 32, 1)'} />,
+            <Dropdown_btn
+              onSelect={(selectedOption) => handleActiveStatusChange(selectedOption, item._id)}
+              options={['Active', 'Inactive']}
+              title={item.isActive ? 'Active' : 'Inactive'}
+            />,
+            item._id,
+          ];
+        });
+  
+        // Update the states to trigger a UI update
+        const max = tempy.length >= 10 ? 10 : tempy.length;
+        const condition = tempy.length >= 10;
+        setFront(condition);
+        setMax(max);
+        setMin(0);
+        setStaticData(tempy);
+        setData(tempy.slice(0, max));
+        setReload(false);
+  
+        console.log(`User ${userId} status updated to ${selectedOption}`);
+      };
+  
+      const tempy = temp.map(item => {
+        return [
           <Image source={{ uri: item.profilePicture || '' }} style={{ width: 40, height: 40, borderRadius: 99, backgroundColor: '#00000033' }} />,
           item.firstName,
           item.role,
-          <TouchableOpacity style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }} onPress={async ()=>await handlePress(item.kyc.aadharcard)}/>,
-          <TouchableOpacity style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }}/>,
-          <TouchableOpacity style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }} onPress={async ()=>await handlePress(item.kyc.pancard)}/>,
+          <TouchableOpacity style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }} onPress={async () => await handlePress(item.kyc.aadharcard)} />,
+          <TouchableOpacity style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }} />,
+          <TouchableOpacity style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }} onPress={async () => await handlePress(item.kyc.pancard)} />,
           <Dropdown_btn onSelect={(selectedOption) => {
             handleSelect(selectedOption, item._id);
           }} options={['Verify', 'Reject']} title={item.isKycDone ? 'verified' : 'rejected'} bgcolor={item.isKycDone ? 'green' : 'rgba(255, 32, 32, 1)'} />,
-          <Dropdown_btn onSelect={(selectedOption) => console.log(selectedOption)} options={['Active', 'Inactive']} title='Active' />,
+          <Dropdown_btn
+            onSelect={(selectedOption) => handleActiveStatusChange(selectedOption, item._id)}
+            options={['Active', 'Inactive']}
+            title={item.isActive ? 'Active' : 'Inactive'}
+          />,
           item._id,
         ];
-        tempy.push(data);
-      }
+      });
+  
       const max = tempy.length >= 10 ? 10 : tempy.length;
       const condition = tempy.length >= 10;
       setFront(condition);
       setMax(max);
-      setMin(0)
+      setMin(0);
       setStaticData(tempy);
       setData(tempy.slice(0, max));
       setReload(false);
+  
     } catch (error) {
       console.error(error);
     } finally {
       setLoading(false);
     }
   };
+  
+  
 
   useEffect(() => {
     getData();
@@ -284,27 +341,27 @@ const User_table = ({ route }) => {
         />
         <View style={styles.rowContainer}>
           <Text style={styles.heading}>Admin Panel</Text>
-          <TouchableOpacity style={styles.sortContainer} onPress={()=>pickDocument()}>
+          <TouchableOpacity style={styles.sortContainer} onPress={() => pickDocument()}>
             <Text style={[textStyles.headingH6_5, { color: 'white' }]}>Upload Data</Text>
           </TouchableOpacity>
         </View>
         {fileUri && fileName && (
-                  <View style={styles.fileContainer}>
-                    <Icon name="insert-drive-file" size={30} color="#000" />
-                    <View style={styles.fileInfo}>
-                      <Text style={styles.fileName}>{truncateFileName(fileName)}</Text>
-                      {/* <Text style={styles.fileUri}>{fileUri}</Text> */}
-                    </View>
-                    <View style={{ flexDirection: 'row', gap: 4 }}>
-                      <TouchableOpacity onPress={removeDocument} style={styles.removeButton}>
-                        <Icon name="delete" size={24} color="#FF6347" />
-                      </TouchableOpacity>
-                      <TouchableOpacity onPress={uploadDocument} style={styles.removeButton}>
-                        <Icon name="upload" size={24} color="#FF6347" />
-                      </TouchableOpacity>
-                    </View>
-                  </View>
-                )}
+          <View style={styles.fileContainer}>
+            <Icon name="insert-drive-file" size={30} color="#000" />
+            <View style={styles.fileInfo}>
+              <Text style={styles.fileName}>{truncateFileName(fileName)}</Text>
+              {/* <Text style={styles.fileUri}>{fileUri}</Text> */}
+            </View>
+            <View style={{ flexDirection: 'row', gap: 4 }}>
+              <TouchableOpacity onPress={removeDocument} style={styles.removeButton}>
+                <Icon name="delete" size={24} color="#FF6347" />
+              </TouchableOpacity>
+              <TouchableOpacity onPress={uploadDocument} style={styles.removeButton}>
+                <Icon name="upload" size={24} color="#FF6347" />
+              </TouchableOpacity>
+            </View>
+          </View>
+        )}
         <View style={styles.userKycContainer}>
           <Text style={textStyles.headingH6_5}>User KYC Details</Text>
         </View>
@@ -376,12 +433,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     marginVertical: 10,
-    marginBottom:14
+    marginBottom: 14
   },
   userKycContainer: {
     width: '90%',
     marginTop: 10,
-    marginBottom:16,
+    marginBottom: 16,
     justifyContent: 'center',
     alignItems: 'flex-start',
   },
