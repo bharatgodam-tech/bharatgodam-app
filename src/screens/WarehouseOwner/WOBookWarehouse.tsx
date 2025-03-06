@@ -212,7 +212,11 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
 
     const handleChangeDate = (date: DateObject) => {
         setshowCalender(false);
-        ModalType === 'START_DATE' ? setStartDate(date) : setEndDate(date);
+        if (ModalType === 'START_DATE') {
+            setStartDate(date);
+        } else {
+            setEndDate(date);
+        }
         setModalType('');
     };
 
@@ -235,7 +239,8 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
             : (setshowCalender(!showCalender), setModalType('END_DATE'));
     };
     const today = new Date().toISOString().split('T')[0];
-    const minDate = startDate?.dateString || today;
+    const minDate = ModalType === 'START_DATE' ? today : startDate?.dateString || today;
+
     //console.log(today);
     
     
@@ -316,7 +321,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
                           onDayPress={handleChangeDate}
                           markedDates={{
                             [ModalType === 'START_DATE'
-                              ? startDate?.dateString || 'defaultStartDate'
+                              ? startDate?.dateString || today
                               : endDate?.dateString || 'defaultEndDate']: {
                               selected: true,
                               // selectedColor: '#0C447D',
