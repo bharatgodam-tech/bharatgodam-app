@@ -1533,6 +1533,22 @@ const getallBankUsers = async () => {
   }
 }
 
+// userId
+const updateStatus = async (userId: string) => {
+  const url = '/api/admin//update-user-status'
+
+  try {
+    const response1 = await api.post<ApiRes<User[]>>(url, {
+      userId,
+    });
+    
+    return response1.data.data;
+  } catch (error: any) {
+    console.log(error.response.data.error);
+    throw error;
+  }
+}
+
 const verifyKYC = async (userId: string) => {
   const url = '/api/admin/verify-kyc'
 

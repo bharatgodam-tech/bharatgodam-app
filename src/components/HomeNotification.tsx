@@ -27,14 +27,15 @@ interface HomeMenuProps {
 // }
 
 export default function HomeNotification(props: HomeMenuProps) {
-  const {t} = useTranslation();
+  const { t } = useTranslation();
   const navigation = useNavigation<NavigationProp<RootStackParamList>>()
   // Dummy data
 
   const [notificationAll, setNotificationAll] = useState<Notification[]>([]);
   const [currentPage, setCurrentPage] = useState<string>('All');
   const [modalVisible, setModalVisible] = useState<boolean>(false);
-  const [bookingId,setBookingId] = useState("");
+  // const [modalVisible, setModalVisible] = useState<boolean>(true);
+  const [bookingId, setBookingId] = useState("");
 
   const notificationRead = notificationAll.filter(item => item.messageStatus === 'read');
   const notificationUnRead = notificationAll.filter(item => item.messageStatus === 'unread');
@@ -51,11 +52,12 @@ export default function HomeNotification(props: HomeMenuProps) {
     setCurrentPage('Read');
   };
 
-  
+
 
   const handleNotificationPress = async (notification: Notification) => {
     // setBookingId('BK-7964');
     // setModalVisible(true);
+
     if (notification.messageStatus === 'unread') {
       try {
         const response = await Mark_as_read(notification._id)
@@ -66,30 +68,30 @@ export default function HomeNotification(props: HomeMenuProps) {
       }
     }
 
-    if(notification.message.includes("Grading and expiry date confirmation for your booking")){
+    if (notification.message.includes("Grading and expiry date confirmation for your booking")) {
       const bookingIdRegex = /BK-[0-9]+/;
       const match = notification.message.match(bookingIdRegex);
-       if(match){
-       console.log(match);
-        const bookingId = match[0];
+      if (match) {
+        navigation.navigate('AcceptWithdrawal', { bookingId: match[0] });
         props.exitCallBack();
-        navigation.navigate('AcceptWithdrawal',{bookingId})
-       }
+      }
     }
+
+    // console.log(notification.message)
 
     if(notification.message.includes("Withdrawl")){
       const bookingIdRegex = /BK-[0-9]+/;
       const match = notification.message.match(bookingIdRegex);
+      console.log('match', match)
        if(match){
-       console.log(match);
-        const bookingId = match[0];
-        setBookingId(bookingId);
-        console.log(bookingId);
+        setBookingId(match[0]); //
         console.log("Hello, " + bookingId);
         setModalVisible(true);
        }
     }
   };
+
+  console.log('bookingId', bookingId);
 
   useEffect(() => {
     fetchNotifications();
@@ -99,14 +101,14 @@ export default function HomeNotification(props: HomeMenuProps) {
     try {
       const response = await getNotification();
       setNotificationAll(response)
-    } catch (error : any) {
+    } catch (error: any) {
       console.log(error.response.data.error);
       console.error('Failed to fetch notifications', error);
     }
   };
 
 
-  
+
 
   return (
     <View style={styles.notificationContainer}>
@@ -133,7 +135,7 @@ export default function HomeNotification(props: HomeMenuProps) {
               }>
               {t("All")}
             </Text>
-            {notificationUnRead.length>0&&<View style={styles.notificationOptionCountContainer}>
+            {notificationUnRead.length > 0 && <View style={styles.notificationOptionCountContainer}>
               <Text style={styles.notificationOptionCount}>
                 {notificationUnRead.length}
               </Text>
@@ -177,7 +179,7 @@ export default function HomeNotification(props: HomeMenuProps) {
           )}
         />}
       </View>
-      <RatingModal isVisible = {modalVisible} setIsVisible={setModalVisible} bookingId={bookingId} onclose={()=>setModalVisible(false)}/>
+      <RatingModal isVisible={modalVisible} setIsVisible={setModalVisible} bookingId={bookingId} onclose={() => setModalVisible(false)} />
     </View>
   );
 }
