@@ -34,20 +34,48 @@ const AcceptWithdrawal: React.FC<AcceptWithdrawalScreenProps> = ({ navigation, r
     const [modalVisible, setModalVisible] = React.useState<boolean | undefined>(false);
     const [booking, setBooking] = useState<FarmerBooking | null>(null)
     const { bookingId } = route.params
-     console.log(bookingId);
-     
+    const [loading, setLoading] = useState<boolean>(true);
+
     useEffect(() => {
         const fetchData = async () => {
-            const response = await Booking.get_bookings_by_bookingid(bookingId)
-            console.log(response);
-            
-            setBooking(response)
-            console.log(response.shippingDetails);
+            setLoading(true); // Start loading
+            console.log('bookingId', bookingId)
+            try {
+                const response = await Booking.get_bookings_by_bookingid(bookingId);
+                console.log('response', response);
 
+                setBooking(response);
+                console.log('response.shippingDetails', response.shippingDetails);
+            } catch (error) {
+                console.log('Error fetching booking:', error);
+                Toast.show({
+                    type: 'error',
+                    text1: 'Error',
+                    text2: 'Failed to fetch booking data.',
+                });
+            } finally {
+                setLoading(false); // Stop loading
+            }
         }
-        fetchData()
-    }, [])
+        fetchData();
+    }, [bookingId]);
 
+
+    if (loading) {
+        return (
+            <View style={styles.loadingContainer}>
+                <Text style={{ color: '#333'}}>>Loading...</Text>
+            </View>
+        );
+    }
+
+    if (!booking) {
+        return (
+            <View style={styles.loadingContainer}>
+                <Text style={{ color: '#333'}}>No booking data available.</Text>
+            </View>
+        );
+    }
 
     const handleAccept = async () => {
         try {
@@ -65,11 +93,11 @@ const AcceptWithdrawal: React.FC<AcceptWithdrawalScreenProps> = ({ navigation, r
             navigation.navigate('Dashboard')
         } catch (error: any) {
             console.log(error?.response.data.error);
-            
+
             Toast.show({
                 type: 'error',
                 text1: 'An error occurred',
-                text2: error?.response.data.error||error?.response.data.message,
+                text2: error?.response.data.error || error?.response.data.message,
             })
             throw error
         }
@@ -93,7 +121,7 @@ const AcceptWithdrawal: React.FC<AcceptWithdrawalScreenProps> = ({ navigation, r
 
     }
     return (
-        <>{booking&&
+        <>{booking &&
             <View style={{ flex: 1, backgroundColor: '#F7F7F7' }}>
                 <HeaderComponent title='Grading and expiry date confirmation' onPressBack={() => {
                     navigation.navigate('Dashboard')
@@ -146,7 +174,7 @@ const AcceptWithdrawal: React.FC<AcceptWithdrawalScreenProps> = ({ navigation, r
                         }}>
                         <View style={{ flexDirection: 'row' }}>
                             <Image
-                                source={{uri : booking?.warehouse?.logo}}
+                                source={{ uri: booking?.warehouse?.logo }}
                                 style={{ height: 80, width: 80 }}
                             />
                             <View style={{ marginLeft: 10, marginTop: 15 }}>
@@ -218,9 +246,7 @@ const AcceptWithdrawal: React.FC<AcceptWithdrawalScreenProps> = ({ navigation, r
                                 marginVertical: 10,
                                 backgroundColor: '#0C447D',
                             }}
-                            onPress={() => {
-                                handleAccept()
-                            }}>
+                            onPress={() => handleAccept()}>
                             <Text style={{ fontSize: 18, color: '#FFFFFF', fontWeight: '600' }}>
                                 Accept
                             </Text>
@@ -228,7 +254,7 @@ const AcceptWithdrawal: React.FC<AcceptWithdrawalScreenProps> = ({ navigation, r
                     </View>
                 </ScrollView>
             </View>
-}
+        }
             <Modal
                 animationType="fade"
                 transparent={true}
@@ -306,6 +332,12 @@ const styles = StyleSheet.create({
         flex: 1,
         padding: 20,
         backgroundColor: '#F5F5F5',
+    },
+    loadingContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        color: '#000',
+        alignItems: 'center',
     },
     headerText: {
         fontSize: 18,
