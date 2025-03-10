@@ -23,6 +23,10 @@ import i18n from '../../i18n/i18n';
       {displayName: 'தமிழ்', languageCode: 'ta'},
       {displayName: 'ગુજરાતી', languageCode: 'gu'},
       {displayName: 'ಕನ್ನಡ', languageCode: 'kn'},
+      {displayName: 'বাংলা', languageCode: 'bg'},
+      {displayName: 'മലയാളം', languageCode: 'ml'},
+      {displayName: 'ਪੰਜਾਬੀ', languageCode: 'pa'},
+      {displayName: 'ଓଡ଼ିଆ', languageCode: 'or'},
     ];
   
     const changeLanguage = async (languageCode: string) => {
@@ -92,6 +96,7 @@ import i18n from '../../i18n/i18n';
     container: {
       paddingHorizontal: 20,
       paddingVertical: 10,
+      marginBottom:100
     },
     item: {
       padding: 15,
