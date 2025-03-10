@@ -35,7 +35,7 @@ import { AxiosError } from 'axios';
 import DropdownArrow from '../../assets/Dropdown';
 import { validatePhone, validatePinCode, validateWarehouseName } from '../../utils/ValidateFunctions';
 import WDRA from '../../assets/WDRA';
-
+import { useTranslation } from 'react-i18next';
 const { width, height } = Dimensions.get('window');
 
 interface Document {
@@ -54,8 +54,7 @@ interface Errors {
 
 const AddWarehouse = ({ route }) => {
   const data = route.params ? route.params.data : [];
-  console.log(data, 44);
-
+const { t } = useTranslation();
   const [isClickedUnit, setIsClickedUnit] = useState<boolean | undefined>(
     false,
   );
@@ -591,8 +590,8 @@ const AddWarehouse = ({ route }) => {
                 </View>
 
                 <CustomButton
-                  text="Save and continue"
-                  txtcolor="#FFFFFF"
+                text={`${t("save_countinue")}`}
+                txtcolor="#FFFFFF"
                   bgcolor="#0C447D"
                   borderColor="#0C447D"
                   role="iButton"
@@ -850,7 +849,7 @@ const AddWarehouse = ({ route }) => {
                 </View>
               </View>
               <CustomButton
-                text="Save and continue"
+                text={`${t("save_countinue")}`}
                 txtcolor="#FFFFFF"
                 bgcolor="#0C447D"
                 borderColor="#0C447D"
