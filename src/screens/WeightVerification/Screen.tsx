@@ -1,4 +1,7 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+
+import { encode } from 'base-64';
+
 import {
   StyleSheet,
   Text,
@@ -9,16 +12,88 @@ import {
   Alert,
   Image
 } from "react-native";
+import axios from "axios";
 
-//import { Ionicons } from "@expo/vector-icons";
+interface DataType {
+  Commodity: any;
+  data: any;
+  State: any;
+  warehouse: any;
+  
+  noOfBags: any;
+  // Add other properties as needed
+}
 
 export default function WeightVerification() {
+
   const [modalVisible, setModalVisible] = useState(false);
   const [Button, setButton] = useState(false);
+  const [Data, setData] = useState<DataType >('');
+  const [sackcount, setSackCount] = useState(Number);
+  const [bagCount, setBagCount] = useState(Number);
+
+
+  const data1 = () => {
+    const username = 'admin1';
+    const password = 'pass1';
+    const credentials = encode(`${username}:${password}`);
+
+    const apiUrl = 'https://0i40xn1b3i.execute-api.ap-south-1.amazonaws.com/dev/SacksCountingAPI';
+
+    fetch(apiUrl, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Basic ${credentials}`
+      }
+    })
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('Network response was not ok');
+        }
+        return response.json();
+      })
+      .then(data => {
+        
+        const sacksCounting = data['Sacks Counting'];
+        console.log('Sacks Counting:', sacksCounting);
+        setSackCount(sacksCounting);
+       
+      })
+      .catch(error => {
+        
+        console.error('There was a problem with your fetch operation:', error);
+      });
+
+  }
+
+  useEffect(() => {
+    data1()
+
+  }, [])
+
+
+
+  const fetchData = async () => {
+    try {
+      const response = await axios.get("https://backend.bharatgodam.com/api/booking/booking/6668212822b41f3764f37031");
+      console.log(response.data.data.warehouse);
+      setData(response.data);
+      setModalVisible(true);
+      
+
+      
+    } catch (error) {
+      console.error('Error fetching data:', error);
+      throw error;
+    }
+  };
+  
 
   const handleBookingIdChange = (bookingId: string | any[]) => {
     if (bookingId.length >= 6) {
-      setModalVisible(true);
+      fetchData();
+      
+
     } else {
       setModalVisible(false);
     }
@@ -31,14 +106,27 @@ export default function WeightVerification() {
     }
   };
 
+
+  function check() {
+    if (sackcount != bagCount) {
+      return (Alert.alert('not equal'))
+    }
+    else {
+      setModalVisible(true);
+
+    }
+
+  }
+
+
   return (
     <View style={styles.container}>
       <Pressable
         style={styles.backArrow}
         onPress={() => Alert.alert("Back button pressed")}
       >
-        {/* <Ionicons name="arrow-back" size={24} color="black" /> */}
-        <Image style={{height:30, width:30}} source={require('../../assets/left-arrow.png')}></Image>
+        
+        <Image style={{ height: 30, width: 30 }} source={require('../../assets/left-arrow.png')}></Image>
       </Pressable>
       <Text style={styles.header}>Weight Verification</Text>
       <ScrollView style={{ width: "90%" }}>
@@ -54,55 +142,55 @@ export default function WeightVerification() {
             <View style={{ flexDirection: "column", alignSelf: "flex-start" }}>
               <View style={{ flexDirection: "row" }}>
                 <Text style={styles.modalText}>Customer Name </Text>
-                <Text style={styles.modalText}>Preshika Kumar</Text>
+                <Text style={styles.modalText}>{Data.data.user.firstName}</Text>
               </View>
               <View style={{ flexDirection: "row" }}>
                 <Text style={styles.modalText}>Customer ID</Text>
-                <Text style={styles.modalText}>ABCD123</Text>
+                <Text style={styles.modalText}>{Data.data.user._id}</Text>
               </View>
               <View style={{ flexDirection: "row" }}>
                 <Text style={styles.modalText}>Commodity</Text>
-                <Text style={styles.modalText}>Wheat</Text>
+                <Text style={styles.modalText}>{Data.data.Commodity[0].name}</Text>
               </View>
               <View style={{ flexDirection: "row" }}>
                 <Text style={styles.modalText}>Capacity</Text>
-                <Text style={styles.modalText}>10 MT</Text>
+                <Text style={styles.modalText}>{Data.data.warehouse.total_capacity}</Text>
               </View>
               <View style={{ flexDirection: "row" }}>
                 <Text style={styles.modalText}>Bag Size</Text>
-                <Text style={styles.modalText}>25 Kg Bag</Text>
+                <Text style={styles.modalText}>{Data.data.noOfBags}</Text>
               </View>
               <View style={{ flexDirection: "row" }}>
                 <Text style={styles.modalText}>Warehouse name</Text>
-                <Text style={styles.modalText}>BHAT</Text>
+                <Text style={styles.modalText}>{Data.data.warehouse.warehouse_name}</Text>
               </View>
               <View style={{ flexDirection: "row" }}>
                 <Text style={styles.modalText}>Warehouse ID</Text>
-                <Text style={styles.modalText}>WH-A2</Text>
+                <Text style={styles.modalText}>{Data.data.warehouse.warehouse_id}</Text>
               </View>
               <View style={{ flexDirection: "row" }}>
                 <Text style={styles.modalText}>Warehouse location</Text>
-                <Text style={styles.modalText}>Mumbai</Text>
+                <Text style={styles.modalText}>{Data.data.warehouse.State}</Text>
               </View>
               <View style={{ flexDirection: "row" }}>
                 <Text style={styles.modalText}>Entry date</Text>
-                <Text style={styles.modalText}>28 Apr 2024</Text>
+                <Text style={styles.modalText}>{Data.data.fromDate}</Text>
               </View>
               <View style={{ flexDirection: "row" }}>
                 <Text style={styles.modalText}>Entry time</Text>
-                <Text style={styles.modalText}>10:20 AM</Text>
+                <Text style={styles.modalText}>{Data.data.fromTime}</Text>
               </View>
               <View style={{ flexDirection: "row" }}>
                 <Text style={styles.modalText}>Gross weight</Text>
-                <Text style={styles.modalText}>55 MT</Text>
+                <Text style={styles.modalText}>{Data.data.totalWeight}</Text>
               </View>
               <View style={{ flexDirection: "row" }}>
                 <Text style={styles.modalText}>Tare weight</Text>
-                <Text style={styles.modalText}>45 MT</Text>
+                <Text style={styles.modalText}>{Data.data.totalWeight}</Text>
               </View>
               <View style={{ flexDirection: "row" }}>
                 <Text style={styles.modalText}>Net weight</Text>
-                <Text style={styles.modalText}>10 MT</Text>
+                <Text style={styles.modalText}>{Data.data.totalWeight}</Text>
               </View>
               <View style={{ flexDirection: "row" }}>
                 <Text style={styles.modalText}>Sack ID</Text>
@@ -110,7 +198,7 @@ export default function WeightVerification() {
               </View>
               <View style={{ flexDirection: "row" }}>
                 <Text style={styles.modalText}>Sack count</Text>
-                <Text style={styles.modalText}>20 sacks</Text>
+                <Text style={styles.modalText}>{Data.data.noOfBags}</Text>
               </View>
               <View style={{ flexDirection: "row" }}>
                 <Text style={styles.modalText}>Lot size</Text>
@@ -135,7 +223,14 @@ export default function WeightVerification() {
             styles.button,
             { backgroundColor: Button ? "#1e62ba" : "#b5b3b3" },
           ]}
-          onPress={() => Alert.alert("Verify and send message pressed")}
+          onPress={() => {
+            check()
+
+
+
+
+          }
+          }
         >
           <Text
             style={[
@@ -187,8 +282,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     borderRadius: 10,
     height: 58,
-    marginBottom:30
-    
+    marginBottom: 30
+
   },
   buttonText: {
     fontSize: 18,

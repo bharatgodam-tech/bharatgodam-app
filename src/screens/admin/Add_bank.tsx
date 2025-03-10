@@ -1,0 +1,116 @@
+import { StyleSheet, View } from "react-native"
+import { Text } from "react-native";
+import textStyles from "../../components/textStyles";
+import CustomInputText from "../../components/CustomInputText";
+import CustomButton from "../../components/CustomButton";
+import { useState } from "react";
+import PasswordInput from "../../components/PasswordInput";
+import { addBankbyAdmin, warehouseApi } from "../../service/api";
+import { NativeStackScreenProps } from "react-native-screens/lib/typescript/native-stack/types";
+import { RootStackParamList } from "../../types/navigationTypes";
+import HeaderComponent from "../../components/Header";
+import { validateEmail, validateFullName } from "../../utils/ValidateFunctions";
+import DropdownInput from "../../components/customDropdown";
+
+type AddBankScreenProps = NativeStackScreenProps<
+  RootStackParamList,
+  'Add Manager'
+>;
+
+interface Errors {
+  nameError: string;
+  emailError: string;
+}
+
+const Status = ["Active","Inactive"];
+const Bank_type = ["Commercial","Cooperative","Central"]
+
+const AddBank: React.FC<AddBankScreenProps> = ({ navigation }) => {
+
+  const [type,setType] = useState("");
+  const [status,setStatus] = useState("");
+  const [name,setName] = useState("");
+  const [code,setCode] = useState("");
+  const [ifsc,setIfsc] = useState("")
+  
+
+  
+  const handleAddManager = async () => {
+
+    
+    
+    try {
+      
+      const response = await addBankbyAdmin(name,status);
+      if (response.data) {
+        console.log("Manager data : ", response.data);
+        navigation.goBack()
+      }
+    } catch (error: any) {
+      console.error(error.response.data.error);
+    }
+  };
+
+  // const handleNavigation = () => {
+  //   navigation.navigate('Warehouse');
+  // };
+
+  return (
+    <View style={{ marginHorizontal: 16, flex: 1 }}>
+      <HeaderComponent title={'Add Bank'} />
+      <View
+        style={{ marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
+        <CustomInputText
+          PlaceHolder="Bank name"
+          onTextChange={setName}
+        />
+      </View>
+      
+      <View
+        style={{ marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
+        <CustomInputText
+          PlaceHolder="Bank Code"
+          onTextChange={setCode}
+        />
+      </View>
+      
+      <View
+        style={{ marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
+        <CustomInputText
+          PlaceHolder="IFSC code"
+          onTextChange={setIfsc}
+        />
+      </View>
+      <View style={{ marginVertical: '2%',  borderRadius: 7 }}>
+      <DropdownInput label="Bank Type" placeholder="Bank Type" items={Bank_type} selectedValue={type} setSelectedValue={setType }/>
+      </View>
+      <View style={{ marginVertical: '2%',  borderRadius: 7 }}>
+      <DropdownInput label="Status" placeholder="Status" items={Status} selectedValue={status} setSelectedValue={setStatus}/>
+      </View>
+      
+      
+      <CustomButton
+        text="Add Bank"
+        txtcolor="#FFFFFF"
+        bgcolor="#0C447D"
+        borderColor="#0C447D"
+        role="iButton"
+        onPress={() => {
+          handleAddManager();
+        }}
+        disabled={!name}
+      />
+    </View>
+  )
+}
+
+export default AddBank
+
+const styles = StyleSheet.create({
+  errorText: {
+    color: '#CC0000',
+    fontFamily: 'NotoSerif-Regular',
+    fontSize: 12,
+  },
+});
+
