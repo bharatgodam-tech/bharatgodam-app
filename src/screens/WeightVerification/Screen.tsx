@@ -135,7 +135,6 @@ export default function WeightVerification() {
           placeholder="Booking ID"
           keyboardType="default"
           onChangeText={handleBookingIdChange}
-
         />
 
         {modalVisible && (
@@ -220,7 +219,6 @@ export default function WeightVerification() {
         />
         <Pressable
           disabled={!Button}
-
           style={[
             styles.button,
             { backgroundColor: Button ? "#1e62ba" : "#b5b3b3" },

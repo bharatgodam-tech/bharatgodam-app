@@ -1,12 +1,12 @@
 import React, { useState } from "react";
-import { ActivityIndicator, Dimensions, Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import Dissmiss from "../assets/Dissmiss";
-import ButtonWithAutoWidth from "./ButtonWithAutoWidth";
-import StarFiled from "../assets/StarFilled";
-import StarEmpty from "../assets/StarEmpty";
-import textStyles from "./textStyles";
-import { Booking, warehouseApi } from "../service/api";
+import { Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import Toast from "react-native-toast-message";
+import Dissmiss from "../assets/Dissmiss";
+import StarEmpty from "../assets/StarEmpty";
+import StarFiled from "../assets/StarFilled";
+import { Booking, warehouseApi } from "../service/api";
+import ButtonWithAutoWidth from "./ButtonWithAutoWidth";
+import textStyles from "./textStyles";
 
 type RatingModalProps = {
     isVisible: boolean;

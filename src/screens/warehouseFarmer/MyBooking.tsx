@@ -1,3 +1,6 @@
+import {NavigationProp, useNavigation} from '@react-navigation/native';
+import React, {useEffect, useState} from 'react';
+import {useTranslation} from 'react-i18next';
 import {
   Dimensions,
   Image,
@@ -8,29 +11,23 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, {useEffect, useState} from 'react';
+import Calender from '../../assets/Calender';
+import Location from '../../assets/Location';
+import Weight from '../../assets/Weight';
+import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth';
 import HomeHeader from '../../components/HomeHeader';
 import HomeMenu from '../../components/HomeMenu';
 import HomeNotification from '../../components/HomeNotification';
-import {NavigationProp, useNavigation} from '@react-navigation/native';
-import textStyles from '../../components/textStyles';
-import {black} from 'react-native-paper/lib/typescript/styles/themes/v2/colors';
-import Location from '../../assets/Location';
 import NavBar from '../../components/NavBar';
-import Calender from '../../assets/Calender';
-import Logistic from '../../assets/Logistic';
-import Weight from '../../assets/Weight';
-import TimeTruck from '../../assets/TimeTruck';
-import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth';
-import { useSelector } from 'react-redux';
-import { Booking, authApi } from '../../service/api';
-import { Bookings, FarmerBooking} from '../../types/entities';
-import { formatDate } from '../../utils/date';
-import { useTranslation } from 'react-i18next';
+import textStyles from '../../components/textStyles';
+import {Booking} from '../../service/api';
+import {FarmerBooking} from '../../types/entities';
 
 const {width, height} = Dimensions.get('window');
 
-function convertFormattedNumberToDateString(formattedDateNumber: number): string {
+function convertFormattedNumberToDateString(
+  formattedDateNumber: number,
+): string {
   // Convert the number to a string
   const formattedDateString = formattedDateNumber.toString();
 
@@ -41,12 +38,23 @@ function convertFormattedNumberToDateString(formattedDateNumber: number): string
 
   // Create a date object
   const date = new Date(`${year}-${month}-${day}`);
-  
+
   // Define month names
   const monthNames = [
-      "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
   ];
-  
+
   // Get the day of the month with the correct ordinal suffix
   const dayWithSuffix = getDayWithSuffix(date.getDate());
 
@@ -62,50 +70,50 @@ function convertFormattedNumberToDateString(formattedDateNumber: number): string
 function getDayWithSuffix(day: number): string {
   if (day > 3 && day < 21) return day + 'th'; // catch 11th, 12th, 13th
   switch (day % 10) {
-      case 1: return day + 'st';
-      case 2: return day + 'nd';
-      case 3: return day + 'rd';
-      default: return day + 'th';
+    case 1:
+      return day + 'st';
+    case 2:
+      return day + 'nd';
+    case 3:
+      return day + 'rd';
+    default:
+      return day + 'th';
   }
 }
 
 const MyBooking = () => {
-  
+  const [menu, setMenu] = useState<boolean>(false);
+  // const [user, setUser] = useState<User|[]>([]);
+  const [bookings, setbookings] = useState<FarmerBooking[] | []>([]);
+  const [notification, setNotification] = useState<boolean>(false);
+  const [selectedButton, setSelectedButton] = useState(true);
+  const [selectedStatusButton, setSelectedStatusButton] = useState('Accepted');
+  const {t} = useTranslation();
 
-    const [menu, setMenu] = useState<boolean>(false);
-    // const [user, setUser] = useState<User|[]>([]);
-    const [bookings, setbookings] = useState<FarmerBooking[]|[]>([]);
-    const [notification, setNotification] = useState<boolean>(false);
-    const [selectedButton, setSelectedButton] = useState(true);
-    const [selectedStatusButton, setSelectedStatusButton] = useState('Accepted');
-    const {t} = useTranslation();
-    
-    const fetchBookings = async()=>{
-        const response = await Booking.get_all_bookings_farmer();
-        // console.log("bookings : ",response);
-        setbookings(response)
-  }
+  const fetchBookings = async () => {
+    const response = await Booking.get_all_bookings_farmer();
+    // console.log("bookings : ",response);
+    setbookings(response);
+  };
 
-   
-    useEffect(()=>{
-        fetchBookings();
-        console.log(bookings);
-    },[])
-    
-    
-    const handlePress = (button: boolean | ((prevState: boolean) => boolean)) => {
-        setSelectedButton(button);
-    };
-    const handlePressStatus = (button: React.SetStateAction<string>) => {
-        setSelectedStatusButton(button);
-    };
-    const handleMenu = () => {
-        setMenu(!menu);
-    };
-    const handleNotification = () => {
-        setNotification(!notification);
-    };
-    const navigation = useNavigation<NavigationProp<Record<string, object>>>();
+  useEffect(() => {
+    fetchBookings();
+    console.log(bookings);
+  }, []);
+
+  const handlePress = (button: boolean | ((prevState: boolean) => boolean)) => {
+    setSelectedButton(button);
+  };
+  const handlePressStatus = (button: React.SetStateAction<string>) => {
+    setSelectedStatusButton(button);
+  };
+  const handleMenu = () => {
+    setMenu(!menu);
+  };
+  const handleNotification = () => {
+    setNotification(!notification);
+  };
+  const navigation = useNavigation<NavigationProp<Record<string, object>>>();
 
   const renderContent = () => {
     let filteredData;
@@ -117,7 +125,9 @@ const MyBooking = () => {
         filteredData = bookings.filter(item => item.status === 'Pending');
         break;
       case 'Rejected':
-        filteredData = bookings.filter(item => item.status === 'Cancelled'||item.status === 'Rejected');
+        filteredData = bookings.filter(
+          item => item.status === 'Cancelled' || item.status === 'Rejected',
+        );
         break;
       default:
         filteredData = bookings;
@@ -176,7 +186,8 @@ const MyBooking = () => {
                     <Calender />
                   </View>
                   <Text style={[textStyles.bodyB3, {color: 'black'}]}>
-                    {convertFormattedNumberToDateString(item.fromDate)} - {convertFormattedNumberToDateString(item.toDate)}
+                    {convertFormattedNumberToDateString(item.fromDate)} -{' '}
+                    {convertFormattedNumberToDateString(item.toDate)}
                   </Text>
                 </View>
                 <View style={{flexDirection: 'row', alignItems: 'center'}}>
@@ -208,36 +219,44 @@ const MyBooking = () => {
               </View> */}
             </View>
             <View style={{flexDirection: 'row', marginVertical: 10}}>
-              <Text style={{
-                marginLeft:6,
-                fontSize:14,
-                color:'black'
-              }}>To pay {' '}</Text>
-              <Text style={{
-                fontWeight:'500',
-                fontSize:17,
-                color:'black'
-              }}>₹{item.total_price}</Text>
+              <Text
+                style={{
+                  marginLeft: 6,
+                  fontSize: 14,
+                  color: 'black',
+                }}>
+                To pay{' '}
+              </Text>
+              <Text
+                style={{
+                  fontWeight: '500',
+                  fontSize: 17,
+                  color: 'black',
+                }}>
+                ₹{item.total_price}
+              </Text>
             </View>
             <View
               style={{flexDirection: 'row', justifyContent: 'space-between'}}>
               <View style={{width: '48%'}}>
                 <ButtonWithAutoWidth
-                disabled = {item.status==="Cancelled"}
+                  disabled={item.status === 'Cancelled'}
                   role="iButton"
                   text="Cancel booking"
                   borderColor="#07294B"
                   txtcolor="#07294B"
-                  onPress={() => navigation.navigate('CancelBooking', {
-                    booking : item,
-                    warehouse:item.warehouse
-                  })}
+                  onPress={() =>
+                    navigation.navigate('CancelBooking', {
+                      booking: item,
+                      warehouse: item.warehouse,
+                    })
+                  }
                 />
               </View>
               <View style={{width: '48%'}}>
                 <ButtonWithAutoWidth
                   role="iButton"
-                  disabled={item.status==="Pending"}
+                  disabled={item.status === 'Pending'}
                   text="View details"
                   bgcolor="#0C447D"
                   borderColor="#0C447D"
@@ -247,7 +266,7 @@ const MyBooking = () => {
                       case 'Accepted':
                         navigation.navigate('AcceptedBookingDetails', {
                           booking: item,
-                          warehouse:item.warehouse
+                          warehouse: item.warehouse,
                         });
                         break;
                       // case 'Pending':
@@ -308,7 +327,7 @@ const MyBooking = () => {
       />
       <View style={styles.content}>
         <Text style={[textStyles.headingH6, {color: 'black'}]}>
-          {t("My bookings")}
+          {t('My bookings')}
         </Text>
         {selectedButton == false ? (
           <></>
@@ -346,7 +365,7 @@ const MyBooking = () => {
                     },
                   ]}
                   onPress={() => handlePressStatus('Accepted')}>
-                  {t("Accepted")}
+                  {t('Accepted')}
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
@@ -374,7 +393,7 @@ const MyBooking = () => {
                     },
                   ]}
                   onPress={() => handlePressStatus('Pending')}>
-                  {t("Pending")}
+                  {t('Pending')}
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
@@ -402,7 +421,7 @@ const MyBooking = () => {
                     },
                   ]}
                   onPress={() => handlePressStatus('Rejected')}>
-                  {t("Rejected")}
+                  {t('Rejected')}
                 </Text>
               </TouchableOpacity>
             </View>

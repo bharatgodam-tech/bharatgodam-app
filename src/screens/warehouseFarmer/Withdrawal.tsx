@@ -1,20 +1,20 @@
+import React, { useEffect, useState } from 'react';
 import {
+  Dimensions,
+  FlatList,
   StyleSheet,
   Text,
-  View,
-  FlatList,
-  Dimensions,
   TouchableOpacity,
+  View,
 } from 'react-native';
-import React, {useEffect, useState} from 'react';
+import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types';
 import Back from '../../assets/Back';
 import Crop from '../../assets/Crop';
 import LeftArrow from '../../assets/LeftArrow';
-import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
-import {RootStackParamList} from '../../types/navigationTypes';
-import {GradeAndDeposit, Withdrawalapi} from '../../service/api';
-import {WithdrawalDetails} from '../../types/entities';
-import {convertDate} from '../../utils/date';
+import { GradeAndDeposit } from '../../service/api';
+import { WithdrawalDetails } from '../../types/entities';
+import { RootStackParamList } from '../../types/navigationTypes';
+import { convertDate } from '../../utils/date';
 
 type WithdrawalProps = NativeStackScreenProps<RootStackParamList, 'Withdrawal'>;
 
@@ -35,18 +35,13 @@ const Withdrawal: React.FC<WithdrawalProps> = ({navigation}) => {
             {data.bookingId.bookingId}
             {}
           </Text>
-          <Text style={styles.warehouseValues}>
-            {data.warehouseName}
-          </Text>
+          <Text style={styles.warehouseValues}>{data.warehouseName}</Text>
           <View style={styles.commodityContainer}>
             <Text style={styles.warehouseValues}>
               {data.bookingId.Commodity[0].name}{' '}
             </Text>
             <View style={styles.dot}></View>
-            <Text style={styles.warehouseValues}>
-              {' '}
-              {data.totalWeight} MT
-            </Text>
+            <Text style={styles.warehouseValues}> {data.totalWeight} MT</Text>
           </View>
         </View>
         <View style={styles.withdrawalRight}>
@@ -58,23 +53,26 @@ const Withdrawal: React.FC<WithdrawalProps> = ({navigation}) => {
 
   const handleNavigation = (data: WithdrawalDetails) => {
     console.log(data.bookingId);
-    
+
     navigation.navigate('WithdrawalData', {
       data: [
         data.warehouseName,
-      data.bookingId.Commodity[0].name,
-      convertDate(data.bookingId.fromDate),
-      convertDate(data.bookingId.toDate),
-      data.bookingId.totalWeight + ' MT',
-      data.bookingId.totalWeight + ' MT',
-      data.bookingId.noOfBags,
-      data.bookingId.bagSize ,
+        data.bookingId.Commodity[0].name,
+        convertDate(data.bookingId.fromDate),
+        convertDate(data.bookingId.toDate),
+        data.bookingId.totalWeight + ' MT',
+        data.bookingId.totalWeight + ' MT',
+        data.bookingId.noOfBags,
+        data.bookingId.bagSize,
       ],
       payload: {
-      driverName:"TN-12-9955",
-      truckNumber:"Riyaz Khan",
-      commodity:data.bookingId.Commodity.map((item) =>({itemName: item.name,quantity: data.bookingId.totalWeight})),
-      totalBags:data.noOfBags
+        driverName: 'TN-12-9955',
+        truckNumber: 'Riyaz Khan',
+        commodity: data.bookingId.Commodity.map(item => ({
+          itemName: item.name,
+          quantity: data.bookingId.totalWeight,
+        })),
+        totalBags: data.noOfBags,
       },
       params: {
         warehouse_id: data.bookingId.warehouse,
@@ -87,9 +85,11 @@ const Withdrawal: React.FC<WithdrawalProps> = ({navigation}) => {
     const getData = async () => {
       let temp = await GradeAndDeposit.get_deposit_farmer();
       temp = temp.filter(
-        item=> !item.bookingId.isBookingWithdrawn&&item.bookingId._id!=="668afdf206968386e060dbe2"
-      )
-      console.log(temp[0],19)
+        item =>
+          !item.bookingId.isBookingWithdrawn &&
+          item.bookingId._id !== '668afdf206968386e060dbe2',
+      );
+      console.log(temp[0], 19);
       setData(temp);
     };
     getData();

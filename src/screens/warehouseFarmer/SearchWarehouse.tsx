@@ -7,16 +7,16 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, { useEffect, useRef, useState } from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import HomeHeader from '../../components/HomeHeader';
 import HomeMenu from '../../components/HomeMenu';
 import HomeNotification from '../../components/HomeNotification';
 import CustomButton from '../../components/CustomButton';
-import { Calendar } from 'react-native-calendars';
+import {Calendar} from 'react-native-calendars';
 import EmailInput from '../../components/EmailInput';
 import CustomInput from '../../components/CustomInputText';
 import CustomImageCarousal from '../../components/CustomImageCarousalLandscape';
-import { NavigationProp, useNavigation } from '@react-navigation/native';
+import {NavigationProp, useNavigation} from '@react-navigation/native';
 import textStyles from '../../components/textStyles';
 import Search from '../../assets/Search';
 import Calender from '../../assets/Calender';
@@ -24,13 +24,13 @@ import Weight from '../../assets/Weight';
 import Commodity from '../../assets/Commodity';
 import Bag from '../../assets/Bag';
 import NavBar from '../../components/NavBar';
-import { warehouseApi } from '../../service/api';
+import {warehouseApi} from '../../service/api';
 import getAddressFromLocation from '../../utils/Location';
 //import { get } from '../../utils/auth';
-import { Warehouse } from '../../types/entities';
+import {Warehouse} from '../../types/entities';
 import DropdownInput from '../../components/customDropdown';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useTranslation } from 'react-i18next';
+import {SafeAreaView} from 'react-native-safe-area-context';
+import {useTranslation} from 'react-i18next';
 
 interface DateObject {
   dateString: string;
@@ -47,14 +47,14 @@ export interface NavigationData {
   endDate: DateObject | null;
   startDate: DateObject | null;
   weight: string | null;
-  numberOfBags?: number
+  numberOfBags?: number;
 }
 
 const today = new Date().toISOString().split('T')[0];
 
-const { width, height } = Dimensions.get('window');
+const {width, height} = Dimensions.get('window');
 const SearchWarehouse = () => {
-  const [addr, setAddr] = useState<string>("");
+  const [addr, setAddr] = useState<string>('');
   const [warehouse, setWarehouse] = useState<Warehouse[] | null>(null);
   const [isClickedCommodity, setIsClickedCommodity] = useState<
     boolean | undefined
@@ -72,12 +72,12 @@ const SearchWarehouse = () => {
   const [SelectedBagsize, setSelectedBagsize] = useState<string>('');
   const [startDate, setStartDate] = useState<DateObject | null>(null);
   const [endDate, setEndDate] = useState<DateObject | null>(null);
-  const [weight, setweight] = useState<string>("");
+  const [weight, setweight] = useState<string>('');
   const [noOfBags, setNoOfBags] = useState<string>('');
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
   const [allFieldsFilled, setAllFieldsFilled] = useState<boolean>(false);
-  const { t } = useTranslation();
+  const {t} = useTranslation();
 
   const handleMenu = () => {
     setMenu(!menu);
@@ -89,20 +89,20 @@ const SearchWarehouse = () => {
   const minDate = startDate?.dateString || today;
 
   useEffect(() => {
-    console.log("Min Date : ", minDate);
-  }, [startDate])
+    console.log('Min Date : ', minDate);
+  }, [startDate]);
 
   const GetNoOfBags = (bagsize: string, weight: string) => {
-    const Bag = parseInt(bagsize.split(" ")[0]);
+    const Bag = parseInt(bagsize.split(' ')[0]);
     const Weight = parseInt(weight);
-    const Bags = Weight / Bag
+    const Bags = Weight / Bag;
 
     if (SelectedUnit == 'MT') {
       return Math.round(Bags * 1000).toString();
     } else {
       return Math.round(Bags * 100).toString();
     }
-  }
+  };
   const handleSearchWarehouses = async () => {
     const data = {
       SelectedBagsize,
@@ -110,36 +110,38 @@ const SearchWarehouse = () => {
       SelectedUnit,
       endDate,
       startDate,
-      weight: weight || "", // Ensure weight is not null
-      numberOfBags: parseInt(GetNoOfBags(SelectedBagsize, weight))
+      weight: weight || '', // Ensure weight is not null
+      numberOfBags: parseInt(GetNoOfBags(SelectedBagsize, weight)),
     };
-    navigation.navigate('SearchResult', { warehouses: warehouse, addr: `${addr.city}, ${addr.State}`, Bookingdata: data });
+    navigation.navigate('SearchResult', {
+      warehouses: warehouse,
+      addr: `${addr.city}, ${addr.State}`,
+      Bookingdata: data,
+    });
   };
 
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
 
   const explore = [
-    { id: 1, color: '#C8FFF5' },
-    { id: 2, color: '#FFE4F2' },
-    { id: 3, color: '#FFE3AC' },
+    {id: 1, color: '#C8FFF5'},
+    {id: 2, color: '#FFE4F2'},
+    {id: 3, color: '#FFE3AC'},
   ];
   const Commodities = [
-    { commodity: 'Bajra', code: 'BJ1', iso: 'BJF1' },
-    { commodity: 'Wheat', code: 'WH1', iso: 'WHF1' },
-    { commodity: 'Ajwain', code: 'AJ1', iso: 'AJF1' },
-    { commodity: 'Rice', code: 'RC1', iso: 'RCF1' },
-    { commodity: 'Jowar', code: 'JW1', iso: 'JWF1' },
-    { commodity: 'Potato', code: 'PT1', iso: 'PT1' },
+    {commodity: 'Bajra', code: 'BJ1', iso: 'BJF1'},
+    {commodity: 'Wheat', code: 'WH1', iso: 'WHF1'},
+    {commodity: 'Ajwain', code: 'AJ1', iso: 'AJF1'},
+    {commodity: 'Rice', code: 'RC1', iso: 'RCF1'},
+    {commodity: 'Jowar', code: 'JW1', iso: 'JWF1'},
+    {commodity: 'Potato', code: 'PT1', iso: 'PT1'},
   ];
-  const Unit = [{ unit: 'MT' }, { unit: 'QT' }];
+  const Unit = [{unit: 'MT'}, {unit: 'QT'}];
   const BagSize = [
-    { BagSize: '25 kg bag' },
-    { BagSize: '50 kg bag' },
-    { BagSize: '75 kg bag' },
-    { BagSize: '100 kg bag' },
+    {BagSize: '25 kg bag'},
+    {BagSize: '50 kg bag'},
+    {BagSize: '75 kg bag'},
+    {BagSize: '100 kg bag'},
   ];
-
-
 
   const handleChangeDate = (date: DateObject) => {
     setshowCalender(false);
@@ -157,7 +159,7 @@ const SearchWarehouse = () => {
     } else {
       return Math.round(Weight / 100).toString();
     }
-  }
+  };
 
   useEffect(() => {
     if (SelectedBagsize && noOfBags) {
@@ -199,20 +201,27 @@ const SearchWarehouse = () => {
   useEffect(() => {
     setAllFieldsFilled(
       SelectedCommodity !== '' &&
-      SelectedUnit !== '' &&
-      SelectedBagsize !== '' &&
-      startDate !== null &&
-      endDate !== null &&
-      weight !== ''
+        SelectedUnit !== '' &&
+        SelectedBagsize !== '' &&
+        startDate !== null &&
+        endDate !== null &&
+        weight !== '',
     );
-  }, [SelectedCommodity, SelectedUnit, SelectedBagsize, startDate, endDate, weight]);
+  }, [
+    SelectedCommodity,
+    SelectedUnit,
+    SelectedBagsize,
+    startDate,
+    endDate,
+    weight,
+  ]);
 
   useEffect(() => {
     if (addr) {
       const searchWarehouses = async () => {
         const temp = await warehouseApi.searchWarehouses({
           //city: addr.city,
-          commodity_name: SelectedCommodity
+          commodity_name: SelectedCommodity,
         });
         setWarehouse(temp);
       };
@@ -229,8 +238,8 @@ const SearchWarehouse = () => {
       <ScrollView scrollEnabled={!isClickedCommodity}>
         <View style={styles.content}>
           <View style={styles.SearchContainer}>
-            <Text style={[textStyles.bodyB3, { color: 'black', left: -9 }]}>
-              {t("Look for the available warehouses in 30 km radius")}
+            <Text style={[textStyles.bodyB3, {color: 'black', left: -9}]}>
+              {t('Look for the available warehouses in 30 km radius')}
             </Text>
             <View
               style={{
@@ -242,11 +251,13 @@ const SearchWarehouse = () => {
                 padding: -9,
               }}>
               <CustomInput
-                PlaceHolder={addr ? `${addr.city}, ${addr.State} ` : "Fetching data"}
+                PlaceHolder={
+                  addr ? `${addr.city}, ${addr.State} ` : 'Fetching data'
+                }
                 //txt={addr ? `${addr.city}, ${addr.State} ` : "Fetching data"}
                 readonly={true}
                 component={() => (
-                  <View style={{ justifyContent: 'center', marginLeft: 15 }}>
+                  <View style={{justifyContent: 'center', marginLeft: 15}}>
                     <Search color={'#545554'} props={undefined} />
                   </View>
                 )}
@@ -279,13 +290,13 @@ const SearchWarehouse = () => {
                 </View>
                 <View>
                   {startDate == null ? null : (
-                    <Text style={textStyles.bodyB4}>{t("Start Date")}</Text>
+                    <Text style={textStyles.bodyB4}>{t('Start Date')}</Text>
                   )}
                   <Text
                     style={
                       startDate == null
                         ? textStyles.bodyB3
-                        : [textStyles.headingH8, { color: 'black' }]
+                        : [textStyles.headingH8, {color: 'black'}]
                     }>
                     {startDate == null ? t('Start Date') : startDate.dateString}
                   </Text>
@@ -311,14 +322,14 @@ const SearchWarehouse = () => {
                 </View>
                 <View>
                   {endDate == null ? null : (
-                    <Text style={textStyles.bodyB4}>{t("End date")}</Text>
+                    <Text style={textStyles.bodyB4}>{t('End date')}</Text>
                   )}
                   {/* <Text style={textStyles.bodyB4}>End date</Text> */}
                   <Text
                     style={
                       endDate == null
                         ? textStyles.bodyB3
-                        : [textStyles.headingH8, { color: 'black' }]
+                        : [textStyles.headingH8, {color: 'black'}]
                     }>
                     {endDate == null ? t('End date') : endDate.dateString}
                   </Text>
@@ -330,7 +341,7 @@ const SearchWarehouse = () => {
                 <Calendar
                   hideArrows={false}
                   minDate={minDate}
-                  style={{ borderRadius: 8, elevation: 4 }}
+                  style={{borderRadius: 8, elevation: 4}}
                   onDayPress={handleChangeDate}
                   markedDates={{
                     [ModalType === 'START_DATE'
@@ -341,7 +352,6 @@ const SearchWarehouse = () => {
                       // selectedTextColor: '#FFFFFF',
                     },
                   }}
-
                   theme={{
                     todayTextColor: '#00adf5',
                     arrowColor: 'blue',
@@ -377,13 +387,13 @@ const SearchWarehouse = () => {
                   flexDirection: 'row',
                   alignItems: 'center',
                 }}>
-                <View style={{ justifyContent: 'center', marginLeft: 14 }}>
+                <View style={{justifyContent: 'center', marginLeft: 14}}>
                   <Weight />
                 </View>
                 <CustomInput
                   PlaceHolder="Weight"
                   txt={weight}
-                  onTextChange={(value) => setweight(value)} // Allow manual weight update
+                  onTextChange={value => setweight(value)} // Allow manual weight update
                   keyboard="numeric"
                 />
               </View>
@@ -393,7 +403,7 @@ const SearchWarehouse = () => {
                 items={Unit.map(u => u.unit)}
                 label="Unit"
                 placeholder="Unit"
-                height='100%'
+                height="100%"
                 width="35%" // Specify the width here
               />
             </View>
@@ -413,13 +423,18 @@ const SearchWarehouse = () => {
                   flexDirection: 'row',
                   alignItems: 'center',
                 }}>
-                <View style={{ justifyContent: 'center', marginLeft: 14 }}>
+                <View style={{justifyContent: 'center', marginLeft: 14}}>
                   <Bag />
                 </View>
                 <CustomInput
                   PlaceHolder="No. of bags"
-                  txt={weight && SelectedUnit && SelectedBagsize ? GetNoOfBags(SelectedBagsize, weight) : ''}
-                  onTextChange={(value) => setNoOfBags(value)} // Update noOfBags state
+                  txt={
+                    weight && SelectedUnit && SelectedBagsize
+                      ? GetNoOfBags(SelectedBagsize, weight)
+                      : ''
+                  }
+                  onTextChange={value => setNoOfBags(value)}
+                  keyboard="numeric"
                 />
               </View>
               <DropdownInput
@@ -428,7 +443,7 @@ const SearchWarehouse = () => {
                 items={BagSize.map(b => b.BagSize)}
                 label="Bag size"
                 placeholder="Bag size"
-                height='100%'
+                height="100%"
                 width="35%" // Specify the width here
               />
             </View>
@@ -520,7 +535,7 @@ const styles = StyleSheet.create({
     borderWidth: 0.5,
     borderRadius: 8,
     shadowColor: '#000',
-    shadowOffset: { width: 5, height: 2 },
+    shadowOffset: {width: 5, height: 2},
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 5,
@@ -536,7 +551,7 @@ const styles = StyleSheet.create({
     borderWidth: 0.5,
     borderRadius: 8,
     shadowColor: '#000',
-    shadowOffset: { width: 5, height: 2 },
+    shadowOffset: {width: 5, height: 2},
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 5,
@@ -552,7 +567,7 @@ const styles = StyleSheet.create({
     borderWidth: 0.5,
     borderRadius: 8,
     shadowColor: '#000',
-    shadowOffset: { width: 5, height: 2 },
+    shadowOffset: {width: 5, height: 2},
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 5,
@@ -568,7 +583,7 @@ const styles = StyleSheet.create({
     borderWidth: 0.5,
     borderRadius: 8,
     shadowColor: '#000',
-    shadowOffset: { width: 5, height: 2 },
+    shadowOffset: {width: 5, height: 2},
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 5,

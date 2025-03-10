@@ -1,45 +1,43 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {NavigationProp, useNavigation} from '@react-navigation/native';
+import React, {ReactNode, useEffect, useState} from 'react';
 import {
+  Dimensions,
+  Image,
+  ScrollView,
   StyleSheet,
   Text,
-  View,
   TouchableOpacity,
+  View,
   ViewStyle,
-  ScrollView,
-  Dimensions,
-  Image
 } from 'react-native';
-import React, { ReactNode, useEffect, useState } from 'react';
-import User from '../assets/User';
+import {useDispatch, useSelector} from 'react-redux';
+import Add from '../assets/Add';
+import AddManager from '../assets/AddManager';
+import BookWarehouse from '../assets/BookWarehouse';
+import Comodities from '../assets/Commodities';
 import Cross from '../assets/Cross';
-import MyBookings from '../assets/MyBookings';
-import Loan from '../assets/Loan';
-import WishList from '../assets/WishList';
+import DashBoard from '../assets/DashBoard';
+import Deposite from '../assets/Deposite';
+import Documents from '../assets/Documents';
+import Dropdown from '../assets/Dropdown';
 import Invoices from '../assets/Invoices';
 import Language from '../assets/Language';
+import Loan from '../assets/Loan';
 import Logout from '../assets/Logout';
-import Documents from '../assets/Documents';
-import WeightBridge from '../assets/WeightBrigde';
-import BookWarehouse from '../assets/BookWarehouse';
-import Add from '../assets/Add';
-import Deposite from '../assets/Deposite';
-import Comodities from '../assets/Commodities';
-import Dropdown from '../assets/Dropdown';
-import Withdrawal from '../assets/Withdrawal';
+import MyBookings from '../assets/MyBookings';
 import TransactionHistory from '../assets/TransactionHistory';
+import User from '../assets/User';
+import WeightBridge from '../assets/WeightBrigde';
 import WeightVerification from '../assets/WeigthVerification';
-import AddManager from '../assets/AddManager';
-import DashBoard from '../assets/DashBoard';
-import { removeToken } from '../utils/auth';
-import { useDispatch, useSelector } from 'react-redux';
-import { setToken, setRole } from '../redux/slices/user';
-import { updateLoggedIn } from '../redux/slices/user';
-import { RootState } from '../redux/store';
-import { useNavigation, NavigationProp } from '@react-navigation/native';
+import WishList from '../assets/WishList';
+import Withdrawal from '../assets/Withdrawal';
+import {setRole, setToken, updateLoggedIn} from '../redux/slices/user';
+import {RootState} from '../redux/store';
+import {authApi} from '../service/api';
+import {User as UserValue} from '../types/entities';
+import {RootStackParamList} from '../types/navigationTypes';
 import CustomText from './Customtext';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { RootStackParamList } from '../types/navigationTypes';
-import { authApi } from '../service/api';
-import { User as UserValue } from '../types/entities';
 
 interface HomeMenuProps {
   exitCallBack: () => void;
@@ -59,22 +57,22 @@ type MenuOption = [
   string[]?,
   voidFunction[]?,
 ];
-const {height} = Dimensions.get("window")
+const {height} = Dimensions.get('window');
 export default function HomeMenu(props: HomeMenuProps) {
   const dispatch = useDispatch();
   const variant = useSelector((state: RootState) => state.user.role);
   const name = useSelector((state: RootState) => state.user.name);
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
-const [userData, setUserData] = useState<Partial<UserValue>>({});
-  
+  const [userData, setUserData] = useState<Partial<UserValue>>({});
+
   const fetchUser = async () => {
     try {
       const response = await authApi.getUserProfile();
-      if (response) {        
+      if (response) {
         setUserData(response);
       }
     } catch (error) {
-      console.error("Error fetching user profile:", error);
+      console.error('Error fetching user profile:', error);
     }
   };
   useEffect(() => {
@@ -87,31 +85,30 @@ const [userData, setUserData] = useState<Partial<UserValue>>({});
       dispatch(updateLoggedIn(false));
       dispatch(setToken(''));
       dispatch(setRole(''));
-      console.log("After clearing AsyncStorage and dispatching actions...");
       navigation.navigate('LoginAs');
 
       return;
     }
     if (route === 'Withdrawal' && variant !== 'user') {
-      console.log(1001);
-      navigation.navigate('WithdrawalData',{});
+      navigation.navigate('WithdrawalData', {});
+      return;
+    }
+    if (route === 'My Bookings') {
+      navigation.navigate('MyBooking');
       return;
     }
 
     if (route === 'Invoices' && variant === 'user') {
-      console.log(1001);
-      navigation.navigate('InvoiceFarmer',{});
+      navigation.navigate('InvoiceFarmer', {});
       return;
     }
 
-    if(route==='Add warehouse'){
+    if (route === 'Add warehouse') {
       navigation.navigate('AddWarehouse');
       return;
     }
 
-    
-
-    if(route==='Book warehouse'){
+    if (route === 'Book warehouse') {
       navigation.navigate('Warehouse');
       return;
     }
@@ -149,14 +146,14 @@ const [userData, setUserData] = useState<Partial<UserValue>>({});
   ];
   const MenuOwnerOptions: MenuOption[] = [
     ['Add warehouse', <Add />],
-    ['Add Manager', <AddManager />,  styles.shift2],
+    ['Add Manager', <AddManager />, styles.shift2],
     ['Book warehouse', <BookWarehouse />, {}],
     ['Commodities', <Comodities />, {}],
     [
       'Weighbridge data',
       <WeightBridge />,
       {},
-      { fontFamily: '', color: '' },
+      {fontFamily: '', color: ''},
       true,
       ['New weighbridge data', 'Weighbridge details'],
     ],
@@ -164,13 +161,13 @@ const [userData, setUserData] = useState<Partial<UserValue>>({});
       'Deposit',
       <Deposite />,
       styles.shift2,
-      { fontFamily: '', color: '' },
+      {fontFamily: '', color: ''},
       true,
       ['New deposit', 'Pending transactions', 'Grading and expiry details'],
     ],
-    ['Owner Dashboard',<DashBoard/>,styles.shift1],
-    ['Weight Verification',<WeightVerification/>,styles.shift1],
-    ["Transition history",<TransactionHistory/>,styles.shift2],
+    ['Owner Dashboard', <DashBoard />, styles.shift1],
+    ['Weight Verification', <WeightVerification />, styles.shift1],
+    ['Transition history', <TransactionHistory />, styles.shift2],
     ['Withdrawal', <Withdrawal />, styles.shift1],
     ['Loan', <Loan />, styles.shift1],
     ['Invoices', <Invoices />, styles.shift2],
@@ -187,7 +184,7 @@ const [userData, setUserData] = useState<Partial<UserValue>>({});
       'Weighbridge data',
       <WeightBridge />,
       {},
-      { fontFamily: '', color: '' },
+      {fontFamily: '', color: ''},
       true,
       ['New weighbridge data', 'Weighbridge details'],
     ],
@@ -195,11 +192,11 @@ const [userData, setUserData] = useState<Partial<UserValue>>({});
       'Deposit',
       <Deposite />,
       styles.shift2,
-      { fontFamily: '', color: '' },
+      {fontFamily: '', color: ''},
       true,
       ['New deposit', 'Pending transactions', 'Grading and expiry details'],
     ],
-    ['Owner Dashboard',<DashBoard/>,styles.shift1],
+    ['Owner Dashboard', <DashBoard />, styles.shift1],
     //['Weight Verification',<WeightVerification/>,styles.shift1],
     ['Withdrawal', <Withdrawal />, styles.shift1],
     ['Invoices', <Invoices />, styles.shift2],
@@ -334,7 +331,7 @@ const [userData, setUserData] = useState<Partial<UserValue>>({});
                 source={
                   userData.profilePicture
                     ? {uri: userData.profilePicture}
-                    : require('../assets/images/user.png') 
+                    : require('../assets/images/user.png')
                 }
                 style={styles.ownerPhoto}
                 resizeMode="cover"
@@ -482,10 +479,11 @@ const styles = StyleSheet.create({
   },
   menuOptions: {
     width: '80%',
-    height: height*.05,
+    height: height * 0.05,
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: '3%',
+    marginRight: 17,
   },
   menuLogout: {
     fontFamily: 'NotoSerif-Regular',
@@ -519,11 +517,11 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   ownerPhoto: {
-    width: 50, 
+    width: 50,
     height: 50,
-    borderRadius: 25, 
+    borderRadius: 25,
     backgroundColor: '#ddd',
-  },  
+  },
   ownerPhotoContainer: {
     width: 48,
     aspectRatio: 1,
@@ -537,12 +535,12 @@ const styles = StyleSheet.create({
   },
   dropDownOption: {
     width: '78%',
-    height: height*.05,
+    height: height * 0.05,
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: '3%',
-    borderLeftWidth:1,
-    borderColor:"grey",
-    marginLeft:"10%"
+    borderLeftWidth: 1,
+    borderColor: 'grey',
+    marginLeft: '10%',
   },
 });
