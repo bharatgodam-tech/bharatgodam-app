@@ -150,5 +150,19 @@
   "All": "ସମସ୍ତ",
   "Unread": "ଅପଢ଼ିତ",
   "Read": "ପଢ଼ିତ",
-  "Select language": "ଭାଷା ବାଛନ୍ତୁ"
+  "Select language": "ଭାଷା ବାଛନ୍ତୁ",
+  "aadhar": "ଆଧାର କାର୍ଡ",
+  "pan": "ପାନ୍ କାର୍ଡ",
+  "goodService": "ଗୁଡ୍ସ ଏଣ୍ଡ ସର୍ଭିସ ଟ୍ୟାକ୍ସ (ଜିଏସଟି)",
+  "agreement": "7/12 ଚୁକ୍ତିନାମା",
+  "managerDetails": "ପରିଚାଳକ ବିବରଣୀ",
+  "managerName": "ପରିଚାଳକ ନାମ",
+  "managerMail": "ପରିଚାଳକ ଇମେଲ୍ ID",
+  "createPass": "ପାସୱାର୍ଡ ସୃଷ୍ଟି କରନ୍ତୁ",
+  "passRule": "6 କିମ୍ବା ଅଧିକ ଅକ୍ଷର ବ୍ୟବହାର କରନ୍ତୁ",
+  "register": "ପଞ୍ଜୀକରଣ କରନ୍ତୁ",
+  "dashboard": "ଡ୍ୟାସବୋର୍ଡ",
+  "overallPerformance": "ସମସ୍ତ ଗୋଦାମର ସାମଗ୍ରିକ କାର୍ଯ୍ୟଦକ୍ଷତା",
+  "download": "ଡାଉନଲୋଡ୍",
+  "enterWarehouseNumber": "ଗୋଦାମ ନମ୍ବର ଭରଣ କରନ୍ତୁ"
 }

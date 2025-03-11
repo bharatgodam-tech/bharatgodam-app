@@ -34,6 +34,7 @@ export const Profile: React.FC<ProfileProps> = ({ navigation }) => {
   const [camera, setCamera] = useState(false);
   const [isModalVisible, setModalVisible] = useState(false);
   const scaleAnim = useRef(new Animated.Value(0)).current;
+  const { t } = useTranslation();
 
   const fetchUser = async () => {
     setLoading(true);
@@ -78,14 +79,14 @@ export const Profile: React.FC<ProfileProps> = ({ navigation }) => {
   const handleCamera = () => setCamera(!camera);
 
   const documents: Documents[] = [
-    ['Aadhar Card', '2 MB', <Aadhar />],
-    ['PAN Card', '2 MB', <PAN />],
+    [`${t('aadhar')}`, '2 MB', <Aadhar />],
+    [`${t('pan')}`, '2 MB', <PAN />]
   ];
 
   if (variant === 'user') {
-    documents.push(['Goods and Service task (GST)', '4 MB', <GST />]);
+    documents.push([`${t('goodService')}`, '4 MB', <GST />]);
   } else {
-    documents.push(['7/12 Agreement', '4 MB', <GST />]);
+    documents.push([`${t('agreement')}`, '4 MB', <GST />]);
   }
 
   const renderDocuments = (item: Documents) => (
@@ -97,8 +98,6 @@ export const Profile: React.FC<ProfileProps> = ({ navigation }) => {
       </View>
     </Pressable>
   );
-
-  const { t } = useTranslation();
 
   return (
     <View style={styles.container}>

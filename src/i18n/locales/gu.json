@@ -178,5 +178,19 @@
   "All": "બધા",
   "Unread": "અપઠિત",
   "Read": "વાંચ્યા",
-  "Select language" : "ભાષા પસંદ કરો"
+  "Select language" : "ભાષા પસંદ કરો",
+  "aadhar": "આધાર કાર્ડ",
+  "pan": "પાન કાર્ડ",
+  "goodService": "ગુડ્સ અને સર્વિસ ટેક્સ (જીએસટી)",
+  "agreement": "7/12 કરાર",
+  "managerDetails": "મેનેજર વિગતો",
+  "managerName": "મેનેજરનું નામ",
+  "managerMail": "મેનેજર ઈમેલ ID",
+  "createPass": "પાસવર્ડ બનાવો",
+  "passRule": "6 કે વધુ અક્ષરો નો ઉપયોગ કરો",
+  "register": "નોંધણી કરો",
+  "dashboard": "ડેશબોર્ડ",
+  "overallPerformance": "તમામ ગોડાઉનની કુલ કામગીરી",
+  "download": "ડાઉનલોડ",
+  "enterWarehouseNumber": "ગોડાઉન નંબર દાખલ કરો"
 }

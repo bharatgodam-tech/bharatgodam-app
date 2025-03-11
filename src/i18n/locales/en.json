@@ -156,5 +156,19 @@
   "All": "All",
   "Unread": "Unread",
   "Read": "Read",
-  "Select language": "Select Language"
+  "Select language": "Select Language",
+  "aadhar": "Aadhar Card",
+  "pan": "PAN Card",
+  "goodService": "Goods and Service Tax (GST)",
+  "agreement": "7/12 Agreement",
+   "managerDetails": "Manager details",
+   "managerName": "Manager name",
+  "managerMail": "Manager email ID",
+  "createPass": "Create password",
+  "passRule": "Use 6 or more characters",
+  "register": "Register",
+  "dashboard": "Dashboard",
+  "overallPerformance": "Overall performance of all warehouses",
+  "download": "Download",
+  "enterWarehouseNumber": "Enter warehouse number"
 }

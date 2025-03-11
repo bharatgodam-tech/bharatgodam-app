@@ -155,5 +155,19 @@
     "All": "সব",
     "Unread": "অপঠিত",
     "Read": "পঠিত",
-    "Select language": "ভাষা নির্বাচন করুন"
+    "Select language": "ভাষা নির্বাচন করুন",
+    "aadhar": "আধার কার্ড",
+    "pan": "প্যান কার্ড",
+    "goodService": "গুডস অ্যান্ড সার্ভিস ট্যাক্স (জিএসটি)",
+    "agreement": "৭/১২ চুক্তি",
+    "managerDetails": "ব্যবস্থাপক বিশদ",
+    "managerName": "ব্যবস্থাপকের নাম",
+  "managerMail": "ব্যবস্থাপকের ইমেল আইডি",
+  "createPass": "পাসওয়ার্ড তৈরি করুন",
+  "passRule": "৬ বা তার বেশি অক্ষর ব্যবহার করুন",
+  "register": "নিবন্ধন করুন",
+  "dashboard": "ড্যাশবোর্ড",
+  "overallPerformance": "সকল গুদামের সামগ্রিক পারফরম্যান্স",
+  "download": "ডাউনলোড",
+  "enterWarehouseNumber": "গুদামের নম্বর লিখুন"
 }

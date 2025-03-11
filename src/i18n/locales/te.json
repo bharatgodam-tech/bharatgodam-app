@@ -178,5 +178,19 @@
   "All": "అన్ని",
   "Unread": "చదవని",
   "Read": "చదివినవి",
-  "Select language": "భాషను ఎంచుకోండి"
+  "Select language": "భాషను ఎంచుకోండి",
+  "aadhar": "ఆధార్ కార్డు",
+  "pan": "పాన్ కార్డు",
+  "goodService": "వస్తువులు మరియు సేవల పన్ను (GST)",
+  "agreement": "7/12 ఒప్పందం",
+  "managerDetails": "మేనేజర్ వివరాలు",
+  "managerName": "మేనేజర్ పేరు",
+  "managerMail": "మేనేజర్ ఈమెయిల్ ID",
+  "createPass": "పాస్వర్డ్ సృష్టించండి",
+   "passRule": "6 లేదా ఎక్కువ అక్షరాలను ఉపయోగించండి",
+  "register": "నమోదు చేయండి",
+  "dashboard": "డాష్‌బోర్డ్",
+  "overallPerformance": "అన్ని గిడ్డంగుల మొత్తం పనితీరు",
+  "download": "డౌన్‌లోడ్",
+  "enterWarehouseNumber": "గిడ్డంగి సంఖ్యను నమోదు చేయండి"
 }
