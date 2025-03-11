@@ -122,7 +122,7 @@ const renderIcon = (invoiceId : string) => {
     t('withdrawal_date'),
     t('total_amount'),
     t('pending_amount'),
-    t('Action'),
+    t('action'),
   ];
 
   if (variant === 'accepted') {
@@ -362,7 +362,7 @@ const renderIcon = (invoiceId : string) => {
                   ? styles.buttonTextIdle
                   : [styles.buttonText]
               }>
-              {t('Pending')}
+              {t('pending')}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity

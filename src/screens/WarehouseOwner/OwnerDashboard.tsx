@@ -31,6 +31,7 @@ import { Booking, getliveWarehouse, warehouseApi } from '../../service/api';
 import { FarmerBooking } from '../../types/entities';
 import NavBar from '../../components/NavBar';
 import VideoStreamModal from '../../components/OwnerDahboard/LiveStreamModal';
+import { useTranslation } from 'react-i18next';
 
 const height = Dimensions.get('window').height;
 
@@ -57,7 +58,7 @@ const OwnerDashboard = () => {
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedStreamUrl, setSelectedStreamUrl] = useState(null);
   const [loading, setLoading] = useState(false);
-
+ const { t } = useTranslation();
   const fetchStreamUrl = async () => {
     try {
       setLoading(true);
@@ -140,7 +141,7 @@ const OwnerDashboard = () => {
       
         <View style={styles.dropDownContainer}>
           <Text style={[textStyles.headingH6, { color: '#1C1C1C' }]}>
-            Dashboard
+            {t("dashboard")}
           </Text>
           <TouchableOpacity
             onPress={handleToggleRange}
@@ -168,11 +169,11 @@ const OwnerDashboard = () => {
                   // marginVertical: 4,
                 },
               ]}>
-              Overall performance of all warehouses
+               {t("overallPerformance")}
             </Text>
             <TouchableOpacity>
               <Text style={textStyles.buttonTextUnderline}>
-                Download
+              {t("download")}
               </Text>
             </TouchableOpacity>
           </View>
@@ -186,7 +187,7 @@ const OwnerDashboard = () => {
             <View style={styles.searchContainer}>
               <TextInput
                 style={styles.search}
-                placeholder="Enter warehouse number"
+                placeholder={t("enterWarehouseNumber")}
                 placeholderTextColor={'#707371'}
                 value={warehouseNumber}
                 onChangeText={text => setWarehouseNumber(text)}

@@ -178,5 +178,19 @@
   "All": "ಎಲ್ಲಾ",
   "Unread": "ಓದದ",
   "Read": "ಓದಿದ",
-  "Select language" : "ಭಾಷೆ ಆಯ್ಕೆಮಾಡಿ"
+  "Select language" : "ಭಾಷೆ ಆಯ್ಕೆಮಾಡಿ",
+  "aadhar": "ಆಧಾರ್ ಕಾರ್ಡ್",
+  "pan": "ಪಾನ್ ಕಾರ್ಡ್",
+  "goodService": "ಸರಕು ಮತ್ತು ಸೇವಾ ತೆರಿಗೆ (GST)",
+  "agreement": "7/12 ಒಪ್ಪಂದ",
+   "managerDetails": "ಮ್ಯಾನೇಜರ್ ವಿವರಗಳು",
+   "managerName": "ಮ್ಯಾನೇಜರ್ ಹೆಸರು",
+   "managerMail": "ಮ್ಯಾನೇಜರ್ ಇಮೇಲ್ ID",
+   "createPass": "ಪಾಸ್‌ವರ್ಡ್ ರಚಿಸಿ",
+    "passRule": "6 ಅಥವಾ ಹೆಚ್ಚು ಅಕ್ಷರಗಳನ್ನು ಬಳಸಿ",
+  "register": "ನೋಂದಾಯಿಸಿ",
+  "dashboard": "ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
+  "overallPerformance": "ಎಲ್ಲಾ ಗೋದಾಮುಗಳ ಒಟ್ಟು ಕಾರ್ಯಕ್ಷಮತೆ",
+  "download": "ಡೌನ್‌ಲೋಡ್",
+  "enterWarehouseNumber": "ಗೋದಾಮಿನ ಸಂಖ್ಯೆಯನ್ನು ನಮೂದಿಸಿ"
 }

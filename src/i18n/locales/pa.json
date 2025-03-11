@@ -108,5 +108,19 @@
     "All": "ਸਭ",
     "Unread": "ਨਾ ਪੜ੍ਹਿਆ",
     "Read": "ਪੜ੍ਹਿਆ",
-    "Select language": "ਭਾਸ਼ਾ ਚੁਣੋ"
+    "Select language": "ਭਾਸ਼ਾ ਚੁਣੋ",
+    "aadhar": "ਆਧਾਰ ਕਾਰਡ",
+    "pan": "ਪੈਨ ਕਾਰਡ",
+    "goodService": "ਗੁਡਸ ਅਤੇ ਸਰਵਿਸ ਟੈਕਸ (ਜੀਐਸਟੀ)",
+    "agreement": "7/12 ਅਗਰੀਮੈਂਟ",
+     "managerDetails": "ਮੈਨੇਜਰ ਵੇਰਵੇ",
+     "managerName": "ਮੈਨੇਜਰ ਨਾਂ",
+  "managerMail": "ਮੈਨੇਜਰ ਈਮੇਲ ਆਈਡੀ",
+  "createPass": "ਪਾਸਵਰਡ ਬਣਾਓ",
+   "passRule": "6 ਜਾਂ ਵੱਧ ਅੱਖਰ ਵਰਤੋ",
+  "register": "ਰਜਿਸਟਰ ਕਰੋ",
+  "dashboard": "ਡੈਸ਼ਬੋਰਡ",
+  "overallPerformance": "ਸਾਰੇ ਗੋਦਾਮਾਂ ਦੀ ਕੁੱਲ ਪ੍ਰਦਰਸ਼ਨ",
+  "download": "ਡਾਊਨਲੋਡ",
+  "enterWarehouseNumber": "ਗੋਦਾਮ ਨੰਬਰ ਦਰਜ ਕਰੋ"
 }

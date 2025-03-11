@@ -178,6 +178,20 @@
   "All": "सभी",
   "Unread": "अपठित",
   "Read": "पढ़ें",
-  "Select language" : "भाषा "
+  "Select language" : "भाषा ",
+  "aadhar": "आधार कार्ड",
+  "pan": "पैन कार्ड",
+  "goodService": "गुड्स एंड सर्विस टैक्स (जीएसटी)",
+  "agreement": "7/12 करार",
+   "managerDetails": "प्रबंधक विवरण",
+   "managerName": "प्रबंधक का नाम",
+   "managerMail": "प्रबंधक ईमेल आईडी",
+   "createPass": "पासवर्ड बनाएं",
+   "passRule": "6 या अधिक अक्षरों का उपयोग करें",
+  "register": "रजिस्टर करें",
+  "dashboard": "डैशबोर्ड",
+  "overallPerformance": "सभी गोदामों का समग्र प्रदर्शन",
+  "download": "डाउनलोड",
+  "enterWarehouseNumber": "गोदाम नंबर दर्ज करें"
   }
   
