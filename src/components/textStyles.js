@@ -9,7 +9,8 @@ const textStyles = StyleSheet.create({
         lineHeight: 19,
         textAlign: 'left',
         textDecorationLine: 'underline',
-        color: '#0C447D'
+        color: '#0C447D',
+        padding:4
     },
     headingH6: {
         fontFamily: 'Poppins-Regular',

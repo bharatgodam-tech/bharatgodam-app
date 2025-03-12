@@ -192,5 +192,9 @@
   "dashboard": "ડેશબોર્ડ",
   "overallPerformance": "તમામ ગોડાઉનની કુલ કામગીરી",
   "download": "ડાઉનલોડ",
-  "enterWarehouseNumber": "ગોડાઉન નંબર દાખલ કરો"
+  "enterWarehouseNumber": "ગોડાઉન નંબર દાખલ કરો",
+  "welcome": "ભારતગોદામમાં આપનું સ્વાગત છે",
+  "skip": "હાલ માટે છોડી દો",
+  "signUp": "સાઇન અપ કરો",
+  "logIn": "લોગ ઇન કરો"
 }

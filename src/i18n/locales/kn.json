@@ -192,5 +192,9 @@
   "dashboard": "ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
   "overallPerformance": "ಎಲ್ಲಾ ಗೋದಾಮುಗಳ ಒಟ್ಟು ಕಾರ್ಯಕ್ಷಮತೆ",
   "download": "ಡೌನ್‌ಲೋಡ್",
-  "enterWarehouseNumber": "ಗೋದಾಮಿನ ಸಂಖ್ಯೆಯನ್ನು ನಮೂದಿಸಿ"
+  "enterWarehouseNumber": "ಗೋದಾಮಿನ ಸಂಖ್ಯೆಯನ್ನು ನಮೂದಿಸಿ",
+  "welcome": "ಭಾರತಗೋದಾಮ್ ಗೆ ಸ್ವಾಗತ",
+  "skip": "ಈಗ ಹಾರಿಸಿ",
+  "signUp": "ಸೈನ್ ಅಪ್ ಮಾಡಿ",
+  "logIn": "ಲಾಗಿನ್ ಮಾಡಿ"
 }

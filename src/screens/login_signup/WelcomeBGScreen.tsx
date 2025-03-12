@@ -8,6 +8,7 @@ import Dissmiss from '../../assets/Dissmiss';
 import Google from '../../assets/Google';
 import textStyles from '../../components/textStyles';
 import { RootStackParamList } from '../../types/navigationTypes'; // Adjust import path as necessary
+import { useTranslation } from 'react-i18next';
 
 const { width, height } = Dimensions.get('window');
 
@@ -15,6 +16,7 @@ const WelcomeBGScreen: React.FC = () => {
 
     const [isVisible, setIsVisible] = useState(false);
     const [role, setRole] = useState('');
+    const { t } = useTranslation();  
 
     const styles = StyleSheet.create({
         container: {
@@ -31,6 +33,7 @@ const WelcomeBGScreen: React.FC = () => {
             textAlign: 'center',
             color: '#1C1C1C',
             width: 328,
+            padding:10
         } as TextStyle,
         buttonBox: {
             marginTop: height * 0.07375,
@@ -87,7 +90,7 @@ const WelcomeBGScreen: React.FC = () => {
 
     return (
         <View style={styles.container}>
-            <Text style={styles.title}>Welcome to BharatGodam</Text>
+            <Text style={styles.title}>{t("welcome")}</Text>
             <View>
                 <WelcomeImg />
             </View>
@@ -101,7 +104,7 @@ const WelcomeBGScreen: React.FC = () => {
                     openModal()
                 }} />
                 <TouchableOpacity onPress={() => navigation.navigate('Home')}>
-                    <Text style={[textStyles.buttonTextUnderline, styles.signup]}>{'Skip for now'}</Text>
+                    <Text style={[textStyles.buttonTextUnderline, styles.signup]}>{t("skip")}</Text>
                 </TouchableOpacity>
                 <Modal
                     animationType="fade"

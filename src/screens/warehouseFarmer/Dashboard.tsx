@@ -134,11 +134,10 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
 
   useEffect(() => {
     const getData = async () => {
-      const temp = await DashboardData(range);
+      const temp = await DashboardData(range);     
       const bookings = await Booking.get_all_bookings_farmer();
       setbookings(bookings);
-      setData(temp);
-      console.log(temp);
+      setData(temp);      
     };
     getData();
   }, [range]);

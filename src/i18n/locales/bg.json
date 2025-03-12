@@ -169,5 +169,9 @@
   "dashboard": "ড্যাশবোর্ড",
   "overallPerformance": "সকল গুদামের সামগ্রিক পারফরম্যান্স",
   "download": "ডাউনলোড",
-  "enterWarehouseNumber": "গুদামের নম্বর লিখুন"
+  "enterWarehouseNumber": "গুদামের নম্বর লিখুন",
+  "welcome": "ভারতগোদামে আপনাকে স্বাগতম",
+  "skip": "এখনই এড়িয়ে যান",
+  "signUp": "সাইন আপ করুন",
+  "logIn": "লগ ইন করুন"
 }
