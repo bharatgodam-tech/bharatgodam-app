@@ -33,7 +33,7 @@ export const api: AxiosInstance = axios.create({
   },
 });
 api.defaults.baseURL = BASE_URL;
-console.log('base URL===',BASE_URL);
+console.log('base URL===', BASE_URL);
 
 api.defaults.headers.common['Content-Type'] = 'application/json';
 
@@ -50,8 +50,8 @@ api.interceptors.response.use(
   (response) => response, // Pass successful responses
   (error) => {
     console.log(error.response?.status);
-    
-    if (error.response?.status === 401|| error.response?.status ===500) {
+
+    if (error.response?.status === 401 || error.response?.status === 500) {
       performLogout();
     }
     return Promise.reject(error);
@@ -102,22 +102,22 @@ const authApi = {
     });
   },
 
-//   LOGIN_WITH_EMAIL: async (
-//   email: string,
-//   password: string
-// ): Promise<AxiosResponse<ApiResponse>> => {
-//   const url = `/api/auth/login/email`;
-//   try {
-//     const response = await api.post<ApiResponse>(url, {
-//       email: email,
-//       password: password,
-//     });
-//     return response;
-//   } catch (error: any) {
-//     console.error("Error during login:", error);
-//     throw error.response || new Error("An unexpected error occurred");
-//   }
-// },
+  //   LOGIN_WITH_EMAIL: async (
+  //   email: string,
+  //   password: string
+  // ): Promise<AxiosResponse<ApiResponse>> => {
+  //   const url = `/api/auth/login/email`;
+  //   try {
+  //     const response = await api.post<ApiResponse>(url, {
+  //       email: email,
+  //       password: password,
+  //     });
+  //     return response;
+  //   } catch (error: any) {
+  //     console.error("Error during login:", error);
+  //     throw error.response || new Error("An unexpected error occurred");
+  //   }
+  // },
 
   LOGIN_WITH_EMAIL: (
     email: string,
@@ -226,7 +226,7 @@ const authApi = {
     token: string,
   ): Promise<AxiosResponse<ApiResponse>> => {
     console.log(role, token);
-    
+
     const url = `/api/auth/signupFarmer`;
     const config: AxiosRequestConfig = {
       headers: { Authorization: `Bearer ${token}` },
@@ -337,7 +337,7 @@ const authApi = {
     try {
       const response = await api.put<ApiRes<User>>(url, userData);
       return response.data.data;
-    } catch (err:any) {
+    } catch (err: any) {
       console.log('Error in updateUser : ', err.response.data.error);
       throw err;
     }
@@ -520,7 +520,7 @@ const warehouseApi = {
     }
   },
 
-  
+
 
   getAllWarehousesForOwner: async (): Promise<Warehouse[] | null> => {
     const url = `/api/warehouse/owner`;
@@ -624,14 +624,14 @@ const warehouseApi = {
         rating
       });
       return response.data.data;
-    } catch (error : any) {
+    } catch (error: any) {
       console.log(error.response.data.error);
       throw error;
     }
   },
 
   AddBank: async (
-    banks : string,
+    banks: string,
     warehouseId: string,
   ): Promise<AxiosResponse<ApiResponse>> => {
     console.log("data in add commodity api :", {
@@ -644,12 +644,12 @@ const warehouseApi = {
       console.log({
         "bankAccount": banks
       });
-      
+
       const response = await api.put<ApiResponse>(url, {
         "bankAccount": banks
       });
       return response.data.data;
-    } catch (error : any) {
+    } catch (error: any) {
       console.log(error.response.data);
       throw error;
     }
@@ -691,7 +691,7 @@ const shippingApi = {
   ): Promise<AxiosResponse<ApiResponse>> => {
     const url = `/api/shipping/update/${id}`;
     console.log(url);
-    
+
     return api.put<ApiResponse>(url, data);
   },
 
@@ -1418,7 +1418,7 @@ const SendMlmessage = async (bookingId: string) => {
   }
 };
 
-const AddCommodityAdmin = async (name :string,bagSize : string[]) => {
+const AddCommodityAdmin = async (name: string, bagSize: string[]) => {
   try {
     const url = `/api/commodity/add-commodity`;
     const response = await api.post<ApiRes<any>>(url, {
@@ -1438,7 +1438,7 @@ const AddCommodityAdmin = async (name :string,bagSize : string[]) => {
   }
 };
 
-const AddBagsizeAdmin = async (id :string,bagSize : string[]) => {
+const AddBagsizeAdmin = async (id: string, bagSize: string[]) => {
   try {
     const url = `/api/commodity/add-bag/${id}`;
     const response = await api.post<ApiRes<any>>(url, {
@@ -1496,6 +1496,22 @@ const getallusers = async () => {
   }
 }
 
+const updateUserStatus = async (userId: string, status: string) => {
+  try {
+    const url = `/api/admin/update-user-status/${userId}`;
+    const response = await api.put<ApiRes<any>>(url,
+      {
+        "status": status
+      }
+    );
+    return response.data;
+  } catch (error) {
+    console.error(error);
+    return error;
+  }
+};
+
+
 const getallWarehouses = async () => {
   const url = '/api/admin/fetchAll-warehouses'
 
@@ -1510,7 +1526,7 @@ const getallWarehouses = async () => {
 
 const addPledge = async (data: any, id: string): Promise<AxiosResponse<ApiResponse>> => {
   console.log(id);
-  
+
   const url = `/api/admin/add-bank-user/${id}`;
   return api.put<ApiResponse>(url, data);
 }
@@ -1541,7 +1557,7 @@ const updateStatus = async (userId: string) => {
     const response1 = await api.post<ApiRes<User[]>>(url, {
       userId,
     });
-    
+
     return response1.data.data;
   } catch (error: any) {
     console.log(error.response.data.error);
@@ -1557,7 +1573,7 @@ const verifyKYC = async (userId: string) => {
       userId,
       documentType: "aadharcard",
     });
-    
+
 
     const response2 = await api.post<ApiRes<User[]>>(url, {
       userId,
@@ -1577,7 +1593,7 @@ const UpdateBank = async (status: string) => {
     const response1 = await api.put<ApiRes<any>>(url, {
       status
     });
-    
+
     return response1.data.data;
   } catch (error: any) {
     console.log(error.response.data.error);
@@ -1591,13 +1607,11 @@ const addWarehousebyAdmin = async (data: any): Promise<AxiosResponse<ApiResponse
   return api.post<ApiResponse>(url, data);
 }
 
-const addBankbyAdmin = async (name: string,status : string): Promise<AxiosResponse<ApiResponse>> => {
-  
-  
+const addBankbyAdmin = async (name: string, status: string): Promise<AxiosResponse<ApiResponse>> => {
   const url = `/api/admin/bank`;
   return api.post<ApiResponse>(url, {
-    "bankName":name,
-    "status":status
+    "bankName": name,
+    "status": status
   });
 }
 
@@ -1607,7 +1621,7 @@ const getliveWarehouse = async () => {
   try {
     const response = await api.get<ApiRes<any>>(url);
     console.log(response.data);
-    
+
     return response.data;
   } catch (error: any) {
     console.log(error.response.data.error);
@@ -1637,6 +1651,7 @@ export {
   acceptLoanRequests,
   SendMlmessage,
   getallusers,
+  updateUserStatus,
   getallWarehouses,
   getallBankUsers,
   verifyKYC,

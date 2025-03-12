@@ -20,7 +20,7 @@ import NavBar from '../../components/NavBar';
 import Next from '../../assets/Next';
 import Prev from '../../assets/Prev';
 import { convertDate } from '../../utils/date';
-import { Booking, authApi, getallusers, verifyKYC } from '../../service/api';
+import { Booking, authApi, getallusers, verifyKYC, updateUserStatus } from '../../service/api';
 import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types';
 import { RootStackParamList } from '../../types/navigationTypes';
 import { ActivityIndicator } from 'react-native-paper';
@@ -233,38 +233,61 @@ const User_table = ({ route }) => {
   //   );
   // };
 
-  
-  
+
+
+
   const getData = async () => {
     try {
       setLoading(true);
       let temp = await getallusers();
-  
+
+      // Filter users based on their role and KYC status
       temp = temp.filter((item) => item.role !== 'admin' && item.kyc);
-  
-      const handleActiveStatusChange = (selectedOption: string, userId: string) => {
+
+      const handleActiveStatusChange = async (selectedOption: string, userId: string) => {
         const isActive = selectedOption === 'Active';
-  
+
         // Update the `temp` array directly
-        const updatedTemp = temp.map(item => {
-          if (item._id === userId) {
-            return { ...item, isActive };
-          }
-          return item;
-        });
-  
-        // Rebuild the tempy array after updating the status
+        // const updatedTemp = temp.map(item => {
+        //   if (item._id === userId) {
+        //     return { ...item, isActive };
+        //   }
+        //   return item;
+        // });
+
+        // Call the API to update user status
+        try {
+          await updateUserStatus(userId, selectedOption); // No need to pass token, as per your request
+        } catch (error) {
+          console.error("Error updating user status:", error);
+        }
+
+        // Rebuild the `tempy` array after updating the status
         const tempy = updatedTemp.map(item => {
           return [
-            <Image source={{ uri: item.profilePicture || '' }} style={{ width: 40, height: 40, borderRadius: 99, backgroundColor: '#00000033' }} />,
+            <Image
+              source={{ uri: item.profilePicture || '' }}
+              style={{ width: 40, height: 40, borderRadius: 99, backgroundColor: '#00000033' }}
+            />,
             item.firstName,
             item.role,
-            <TouchableOpacity style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }} onPress={async () => await handlePress(item.kyc.aadharcard)} />,
+            <TouchableOpacity
+              style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }}
+              onPress={async () => await handlePress(item.kyc.aadharcard)}
+            />,
             <TouchableOpacity style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }} />,
-            <TouchableOpacity style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }} onPress={async () => await handlePress(item.kyc.pancard)} />,
-            <Dropdown_btn onSelect={(selectedOption) => {
-              handleSelect(selectedOption, item._id);
-            }} options={['Verify', 'Reject']} title={item.isKycDone ? 'verified' : 'rejected'} bgcolor={item.isKycDone ? 'green' : 'rgba(255, 32, 32, 1)'} />,
+            <TouchableOpacity
+              style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }}
+              onPress={async () => await handlePress(item.kyc.pancard)}
+            />,
+            <Dropdown_btn
+              onSelect={(selectedOption) => {
+                handleSelect(selectedOption, item._id);
+              }}
+              options={['Verify', 'Reject']}
+              title={item.isKycDone ? 'verified' : 'rejected'}
+              bgcolor={item.isKycDone ? 'green' : 'rgba(255, 32, 32, 1)'}
+            />,
             <Dropdown_btn
               onSelect={(selectedOption) => handleActiveStatusChange(selectedOption, item._id)}
               options={['Active', 'Inactive']}
@@ -273,7 +296,7 @@ const User_table = ({ route }) => {
             item._id,
           ];
         });
-  
+
         // Update the states to trigger a UI update
         const max = tempy.length >= 10 ? 10 : tempy.length;
         const condition = tempy.length >= 10;
@@ -283,21 +306,35 @@ const User_table = ({ route }) => {
         setStaticData(tempy);
         setData(tempy.slice(0, max));
         setReload(false);
-  
+
         console.log(`User ${userId} status updated to ${selectedOption}`);
       };
-  
+
       const tempy = temp.map(item => {
         return [
-          <Image source={{ uri: item.profilePicture || '' }} style={{ width: 40, height: 40, borderRadius: 99, backgroundColor: '#00000033' }} />,
+          <Image
+            source={{ uri: item.profilePicture || '' }}
+            style={{ width: 40, height: 40, borderRadius: 99, backgroundColor: '#00000033' }}
+          />,
           item.firstName,
           item.role,
-          <TouchableOpacity style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }} onPress={async () => await handlePress(item.kyc.aadharcard)} />,
+          <TouchableOpacity
+            style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }}
+            onPress={async () => await handlePress(item.kyc.aadharcard)}
+          />,
           <TouchableOpacity style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }} />,
-          <TouchableOpacity style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }} onPress={async () => await handlePress(item.kyc.pancard)} />,
-          <Dropdown_btn onSelect={(selectedOption) => {
-            handleSelect(selectedOption, item._id);
-          }} options={['Verify', 'Reject']} title={item.isKycDone ? 'verified' : 'rejected'} bgcolor={item.isKycDone ? 'green' : 'rgba(255, 32, 32, 1)'} />,
+          <TouchableOpacity
+            style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }}
+            onPress={async () => await handlePress(item.kyc.pancard)}
+          />,
+          <Dropdown_btn
+            onSelect={(selectedOption) => {
+              handleSelect(selectedOption, item._id);
+            }}
+            options={['Verify', 'Reject']}
+            title={item.isKycDone ? 'verified' : 'rejected'}
+            bgcolor={item.isKycDone ? 'green' : 'rgba(255, 32, 32, 1)'}
+          />,
           <Dropdown_btn
             onSelect={(selectedOption) => handleActiveStatusChange(selectedOption, item._id)}
             options={['Active', 'Inactive']}
@@ -306,7 +343,8 @@ const User_table = ({ route }) => {
           item._id,
         ];
       });
-  
+
+      // Update the states for front pagination and the actual data
       const max = tempy.length >= 10 ? 10 : tempy.length;
       const condition = tempy.length >= 10;
       setFront(condition);
@@ -315,20 +353,18 @@ const User_table = ({ route }) => {
       setStaticData(tempy);
       setData(tempy.slice(0, max));
       setReload(false);
-  
+
     } catch (error) {
       console.error(error);
     } finally {
       setLoading(false);
     }
   };
-  
-  
 
   useEffect(() => {
     getData();
-    //setTimeout(getData(variant), 500);
   }, [route.params]);
+
 
   return (
     <View style={styles.container}>

@@ -36,18 +36,14 @@ const AddBank: React.FC<AddBankScreenProps> = ({ navigation }) => {
 
   
   const handleAddManager = async () => {
-
-    
-    
     try {
-      
       const response = await addBankbyAdmin(name,status);
       if (response.data) {
         console.log("Manager data : ", response.data);
-        navigation.goBack()
+        // navigation.goBack()
       }
     } catch (error: any) {
-      console.error(error.response.data.error);
+      console.error('Add_bank', error.response.data.error);
     }
   };
 
