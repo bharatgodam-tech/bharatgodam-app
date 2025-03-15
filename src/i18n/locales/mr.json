@@ -192,5 +192,9 @@
   "dashboard": "डॅशबोर्ड",
   "overallPerformance": "सर्व गोदामांचे एकूण कार्यप्रदर्शन",
   "download": "डाउनलोड",
-  "enterWarehouseNumber": "गोदाम क्रमांक प्रविष्ट करा"
+  "enterWarehouseNumber": "गोदाम क्रमांक प्रविष्ट करा",
+  "welcome": "भारतमध्ये तुमचे स्वागत आहे",
+  "skip": "आतापर्यंत वगळा",
+  "signUp": "साइन अप करा",
+  "logIn": "लॉग इन करा"
 }

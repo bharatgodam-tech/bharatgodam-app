@@ -63,7 +63,7 @@ const OwnerDashboard = () => {
     try {
       setLoading(true);
       const data = await getliveWarehouse();
-      console.log(data);
+      console.log('data==',data);
       
       setSelectedStreamUrl(data.video_url);
       setModalVisible(true);
@@ -107,16 +107,18 @@ const OwnerDashboard = () => {
       try {
         const res = await warehouseApi.getAllWarehousesForOwner();
         const re1 = await Booking.get_all_bookings_farmer()
-       
-        console.log("Hello",re1);
+       console.log('21==',res)
+        console.log("12==",re1);
         setWarehouses(res);
 
         const temp = await Booking.get_all_bookings_farmer();
+        console.log('31==',temp);
+        
         const expired = temp.filter(booking =>booking.status==='Expired');
         setBookings(temp);
         setExpiredBookings(expired);
       } catch (error) {
-        console.log(error);
+        console.log('error',error);
       }
     }
     getdata();

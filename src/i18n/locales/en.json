@@ -170,5 +170,9 @@
   "dashboard": "Dashboard",
   "overallPerformance": "Overall performance of all warehouses",
   "download": "Download",
-  "enterWarehouseNumber": "Enter warehouse number"
+  "enterWarehouseNumber": "Enter warehouse number",
+  "welcome": "Welcome to BharatGodam",
+  "skip": "Skip for now",
+  "signUp": "Sign up",
+  "logIn": "Log in"
 }

@@ -192,6 +192,10 @@
   "dashboard": "डैशबोर्ड",
   "overallPerformance": "सभी गोदामों का समग्र प्रदर्शन",
   "download": "डाउनलोड",
-  "enterWarehouseNumber": "गोदाम नंबर दर्ज करें"
+  "enterWarehouseNumber": "गोदाम नंबर दर्ज करें",
+  "welcome": "भारतगोदाम में आपका स्वागत है",
+  "skip": "अभी के लिए छोड़ दें",
+  "signUp": "साइन अप करें",
+  "logIn": "लॉग इन करें"
   }
   
