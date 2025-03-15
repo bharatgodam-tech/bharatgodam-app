@@ -32,6 +32,7 @@ import { Linking } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import DocumentPicker, { DocumentPickerResponse } from 'react-native-document-picker';
 import { FileType, UploadUserData } from '../../service/fileupload';
+import { ImageBackground } from 'react-native';
 
 const height = Dimensions.get('window').height;
 
@@ -102,6 +103,15 @@ const User_table = ({ route }) => {
       console.log(userId);
     }
   }
+
+  const openFile = async (fileUrl) => {
+    try {
+      // Open the file using the default browser or app
+      await Linking.openURL(fileUrl);
+    } catch (error) {
+      console.error('Error opening file:', error);
+    }
+  };
 
   const handlePress = async (url: string) => {
     console.log(url);
@@ -319,14 +329,32 @@ const User_table = ({ route }) => {
           item.firstName,
           item.role,
           <TouchableOpacity
-            style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }}
-            onPress={async () => await handlePress(item.kyc.aadharcard)}
-          />,
-          <TouchableOpacity style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }} />,
+            style={{ width: 40, height: 40, backgroundColor: '#D9D9D9', }}
+            onPress={async () => await openFile(item.kyc.aadharcard)}
+          >
+            <ImageBackground
+              source={require('../../assets/images/aadhar.png')}
+              style={{ flex: 1, justifyContent: 'center', alignItems: 'center', }}
+            />
+          </TouchableOpacity>,
           <TouchableOpacity
-            style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }}
-            onPress={async () => await handlePress(item.kyc.pancard)}
-          />,
+            style={{ width: 40, height: 40, backgroundColor: '#D9D9D9', }}
+            onPress={async () => await openFile(item.kyc.gst)}
+          >
+            <ImageBackground
+              source={require('../../assets/images/gst.png')}
+              style={{ flex: 1, justifyContent: 'center', alignItems: 'center', }}
+            />
+          </TouchableOpacity>,
+          <TouchableOpacity
+            style={{ width: 40, height: 40, backgroundColor: '#D9D9D9', }}
+            onPress={async () => await openFile(item.kyc.pancard)}
+          >
+            <ImageBackground
+              source={require('../../assets/images/pancard.png')}
+              style={{ flex: 1, justifyContent: 'center', alignItems: 'center', }}
+            />
+          </TouchableOpacity>,
           <Dropdown_btn
             onSelect={(selectedOption) => {
               handleSelect(selectedOption, item._id);
