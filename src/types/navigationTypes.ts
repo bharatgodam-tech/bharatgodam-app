@@ -62,6 +62,7 @@ export type RootStackParamList = {
   ViewDetails: {
     warehouse?:Warehouse;
   };
+  WarehouseDetailsDashboard:undefined;
   Action: {
     data: string[];
   };
