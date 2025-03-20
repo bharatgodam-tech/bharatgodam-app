@@ -196,28 +196,56 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
     await Withdrawalapi.sendOTP(phone)
 
   };
-  const handleverifyotp = async() => {
-    console.log(code,1110)
-    const response = await Withdrawalapi.verifyOTP(code,phone)
-    setCode("")
-    if (response){
-      const payloadWithWithdrawalStatus = {
-        ...payload,
-        commodity: payload.commodity.map(item => ({
-          ...item,
-          quantity: withdrawal === 'Partial withdrawal' ? withdrawalValue : (variant !== "user") ? data[7].split(" ")[0] : data[4].split(" ")[0]  
-        })),
-        withdrawlStatus: withdrawal === 'Partial withdrawal' ? 'partial' : 'full'
-      };
-      await Withdrawalapi.add_shipping(payloadWithWithdrawalStatus,params)
+ 
+  const handleverifyotp = async () => {
+    try {
+        const response = await Withdrawalapi.verifyOTP(code, phone);
+        setCode(""); 
+        if (response?.message) {  
+            const payloadWithWithdrawalStatus = {
+                ...payload,
+                commodity: payload.commodity.map(item => ({
+                    ...item,
+                    quantity: withdrawal === 'Partial withdrawal' 
+                        ? withdrawalValue 
+                        : (variant !== "user") 
+                            ? data[7].split(" ")[0] 
+                            : data[4].split(" ")[0]
+                })),
+                withdrawlStatus: withdrawal === 'Partial withdrawal' ? 'partial' : 'full'
+            };
+
+            await Withdrawalapi.add_shipping(payloadWithWithdrawalStatus, params);
+            setVerifyOtp(!verifyOtp);
+            navigation.navigate('Dashboard');
+
+            Toast.show({
+                type: 'success',
+                text1: response.message,
+            });
+        } else {
+            console.log("Invalid OTP:", response.error);
+            Toast.show({
+                type: 'error',
+                text1: response.error, 
+            });
+        }
+    } catch (error: any) {
+        console.error('Error verifying OTP:', error);
+
+        let errorMessage = 'Something went wrong. Please try again.';
+        if (error.response?.data?.error) {
+            errorMessage = error.response.data.error;  
+         }
+
+        Toast.show({
+            type: 'error',
+            text1: errorMessage,
+        });
     }
-    setVerifyOtp(!verifyOtp);
-    navigation.navigate('Dashboard')
-    Toast.show({
-      type: 'success',
-      text1: 'Withdrawal is done',
-    });
-  };
+};
+
+
   const withdrawalOptions = ['Partial withdrawal', 'Full withdrawal'];
   const renderDropdownOptions = (option: string, deposite?: boolean) => {
     return (
@@ -380,7 +408,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
       {(searchID || data) &&
       (withdrawal === 'Full withdrawal' || withdrawalValue) &&
       tentative ? (
-        <TouchableOpacity style={styles.withdrawButton} onPress={(variant !== "user" && !condition) ? handleotp : handleWithdrawalRequest}>
+        <TouchableOpacity style={styles.withdrawButton} onPress={handleotp}>
           <Text style={[styles.selectedText, {color: 'white'}]}>{t('withdraw')}</Text>
         </TouchableOpacity>
       ) : (

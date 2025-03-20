@@ -1074,7 +1074,6 @@ const Withdrawalapi = {
   verifyOTP: async (otp: string, phone: string) => {
     try {
       const url = `api/shipping/verify-otp`;
-      console.log(url);
       const response = await api.post<ApiResponse>(url, {
         phone: phone,
         otp: otp,
@@ -1086,7 +1085,8 @@ const Withdrawalapi = {
     } catch (error: any) {
 
 
-      console.log(error.response.data, 1);
+      console.log('12==2',error.response.data, 1);
+      return error.response.data.error
       throw error;
     }
   },

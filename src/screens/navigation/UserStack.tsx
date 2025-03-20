@@ -152,10 +152,7 @@ const UserStack = () => {
       <Stack.Screen name="Weighbridge details" component={WeighbridgeDetails} />
       <Stack.Screen name="New weighbridge data" component={WeightBridgeData} />
       <Stack.Screen name="Owner Dashboard" component={OwnerDashboard} />
-      <Stack.Screen
-        name="WarehouseDetailsDashboard"
-        component={WarehouseDetailsDashboard}
-      />
+      <Stack.Screen name="WarehouseDetailsDashboard" component={WarehouseDetailsDashboard} />
       <Stack.Screen name="Weight Verification" component={weight_verification} />
       <Stack.Screen name="Add Manager" component={EditManager} />
       <Stack.Screen name="ListManager" component={ListManager} />

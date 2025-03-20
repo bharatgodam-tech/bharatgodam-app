@@ -5,8 +5,6 @@ import {commodities} from '../../utils/dummyData';
 import {ScrollView} from 'react-native-gesture-handler';
 
 function processBookingsWithCombinedCommodities(bookings: any[]) {
-  console.log(bookings[0]);
-
   const commodityMap: Record<string, number> = {};
 
   bookings.forEach(booking => {
