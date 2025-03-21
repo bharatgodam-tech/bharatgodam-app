@@ -100,7 +100,7 @@ const Warehouse_table = ({ route }) => {
     setId(id);
     try {
       const res: DocumentPickerResponse[] = await DocumentPicker.pick({
-        type: [DocumentPicker.types.csv],
+        type: [DocumentPicker.types.pdf, DocumentPicker.types.doc, DocumentPicker.types.xlsx, DocumentPicker.types.csv],
       });
 
       if (res.length > 0) {
@@ -118,6 +118,7 @@ const Warehouse_table = ({ route }) => {
       }
     }
   };
+
 
   const truncateFileName = (name: string | null): string => {
     if (!name) return '';

@@ -26,17 +26,18 @@ import DetectedErrors from '../../components/OwnerDahboard/DetectedErrors';
 import Menu from '../../assets/Menu';
 import SvgComponent from '../../assets/Notification';
 import TotalFarmerFPOTraders from '../../components/OwnerDahboard/TotalFarmerFPOTraders';
-import { useNavigation } from '@react-navigation/native';
+import { NavigationProp, useNavigation } from '@react-navigation/native';
 import { Booking, getliveWarehouse, warehouseApi } from '../../service/api';
 import { FarmerBooking } from '../../types/entities';
 import NavBar from '../../components/NavBar';
 import VideoStreamModal from '../../components/OwnerDahboard/LiveStreamModal';
 import { useTranslation } from 'react-i18next';
+import Toast from 'react-native-toast-message';
 
 const height = Dimensions.get('window').height;
 
 const OwnerDashboard = () => {
-  const navigation = useNavigation();
+  const navigation = useNavigation<NavigationProp<Record<string, object>>>();
   const [warehouseNumber, setWarehouseNumber] = useState('');
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
@@ -199,10 +200,13 @@ const OwnerDashboard = () => {
               style={styles.navButton}
               onPress={() => {
                 if (warehouseNumber === '') {
-                  console.log('Hello');
                   return;
                 }
-                navigation.navigate('WarehouseDetailsDashboard')
+                Toast.show({
+                  type: 'info',
+                  text1: 'working on it',
+                });
+                // navigation.navigate('WarehouseDetailsDashboard',{})
               }}>
               <Next color={'#C1C4C2'} />
             </TouchableOpacity>

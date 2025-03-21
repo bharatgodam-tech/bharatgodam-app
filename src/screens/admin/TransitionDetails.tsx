@@ -92,8 +92,8 @@ import { getwarehousename } from '../../utils/api';
         }
         
       }else{
-        console.log(option);
-        console.log(userId);
+        console.log('option');
+        console.log('userId');
       }
     }
 
@@ -253,6 +253,8 @@ import { getwarehousename } from '../../utils/api';
         temp = temp.filter((item) => item.role !== 'manager' && item.role !== 'admin');
         const tempy = [];
     
+        console.log('temp1', temp1)
+
         for (const item of temp1.data.data.filter(item => item.status !== "Expired" && item.isBookingWithdrawn)) {
           const withdrawalID = item?.gradeDetails?._id ? item.gradeDetails._id.toString() : "Invalid ID";
           console.log("Withdrawal ID before processing:", withdrawalID);
@@ -277,7 +279,7 @@ import { getwarehousename } from '../../utils/api';
           ];
     
           if (withdrawalID !== "Invalid ID") {
-            console.log("Adding valid data to temp:", data);
+            console.log("Adding valid data to temp:", ); //data
             tempy.push(data);
           } else {
             console.log(`Skipping item with invalid Withdrawal ID: ${item?.gradeDetails?._id}`);
