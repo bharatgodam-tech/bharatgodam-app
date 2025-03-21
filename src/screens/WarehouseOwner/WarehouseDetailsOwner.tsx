@@ -150,61 +150,40 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
 
 
     const handleUpload = async () => {
-        const formData = new FormData();
-        
-        mainPhotos.forEach((photo, index) => {
-            formData.append(`main_photo[${index}]`, {
-                uri: photo.uri,
-                type: photo.type,
-                name: photo.name
-            });
-        });
-    
-        otherPhotos.forEach((photo, index) => {
-            formData.append(`other_photo[${index}]`, {
-                uri: photo.uri,
-                type: photo.type,
-                name: photo.name
-            });
-        });
-    
-        wdraCertificate.forEach((photo, index) => {
-            formData.append(`wdra_certificate[${index}]`, {
-                uri: photo.uri,
-                type: photo.type,
-                name: photo.name
-            });
-        });
-    
-        if (warehouselogo.length > 0) {
-            formData.append("logo", {
-                uri: warehouselogo[0].uri,
-                type: warehouselogo[0].type,
-                name: warehouselogo[0].name
-            });
+        if (!warehouse?._id) {
+            console.error("Warehouse ID is missing.");
+            return;
         }
     
+        const files = {
+            main_photo: mainPhotos.length > 0 ? mainPhotos : [],
+            other_photo: otherPhotos.length > 0 ? otherPhotos : [],
+            wdra_certificate: wdraCertificate.length > 0 ? wdraCertificate : [],
+            logo: warehouselogo.length > 0 ? [warehouselogo[0]] : []
+        };
+    
+        console.log("Uploading files:", files);
+    
         try {
-            const response = await UploadMultipleFiles(warehouse?._id || "", formData);
-        
-            console.log("Upload response:", response);
-        
+            const response = await UploadMultipleFiles(warehouse._id, files);
+    
             if (!response || response.status === 500) {
                 throw new Error("Upload failed: No valid response from server");
             }
-        
-            console.log("Upload successful:", response.data);
-        
+    
+            console.log("Upload successful:", response);
+    
+            // Clear state after successful upload
             setMainPhotos([]);
             setOtherPhotos([]);
             setWdraCertificate([]);
             setWarehouselogo([]);
-        
-        } catch (error) {
-            console.error(" ", error?.response?.data || error.message || error);
+    
+        } catch (error: any) {
+            console.error("Upload failed:", error?.response?.data || error.message || error);
         }
-        
     };
+    
     
       
 
@@ -414,7 +393,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
 
     return (
         <SafeAreaView style={{ flex: 1 }}>
-            <HeaderComponent title={'Add warehouse details'} />
+            <HeaderComponent title={t('Add warehouse details')} />
             <ScrollView scrollEnabled={!isClickedCommodity}>
                 <View style={{ marginHorizontal: 16, height: '100%' }}>
                     <View style={{ alignItems: 'center' }}>
