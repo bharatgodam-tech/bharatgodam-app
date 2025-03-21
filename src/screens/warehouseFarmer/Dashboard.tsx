@@ -146,7 +146,6 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
   }, []);
   return (
     <View style={styles.container}>
-      <ScrollView style={styles.container}>
         {variant === 'manager' && (
           <View style={styles.managerHeadContainer}>
             <HomeHeader
@@ -181,6 +180,7 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
             </View>
           </LinearGradient>
         )}
+      <ScrollView style={styles.container}>
 
         <View style={styles.dashboardContainer}>
           {variant === 'user' && (
