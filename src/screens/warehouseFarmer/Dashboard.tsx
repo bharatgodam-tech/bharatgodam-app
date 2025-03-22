@@ -143,19 +143,19 @@ const Dashboard: React.FC<DashboardProps> = ({ navigation }) => {
           </LinearGradient>
         )}
         {variant === 'owner' && (
-            <View style={styles.addWarehouseContainer}>
-              <Text style={[styles.dropDownText, { textAlign: 'center' }]}>
-                Adding 10 warehouses at once unlocks greater efficiency and
-                saves you 20% on your monthly plan.
-              </Text>
-              <TouchableOpacity
-                style={styles.addWarehouseButton}
-                onPress={() => {
-                  navigation.navigate('AddWarehouse');
-                }}>
-                <CustomText translationKey='Add warehouse' style={styles.buttonText} />
-              </TouchableOpacity>
-            </View>
+          <View style={styles.addWarehouseContainer}>
+            <Text style={[styles.dropDownText, { textAlign: 'center' }]}>
+              Adding 10 warehouses at once unlocks greater efficiency and
+              saves you 20% on your monthly plan.
+            </Text>
+            <TouchableOpacity
+              style={styles.addWarehouseButton}
+              onPress={() => {
+                navigation.navigate('AddWarehouse');
+              }}>
+              <CustomText translationKey='Add warehouse' style={styles.buttonText} />
+            </TouchableOpacity>
+          </View>
         )}
 
         <View style={styles.dashboardContainer}>
@@ -198,7 +198,7 @@ const Dashboard: React.FC<DashboardProps> = ({ navigation }) => {
             </View>
           </View>
 
-          <View style={[styles.graphContainer, {marginBottom: 200}]}>
+          <View style={[styles.graphContainer, { marginBottom: 200 }]}>
             <BarChart
               data={graphData}
               height={height * 0.23}
@@ -247,7 +247,8 @@ const Dashboard: React.FC<DashboardProps> = ({ navigation }) => {
 export default Dashboard;
 
 const styles = StyleSheet.create({
-  container: { backgroundColor: 'white', height: '100%', 
+  container: {
+    backgroundColor: 'white', height: '100%',
     // justifyContent: 'center',
     // alignItems: 'center',
   },
