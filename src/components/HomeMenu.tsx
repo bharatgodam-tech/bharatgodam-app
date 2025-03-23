@@ -10,8 +10,6 @@ import {
   TouchableOpacity,
   View,
   ViewStyle,
-  ScrollView,
-  Dimensions,
   SafeAreaView
 } from 'react-native';
 import {useDispatch, useSelector} from 'react-redux';

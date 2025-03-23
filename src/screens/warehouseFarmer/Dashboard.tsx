@@ -16,15 +16,15 @@ import HomeNotification from '../../components/HomeNotification';
 import Dropdown from '../../assets/Dropdown';
 import { BarChart } from 'react-native-gifted-charts';
 import LinearGradient from 'react-native-linear-gradient';
-import {useSelector} from 'react-redux';
-import {RootState} from '../../redux/store';
-import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
-import {RootStackParamList} from '../../types/navigationTypes';
-import {Booking, DashboardData} from '../../service/api';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../redux/store';
+import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types';
+import { RootStackParamList } from '../../types/navigationTypes';
+import { Booking, DashboardData } from '../../service/api';
 import Toast from 'react-native-toast-message';
 import CustomText from '../../components/Customtext';
-import {useTranslation} from 'react-i18next';
-import {FarmerBooking} from '../../types/entities';
+import { useTranslation } from 'react-i18next';
+import { FarmerBooking } from '../../types/entities';
 
 const height = Dimensions.get('window').height;
 type DashboardProps = NativeStackScreenProps<RootStackParamList, 'Dashboard'>;
@@ -35,9 +35,9 @@ const Dashboard: React.FC<DashboardProps> = ({ navigation }) => {
   const width = Dimensions.get('window').width;
   const [data, setData] = useState([]);
   const [graphData, setGraphData] = useState([
-    {value: 7},
-    {value: 7},
-    {value: 2},
+    { value: 7 },
+    { value: 7 },
+    { value: 2 },
   ]);
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
@@ -45,7 +45,7 @@ const Dashboard: React.FC<DashboardProps> = ({ navigation }) => {
   const [toggleRange, setToggleRange] = useState(false);
   const [bookings, setbookings] = useState<Partial<FarmerBooking[]>>([]);
   const [XAxisLabels, setXAxisLabels] = useState([]);
-  const {t, i18n} = useTranslation();
+  const { t, i18n } = useTranslation();
   const [, forceUpdate] = useState(0);
 
   const rangeOptions = [
@@ -113,12 +113,12 @@ const Dashboard: React.FC<DashboardProps> = ({ navigation }) => {
       months.push({
         month: date.getMonth(), // Month index (0-11)
         year: date.getFullYear(), // Year
-        label: date.toLocaleString('default', {month: 'short'}), // Short month name
+        label: date.toLocaleString('default', { month: 'short' }), // Short month name
       });
     }
 
     // Count bookings for each month
-    const counts = months.map(({month, year}) => {
+    const counts = months.map(({ month, year }) => {
       return bookings.filter(booking => {
         const createdAt = new Date(booking!.createdAt);
         return (
@@ -128,17 +128,17 @@ const Dashboard: React.FC<DashboardProps> = ({ navigation }) => {
     });
 
     // Update graph data and labels
-    setGraphData(counts.map(value => ({value})));
-    setXAxisLabels(months.map(({label}) => label));
+    setGraphData(counts.map(value => ({ value })));
+    setXAxisLabels(months.map(({ label }) => label));
     console.log(graphData);
   }, [bookings]);
 
   useEffect(() => {
     const getData = async () => {
-      const temp = await DashboardData(range);     
+      const temp = await DashboardData(range);
       const bookings = await Booking.get_all_bookings_farmer();
       setbookings(bookings);
-      setData(temp);      
+      setData(temp);
     };
     getData();
   }, [range]);
@@ -147,7 +147,7 @@ const Dashboard: React.FC<DashboardProps> = ({ navigation }) => {
   }, []);
   return (
     <SafeAreaView style={styles.container}>
-      <ScrollView style={styles.container}>
+      <ScrollView>
         {variant === 'manager' && (
           <View style={styles.managerHeadContainer}>
             <HomeHeader
@@ -183,103 +183,103 @@ const Dashboard: React.FC<DashboardProps> = ({ navigation }) => {
           </LinearGradient>
         )}
         {variant === 'owner' && (
-            <View style={styles.addWarehouseContainer}>
-              <Text style={[{textAlign: 'center'}, styles.dropDownText]}>
-                {t('adding_warehouses')}
-              </Text>
-              <TouchableOpacity
-                style={styles.addWarehouseButton}
-                onPress={() => navigation.navigate('AddWarehouse')}>
-                <CustomText
-                  translationKey="Add warehouse"
-                  style={styles.buttonText}
-                />
-              </TouchableOpacity>
-            </View>
-        )}
-      <ScrollView style={styles.container}>
-
-        <View style={styles.dashboardContainer}>
-          {variant === 'user' && (
-            <>
-              <HomeHeader
-                menuCallBack={handleMenu}
-                notificationCallBack={handleNotification}
-              />
-              <Text style={styles.heading}>{t('Dashboard')}</Text>
-            </>
-          )}
-
-          <View style={styles.dropDownContainer}>
-            <Text style={styles.bookings}>{t('Bookings')}</Text>
+          <View style={styles.addWarehouseContainer}>
+            <Text style={[{ textAlign: 'center' }, styles.dropDownText]}>
+              {t('adding_warehouses')}
+            </Text>
             <TouchableOpacity
-              onPress={handleToggleRange}
-              style={styles.dropDownButton}>
-              <Text style={styles.dropDownText}>{t(range)}</Text>
-              <Dropdown />
-            </TouchableOpacity>
-            {toggleRange && (
-              <View style={styles.dropDownOptionsContainer}>
-                {rangeOptions.map(option => renderDropdownOptions(option))}
-              </View>
-            )}
-          </View>
-
-          <View style={styles.dashboardOptionsContainer}>
-            <View style={styles.dashboardOptionRowContainer}>
-              {dashboardOptions
-                .splice(0, 3)
-                .map((option, index) => renderDashboardOptions(option, index))}
-            </View>
-            <View style={styles.dashboardOptionRowContainer}>
-              {dashboardOptions
-                .splice(0, 3)
-                .map((option, index) =>
-                  renderDashboardOptions(option, index + 3),
-                )}
-            </View>
-          </View>
-
-          <View style={[styles.graphContainer, { marginBottom: 200 }]}>
-            <BarChart
-              key={JSON.stringify(graphData)}
-              data={graphData}
-              height={height * 0.23}
-              width={width * 0.7}
-              rulesLength={width * 0.65}
-              xAxisLabelTexts={XAxisLabels}
-              xAxisLabelTextStyle={{color: 'black'}}
-              xAxisColor={'transparent'}
-              yAxisColor={'transparent'}
-              noOfSections={6}
-              yAxisTextStyle={{ color: 'black' }}
-              spacing={width * 0.15}
-              barWidth={width * 0.06}
-              frontColor={'#6AC1FF'}
-              barBorderRadius={7}
-              rulesType={'dashed'}
-              disableScroll={true}
-              disablePress={true}
-              showValuesAsTopLabel={true}
-              topLabelTextStyle={{ color: 'black', fontSize: 10 }}
-              topLabelContainerStyle={{
-                width: 20,
-                aspectRatio: 1,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            />
-            <View style={styles.colorIndicator}>
-              <View style={styles.colorIndicatorText}></View>
+              style={styles.addWarehouseButton}
+              onPress={() => navigation.navigate('AddWarehouse')}>
               <CustomText
-                translationKey="Bookings in MT"
-                style={styles.dashboardOptionText}
+                translationKey="Add warehouse"
+                style={styles.buttonText}
               />
+            </TouchableOpacity>
+          </View>
+        )}
+        <ScrollView style={styles.container}>
+
+          <View style={styles.dashboardContainer}>
+            {variant === 'user' && (
+              <>
+                <HomeHeader
+                  menuCallBack={handleMenu}
+                  notificationCallBack={handleNotification}
+                />
+                <Text style={styles.heading}>{t('Dashboard')}</Text>
+              </>
+            )}
+
+            <View style={styles.dropDownContainer}>
+              <Text style={styles.bookings}>{t('Bookings')}</Text>
+              <TouchableOpacity
+                onPress={handleToggleRange}
+                style={styles.dropDownButton}>
+                <Text style={styles.dropDownText}>{t(range)}</Text>
+                <Dropdown />
+              </TouchableOpacity>
+              {toggleRange && (
+                <View style={styles.dropDownOptionsContainer}>
+                  {rangeOptions.map(option => renderDropdownOptions(option))}
+                </View>
+              )}
+            </View>
+
+            <View style={styles.dashboardOptionsContainer}>
+              <View style={styles.dashboardOptionRowContainer}>
+                {dashboardOptions
+                  .splice(0, 3)
+                  .map((option, index) => renderDashboardOptions(option, index))}
+              </View>
+              <View style={styles.dashboardOptionRowContainer}>
+                {dashboardOptions
+                  .splice(0, 3)
+                  .map((option, index) =>
+                    renderDashboardOptions(option, index + 3),
+                  )}
+              </View>
+            </View>
+
+            <View style={[styles.graphContainer, { marginBottom: 200 }]}>
+              <BarChart
+                key={JSON.stringify(graphData)}
+                data={graphData}
+                height={height * 0.23}
+                width={width * 0.7}
+                rulesLength={width * 0.65}
+                xAxisLabelTexts={XAxisLabels}
+                xAxisLabelTextStyle={{ color: 'black' }}
+                xAxisColor={'transparent'}
+                yAxisColor={'transparent'}
+                noOfSections={6}
+                yAxisTextStyle={{ color: 'black' }}
+                spacing={width * 0.15}
+                barWidth={width * 0.06}
+                frontColor={'#6AC1FF'}
+                barBorderRadius={7}
+                rulesType={'dashed'}
+                disableScroll={true}
+                disablePress={true}
+                showValuesAsTopLabel={true}
+                topLabelTextStyle={{ color: 'black', fontSize: 10 }}
+                topLabelContainerStyle={{
+                  width: 20,
+                  aspectRatio: 1,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              />
+              <View style={styles.colorIndicator}>
+                <View style={styles.colorIndicatorText}></View>
+                <CustomText
+                  translationKey="Bookings in MT"
+                  style={styles.dashboardOptionText}
+                />
+              </View>
             </View>
           </View>
-        </View>
+        </ScrollView>
       </ScrollView>
-
       <NavBar current={variant === 'user' ? 'Home' : 'Dashboard'} />
 
       <Modal visible={menu} transparent={true}>
@@ -288,6 +288,7 @@ const Dashboard: React.FC<DashboardProps> = ({ navigation }) => {
       <Modal visible={notification} transparent={true}>
         <HomeNotification exitCallBack={handleNotification} />
       </Modal>
+
     </SafeAreaView>
   );
 };
