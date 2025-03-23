@@ -25,9 +25,7 @@ const AppContent: React.FC = () => {
   
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    console.log(role);
-    
+  useEffect(() => {  
     const fetchData = async () => {
       try {
         const storedData = await getToken();
