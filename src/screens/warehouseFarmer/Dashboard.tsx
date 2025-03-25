@@ -197,7 +197,7 @@ const Dashboard: React.FC<DashboardProps> = ({ navigation }) => {
             </TouchableOpacity>
           </View>
         )}
-        <ScrollView style={styles.container}>
+        {/* <ScrollView style={styles.container}> */}
 
           <View style={styles.dashboardContainer}>
             {variant === 'user' && (
@@ -239,8 +239,7 @@ const Dashboard: React.FC<DashboardProps> = ({ navigation }) => {
                   )}
               </View>
             </View>
-
-            <View style={[styles.graphContainer, { marginBottom: 200 }]}>
+            <View style={[styles.graphContainer]}>
               <BarChart
                 key={JSON.stringify(graphData)}
                 data={graphData}
@@ -278,7 +277,7 @@ const Dashboard: React.FC<DashboardProps> = ({ navigation }) => {
               </View>
             </View>
           </View>
-        </ScrollView>
+        {/* </ScrollView> */}
       </ScrollView>
       <NavBar current={variant === 'user' ? 'Home' : 'Dashboard'} />
 
@@ -382,7 +381,7 @@ const styles = StyleSheet.create({
   },
   bookings: { color: 'black', fontSize: 18, fontFamily: 'Poppins-SemiBold' },
   dashboardContainer: {
-    marginTop: '10%',
+    // marginTop: '10%',
     flexGrow: 1,
     backgroundColor: 'white',
     alignItems: 'center',

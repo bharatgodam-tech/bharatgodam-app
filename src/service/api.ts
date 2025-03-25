@@ -805,12 +805,12 @@ const GradeAndDeposit = {
 };
 const Booking = {
   get_all_bookings: async (): Promise<FarmerBooking[]> => {
-    console.log(1);
+    // console.log(1);
 
     try {
       const url = `/api/booking/all-bookings`;
       const response = await api.get<ApiRes<FarmerBooking[]>>(url);
-      console.log(response.data.data);
+      // console.log(response.data.data);
       return response.data.data;
     } catch (error) {
       throw error;
@@ -1109,7 +1109,7 @@ const DashboardData = async (timeLine: string) => {
     const response4 = await api.get<ApiResponse>(url4);
     const response5 = await api.get<ApiResponse>(url5);
     const response6 = await api.get<ApiResponse>(url6);
-    console.log(url1, url2, url3, url4, url5, url6);
+    // console.log(url1, url2, url3, url4, url5, url6);
 
     return [
       response1.data.data,
