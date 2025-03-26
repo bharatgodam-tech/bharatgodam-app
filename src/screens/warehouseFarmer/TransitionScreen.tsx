@@ -62,7 +62,7 @@ const TransitionScreen: React.FC<TransitionScreenProps> = () => {
           {SelectedBooking === undefined ? null : (
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
               <Text style={textStyles.bodyB4}>Booking ID</Text>
-              <AntDesign name="down" size={20} style={{ position: 'absolute', right: 15, top: 10 }} />
+              {/* <AntDesign name="down" size={20} style={{ position: 'absolute', right: 15, top: 10 }} /> */}
             </View>
           )}
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
@@ -74,7 +74,7 @@ const TransitionScreen: React.FC<TransitionScreenProps> = () => {
               }>
               {SelectedBooking === undefined ? 'Bookings' : SelectedBooking._id}
             </Text>
-            <AntDesign name="down" size={20} style={{ position: 'absolute', right: 15 }} />
+            {/* <AntDesign name="down" size={20} style={{ position: 'absolute', right: 15 }} /> */}
           </View>
         </View>
       </TouchableOpacity>
