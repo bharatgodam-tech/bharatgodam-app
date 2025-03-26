@@ -83,7 +83,7 @@ export const UploadMultipleFiles = async (id: string, files: { [key: string]: Fi
       });
     }
   });
-  console.log(formData);
+  console.log('12==',formData);
  console.log(`/api/upload/${id}`);
  
   try {
