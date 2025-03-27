@@ -33,6 +33,8 @@ import ListManager from './ListManager'
 import TakePhoto from '../../assets/TakePhoto'
 import CustomText from '../../components/Customtext'
 import { useTranslation } from 'react-i18next'
+import Icon from 'react-native-vector-icons/Ionicons';
+
 type DetailsScreenProps = NativeStackScreenProps<
     RootStackParamList,
     'WarehouseDetailOwner'
@@ -49,7 +51,7 @@ interface Commodity {
 }
 const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route }) => {
     const { warehouse } = route.params;
-    //console.log(warehouse?.Commodity[0].price_perday);
+    console.log('233=',warehouse?.other_photo);
 
     const { t } = useTranslation();
     console.log(warehouse?._id);
@@ -75,15 +77,22 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
     const [Banks, setBanks] = useState<any>([])
     const [openDropdown, setOpenDropdown] = useState<string | null>(null);
     const [Commodities, setcommodities] = useState([])
-
-    useEffect(()=>{
+    const [imageUris, setImageUris] = useState<string[]>([]);
+    const [imageDelete, setImageDelete] = useState<string[]>([]);
+    useEffect(() => {
+        if (warehouse) {
+            setImageUris([
+                ...(warehouse.other_photo || []), 
+                ...(warehouse.main_photo || [])
+            ]);
+        }
         const getData = async ()=>{
            const commodities = await getallCommodity();
            setcommodities(commodities)
            console.log("hello :",commodities); 
         }
         getData();
-    },[]);
+    },[warehouse]);
     
     // Function to open modal for mainPhotos
     const openMainPhotosModal = () => {
@@ -118,7 +127,11 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
             setImages(files);
         }
     };
-
+    const onRemove = (index:any) => {
+        setImageUris(imageUris?.filter((_, i) => i !== index));
+        console.log('12=====',imageUris);
+        setImageDelete(imageUris)
+      };
     const takePhoto = async (setImages: React.Dispatch<React.SetStateAction<FileType[]>>) => {
         let result = await Imagepicker.launchCamera({
             mediaType: 'photo',
@@ -147,25 +160,29 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
         setIsDeleteVisible(false);
     };
 
-
-
     const handleUpload = async () => {
         if (!warehouse?._id) {
             console.error("Warehouse ID is missing.");
             return;
         }
+    console.log('0000==',imageDelete);
     
-        const files = {
-            main_photo: mainPhotos.length > 0 ? mainPhotos : [],
-            other_photo: otherPhotos.length > 0 ? otherPhotos : [],
-            wdra_certificate: wdraCertificate.length > 0 ? wdraCertificate : [],
-            logo: warehouselogo.length > 0 ? [warehouselogo[0]] : []
+        const files: Record<string, any> = {
+            main_photo: mainPhotos.length > 0 ? mainPhotos : undefined,
+            other_photo: otherPhotos.length > 0 ? otherPhotos : undefined,
+            wdra_certificate: wdraCertificate.length > 0 ? wdraCertificate : undefined,
+            logo: warehouselogo.length > 0 ? [warehouselogo[0]] : undefined,
+            delete_photos: imageDelete.length > 0 ? imageDelete : undefined, 
         };
     
-        console.log("Uploading files:", files);
+        const filteredFiles = Object.fromEntries(
+            Object.entries(files).filter(([_, value]) => value !== undefined)
+        );
+    
+        console.log("Uploading files:", filteredFiles);
     
         try {
-            const response = await UploadMultipleFiles(warehouse._id, files);
+            const response = await UploadMultipleFiles(warehouse._id, filteredFiles);
     
             if (!response || response.status === 500) {
                 throw new Error("Upload failed: No valid response from server");
@@ -184,9 +201,6 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
         }
     };
     
-    
-      
-
 
     const openDeleteModal = (photoUri: string, type: 'main' | 'other') => {
         setSelectedPhoto(photoUri);
@@ -196,11 +210,10 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
 
     const getManager = async () => {
         try {
-            const res = await warehouseApi.getWarehouseManager(warehouse?._id);
-            console.log(res, 100);
-            setManager(res)
+          const res = await warehouseApi.getWarehouseManager(warehouse?._id);
+          setManager(res);
         } catch (error) {
-            console.error(error)
+          console.error(error);
         }
     }
 
@@ -247,13 +260,8 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
         setMenu(!menu);
     };
 
-    useEffect(() => {
-
-    }, []);
-
     const handleSelectAll = (checked: boolean) => {
-        setSelectAll(checked);
-    
+        setSelectAll(checked);    
         if (checked) {
             // Get all weights from SelectedCommodity.bags or fallback to default
             const allWeights = (SelectedCommodity ? 
@@ -382,14 +390,11 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
         }
     };
 
-
     const handleNotification = () => {
         setNotification(!notification);
     };
 
     const role = useSelector((state: RootState) => state.user.role);
-
-
 
     return (
         <SafeAreaView style={{ flex: 1 }}>
@@ -683,6 +688,22 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                         </View>
 
                     </ScrollView>
+                    <FlatList
+      data={imageUris}
+      numColumns={3} 
+      keyExtractor={(item, index) => index.toString()}
+      renderItem={({ item, index }) => (
+        <View style={styles.imageContainer}>
+          <Image source={{ uri: item }} style={styles.image} />
+            <TouchableOpacity style={styles.removeButton} 
+            onPress={() => onRemove(index)}
+            >
+              <Icon name="close" size={24} color={'#fff'}/>
+            </TouchableOpacity>
+          
+        </View>
+      )}
+    />
                     <View style={{ width: '95%', marginTop: '3%' }}>
                         <ButtonWithAutoWidth
                             text="  Upload"
@@ -982,6 +1003,23 @@ const styles = StyleSheet.create({
         // alignItems: 'center',
         position: 'absolute',
     },
+    imageContainer: {
+        position: "relative",
+        margin: 5,
+        borderRadius: 10,
+        overflow: "hidden",
+      },
+      image: {
+        width: 100,
+        height: 100,
+        borderRadius: 10,
+      },
+      removeButton: {
+        position: "absolute",
+        top: 1,
+        right: 1,
+        borderRadius: 12,
+      },
     modalTitle: {
         position: 'absolute',
         width: 181,
