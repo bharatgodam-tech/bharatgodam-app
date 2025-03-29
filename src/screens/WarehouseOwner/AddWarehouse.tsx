@@ -52,7 +52,7 @@ interface Errors {
   pinError: string;
 }
 
-const AddWarehouse = ({ route }) => {
+const AddWarehouse = ({ route }: {route:any}) => {
   const data = route.params ? route.params.data : [];
 const { t } = useTranslation();
   const [isClickedUnit, setIsClickedUnit] = useState<boolean | undefined>(
@@ -111,10 +111,8 @@ const { t } = useTranslation();
       }
       setDoc(doc as Document);
       setErrorMessage(null);
-      console.log('Selected document:', doc);
     } catch (err) {
       if (DocumentPicker.isCancel(err)) {
-        console.log('User cancelled the upload', err);
       } else {
         console.error('Document selection failed:', err);
         setErrorMessage('An error occurred while selecting the document');
@@ -166,39 +164,30 @@ const { t } = useTranslation();
     }
 
     try {
-      console.log(inputs, 100);
       const filteredInputs = Object.fromEntries(
         Object.entries(inputs).filter(([key, value]) => value !== '')
       );
       
       const response = await warehouseApi.addWarehouse(filteredInputs);
-      // console.log(response.data, 100);
       if (response.data) {
         Toast.show({
           text1: 'Success!',
           text2: 'Warehouse added successfully',
         });
-        console.log('Added_Warehouse : ', response.data.data);
         setWarehouseId((response.data.data as Warehouse)._id);
         setMenu(1);
       }
     } catch (error: any) {
-      console.error(error);
       if (error instanceof AxiosError) {
-        console.log(error?.response?.data);
         Toast.show({
           type: 'error',
-          text1: 'Error!',
-          text2: error?.response?.data.message,
+          text1: error?.response?.data.error,
         });
-        //setErrorMessage(error?.response?.data.error);
       } else {
-        console.error(error);
         Toast.show({
+          type:'error',
           text1: 'Error!',
-          text2: 'An error occurred',
         });
-        //setErrorMessage("An error occurred");
       }
     }
   };
@@ -208,15 +197,8 @@ const { t } = useTranslation();
     temp.push(inputs);
     navigation.navigate('Warehouse', {});
   };
-  // useEffect(() => {
-  //   console.log('Items list updated:', inputs);
-  // }, [inputs]);
-  // useEffect(() => {
-  //   console.log('Items list updated:', inputs1);
-  // }, [inputs1]);
-
+  
   const allFieldsFilled =
-    // Object.values(inputs).every(input => input !== '') &&
     inputs.warehouse_name !== '' &&
     inputs.warehouse_id !== '' &&
     inputs.locality_area !== '' &&
@@ -264,7 +246,7 @@ const { t } = useTranslation();
                   textStyles.headingH6_5,
                   { color: '#1c1c1c', marginTop: 24, marginBottom: 6 },
                 ]}>
-                Warehouse details
+                {t("Warehouse details")} 
               </Text>
               <ScrollView scrollEnabled={!isClicked}>
                 <View style={{ marginBottom: 12 }}>
