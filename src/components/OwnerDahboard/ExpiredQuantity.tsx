@@ -1,14 +1,15 @@
-import {FlatList, StyleSheet, Text, View} from 'react-native';
 import React from 'react';
-import {dummyWarehouses} from '../../utils/dummyData.js';
+import {FlatList, StyleSheet, Text, View} from 'react-native';
+import {ScrollView} from 'react-native-gesture-handler';
+import {FarmerBooking} from '../../types/entities.js';
 import textStyles from '../textStyles';
-import { ScrollView } from 'react-native-gesture-handler';
-import { FarmerBooking } from '../../types/entities.js';
 
-const ExpiredQuantity: React.FC<{bookings ?: FarmerBooking[]}> = ({bookings}) => {
+const ExpiredQuantity: React.FC<{bookings?: FarmerBooking[]}> = ({
+  bookings,
+}) => {
   const totalWeight = bookings?.reduce(
     (total, booking) => total + booking.totalWeight,
-    0
+    0,
   );
   return (
     <ScrollView style={styles.container}>
@@ -29,7 +30,9 @@ const ExpiredQuantity: React.FC<{bookings ?: FarmerBooking[]}> = ({bookings}) =>
                 <Text style={[textStyles.headingH8, styles.bookingID]}>
                   {item.bookingId}
                 </Text>
-                <Text style={[textStyles.headingH7, styles.quantity]}>{item.totalWeight} MT</Text>
+                <Text style={[textStyles.headingH7, styles.quantity]}>
+                  {item.totalWeight} MT
+                </Text>
               </View>
             </View>
           </View>
