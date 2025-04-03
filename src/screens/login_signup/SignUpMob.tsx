@@ -14,6 +14,11 @@ import IEmail from '../../assets/Email';
 import CustomModal from '../../components/LoadingModal';
 import { AxiosError } from 'axios';
 import Toast from 'react-native-toast-message';
+import {
+    GoogleSignin,
+    GoogleSigninButton,
+    statusCodes,
+  } from '@react-native-google-signin/google-signin';
 
 const Home = () => {
 
@@ -26,33 +31,9 @@ const Home = () => {
         console.log('Items list updated:', mobile);
     }, [mobile]);
 
-    const handleSignup = async () => {
-        setisVisible(true)
-        // navigation.navigate('VerifyMob', { mobile: mobile })
-        await authApi.signupByPhone(mobile)
-            .then(response => {
-                console.log(response, 99)
-                if (response.data) {
-                    console.log(response.data.token, 11)
-                    navigation.navigate('VerifyMob', { token: response.data.token, mobile: mobile })
-                }
-            })
-            .catch(error => {
-                if(error instanceof AxiosError){
-                    console.log(error.response);
-                    
-                    Toast.show({
-                        type:'error',
-                        text1:"An error occurred",
-                        text2:error?.response?.data.error,
-                     })
-                    }else{
-                   console.error(error);  
-            }
-                //console.error(error);
-            })
-        setisVisible(false)
-    };
+    useEffect(() => {
+        GoogleSignin.configure();
+    }, []);
 
     return (
         <View style={styles.wrapper}>
