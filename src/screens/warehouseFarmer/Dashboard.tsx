@@ -126,7 +126,6 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
       }).length;
     });
 
-    // Update graph data and labels
     setGraphData(counts.map(value => ({value})));
     setXAxisLabels(months.map(({label}) => label));
     console.log(graphData);

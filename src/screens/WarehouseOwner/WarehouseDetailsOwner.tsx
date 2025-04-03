@@ -115,10 +115,11 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
             setImages(files);
         }
     };
-    const onRemove = (index:any) => {
-        setImageUris(imageUris?.filter((_, i) => i !== index));
-        setImageDelete(imageUris)
-      };
+    const onRemove = (index: number) => {
+      setImageUris((prevUris) => prevUris.filter((_, i) => i !== index));
+      setImageDelete((prevDelete) => [...prevDelete, imageUris[index]]);
+  };
+  
     const takePhoto = async (setImages: React.Dispatch<React.SetStateAction<FileType[]>>) => {
         let result = await Imagepicker.launchCamera({
             mediaType: 'photo',

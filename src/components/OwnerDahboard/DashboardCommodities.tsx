@@ -7,7 +7,7 @@ import {ScrollView} from 'react-native-gesture-handler';
 function processBookingsWithCombinedCommodities(bookings: any[]) {
   const commodityMap: Record<string, number> = {};
 
-  bookings.forEach(booking => {
+  bookings?.forEach(booking => {
     booking.Commodity.forEach((item: {name: string; weight: number}) => {
       if (commodityMap[item.name]) {
         commodityMap[item.name] += booking.totalWeight;
