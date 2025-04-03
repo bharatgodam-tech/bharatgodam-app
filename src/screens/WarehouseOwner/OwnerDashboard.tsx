@@ -1,4 +1,5 @@
 import {
+  ActivityIndicator,
   Dimensions,
   Modal,
   SafeAreaView,
@@ -33,6 +34,8 @@ import NavBar from '../../components/NavBar';
 import VideoStreamModal from '../../components/OwnerDahboard/LiveStreamModal';
 import { useTranslation } from 'react-i18next';
 import Toast from 'react-native-toast-message';
+import moment from 'moment';
+
 
 const height = Dimensions.get('window').height;
 
@@ -47,6 +50,7 @@ const OwnerDashboard = () => {
   const [Futurebookings, setFutureBookings] = useState<FarmerBooking[] | []>([]);
   const [range, setRange] = useState('Last 3 months');
   const [toggleRange, setToggleRange] = useState(false);
+
   const rangeOptions = [
     'Today',
     'This week',
@@ -63,9 +67,7 @@ const OwnerDashboard = () => {
   const fetchStreamUrl = async () => {
     try {
       setLoading(true);
-      const data = await getliveWarehouse();
-      console.log('data==',data);
-      
+      const data = await getliveWarehouse();      
       setSelectedStreamUrl(data.video_url);
       setModalVisible(true);
     } catch (error) {
@@ -103,27 +105,94 @@ const OwnerDashboard = () => {
     );
   };
 
-  useEffect(() => {
-    const getdata = async () => {
-      try {
-        const res = await warehouseApi.getAllWarehousesForOwner();
-        const re1 = await Booking.get_all_bookings_farmer()
-       console.log('21==',res)
-        console.log("12==",re1);
-        setWarehouses(res);
 
-        const temp = await Booking.get_all_bookings_farmer();
-        console.log('31==',temp);
-        
-        const expired = temp.filter(booking =>booking.status==='Expired');
-        setBookings(temp);
-        setExpiredBookings(expired);
+  useEffect(() => {
+    const getData = async () => {
+      try {
+        setLoading(true); // Start loading
+  
+        const res = await warehouseApi.getAllWarehousesForOwner();
+        const allBookings = await Booking.get_all_bookings_farmer();
+  
+        if (!res || !allBookings) {
+          console.error("Data is missing.");
+          return;
+        }  
+        let filteredBookings = allBookings;
+        let filteredWarehouses = res;
+        switch (range) {
+          case "Today":
+            filteredBookings = allBookings.filter(booking =>
+              moment(booking.createdAt).isSame(moment(), "day")
+            );
+            filteredWarehouses = res.filter(warehouse =>
+              moment(warehouse.createdAt).isSame(moment(), "day")
+            );
+            break;
+          case "This week":
+            filteredBookings = allBookings.filter(booking =>
+              moment(booking.createdAt).isSame(moment(), "week")
+            );
+            filteredWarehouses = res.filter(warehouse =>
+              moment(warehouse.createdAt).isSame(moment(), "week")
+            );
+            break;
+          case "This month":
+            filteredBookings = allBookings.filter(booking =>
+              moment(booking.createdAt).isSame(moment(), "month")
+            );
+            filteredWarehouses = res.filter(warehouse =>
+              moment(warehouse.createdAt).isSame(moment(), "month")
+            );
+            break;
+          case "Last 3 months":
+            filteredBookings = allBookings.filter(booking =>
+              moment(booking.createdAt).isAfter(moment().subtract(3, "months"))
+            );
+            filteredWarehouses = res.filter(warehouse =>
+              moment(warehouse.createdAt).isAfter(moment().subtract(3, "months"))
+            );
+            break;
+          case "Last 6 months":
+            filteredBookings = allBookings.filter(booking =>
+              moment(booking.createdAt).isAfter(moment().subtract(6, "months"))
+            );
+            filteredWarehouses = res.filter(warehouse =>
+              moment(warehouse.createdAt).isAfter(moment().subtract(6, "months"))
+            );
+            break;
+          case "Last 1 year":
+            filteredBookings = allBookings.filter(booking =>
+              moment(booking.createdAt).isAfter(moment().subtract(1, "year"))
+            );
+            filteredWarehouses = res.filter(warehouse =>
+              moment(warehouse.createdAt).isAfter(moment().subtract(1, "year"))
+            );
+            break;
+          default:
+            filteredBookings = allBookings;
+            filteredWarehouses = res;
+        }
+        setWarehouses(filteredWarehouses);
+        setBookings(filteredBookings);
+        setExpiredBookings(
+          filteredBookings.filter(booking => booking.status === "Expired")
+        );
+        setFutureBookings(
+          filteredBookings.filter(booking => booking.status !== "Expired")
+        );
+  
       } catch (error) {
-        console.log('error',error);
+        console.error("Error fetching data:", error);
+      } finally {
+        setLoading(false); 
       }
-    }
-    getdata();
-  }, [])
+    };
+  
+    getData();
+  }, [range]);
+  
+  
 
   const totalBankAccounts = warehouses.reduce(
     (total, warehouse) => total + warehouse.bank_accounts.length,
@@ -202,26 +271,28 @@ const OwnerDashboard = () => {
                 if (warehouseNumber === '') {
                   return;
                 }
-                Toast.show({
-                  type: 'info',
-                  text1: 'working on it',
-                });
-                // navigation.navigate('WarehouseDetailsDashboard',{})
+                navigation.navigate('WarehouseDetailsDashboard',{})
               }}>
               <Next color={'#C1C4C2'} />
             </TouchableOpacity>
           </View>
-          {bookings && bookings.length > 0 && warehouses && <>
-            <WarehousesList warehouses={warehouses} onviewLive={fetchStreamUrl}/>
-            <CapacityChart warehouses = {warehouses}/>
+          {loading ? (
+          <ActivityIndicator color='#000' size='large' />
+        ) : (warehouses.length > 0 || bookings.length > 0) ? (
+          <>
+            {warehouses.length > 0 && <WarehousesList warehouses={warehouses} onviewLive={fetchStreamUrl} />}
+            {warehouses.length > 0 && <CapacityChart warehouses={warehouses} />}
             <DetectedErrors />
-            <DashboardCommodities bookings = {bookings.filter((item)=>item.isAccepted)}/>
-            <PostHarvestLoan length = {warehouses.length} pledgeLength={totalBankAccounts}/>
+            {bookings.some(item => item.isAccepted) && <DashboardCommodities bookings={bookings.filter(item => item.isAccepted)} />}
+            <PostHarvestLoan length={warehouses.length} pledgeLength={totalBankAccounts} />
             <TotalFarmerFPOTraders />
-            <ExpiredQuantity bookings={bookings.filter((item) => item.isAccepted&&item.status==="Expired")}/>
-            <FutureBookings bookings={bookings.filter((item) => !item.isAccepted && item.status!=="Expired")} />
-            <DepositAndWithdrawal bookings={bookings.filter((item) => item.isAccepted &&!item.isBookingDeposited && item.status!=="Expired")} />
-          </>}
+            {bookings.some(item => item.isAccepted && item.status === 'Expired') && <ExpiredQuantity bookings={bookings.filter(item => item.isAccepted && item.status === 'Expired')} />}
+            {bookings.some(item => !item.isAccepted && item.status !== 'Expired') && <FutureBookings bookings={bookings.filter(item => !item.isAccepted && item.status !== 'Expired')} />}
+          </>
+        ) : (
+          <Text>No Data Available</Text>
+        )}
+
         </ScrollView>
       
       <Modal visible={menu} transparent={true}>
