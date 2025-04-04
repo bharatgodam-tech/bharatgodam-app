@@ -1,35 +1,18 @@
 // AdminStack.tsx
-import React from 'react';
 import {createStackNavigator} from '@react-navigation/stack';
-import LoginMobScreen from '../login_signup/LoginMobScreen';
-import LoginOTPScreen from '../login_signup/LoginOTPScreen';
-import LoginScreen from '../login_signup/LoginEmailScreen';
-import WelcomeBGScreen from '../login_signup/WelcomeBGScreen';
-import SignUpMob from '../login_signup/SignUpMob';
-import Register from '../login_signup/Finish_creating_account';
-import ChooseRoleScreen from '../login_signup/Select_role';
-import SignUpEmail from '../login_signup/SignUpEmail';
-import VerifyEmail from '../login_signup/VerifyEmail';
-import FinishWithEmail from '../login_signup/FinishCreatingAccountEmail';
-import VerifyMob from '../login_signup/VerifyMob';
-import ResetOtp from '../login_signup/ResetOtp';
-import ResetPassword from '../login_signup/ResetPassword';
-import ResetAndLogin from '../login_signup/ResetAndLogin';
-import Dashboard from '../warehouseFarmer/Dashboard';
-
+import React from 'react';
 import {RootStackParamList} from '../../types/navigationTypes';
-import UserTable from '../admin/UserTable';
-import Bank_table from '../admin/BankTable';
-import Warehouse_table from '../admin/Warehouse_Table';
-import Commodity_table from '../admin/Commodity_Table';
 import AddBank from '../admin/Add_bank';
 import AddUser from '../admin/Add_user';
-import AddWarehouse from '../admin/AddWarehouse';
-import Transition_Table from '../admin/TransitionDetails';
-import WarehouseDetailsOwner from '../WarehouseOwner/WarehouseDetailsOwner';
 import AddCommodity from '../admin/AddCommodity';
+import AddWarehouse from '../admin/AddWarehouse';
+import Bank_table from '../admin/BankTable';
+import Commodity_table from '../admin/Commodity_Table';
+import Transition_Table from '../admin/TransitionDetails';
+import UserTable from '../admin/UserTable';
+import Warehouse_table from '../admin/Warehouse_Table';
 import ListManager from '../WarehouseOwner/ListManager';
-
+import WarehouseDetailsOwner from '../WarehouseOwner/WarehouseDetailsOwner';
 
 const Stack = createStackNavigator<RootStackParamList>();
 
