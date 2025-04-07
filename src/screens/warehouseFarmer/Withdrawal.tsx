@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   Dimensions,
   FlatList,
@@ -7,14 +7,14 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types';
+import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
 import Back from '../../assets/Back';
 import Crop from '../../assets/Crop';
 import LeftArrow from '../../assets/LeftArrow';
-import { GradeAndDeposit } from '../../service/api';
-import { WithdrawalDetails } from '../../types/entities';
-import { RootStackParamList } from '../../types/navigationTypes';
-import { convertDate } from '../../utils/date';
+import {GradeAndDeposit} from '../../service/api';
+import {WithdrawalDetails} from '../../types/entities';
+import {RootStackParamList} from '../../types/navigationTypes';
+import {convertDate} from '../../utils/date';
 
 type WithdrawalProps = NativeStackScreenProps<RootStackParamList, 'Withdrawal'>;
 

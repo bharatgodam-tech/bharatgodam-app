@@ -1,5 +1,6 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import React, {useEffect, useState} from 'react';
 import {
-  Image,
   Modal,
   ScrollView,
   StyleSheet,
@@ -7,35 +8,26 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, {useEffect, useState} from 'react';
-import HeaderComponent from '../../components/Header';
-import KycPersonalDetail from '../../components/KycPersonalDetail';
-import CustomButton from '../../components/CustomButton';
-import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth';
+import DocumentPicker from 'react-native-document-picker';
+import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
+import {useSelector} from 'react-redux';
+import Aadhar from '../../assets/Aadhar';
 import ArrowUpload from '../../assets/ArrowUpload';
 import Dissmiss from '../../assets/Dissmiss';
+import Dropdown from '../../assets/Dropdown';
+import GST from '../../assets/GST';
+import PAN from '../../assets/PAN';
+import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth';
 import CheckBox from '../../components/CheckBox';
-import {NavigationProp, useNavigation} from '@react-navigation/native';
 import CustomInputText from '../../components/CustomInputText';
-import EmailInput from '../../components/EmailInput';
-import PhoneInput from '../../components/PhoneInput';
+import HeaderComponent from '../../components/Header';
 import statesOfIndia from '../../components/State';
 import textStyles from '../../components/textStyles';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import DocumentPicker from 'react-native-document-picker';
-import {useSelector} from 'react-redux';
-import {AuthState} from '../../redux/slices/user';
-import {IUpdateUserRequest} from '../../types/entities';
-import {authApi} from '../../service/api';
-import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
-import {RootStackParamList} from '../../types/navigationTypes';
-import {UploadKycFiles} from '../../service/fileupload';
-import {getToken} from '../../utils/auth';
 import Layout from '../../layouts/layout';
-import Aadhar from '../../assets/Aadhar';
-import PAN from '../../assets/PAN';
-import GST from '../../assets/GST';
-import Dropdown from '../../assets/Dropdown';
+import {authApi} from '../../service/api';
+import {UploadKycFiles} from '../../service/fileupload';
+import {IUpdateUserRequest} from '../../types/entities';
+import {RootStackParamList} from '../../types/navigationTypes';
 import {
   validateEmail,
   validateFirstName,
@@ -51,10 +43,7 @@ interface Document {
   type: string;
   uri: string;
 }
-type SearchScreenProps = NativeStackScreenProps<
-  RootStackParamList,
-  'KycOwner'
->;
+type SearchScreenProps = NativeStackScreenProps<RootStackParamList, 'KycOwner'>;
 
 interface Errors {
   fnameError: string;
@@ -158,7 +147,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
 
   const handleUpdate = async () => {
     console.log('check==');
-    
+
     const fnError = validateFirstName(userData.firstName);
     const lsError = validateLastName(userData.lastName);
     const emError = validateEmail(userData.email);
@@ -197,35 +186,35 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
   const allFieldsFilled1 =
     Object.values(userData).every(input => input !== '') &&
     selectedItem !== null;
-    console.log('==12',allFieldsFilled1);
-    
+  console.log('==12', allFieldsFilled1);
+
   const allFieldsFilled = doc1 !== null && doc2 !== null && doc3 !== null;
 
-   useEffect(() => {
-      const fetchUserProfile = async () => {
-        try {
-          const user = await authApi.getUserProfile();
-          setUserData({
-            firstName: user.firstName || '',
-            lastName: user.lastName || '',
-            Address: {
-              street: user.Address?.street || '',
-              landmark: user.Address?.landmark || '',
-              pincode: user.Address?.pincode || '',
-              city: user.Address?.city || '',
-              state: user.Address?.state || '',
-              buildingName: user.Address?.buildingName || '',
-            },
-            phone: user.phone || '',
-            email: user.email || '',
-          });
-        } catch (error) {
-          console.error('Failed to fetch user profile:', error);
-        }
-      };
-  
-      fetchUserProfile();
-    }, []);
+  useEffect(() => {
+    const fetchUserProfile = async () => {
+      try {
+        const user = await authApi.getUserProfile();
+        setUserData({
+          firstName: user.firstName || '',
+          lastName: user.lastName || '',
+          Address: {
+            street: user.Address?.street || '',
+            landmark: user.Address?.landmark || '',
+            pincode: user.Address?.pincode || '',
+            city: user.Address?.city || '',
+            state: user.Address?.state || '',
+            buildingName: user.Address?.buildingName || '',
+          },
+          phone: user.phone || '',
+          email: user.email || '',
+        });
+      } catch (error) {
+        console.error('Failed to fetch user profile:', error);
+      }
+    };
+
+    fetchUserProfile();
+  }, []);
 
   return (
     <Layout>

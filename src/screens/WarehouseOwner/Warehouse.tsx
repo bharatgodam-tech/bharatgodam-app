@@ -1,28 +1,24 @@
+import {NavigationProp, useNavigation} from '@react-navigation/native';
+import React, {useEffect, useState} from 'react';
+import {useTranslation} from 'react-i18next';
 import {Modal, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
-import React, {useCallback, useEffect, useState} from 'react';
+import {FlatList} from 'react-native-gesture-handler';
+import {useSelector} from 'react-redux';
+import Dissmiss from '../../assets/Dissmiss';
+import Edit from '../../assets/Edit';
+import Location from '../../assets/Location';
+import Plus from '../../assets/Plus';
+import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth';
+import CustomText from '../../components/Customtext';
+import HomeHeader from '../../components/HomeHeader';
 import HomeMenu from '../../components/HomeMenu';
 import HomeNotification from '../../components/HomeNotification';
-import {
-  NavigationProp,
-  useFocusEffect,
-  useNavigation,
-} from '@react-navigation/native';
-import HomeHeader from '../../components/HomeHeader';
-import textStyles from '../../components/textStyles';
-import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth';
-import Plus from '../../assets/Plus';
-import Dissmiss from '../../assets/Dissmiss';
-import {FlatList} from 'react-native-gesture-handler';
-import Location from '../../assets/Location';
-import Edit from '../../assets/Edit';
 import NavBar from '../../components/NavBar';
+import textStyles from '../../components/textStyles';
 import Layout from '../../layouts/layout';
-import {useSelector} from 'react-redux';
 import {RootState} from '../../redux/store';
-import {Booking, authApi, warehouseApi} from '../../service/api';
-import {  Warehouse as warehouse } from '../../types/entities';
-import CustomText from '../../components/Customtext';
-import { useTranslation } from 'react-i18next';
+import {authApi, warehouseApi} from '../../service/api';
+import {Warehouse as warehouse} from '../../types/entities';
 
 const Warehouse = ({route}) => {
   const data = route.params && route.params.data ? route.params.data : [];
@@ -31,27 +27,26 @@ const Warehouse = ({route}) => {
   const [notification, setNotification] = useState<boolean>(false);
   const [isVisible, setIsVisible] = useState<boolean | undefined>(false);
   const [kycStatus, setKycStatus] = useState(false);
-  const [booking, setBooking] = useState<warehouse[]|null>(null);
+  const [booking, setBooking] = useState<warehouse[] | null>(null);
   const {t} = useTranslation();
 
   const role = useSelector((state: RootState) => state.user.role);
   //console.log(role);
-  
+
   useEffect(() => {
     const getData = async () => {
-      let temp = null
-      if(role==='manager'){
+      let temp = null;
+      if (role === 'manager') {
         temp = await warehouseApi.getAllWarehousesForManager();
-      }else{
-      temp = await warehouseApi.getAllWarehousesForOwner();
+      } else {
+        temp = await warehouseApi.getAllWarehousesForOwner();
       }
       setBooking(temp);
       const user = await authApi.getUserProfile();
-      setKycStatus(user.isKycDone)
+      setKycStatus(user.isKycDone);
     };
     getData();
-  },[booking]);
-  
+  }, [booking]);
 
   const handleMenu = () => {
     setMenu(!menu);
@@ -67,7 +62,7 @@ const Warehouse = ({route}) => {
           menuCallBack={handleMenu}
           notificationCallBack={handleNotification}
         />
-        {booking==null || booking?.length === 0 ? (
+        {booking == null || booking?.length === 0 ? (
           <View style={{marginHorizontal: 16}}>
             <View
               style={{
@@ -84,7 +79,6 @@ const Warehouse = ({route}) => {
                 find and book with you.
               </Text>
               <View style={{width: 194, height: 48}}>
-                
                 <ButtonWithAutoWidth
                   role="iButton"
                   text="  Add warehouse"
@@ -108,30 +102,32 @@ const Warehouse = ({route}) => {
           <View style={{flex: 1}}>
             <View style={{gap: 4, marginBottom: 24}}>
               <CustomText
-                translationKey='Warehouses'
+                translationKey="Warehouses"
                 style={[
                   textStyles.headingH6,
                   {textAlign: 'center', color: '#1C1C1C'},
-                ]}/>
-                
-              
-              {role==='manager'?null:<TouchableOpacity
-                style={{
-                  gap: 4,
-                  padding: 4,
-                  flexDirection: 'row',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}
-                onPress={() => {
-                  navigation.navigate('AddWarehouse', {data: data});
-                }}>
-                <Plus color={'#0C447D'} props={undefined} />
-                <CustomText style={[textStyles.buttonTextUnderline, {}]} translationKey='Add warehouse'/>
-                  
-                
-              </TouchableOpacity>
-}
+                ]}
+              />
+
+              {role === 'manager' ? null : (
+                <TouchableOpacity
+                  style={{
+                    gap: 4,
+                    padding: 4,
+                    flexDirection: 'row',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                  }}
+                  onPress={() => {
+                    navigation.navigate('AddWarehouse', {data: data});
+                  }}>
+                  <Plus color={'#0C447D'} props={undefined} />
+                  <CustomText
+                    style={[textStyles.buttonTextUnderline, {}]}
+                    translationKey="Add warehouse"
+                  />
+                </TouchableOpacity>
+              )}
             </View>
             <FlatList
               scrollEnabled
@@ -152,9 +148,12 @@ const Warehouse = ({route}) => {
                       <Text
                         style={[
                           textStyles.bodyB3,
-                          {color: 'black',textAlign: 'center'},
+                          {color: 'black', textAlign: 'center'},
                         ]}>
-                        {item.locality_area}{'\n'}{item.city}{'\n'}
+                        {item.locality_area}
+                        {'\n'}
+                        {item.city}
+                        {'\n'}
                         {item.State}
                       </Text>
                     </View>
@@ -170,12 +169,13 @@ const Warehouse = ({route}) => {
                         alignItems: 'center',
                       }}>
                       <CustomText
-                        translationKey='Total capacity'
+                        translationKey="Total capacity"
                         style={[
                           textStyles.bodyTable,
                           {color: '#1C1C1C', width: 70},
-                        ]}/>
-                       
+                        ]}
+                      />
+
                       <Text style={[textStyles.headingH7, {color: '#1C1C1C'}]}>
                         {item.total_capacity}
                       </Text>
@@ -194,7 +194,7 @@ const Warehouse = ({route}) => {
                           textStyles.bodyTable,
                           {color: '#1C1C1C', width: 65},
                         ]}>
-                        {t("Filled capacity")}
+                        {t('Filled capacity')}
                       </Text>
                       <Text style={[textStyles.headingH7, {color: '#1C1C1C'}]}>
                         {item.filled_capacity}
@@ -214,7 +214,7 @@ const Warehouse = ({route}) => {
                           textStyles.bodyTable,
                           {color: '#1C1C1C', width: 78},
                         ]}>
-                        {t("Remaining capacity")}
+                        {t('Remaining capacity')}
                       </Text>
                       <Text style={[textStyles.headingH7, {color: '#1C1C1C'}]}>
                         {item.remainingCapacity}
@@ -234,9 +234,11 @@ const Warehouse = ({route}) => {
                         text="View details"
                         borderColor="#07294B"
                         txtcolor="#07294B"
-                        onPress={() => navigation.navigate('ViewDetails', {
-                          warehouse : item as warehouse
-                        })}
+                        onPress={() =>
+                          navigation.navigate('ViewDetails', {
+                            warehouse: item as warehouse,
+                          })
+                        }
                       />
                     </View>
                     <View style={{width: '46%'}}>
@@ -247,7 +249,7 @@ const Warehouse = ({route}) => {
                         txtcolor="#07294B"
                         onPress={() => {
                           navigation.navigate('WarehouseDetailOwner', {
-                            warehouse:item as warehouse
+                            warehouse: item as warehouse,
                           });
                         }}
                         component={() => <Edit />}
@@ -262,8 +264,8 @@ const Warehouse = ({route}) => {
                       bgcolor="#0C447D"
                       txtcolor="#FFFFFF"
                       onPress={() => {
-                        navigation.navigate('WOBookWarehouse',  {
-                          warehouse:item as Partial<warehouse>
+                        navigation.navigate('WOBookWarehouse', {
+                          warehouse: item as Partial<warehouse>,
                         });
                       }}
                     />
@@ -332,10 +334,7 @@ const Warehouse = ({route}) => {
           <HomeMenu exitCallBack={handleMenu} />
         </Modal>
         <Modal visible={notification} transparent={true}>
-          <HomeNotification
-            exitCallBack={handleNotification}
-            
-          />
+          <HomeNotification exitCallBack={handleNotification} />
         </Modal>
       </Layout>
       <NavBar current="Warehouse" />

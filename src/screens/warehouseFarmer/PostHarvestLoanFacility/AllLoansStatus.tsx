@@ -1,3 +1,5 @@
+import {useNavigation} from '@react-navigation/native';
+import React, {useEffect, useState} from 'react';
 import {
   FlatList,
   SafeAreaView,
@@ -6,10 +8,8 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, {useEffect, useState} from 'react';
-import textStyles from '../../../components/textStyles';
 import HeaderComponent from '../../../components/Header';
-import {useNavigation} from '@react-navigation/native';
+import textStyles from '../../../components/textStyles';
 import {getLoansStatus} from '../../../service/api';
 
 const AllLoansStatus = () => {

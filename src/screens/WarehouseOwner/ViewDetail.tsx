@@ -1,3 +1,5 @@
+import React, {useEffect, useState} from 'react';
+import {useTranslation} from 'react-i18next';
 import {
   FlatList,
   Image,
@@ -5,29 +7,17 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, {useEffect, useState} from 'react';
-import HomeHeader from '../../components/HomeHeader';
-import HomeMenu from '../../components/HomeMenu';
-import HomeNotification from '../../components/HomeNotification';
-import {NavigationProp, useNavigation} from '@react-navigation/native';
-import textStyles from '../../components/textStyles';
-import Location from '../../assets/Location';
-import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth';
-import ArrowUpload from '../../assets/ArrowUpload';
-import Dissmiss from '../../assets/Dissmiss';
-import Commodity from '../../assets/Commodity';
-import CheckBox from '../../components/CheckBox';
-import HeaderComponent from '../../components/Header';
-import Plus from '../../assets/Plus';
 import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
-import {RootStackParamList} from '../../types/navigationTypes';
-import {Manager} from '../../types/entities';
+import Dissmiss from '../../assets/Dissmiss';
+import Location from '../../assets/Location';
+import HeaderComponent from '../../components/Header';
+import textStyles from '../../components/textStyles';
 import {warehouseApi} from '../../service/api';
-import {useTranslation} from 'react-i18next';
+import {Manager} from '../../types/entities';
+import {RootStackParamList} from '../../types/navigationTypes';
 
 type DetailsScreenProps = NativeStackScreenProps<
   RootStackParamList,

@@ -1,3 +1,6 @@
+import {NavigationProp, useNavigation} from '@react-navigation/native';
+import React, {useEffect, useState} from 'react';
+import {useTranslation} from 'react-i18next';
 import {
   Dimensions,
   Modal,
@@ -9,30 +12,25 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, { useEffect, useState } from 'react';
+import Dropdown from '../../assets/Dropdown';
+import Menu from '../../assets/Menu';
+import Next from '../../assets/Next';
+import SvgComponent from '../../assets/Notification';
 import HomeMenu from '../../components/HomeMenu';
 import HomeNotification from '../../components/HomeNotification';
-import textStyles from '../../components/textStyles';
-import Dropdown from '../../assets/Dropdown';
-import Next from '../../assets/Next';
-import { CapacityChart } from '../../components/OwnerDahboard/ProgressChart';
-import WarehousesList from '../../components/OwnerDahboard/WarehousesList';
 import DashboardCommodities from '../../components/OwnerDahboard/DashboardCommodities';
-import PostHarvestLoan from '../../components/OwnerDahboard/PostHarvestLoan';
-import ExpiredQuantity from '../../components/OwnerDahboard/ExpiredQuantity';
-import FutureBookings from '../../components/OwnerDahboard/FutureBookings';
 import DepositAndWithdrawal from '../../components/OwnerDahboard/DepositAndWithdrawal';
 import DetectedErrors from '../../components/OwnerDahboard/DetectedErrors';
-import Menu from '../../assets/Menu';
-import SvgComponent from '../../assets/Notification';
-import TotalFarmerFPOTraders from '../../components/OwnerDahboard/TotalFarmerFPOTraders';
-import { NavigationProp, useNavigation } from '@react-navigation/native';
-import { Booking, getliveWarehouse, warehouseApi } from '../../service/api';
-import { FarmerBooking } from '../../types/entities';
-import NavBar from '../../components/NavBar';
+import ExpiredQuantity from '../../components/OwnerDahboard/ExpiredQuantity';
+import FutureBookings from '../../components/OwnerDahboard/FutureBookings';
 import VideoStreamModal from '../../components/OwnerDahboard/LiveStreamModal';
-import { useTranslation } from 'react-i18next';
-import Toast from 'react-native-toast-message';
+import PostHarvestLoan from '../../components/OwnerDahboard/PostHarvestLoan';
+import {CapacityChart} from '../../components/OwnerDahboard/ProgressChart';
+import TotalFarmerFPOTraders from '../../components/OwnerDahboard/TotalFarmerFPOTraders';
+import WarehousesList from '../../components/OwnerDahboard/WarehousesList';
+import textStyles from '../../components/textStyles';
+import {Booking, getliveWarehouse, warehouseApi} from '../../service/api';
+import {FarmerBooking} from '../../types/entities';
 
 const height = Dimensions.get('window').height;
 
@@ -43,8 +41,12 @@ const OwnerDashboard = () => {
   const [notification, setNotification] = useState<boolean>(false);
   const [warehouses, setWarehouses] = useState([]);
   const [bookings, setBookings] = useState<FarmerBooking[] | []>([]);
-  const [Expiredbookings, setExpiredBookings] = useState<FarmerBooking[] | []>([]);
-  const [Futurebookings, setFutureBookings] = useState<FarmerBooking[] | []>([]);
+  const [Expiredbookings, setExpiredBookings] = useState<FarmerBooking[] | []>(
+    [],
+  );
+  const [Futurebookings, setFutureBookings] = useState<FarmerBooking[] | []>(
+    [],
+  );
   const [range, setRange] = useState('Last 3 months');
   const [toggleRange, setToggleRange] = useState(false);
   const rangeOptions = [
@@ -59,13 +61,13 @@ const OwnerDashboard = () => {
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedStreamUrl, setSelectedStreamUrl] = useState(null);
   const [loading, setLoading] = useState(false);
- const { t } = useTranslation();
+  const {t} = useTranslation();
   const fetchStreamUrl = async () => {
     try {
       setLoading(true);
       const data = await getliveWarehouse();
-      console.log('data==',data);
-      
+      console.log('data==', data);
+
       setSelectedStreamUrl(data.video_url);
       setModalVisible(true);
     } catch (error) {
@@ -74,7 +76,6 @@ const OwnerDashboard = () => {
       setLoading(false);
     }
   };
-
 
   const handleMenu = () => {
     setMenu(!menu);
@@ -107,29 +108,28 @@ const OwnerDashboard = () => {
     const getdata = async () => {
       try {
         const res = await warehouseApi.getAllWarehousesForOwner();
-        const re1 = await Booking.get_all_bookings_farmer()
-       console.log('21==',res)
-        console.log("12==",re1);
+        const re1 = await Booking.get_all_bookings_farmer();
+        console.log('21==', res);
+        console.log('12==', re1);
         setWarehouses(res);
 
         const temp = await Booking.get_all_bookings_farmer();
-        console.log('31==',temp);
-        
-        const expired = temp.filter(booking =>booking.status==='Expired');
+        console.log('31==', temp);
+
+        const expired = temp.filter(booking => booking.status === 'Expired');
         setBookings(temp);
         setExpiredBookings(expired);
       } catch (error) {
-        console.log('error',error);
+        console.log('error', error);
       }
-    }
+    };
     getdata();
-  }, [])
+  }, []);
 
   const totalBankAccounts = warehouses.reduce(
     (total, warehouse) => total + warehouse.bank_accounts.length,
-    0
+    0,
   );
-  
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -141,89 +141,113 @@ const OwnerDashboard = () => {
           <SvgComponent />
         </TouchableOpacity>
       </View>
-      
-        <View style={styles.dropDownContainer}>
-          <Text style={[textStyles.headingH6, { color: '#1C1C1C' }]}>
-            {t("dashboard")}
-          </Text>
-          <TouchableOpacity
-            onPress={handleToggleRange}
-            style={styles.dropDownButton}>
-            <Text style={styles.dropDownText}>{range}</Text>
-            <Dropdown />
-          </TouchableOpacity>
-          {toggleRange && (
-            <View style={styles.dropDownOptionsContainer}>
-              {rangeOptions.map(option => renderDropdownOptions(option))}
-            </View>
-          )}
-        </View>
-        <ScrollView contentContainerStyle={styles.container}>
-          <View style={{
+
+      <View style={styles.dropDownContainer}>
+        <Text style={[textStyles.headingH6, {color: '#1C1C1C'}]}>
+          {t('asfdsf')}
+        </Text>
+        <TouchableOpacity
+          onPress={handleToggleRange}
+          style={styles.dropDownButton}>
+          <Text style={styles.dropDownText}>{range}</Text>
+          <Dropdown />
+        </TouchableOpacity>
+        {toggleRange && (
+          <View style={styles.dropDownOptionsContainer}>
+            {rangeOptions.map(option => renderDropdownOptions(option))}
+          </View>
+        )}
+      </View>
+      <ScrollView contentContainerStyle={styles.container}>
+        <View
+          style={{
             flexDirection: 'row',
             width: '100%',
             justifyContent: 'space-between',
           }}>
-            <Text
-              style={[
-                textStyles.bodyBoldB3,
-                {
-                  color: '#1C1C1C',
-                  // marginVertical: 4,
-                },
-              ]}>
-               {t("overallPerformance")}
-            </Text>
-            <TouchableOpacity>
-              <Text style={textStyles.buttonTextUnderline}>
-              {t("download")}
-              </Text>
-            </TouchableOpacity>
-          </View>
+          <Text
+            style={[
+              textStyles.bodyBoldB3,
+              {
+                color: '#1C1C1C',
+                // marginVertical: 4,
+              },
+            ]}>
+            {t('overallPerformance')}
+          </Text>
+          <TouchableOpacity>
+            <Text style={textStyles.buttonTextUnderline}>{t('download')}</Text>
+          </TouchableOpacity>
+        </View>
 
-          <View
-            style={{
-              flexDirection: 'row',
-              width: '100%',
-              justifyContent: 'space-between',
-            }}>
-            <View style={styles.searchContainer}>
-              <TextInput
-                style={styles.search}
-                placeholder={t("enterWarehouseNumber")}
-                placeholderTextColor={'#707371'}
-                value={warehouseNumber}
-                onChangeText={text => setWarehouseNumber(text)}
-              />
-            </View>
-            <TouchableOpacity
-              style={styles.navButton}
-              onPress={() => {
-                if (warehouseNumber === '') {
-                  return;
-                }
-                Toast.show({
-                  type: 'info',
-                  text1: 'working on it',
-                });
-                // navigation.navigate('WarehouseDetailsDashboard',{})
-              }}>
-              <Next color={'#C1C4C2'} />
-            </TouchableOpacity>
+        <View
+          style={{
+            flexDirection: 'row',
+            width: '100%',
+            justifyContent: 'space-between',
+          }}>
+          <View style={styles.searchContainer}>
+            <TextInput
+              style={styles.search}
+              placeholder={t('enterWarehouseNumber')}
+              placeholderTextColor={'#707371'}
+              value={warehouseNumber}
+              onChangeText={text => setWarehouseNumber(text)}
+            />
           </View>
-          {bookings && bookings.length > 0 && warehouses && <>
-            <WarehousesList warehouses={warehouses} onviewLive={fetchStreamUrl}/>
-            <CapacityChart warehouses = {warehouses}/>
+          <TouchableOpacity
+            style={styles.navButton}
+            onPress={() => {
+              if (warehouseNumber === '') {
+                return;
+              }
+              // Toast.show({
+              //   type: 'info',
+              //   text1: 'working on it',
+              // });
+              navigation.navigate('WarehouseDetailsDashboard', {});
+            }}>
+            <Next color={'#C1C4C2'} />
+          </TouchableOpacity>
+        </View>
+        {bookings && bookings.length > 0 && warehouses && (
+          <>
+            <WarehousesList
+              warehouses={warehouses}
+              onviewLive={fetchStreamUrl}
+            />
+            <CapacityChart warehouses={warehouses} />
             <DetectedErrors />
-            <DashboardCommodities bookings = {bookings.filter((item)=>item.isAccepted)}/>
-            <PostHarvestLoan length = {warehouses.length} pledgeLength={totalBankAccounts}/>
+            <DashboardCommodities
+              bookings={bookings.filter(item => item.isAccepted)}
+            />
+            <PostHarvestLoan
+              length={warehouses.length}
+              pledgeLength={totalBankAccounts}
+            />
             <TotalFarmerFPOTraders />
-            <ExpiredQuantity bookings={bookings.filter((item) => item.isAccepted&&item.status==="Expired")}/>
-            <FutureBookings bookings={bookings.filter((item) => !item.isAccepted && item.status!=="Expired")} />
-            <DepositAndWithdrawal bookings={bookings.filter((item) => item.isAccepted &&!item.isBookingDeposited && item.status!=="Expired")} />
-          </>}
-        </ScrollView>
-      
+            <ExpiredQuantity
+              bookings={bookings.filter(
+                item => item.isAccepted && item.status === 'Expired',
+              )}
+            />
+            <FutureBookings
+              bookings={bookings.filter(
+                item => !item.isAccepted && item.status !== 'Expired',
+              )}
+            />
+            <DepositAndWithdrawal
+              bookings={bookings.filter(
+                item =>
+                  item.isAccepted &&
+                  !item.isBookingDeposited &&
+                  item.status !== 'Expired',
+              )}
+            />
+          </>
+        )}
+      </ScrollView>
+
       <Modal visible={menu} transparent={true}>
         <HomeMenu exitCallBack={handleMenu} />
       </Modal>
@@ -293,7 +317,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 8,
     shadowColor: '#000',
-    shadowOffset: { width: 5, height: 2 },
+    shadowOffset: {width: 5, height: 2},
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 5,

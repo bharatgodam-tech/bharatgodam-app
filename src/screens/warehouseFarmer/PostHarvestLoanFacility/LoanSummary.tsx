@@ -1,5 +1,5 @@
-import {Dimensions, SafeAreaView, StyleSheet, Text, View} from 'react-native';
 import React from 'react';
+import {Dimensions, SafeAreaView, StyleSheet, Text, View} from 'react-native';
 import HeaderComponent from '../../../components/Header';
 const {height} = Dimensions.get('window');
 
