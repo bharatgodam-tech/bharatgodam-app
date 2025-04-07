@@ -25,7 +25,7 @@ const ButtonWithAutoWidth: React.FC<CustomButtonProps> = ({ text, onPress, bgcol
             onPress={disabled ? undefined : onPress}
             disabled={disabled}>
             {Component && <Component />}
-            <Text style={[styles.text, { color: txtcolor }]}>{t(text||"")}{(() => {
+            <Text style={[styles.text, { alignContent:'center', color: txtcolor }]}>{t(text||"")}{(() => {
                 if (role == 'phone') {
                     return " with mobile number";
                 }

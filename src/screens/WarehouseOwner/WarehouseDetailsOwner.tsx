@@ -1,4 +1,4 @@
-import { FlatList, Image, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
+import { Alert, FlatList, Image, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
 import React, { useEffect, useState } from 'react'
 import * as Imagepicker from 'react-native-image-picker'
 import HomeHeader from '../../components/HomeHeader'
@@ -33,6 +33,9 @@ import ListManager from './ListManager'
 import TakePhoto from '../../assets/TakePhoto'
 import CustomText from '../../components/Customtext'
 import { useTranslation } from 'react-i18next'
+import Add from '../../assets/Add'
+import AddManager from '../../assets/AddManager'
+import { PERMISSIONS, request, RESULTS } from 'react-native-permissions'
 type DetailsScreenProps = NativeStackScreenProps<
     RootStackParamList,
     'WarehouseDetailOwner'
@@ -76,15 +79,15 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
     const [openDropdown, setOpenDropdown] = useState<string | null>(null);
     const [Commodities, setcommodities] = useState([])
 
-    useEffect(()=>{
-        const getData = async ()=>{
-           const commodities = await getallCommodity();
-           setcommodities(commodities)
-           console.log("hello :",commodities); 
+    useEffect(() => {
+        const getData = async () => {
+            const commodities = await getallCommodity();
+            setcommodities(commodities)
+            console.log("hello :", commodities);
         }
         getData();
-    },[]);
-    
+    }, []);
+
     // Function to open modal for mainPhotos
     const openMainPhotosModal = () => {
         setPhotoType('main');
@@ -97,44 +100,72 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
         setIsVisible(true);
     };
 
+    const requestPermissions = async () => {
+        if (Platform.OS === 'ios') {
+            const photoPermission = await request(PERMISSIONS.IOS.PHOTO_LIBRARY);
+            const cameraPermission = await request(PERMISSIONS.IOS.CAMERA);
 
-    const pickImage = async (setImages: React.Dispatch<React.SetStateAction<FileType[]>>, limit?: number) => {
-        console.log(limit);
-
-        let result = await Imagepicker.launchImageLibrary({
-            mediaType: 'photo',
-            selectionLimit: limit || 5
-        });
-
-        if (!result.didCancel && result.assets) {
-            const files = result.assets.map(asset => ({
-                uri: asset.uri || "",
-                type: asset.type || "",
-                name: asset.fileName || "",
-                height: 720,
-                width: 720
-            }));
-            //console.log(files);
-            setImages(files);
+            if (
+                photoPermission !== RESULTS.GRANTED ||
+                cameraPermission !== RESULTS.GRANTED
+            ) {
+                Alert.alert('Permissions required', 'Camera and photo library access are needed.');
+                return false;
+            }
         }
+        return true;
     };
 
-    const takePhoto = async (setImages: React.Dispatch<React.SetStateAction<FileType[]>>) => {
-        let result = await Imagepicker.launchCamera({
+    const pickImage = async (limit?: number) => {
+        const hasPermission = await requestPermissions();
+        if (!hasPermission) return;
+      
+        ImagePicker.launchImageLibrary(
+          {
             mediaType: 'photo',
-        });
-
-        if (!result.didCancel && result.assets) {
-            const files = result.assets.map(asset => ({
-                uri: asset.uri || "",
-                type: asset.type || "",
-                name: asset.fileName || "",
+            selectionLimit: limit || 5,
+          },
+          response => {
+            if (response.didCancel) return;
+            if (response.assets) {
+              const files = response.assets.map(asset => ({
+                uri: asset.uri || '',
+                type: asset.type || '',
+                name: asset.fileName || '',
                 height: 720,
-                width: 720
-            }));
-            setImages(files);
-        }
+                width: 720,
+              }));
+              setImages(files);
+            }
+          }
+        );
+      };
+      
+
+    const takePhoto = async () => {
+        const hasPermission = await requestPermissions();
+        if (!hasPermission) return;
+
+        ImagePicker.launchCamera(
+            {
+                mediaType: 'photo',
+            },
+            response => {
+                if (response.didCancel) return;
+                if (response.assets) {
+                    const files = response.assets.map(asset => ({
+                        uri: asset.uri || '',
+                        type: asset.type || '',
+                        name: asset.fileName || '',
+                        height: 720,
+                        width: 720,
+                    }));
+                    setImages(files);
+                }
+            }
+        );
     };
+
 
     const removeImage = () => {
         if (photoType === 'main') {
@@ -154,38 +185,38 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
             console.error("Warehouse ID is missing.");
             return;
         }
-    
+
         const files = {
             main_photo: mainPhotos.length > 0 ? mainPhotos : [],
             other_photo: otherPhotos.length > 0 ? otherPhotos : [],
             wdra_certificate: wdraCertificate.length > 0 ? wdraCertificate : [],
             logo: warehouselogo.length > 0 ? [warehouselogo[0]] : []
         };
-    
+
         console.log("Uploading files:", files);
-    
+
         try {
             const response = await UploadMultipleFiles(warehouse._id, files);
-    
+
             if (!response || response.status === 500) {
                 throw new Error("Upload failed: No valid response from server");
             }
-    
+
             console.log("Upload successful:", response);
-    
+
             // Clear state after successful upload
             setMainPhotos([]);
             setOtherPhotos([]);
             setWdraCertificate([]);
             setWarehouselogo([]);
-    
+
         } catch (error: any) {
             console.error("Upload failed:", error?.response?.data || error.message || error);
         }
     };
-    
-    
-      
+
+
+
 
 
     const openDeleteModal = (photoUri: string, type: 'main' | 'other') => {
@@ -231,7 +262,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
 
     }, [SelectedCommodity])
 
-    
+
 
     const IndianBanks = [
         { bank: 'State Bank of India', code: 'SBI', iso: 'SBIN' },
@@ -253,22 +284,22 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
 
     const handleSelectAll = (checked: boolean) => {
         setSelectAll(checked);
-    
+
         if (checked) {
             // Get all weights from SelectedCommodity.bags or fallback to default
-            const allWeights = (SelectedCommodity ? 
-                SelectedCommodityObject.bags.map((bag : any) => parseInt(bag.replace("kg", ""))) : 
+            const allWeights = (SelectedCommodity ?
+                SelectedCommodityObject.bags.map((bag: any) => parseInt(bag.replace("kg", ""))) :
                 [25, 50, 75, 100]
-            ).map((weight : number) => {
+            ).map((weight: number) => {
                 // Check if the weight already exists in the current state
                 const existingEntry = weightsAndPrices.find(entry => entry.weight == weight);
-    
+
                 return {
                     weight,
                     price: existingEntry?.price || '', // Retain existing price or reset to empty
                 };
             });
-    
+
             setWeightsAndPrices(allWeights);
         } else {
             // Unselect all by retaining weights with existing prices
@@ -276,11 +307,11 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                 weight: entry.weight,
                 price: entry.price || '', // Keep prices only if they exist
             }));
-    
+
             setWeightsAndPrices(resetWeights);
         }
     };
-    
+
 
 
     const handleWeightChange = (weight: number, checked: boolean) => {
@@ -389,8 +420,6 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
 
     const role = useSelector((state: RootState) => state.user.role);
 
-
-
     return (
         <SafeAreaView style={{ flex: 1 }}>
             <HeaderComponent title={t('Add warehouse details')} />
@@ -407,20 +436,41 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                             </View>
                         </View>
                     </View>
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 24 }}>
-                        <Text style={[textStyles.headingH7, { color: 'black' }]}>{'Warehouse manager'}</Text>
-                        <Text style={[textStyles.bodyB2, { color: 'black' }]}>{Manager?.firstName || '+'}</Text>
-                        {role === 'manager' ? null :
-                            <TouchableOpacity style={{
-                                //marginRight:20
-                            }} onPress={() => {
-                                navigation.navigate('ListManager', {
-                                    warehouse: warehouse
-                                })
-                            }}>
-                                <Edit />
-                            </TouchableOpacity>}
+                    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 24 }}>
+                        <Text style={[textStyles.headingH7, { color: 'black' }]}>{t('Warehouse manager')}</Text>
 
+                        {Manager?.firstName ? (
+                            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                                <Text style={[textStyles.bodyB2, { color: 'black' }]}>{Manager.firstName}  </Text>
+                                <TouchableOpacity
+                                    onPress={() => {
+                                        navigation.navigate('ListManager', {
+                                            warehouse: warehouse,
+                                        });
+                                    }}
+                                >
+                                    <Edit />
+                                </TouchableOpacity>
+                            </View>
+                        ) : (
+                            role !== 'manager' && (
+                                <View style={{ width: '32%' }}>
+                                    <ButtonWithAutoWidth
+                                        text="  Add"
+                                        role="iButton"
+                                        component={() => <AddManager />}
+                                        txtcolor="#FFFFFF"
+                                        bgcolor="#0C447D"
+                                        borderColor="#0C447D"
+                                        onPress={() => {
+                                            navigation.navigate('ListManager', {
+                                                warehouse: warehouse,
+                                            });
+                                        }}
+                                    />
+                                </View>
+                            )
+                        )}
                     </View>
                     <View style={{ gap: 24, flexDirection: 'row', marginTop: 24 }}>
                         <View style={{ borderRadius: 8, gap: 8, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: '#FFE4F2', alignItems: 'center' }}>
@@ -437,67 +487,67 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                         </View>
                     </View>
                     <FlatList
-    ListHeaderComponent={
-        <Text style={[textStyles.headingH6_5, { color: '#1C1C1C', marginBottom: 10 }]}>
-            Warehouse Logo
-        </Text>
-    }
-    data={warehouselogo}
-    keyExtractor={(item, index) => index.toString()}
-    numColumns={5}
-    renderItem={({ item }) => (
-        <View style={{ marginRight: 12, position: 'relative' }}>
-            <Image source={{ uri: item.uri }} style={{ width: 56, height: 56, borderRadius: 4 }} />
-            <TouchableOpacity
-                style={{
-                    position: 'absolute',
-                    top: -5,
-                    right: -5,
-                    borderRadius: 50,
-                    padding: 3,
-                    zIndex: 1,
-                }}
-                onPress={() => setIsDeleteVisible(true)}
-            >
-                <Cross color={'white'} />
-            </TouchableOpacity>
-        </View>
-    )}
-    ListFooterComponent={
-        warehouselogo.length === 0 ? (
-            <View style={{
-                alignItems: 'center',
-                height: 137,
-                gap: 8,
-                paddingHorizontal: 12,
-                paddingVertical: 16,
-                borderStyle: 'dashed',
-                borderWidth: 1,
-                borderColor: '#86A2BE',
-                borderRadius: 8,
-                marginVertical: 4,
-            }}>
-                <Text style={[textStyles.headingH7, { color: 'black' }]}>Warehouse Logo</Text>
-                <Text style={[textStyles.bodyB3, { color: '#707371' }]}>File format: JPG, PNG</Text>
-                <View style={{ width: '42%' }}>
-                    <ButtonWithAutoWidth
-                        text="  Upload"
-                        role="iButton"
-                        component={() => <ArrowUpload />}
-                        txtcolor="#FFFFFF"
-                        bgcolor="#0C447D"
-                        borderColor="#0C447D"
-                        onPress={() => {
-                            setPhotoType(null);
-                            setIsVisible(true);
-                        }}
+                        ListHeaderComponent={
+                            <Text style={[textStyles.headingH6_5, { color: '#1C1C1C', marginBottom: 10, marginTop: 20 }]}>
+                                {t("Warehouse Logo")}
+                            </Text>
+                        }
+                        data={warehouselogo}
+                        keyExtractor={(item, index) => index.toString()}
+                        numColumns={5}
+                        renderItem={({ item }) => (
+                            <View style={{ marginRight: 12, position: 'relative' }}>
+                                <Image source={{ uri: item.uri }} style={{ width: 56, height: 56, borderRadius: 4 }} />
+                                <TouchableOpacity
+                                    style={{
+                                        position: 'absolute',
+                                        top: -5,
+                                        right: -5,
+                                        borderRadius: 50,
+                                        padding: 3,
+                                        zIndex: 1,
+                                    }}
+                                    onPress={() => setIsDeleteVisible(true)}
+                                >
+                                    <Cross color={'white'} />
+                                </TouchableOpacity>
+                            </View>
+                        )}
+                        ListFooterComponent={
+                            warehouselogo.length === 0 ? (
+                                <View style={{
+                                    alignItems: 'center',
+                                    height: 137,
+                                    gap: 8,
+                                    paddingHorizontal: 12,
+                                    paddingVertical: 16,
+                                    borderStyle: 'dashed',
+                                    borderWidth: 1,
+                                    borderColor: '#86A2BE',
+                                    borderRadius: 8,
+                                    marginVertical: 4,
+                                }}>
+                                    <Text style={[textStyles.headingH7, { color: 'black' }]}>{t("Warehouse Logo")}</Text>
+                                    <Text style={[textStyles.bodyB3, { color: '#707371' }]}>{t("File format: JPG, PNG")}</Text>
+                                    <View style={{ width: '42%' }}>
+                                        <ButtonWithAutoWidth
+                                            text="  Upload"
+                                            role="iButton"
+                                            component={() => <ArrowUpload />}
+                                            txtcolor="#FFFFFF"
+                                            bgcolor="#0C447D"
+                                            borderColor="#0C447D"
+                                            onPress={() => {
+                                                setPhotoType(null);
+                                                setIsVisible(true);
+                                            }}
+                                        />
+                                    </View>
+                                </View>
+                            ) : null
+                        }
+                        contentContainerStyle={{ flexGrow: 1 }}
                     />
-                </View>
-            </View>
-        ) : null
-    }
-    contentContainerStyle={{ flexGrow: 1 }}
-/>
 
                     <ScrollView style={{ gap: 16, marginTop: 24 }}>
                         <CustomText translationKey='warehouse photos' style={[textStyles.headingH6_5, { color: '#1C1C1C' }]} />
@@ -535,7 +585,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                                         mainPhotos.length < 5 ? (
                                             <TouchableOpacity style={styles.addIconContainer} onPress={() => openMainPhotosModal()}>
                                                 <Plus color={'white'} props={undefined} />
-                                                <Text style={{ marginTop: 4, fontSize: 10, color: 'white' }}>Add more photos</Text>
+                                                <Text style={{ marginTop: 4, fontSize: 10, color: 'white' }}>{t("Add more photos")}</Text>
                                             </TouchableOpacity>
                                         ) : null
                                     }
@@ -575,7 +625,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                                             },
                                         ]}
                                     >
-                                        File format: JPG, PNG
+                                        {t("File format: JPG, PNG")}
                                     </Text>
                                     <View style={{ width: '42%' }}>
                                         <ButtonWithAutoWidth
@@ -624,7 +674,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                                         otherPhotos.length < 5 ? (
                                             <TouchableOpacity style={styles.addIconContainer} onPress={() => openOtherPhotosModal()}>
                                                 <Plus color={'white'} props={undefined} />
-                                                <Text style={{ marginTop: 4, fontSize: 10, color: 'white' }}>Add more photos</Text>
+                                                <Text style={{ marginTop: 4, fontSize: 10, color: 'white' }}>{t("Add more photos")}</Text>
                                             </TouchableOpacity>
                                         ) : null
                                     }
@@ -665,7 +715,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
 
                                         ]}
                                     >
-                                        File format: JPG, PNG
+                                        {t("File format: JPG, PNG")}
                                     </Text>
                                     <View style={{ width: '42%' }}>
                                         <ButtonWithAutoWidth
@@ -698,8 +748,8 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                             }}
                         />
                     </View>
-                    <View style={{ marginTop: 10 , zIndex:3}}>
-                        <Text style={[textStyles.headingH6, { color: '#1C1C1C', marginTop: 15, textAlign: 'left', marginBottom: 10, fontWeight: '600' }]}>Select Banks</Text>
+                    <View style={{ marginTop: 10, zIndex: 3 }}>
+                        <Text style={[textStyles.headingH6, { color: '#1C1C1C', marginTop: 15, textAlign: 'left', marginBottom: 10, fontWeight: '600' }]}>{t("Select Banks")}</Text>
                         <DropdownInput
                             selectedValue={selectedBank}
                             setSelectedValue={setSelectedBank}
@@ -737,22 +787,22 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                             </View>
                         )
                     })}
-                    <View style={{ gap: 10, zIndex:2 }}>
-                        <Text style={[textStyles.headingH6, { color: '#1C1C1C', marginTop: 15 }]}>Add new commodity</Text>
-                            <DropdownInput
-                                selectedValue={SelectedCommodity}
-                                setSelectedValue={(value)=>{
-                                    setSelectedCommodity(value);
-                                    setSelectedCommodityObject(Commodities.find(commodity => commodity.name === value))
+                    <View style={{ gap: 10, zIndex: 2 }}>
+                        <Text style={[textStyles.headingH6, { color: '#1C1C1C', marginTop: 15 }]}>{t("Add new commodity")}</Text>
+                        <DropdownInput
+                            selectedValue={SelectedCommodity}
+                            setSelectedValue={(value) => {
+                                setSelectedCommodity(value);
+                                setSelectedCommodityObject(Commodities.find(commodity => commodity.name === value))
 
-                                    console.log(SelectedCommodityObject);
-                                    
-                                }}
-                                items={Commodities.map(c => c.name)}
-                                label="Commodity"
-                                placeholder="Commodity"
-                                icon={<Commodity />}
-                            /> 
+                                console.log(SelectedCommodityObject);
+
+                            }}
+                            items={Commodities.map(c => c.name)}
+                            label="Commodity"
+                            placeholder="Commodity"
+                            icon={<Commodity />}
+                        />
 
                         <View style={{ gap: 4 }}>
                             <View style={{ borderBottomWidth: 1, borderColor: '#E0E1E1', flexDirection: 'row', height: 62 }}>
@@ -769,42 +819,42 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                                     <Text style={[textStyles.headingH7, { color: '#000000', width: 90, height: 41, textAlign: 'center' }]}>{t("Set price per day")}</Text>
                                 </View>
                             </View>
-                            {(SelectedCommodity ? 
-    SelectedCommodityObject.bags.map((bag : any) => parseInt(bag.replace("kg", ""))) : 
-    [25, 50, 75, 100]
-).map((weight : any) => {
-    const isChecked = weightsAndPrices.some(wp => wp.weight == weight);
-    console.log(isChecked);
+                            {(SelectedCommodity ?
+                                SelectedCommodityObject.bags.map((bag: any) => parseInt(bag.replace("kg", ""))) :
+                                [25, 50, 75, 100]
+                            ).map((weight: any) => {
+                                const isChecked = weightsAndPrices.some(wp => wp.weight == weight);
+                                console.log(isChecked);
 
-    return (
-        <View key={weight} style={{ flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderColor: '#E0E1E1', height: 62 }}>
-            <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 80, alignItems: 'center', justifyContent: 'center' }}>
-                <CustomCheckBox
-                    value={isChecked}
-                    disabled={!SelectedCommodity}
-                    onPress={() => {
-                        setSelectedWeight(weight);
-                        handleWeightChange(weight, !isChecked);
-                    }}
-                />
-            </View>
-            <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={{ color: '#000000', width: '100%', height: 21, textAlign: 'center' }}>{weight} kg</Text>
-            </View>
-            <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center', marginLeft: 10 }}>
-                <TextInput
-                    keyboardType="decimal-pad"
-                    value={weightsAndPrices.find(wp => wp.weight == weight)?.price.toString() || ''}
-                    onChangeText={(text) => {
-                        handlePriceChange(weight, text);
-                    }}
-                    readOnly={!isChecked}
-                    style={{ borderWidth: 2, width: 56, height: 40, borderRadius: 4, borderColor: '#86A2BE', textAlign: 'center', color: "black" }}
-                />
-            </View>
-        </View>
-    );
-})}
+                                return (
+                                    <View key={weight} style={{ flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderColor: '#E0E1E1', height: 62 }}>
+                                        <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 80, alignItems: 'center', justifyContent: 'center' }}>
+                                            <CustomCheckBox
+                                                value={isChecked}
+                                                disabled={!SelectedCommodity}
+                                                onPress={() => {
+                                                    setSelectedWeight(weight);
+                                                    handleWeightChange(weight, !isChecked);
+                                                }}
+                                            />
+                                        </View>
+                                        <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center' }}>
+                                            <Text style={{ color: '#000000', width: '100%', height: 21, textAlign: 'center' }}>{weight} {t("kg")}</Text>
+                                        </View>
+                                        <View style={{ paddingHorizontal: 8, paddingVertical: 25, gap: 16, width: 124, alignItems: 'center', justifyContent: 'center', marginLeft: 10 }}>
+                                            <TextInput
+                                                keyboardType="decimal-pad"
+                                                value={weightsAndPrices.find(wp => wp.weight == weight)?.price.toString() || ''}
+                                                onChangeText={(text) => {
+                                                    handlePriceChange(weight, text);
+                                                }}
+                                                readOnly={!isChecked}
+                                                style={{ borderWidth: 2, width: 56, height: 40, borderRadius: 4, borderColor: '#86A2BE', textAlign: 'center', color: "black" }}
+                                            />
+                                        </View>
+                                    </View>
+                                );
+                            })}
 
 
 
@@ -852,7 +902,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                             style={[textStyles.headingH6, {
                                 color: '#1C1C1C',
                             }]}>
-                            Select photos
+                            {t("Select photos")}
                         </Text>
                     </View>
                     <TouchableOpacity
@@ -878,8 +928,8 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                                 <Gallery />
                             </View>
                             <View>
-                                <Text style={[textStyles.headingH7, { color: '#1C1C1C' }]}>Gallery</Text>
-                                <Text style={[textStyles.bodyB3, { color: '#707371' }]}>Choose an existing file</Text>
+                                <Text style={[textStyles.headingH7, { color: '#1C1C1C' }]}>{t("Gallery")}</Text>
+                                <Text style={[textStyles.bodyB3, { color: '#707371' }]}>{t("Choose an existing file")}</Text>
                             </View>
 
                         </TouchableOpacity>
@@ -899,8 +949,8 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                                 <TakePhoto />
                             </View>
                             <View>
-                                <Text style={[textStyles.headingH7, { color: '#1C1C1C' }]}>Camera</Text>
-                                <Text style={[textStyles.bodyB3, { color: '#707371' }]}>Take a Photo</Text>
+                                <Text style={[textStyles.headingH7, { color: '#1C1C1C' }]}>{t("Camera")}</Text>
+                                <Text style={[textStyles.bodyB3, { color: '#707371' }]}>{t("Take a Photo")}</Text>
                             </View>
                         </TouchableOpacity>
                     </View>
@@ -921,7 +971,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                     <View style={styles.optionPosition1}>
                         <View style={styles.modalTitle1}>
                             <Text style={styles.modalText1}>
-                                Are you sure you want to delete the photo?
+                                {t("Are you sure you want to delete the photo?")}
                             </Text>
                             <View style={styles.buttonRow1}>
                                 <View style={styles.buttonHalf1}>

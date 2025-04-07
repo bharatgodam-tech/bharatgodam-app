@@ -1,4 +1,5 @@
 import {
+  BackHandler,
   FlatList,
   Image,
   Modal,
@@ -13,7 +14,7 @@ import React, {useEffect, useState} from 'react';
 import HomeHeader from '../../components/HomeHeader';
 import HomeMenu from '../../components/HomeMenu';
 import HomeNotification from '../../components/HomeNotification';
-import {NavigationProp, useNavigation} from '@react-navigation/native';
+import {NavigationProp, useFocusEffect, useNavigation} from '@react-navigation/native';
 import textStyles from '../../components/textStyles';
 import Location from '../../assets/Location';
 import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth';
@@ -71,6 +72,46 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
     setNotification(!notification);
   };
   //const navigation = useNavigation<NavigationProp<Record<string, object>>>();
+
+  useEffect(() => {
+    const backAction = () => {
+      // Alert.alert('Hold on!', 'Are you sure you want to exit?', [
+      //   {
+      //     text: 'Cancel',
+      //     onPress: () => null,
+      //     style: 'cancel',
+      //   },
+      //   {
+      //     text: 'YES',
+      //     onPress: () => BackHandler.exitApp(),
+      //   },
+      // ]);
+      return true; // Prevent default back action
+    };
+
+    const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
+
+    return () => {
+      BackHandler.remove();
+    };
+  }, []);
+
+
+  useFocusEffect(
+    React.useCallback(() => {
+      const onBackPress = () => {
+        // Custom behavior when the back button is pressed
+        navigation.goBack();
+        return true; // Indicates we've handled the back action
+      };
+
+      const unsubscribe = navigation.addListener('beforeRemove', onBackPress);
+
+      return () => {
+        unsubscribe();
+      };
+    }, [navigation])
+  );
 
   return (
     <View style={{flex: 1}}>

@@ -35,6 +35,7 @@ import { AxiosError } from 'axios';
 import DropdownArrow from '../../assets/Dropdown';
 import { validatePhone, validatePinCode, validateWarehouseName } from '../../utils/ValidateFunctions';
 import WDRA from '../../assets/WDRA';
+import { useTranslation } from 'react-i18next';
 
 const { width, height } = Dimensions.get('window');
 
@@ -218,6 +219,7 @@ const AddWarehouse = ({ route }) => {
         selectedItem !== null &&
         SelectedUnit !== '';
 
+        const { t, i18n } = useTranslation();
     return (
         <View style={{ flex: 1, backgroundColor: '#ffffff' }}>
             <Layout>
@@ -249,7 +251,7 @@ const AddWarehouse = ({ route }) => {
                                     textStyles.headingH6_5,
                                     { color: '#1c1c1c', marginTop: 24, marginBottom: 6 },
                                 ]}>
-                                User details
+                                {t("User details")}
                             </Text>
                             <View
                                 style={{
@@ -267,8 +269,8 @@ const AddWarehouse = ({ route }) => {
                                 style={[
                                     textStyles.headingH6_5,
                                     { color: '#1c1c1c', marginTop: 24, marginBottom: 6 },
-                                ]}>
-                                Warehouse details
+                                ]}>    
+                                {t("Warehouse details")}
                             </Text>
                             <ScrollView scrollEnabled={!isClicked}>
                                 <View style={{ marginBottom: 12 }}>
@@ -422,7 +424,7 @@ const AddWarehouse = ({ route }) => {
                                                 }}>
                                                 <View>
                                                     {selectedItem == null ? null : (
-                                                        <Text style={textStyles.bodyB4}>State</Text>
+                                                        <Text style={textStyles.bodyB4}>{t("State")}</Text>
                                                     )}
                                                     <Text
                                                         style={
@@ -489,7 +491,7 @@ const AddWarehouse = ({ route }) => {
                                                 }}>
                                                 <View>
                                                     {SelectedUnit == '' ? null : (
-                                                        <Text style={textStyles.bodyB4}>Unit</Text>
+                                                        <Text style={textStyles.bodyB4}>{t("Unit")}</Text>
                                                     )}
                                                     <Text
                                                         style={
@@ -537,7 +539,7 @@ const AddWarehouse = ({ route }) => {
                                                 }}>
                                                 <View>
                                                     {SelectedUnit == '' ? null : (
-                                                        <Text style={textStyles.bodyB4}>Unit</Text>
+                                                        <Text style={textStyles.bodyB4}>{t("Unit")}</Text>
                                                     )}
                                                     <Text
                                                         style={
@@ -635,7 +637,7 @@ const AddWarehouse = ({ route }) => {
                                     textStyles.headingH6_5,
                                     { color: '#1c1c1c', marginTop: 24, marginBottom: 16 },
                                 ]}>
-                                WDRA and warehouse facilities
+                                {t("WDRA and warehouse facilities")}
                             </Text>
                             <View
                                 style={{
@@ -645,7 +647,7 @@ const AddWarehouse = ({ route }) => {
                                     alignItems: 'center',
                                 }}>
                                 <Text style={[textStyles.headingH7, { color: '#1c1c1c' }]}>
-                                    Are you WDRA registered?
+                                    {t("Are you WDRA registered?")}
                                 </Text>
                                 <Switch
                                     value={WDRARegister}
@@ -675,7 +677,7 @@ const AddWarehouse = ({ route }) => {
                                                 color: 'black',
                                             },
                                         ]}>
-                                        WDRA certificate
+                                        {t("WDRA certificate")}
                                     </Text>
                                     <Text
                                         style={[
@@ -684,7 +686,7 @@ const AddWarehouse = ({ route }) => {
                                                 color: '#707371',
                                             },
                                         ]}>
-                                        File format : Pdf
+                                        {t("File format : Pdf")}
                                     </Text>
                                     <View style={{ width: '42%' }}>
                                         <ButtonWithAutoWidth
@@ -728,7 +730,7 @@ const AddWarehouse = ({ route }) => {
                                                     fontSize: 16,
                                                     lineHeight: 19.2,
                                                 }}>
-                                                WDRA certificate
+                                                {t("WDRA certificate")}
                                             </Text>
                                             {/* <Text style={[textStyles.bodyB3, {color: '#545554'}]}>
                           {(selectedDoc.size / 1000 / 1000).toFixed(2)}MB
@@ -751,10 +753,10 @@ const AddWarehouse = ({ route }) => {
                             )}
                             <View style={{ gap: 8, marginVertical: 16 }}>
                                 <Text style={[textStyles.headingH7, { color: '#1c1c1c' }]}>
-                                    Facilities
+                                    {t("Facilities")}
                                 </Text>
                                 <Text style={[textStyles.bodyB3, { color: '#1c1c1c' }]}>
-                                    Add the facilities that your warehouse has
+                                    {t("Add the facilities that your warehouse has")}
                                 </Text>
                                 <View style={{ gap: 10 }}>
                                     <View
@@ -765,7 +767,7 @@ const AddWarehouse = ({ route }) => {
                                         }}>
                                         <CheckBox />
                                         <Text style={[textStyles.bodyB3, { color: '#1c1c1c' }]}>
-                                            24 x 7 security
+                                            {t("24 x 7 security")}
                                         </Text>
                                     </View>
                                     <View
@@ -776,7 +778,7 @@ const AddWarehouse = ({ route }) => {
                                         }}>
                                         <CheckBox />
                                         <Text style={[textStyles.bodyB3, { color: '#1c1c1c' }]}>
-                                            Cold storage
+                                            {t("Cold storage")}
                                         </Text>
                                     </View>
                                     <View
@@ -787,7 +789,7 @@ const AddWarehouse = ({ route }) => {
                                         }}>
                                         <CheckBox />
                                         <Text style={[textStyles.bodyB3, { color: '#1c1c1c' }]}>
-                                            Dry storage
+                                            {t("Dry storage")}
                                         </Text>
                                     </View>
                                     <View
@@ -798,7 +800,7 @@ const AddWarehouse = ({ route }) => {
                                         }}>
                                         <CheckBox />
                                         <Text style={[textStyles.bodyB3, { color: '#1c1c1c' }]}>
-                                            Bank loan
+                                            {t("Bank loan")}
                                         </Text>
                                     </View>
                                     <View
@@ -809,7 +811,7 @@ const AddWarehouse = ({ route }) => {
                                         }}>
                                         <CheckBox />
                                         <Text style={[textStyles.bodyB3, { color: '#1c1c1c' }]}>
-                                            license
+                                            {t("license")}
                                         </Text>
                                     </View>
                                     <View
@@ -820,7 +822,7 @@ const AddWarehouse = ({ route }) => {
                                         }}>
                                         <CheckBox />
                                         <Text style={[textStyles.bodyB3, { color: '#1c1c1c' }]}>
-                                            Logistics
+                                            {t("Logistics")}
                                         </Text>
                                     </View>
                                     <View
@@ -831,7 +833,7 @@ const AddWarehouse = ({ route }) => {
                                         }}>
                                         <CheckBox />
                                         <Text style={[textStyles.bodyB3, { color: '#1c1c1c' }]}>
-                                            Climate control
+                                            {t("Climate control")}
                                         </Text>
                                     </View>
                                     <View
@@ -842,7 +844,7 @@ const AddWarehouse = ({ route }) => {
                                         }}>
                                         <CheckBox />
                                         <Text style={[textStyles.bodyB3, { color: '#1c1c1c' }]}>
-                                            Fire safety
+                                            {t("Fire safety")}
                                         </Text>
                                     </View>
                                 </View>
