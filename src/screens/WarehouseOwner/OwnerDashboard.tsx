@@ -2,6 +2,7 @@ import {NavigationProp, useNavigation} from '@react-navigation/native';
 import React, {useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {
+  ActivityIndicator,
   Dimensions,
   Modal,
   SafeAreaView,
@@ -32,6 +33,7 @@ import textStyles from '../../components/textStyles';
 import {Booking, getliveWarehouse, warehouseApi} from '../../service/api';
 import {FarmerBooking} from '../../types/entities';
 
+
 const height = Dimensions.get('window').height;
 
 const OwnerDashboard = () => {
@@ -49,6 +51,7 @@ const OwnerDashboard = () => {
   );
   const [range, setRange] = useState('Last 3 months');
   const [toggleRange, setToggleRange] = useState(false);
+
   const rangeOptions = [
     'Today',
     'This week',
@@ -65,6 +68,7 @@ const OwnerDashboard = () => {
   const fetchStreamUrl = async () => {
     try {
       setLoading(true);
+      const data = await getliveWarehouse();      
       const data = await getliveWarehouse();
       console.log('data==', data);
 
@@ -104,10 +108,83 @@ const OwnerDashboard = () => {
     );
   };
 
+
   useEffect(() => {
-    const getdata = async () => {
+    const getData = async () => {
       try {
+        setLoading(true); // Start loading
+  
         const res = await warehouseApi.getAllWarehousesForOwner();
+        const allBookings = await Booking.get_all_bookings_farmer();
+  
+        if (!res || !allBookings) {
+          console.error("Data is missing.");
+          return;
+        }  
+        let filteredBookings = allBookings;
+        let filteredWarehouses = res;
+        switch (range) {
+          case "Today":
+            filteredBookings = allBookings.filter(booking =>
+              moment(booking.createdAt).isSame(moment(), "day")
+            );
+            filteredWarehouses = res.filter(warehouse =>
+              moment(warehouse.createdAt).isSame(moment(), "day")
+            );
+            break;
+          case "This week":
+            filteredBookings = allBookings.filter(booking =>
+              moment(booking.createdAt).isSame(moment(), "week")
+            );
+            filteredWarehouses = res.filter(warehouse =>
+              moment(warehouse.createdAt).isSame(moment(), "week")
+            );
+            break;
+          case "This month":
+            filteredBookings = allBookings.filter(booking =>
+              moment(booking.createdAt).isSame(moment(), "month")
+            );
+            filteredWarehouses = res.filter(warehouse =>
+              moment(warehouse.createdAt).isSame(moment(), "month")
+            );
+            break;
+          case "Last 3 months":
+            filteredBookings = allBookings.filter(booking =>
+              moment(booking.createdAt).isAfter(moment().subtract(3, "months"))
+            );
+            filteredWarehouses = res.filter(warehouse =>
+              moment(warehouse.createdAt).isAfter(moment().subtract(3, "months"))
+            );
+            break;
+          case "Last 6 months":
+            filteredBookings = allBookings.filter(booking =>
+              moment(booking.createdAt).isAfter(moment().subtract(6, "months"))
+            );
+            filteredWarehouses = res.filter(warehouse =>
+              moment(warehouse.createdAt).isAfter(moment().subtract(6, "months"))
+            );
+            break;
+          case "Last 1 year":
+            filteredBookings = allBookings.filter(booking =>
+              moment(booking.createdAt).isAfter(moment().subtract(1, "year"))
+            );
+            filteredWarehouses = res.filter(warehouse =>
+              moment(warehouse.createdAt).isAfter(moment().subtract(1, "year"))
+            );
+            break;
+          default:
+            filteredBookings = allBookings;
+            filteredWarehouses = res;
+        }
+        setWarehouses(filteredWarehouses);
+        setBookings(filteredBookings);
+        setExpiredBookings(
+          filteredBookings.filter(booking => booking.status === "Expired")
+        );
+        setFutureBookings(
+          filteredBookings.filter(booking => booking.status !== "Expired")
+        );
+  
         const re1 = await Booking.get_all_bookings_farmer();
         console.log('21==', res);
         console.log('12==', re1);
@@ -120,6 +197,16 @@ const OwnerDashboard = () => {
         setBookings(temp);
         setExpiredBookings(expired);
       } catch (error) {
+        console.error("Error fetching data:", error);
+      } finally {
+        setLoading(false); 
+      }
+    };
+  
+    getData();
+  }, [range]);
+  
+  
         console.log('error', error);
       }
     };
