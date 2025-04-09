@@ -196,5 +196,12 @@
   "welcome": "ભારતગોદામમાં આપનું સ્વાગત છે",
   "skip": "હાલ માટે છોડી દો",
   "signUp": "સાઇન અપ કરો",
-  "logIn": "લોગ ઇન કરો"
+  "logIn": "લોગ ઇન કરો",
+  "Admin Panel": "એડમિન પેનલ",
+  "Upload Data": "ડેટા અપલોડ કરો",
+  "User KYC Details": "યૂઝર KYC વિગતો",
+  "Showing": "બતાવી રહ્યું છે",
+  "Add Bank": "બેંક ઉમેરો",
+  "Bank User Details": "બેંક યુઝર વિગતો",
+  "Add Bank User": "બેંક યુઝર ઉમેરો"
 }
