@@ -117,7 +117,7 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
           style={[sharedScrollViewStyle,scrollViewStyle]}
          
         >
-          {items.map((item, index) => (
+          {items?.map((item, index) => (
             <TouchableOpacity
               key={index}
               style={{
