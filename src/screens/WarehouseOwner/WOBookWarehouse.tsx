@@ -9,7 +9,6 @@ import Bag from '../../assets/Bag'
 import Calender from '../../assets/Calender'
 import Commodity from '../../assets/Commodity'
 import Weight from '../../assets/Weight'
-import CustomInputText from '../../components/CustomInputText'
 import { black } from 'react-native-paper/lib/typescript/styles/themes/v2/colors'
 import CustomButton from '../../components/CustomButton'
 import Dissmiss from '../../assets/Dissmiss'
@@ -23,6 +22,8 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { formatDate } from '../../utils/date'
 import DropdownInput from '../../components/customDropdown'
 import BookingTick from '../../assets/BookingTick'
+import CustomInput from '../../components/CustomInputText';
+
 
 interface DateObject {
     dateString: string;
@@ -203,12 +204,12 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
     
     
     const Unit = [{ unit: 'MT' }, { unit: 'QT' }];
-    // const BagSize = [
-    //     { BagSize: '25 kg bag' },
-    //     { BagSize: '50 kg bag' },
-    //     { BagSize: '75 kg bag' },
-    //     { BagSize: '100 kg bag' },
-    // ];
+    const BagSize = [
+        { BagSize: '25 kg bag' },
+        { BagSize: '50 kg bag' },
+        { BagSize: '75 kg bag' },
+        { BagSize: '100 kg bag' },
+    ];
 
     const handleChangeDate = (date: DateObject) => {
         setshowCalender(false);
@@ -367,7 +368,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
                             <View style={{ justifyContent: 'center', marginLeft: 14, }}>
                                 <Weight />
                             </View>
-                            <CustomInputText PlaceHolder="Weight" onTextChange={setweight} keyboardType='numeric' txt={weight}/>
+                            <CustomInput PlaceHolder="Weight" onTextChange={setweight} keyboardType='numeric' txt={weight}/>
                         </View>
                         <DropdownInput
                 selectedValue={SelectedUnit}
@@ -380,44 +381,49 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
                 width="35%" // Specify the width here
               />
                     </View>
-                    
                     <View
-                        style={{
-                            width: '100%',
-                            height: '20%',
-                            justifyContent: 'space-between',
-                            flexDirection: 'row',
-                        }}>
-                        <View
-                            style={{
-                                width: '60%',
-                                height: '100%',
-                                borderWidth: 0.5,
-                                borderRadius: 8,
-                                flexDirection: 'row',
-                                alignItems: 'center'
-                            }}>
-                            <View style={{ justifyContent: 'center', marginLeft: 14, }}>
-                                <Bag />
-                            </View>
-                            <CustomInputText PlaceHolder="No. of bags" txt={weight&&SelectedUnit&&SelectedBagsize?GetNoOfBags(SelectedBagsize,weight):''} keyboardType='numeric'
-                            onTextChange={(value) => setNoOfBags(value)} />
-                        </View>
-                        
-            <DropdownInput
+              style={{
+                width: '100%',
+                height: '20%',
+                justifyContent: 'space-between',
+                flexDirection: 'row',
+              }}>
+              <View
+                style={{
+                  width: '60%',
+                  height: '100%',
+                  borderWidth: 0.5,
+                  borderRadius: 8,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                }}>
+                <View style={{justifyContent: 'center', marginLeft: 14}}>
+                  <Bag />
+                </View>
+                <CustomInput
+                  PlaceHolder="No. of bags"
+                  txt={
+                    weight && SelectedUnit && SelectedBagsize
+                      ? GetNoOfBags(SelectedBagsize, weight)
+                      : ''
+                  }
+                  onTextChange={value => setNoOfBags(value)}
+                  keyboard="numeric"
+                />
+              </View>
+              <DropdownInput
                 selectedValue={SelectedBagsize}
                 setSelectedValue={setSelectedBagsize}
-                items={selected_commodity?.price_perday.map(p=>`${p.weight} kg bag`)|| []}
+                items={BagSize.map(b => b.BagSize)}
                 label="Bag Size"
-                placeholder="Bag size"
-                //icon={<Commodity/>}
-                height='100%'
+                placeholder="Bag Size"
+                height="100%"
                 width="35%" // Specify the width here
-            />
-        </View>
+              />
+            </View>
                     
                 </View>
-                <View style={{  marginTop: 16, paddingHorizontal: 20 }}>
+                <View style={{  marginTop: 16, paddingHorizontal: 20,  }}>
                 { allFieldsFilled && <View style={{ width: 328 }}>
                     <Text style={[textStyles.headingH6_5, { marginTop: 24, color: 'black' }]}>Booking payment details</Text>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 16 }}><Text style={[textStyles.bodyB3, { width: 206, color: 'black' }]}>{`${calculateDaysBetweenDates(Bookingdata?.startDate?.dateString,Bookingdata?.endDate?.dateString)} days ${formatDate(Bookingdata?.startDate?.dateString || "")} - ${formatDate(Bookingdata?.endDate?.dateString || "")} for \n ${Bookingdata?.weight} ${Bookingdata?.SelectedUnit}  / ${Bookingdata.numberOfBags} (${Bookingdata.SelectedBagsize})`}</Text><Text style={[textStyles.bodyB2, { color: 'black' }]}>₹ {(calculateCostPerBagPerDay(warehouse,Bookingdata)*calculateDaysBetweenDates(Bookingdata?.startDate?.dateString,Bookingdata?.endDate?.dateString)*Bookingdata?.numberOfBags).toFixed(2)}</Text></View>
@@ -426,7 +432,6 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text style={[textStyles.headingH6_5, { width: 206, color: 'black' }]}>{'Total'}</Text><Text style={[textStyles.headingH6_5, { color: 'black' }]}>₹ {(calculateCostPerBagPerDay(warehouse,Bookingdata)*calculateDaysBetweenDates(Bookingdata?.startDate?.dateString,Bookingdata?.endDate?.dateString)*Bookingdata?.numberOfBags).toFixed(2)}</Text></View>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 24, marginBottom: 16 }}><Text style={[textStyles.bodyB3, { color: '#545554' }]}>{'Request will be accepted or rejected within 24 hours by the warehouse owner'}</Text></View>
                     
-                        
                 </View>}
                     <CustomButton
                     disabled = {!allFieldsFilled}
@@ -523,7 +528,7 @@ const styles = StyleSheet.create({
     BagSizeScrollView: {
         backgroundColor: 'white',
         width: '35%',
-        zIndex: 1,
+        zIndex: 2,
         position: 'absolute',
         top: '102%',
         left: '65%',
