@@ -88,7 +88,6 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
     setValue: setCode,
   });
   const renderText = (item: string, index: number) => {
-    console.log(index)
     return (
       <View style={styles.requestTextContainer}>
         <Text style={styles.desc}>{item}</Text>
@@ -107,18 +106,10 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
     setToggleDeposite(!toggleDeposite);
     setSearchID(option);
     const tempy:WithdrawalDetails = StaticData[depositId.indexOf(option)]
-    //console.log(tempy,22)
-    const temp:WithdrawalDetails = await Booking.get_bookings_by_booking_id(tempy.bookingId._id)
-    console.log(temp,10000);
-    
+    const temp:WithdrawalDetails = await Booking.get_bookings_by_booking_id(tempy.bookingId._id)    
     const user_id = tempy.bookingId.user
-    console.log("condition : ",user_id === tempy.User)
     setCondition(user_id === tempy.User)
-    console.log("variant : ",variant!=="user");
-    
-    // console.log(user_id,102)
     const userDetails = await authApi.getUser(user_id)
-    console.log(userDetails)
     setPhone(userDetails.phone)
     setData([
       userDetails.firstName,
@@ -145,9 +136,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
       warehouse_id : tempy.bookingId.warehouse,
       booking_id : tempy.bookingId._id
     })
-    
-    console.log(100)
-  };
+    };
   const handleWithdrawal = (option: string) => {
     setToggleWithdrawal(!toggleWithdrawal);
     setWithdrawal(option);
@@ -167,7 +156,6 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
      })
      return;
     }
-    console.log("Payload :",payload)
     try {
       const payloadWithWithdrawalStatus = {
         ...payload,
@@ -194,56 +182,56 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
   const handleotp = async() => {
     setOtp(!otp);
     await Withdrawalapi.sendOTP(phone)
-
   };
  
   const handleverifyotp = async () => {
     try {
-        const response = await Withdrawalapi.verifyOTP(code, phone);
-        setCode(""); 
-        if (response?.message) {  
-            const payloadWithWithdrawalStatus = {
-                ...payload,
-                commodity: payload.commodity.map(item => ({
-                    ...item,
-                    quantity: withdrawal === 'Partial withdrawal' 
-                        ? withdrawalValue 
-                        : (variant !== "user") 
-                            ? data[7].split(" ")[0] 
-                            : data[4].split(" ")[0]
-                })),
-                withdrawlStatus: withdrawal === 'Partial withdrawal' ? 'partial' : 'full'
-            };
+      const response = await Withdrawalapi.verifyOTP(code, phone);      
+      setCode('');
+      if (response?.message) {
+        const payloadWithWithdrawalStatus = {
+          ...payload,
+          commodity: payload.commodity.map(item => ({
+            ...item,
+            quantity:
+              withdrawal === 'Partial withdrawal'
+                ? withdrawalValue
+                : variant !== 'user'
+                ? data[7].split(' ')[0]
+                : data[4].split(' ')[0],
+          })),
+          withdrawlStatus:
+            withdrawal === 'Partial withdrawal' ? 'partial' : 'full',
+        };
 
-            await Withdrawalapi.add_shipping(payloadWithWithdrawalStatus, params);
-            setVerifyOtp(!verifyOtp);
-            navigation.navigate('Dashboard');
-
-            Toast.show({
-                type: 'success',
-                text1: response.message,
-            });
-        } else {
-            console.log("Invalid OTP:", response.error);
-            Toast.show({
-                type: 'error',
-                text1: response.error, 
-            });
-        }
-    } catch (error: any) {
-        console.error('Error verifying OTP:', error);
-
-        let errorMessage = 'Something went wrong. Please try again.';
-        if (error.response?.data?.error) {
-            errorMessage = error.response.data.error;  
-         }
+        await Withdrawalapi.add_shipping(payloadWithWithdrawalStatus, params);
+        setVerifyOtp(!verifyOtp);
+        navigation.navigate('Dashboard');
 
         Toast.show({
-            type: 'error',
-            text1: errorMessage,
+          type: 'success',
+          text1: response.message,
         });
+      } else {
+        Toast.show({
+          type: 'error',
+          text1: response,
+        });
+      }
+    } catch (error: any) {
+      console.error('Error verifying OTP:', error);
+
+      let errorMessage = 'Something went wrong. Please try again.';
+      if (error.response?.data?.error) {
+        errorMessage = error.response.data.error;
+      }
+
+      Toast.show({
+        type: 'error',
+        text1: errorMessage,
+      });
     }
-};
+  };
 
 
   const withdrawalOptions = ['Partial withdrawal', 'Full withdrawal'];
@@ -276,11 +264,8 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
       temp = temp.filter(
         item=> !item.bookingId.isBookingWithdrawn
       )
-      console.log(temp.map((item) => item._id))
       setDepositId(temp.map((item) => item._id))
       setStaticData(temp)
-
-      // console.log(temp[0],222)
     };
     getData()
   },[])

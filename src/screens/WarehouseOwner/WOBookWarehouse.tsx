@@ -23,6 +23,7 @@ import { formatDate } from '../../utils/date'
 import DropdownInput from '../../components/customDropdown'
 import BookingTick from '../../assets/BookingTick'
 import CustomInput from '../../components/CustomInputText';
+import { Dimensions } from 'react-native'
 
 
 interface DateObject {
@@ -37,6 +38,7 @@ type DetailsScreenProps = NativeStackScreenProps<
     RootStackParamList,
     'WOBookWarehouse'
 >;
+const { width, height } = Dimensions.get('window');
 
 const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
     const [isClickedCommodity, setIsClickedCommodity] = useState<
@@ -67,9 +69,6 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
     const handleNotification = () => {
         setNotification(!notification);
     };
-    useEffect(()=>{
-        console.log("Start Date : ",startDate?.dateString);
-    },[startDate])
     const GetNoOfBags = (bagsize:string,weight:string)=>{
         const Bag = parseInt(bagsize);
         const Weight = parseInt(weight);
@@ -109,7 +108,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
         SelectedUnit,
         endDate,
         startDate,
-        weight: weight || "", // Ensure weight is not null
+        weight: weight || "",
         numberOfBags:parseInt(GetNoOfBags(SelectedBagsize,weight))
       };
 
@@ -142,26 +141,14 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
       }
 
       function calculateDaysBetweenDates(startDate: string|undefined, endDate: string|undefined): number {
-        // Parse the start and end dates into Date objects
         const start = new Date(startDate||"");
         const end = new Date(endDate||"");
-      
-        // Calculate the difference in time (milliseconds)
         const differenceInTime = end.getTime() - start.getTime();
-      
-        // Convert the time difference from milliseconds to days
         const differenceInDays = differenceInTime / (1000 * 3600 * 24);
-      
-        // Return the absolute value of the difference in days to avoid negative results
         return Math.abs(differenceInDays);
       }
+      const {warehouse} = route.params  
 
-      const {warehouse} = route.params
-      //console.log(warehouse?.Commodity[0].price_perday);
-      
-
-      
-      
     const handleBooking = async () => {
         const  totalDays = calculateDaysBetweenDates(Bookingdata?.startDate?.dateString,Bookingdata?.endDate?.dateString);
       const totalCost = calculateCostPerBagPerDay(warehouse,Bookingdata)*totalDays*Bookingdata?.numberOfBags;
@@ -178,22 +165,14 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
                 total_price: totalCost,
                 requestcapacity:Bookingdata.weight || ''
             })
-            console.log(booking, 100);
             await Booking.accept_booking(booking._id)
-            // Toast.show({
-            //     type: 'success',
-            //     text1: 'Success',
-            //     text2: 'Warehouse Booked Successfully',
-            // })
             setIsVisible(true);
-            //navigation.goBack();
         } catch (error) {
-            console.log("Error in booking : ", error);
+            console.error("Error in booking : ", error);
             navigation.goBack()
         }
 
     };
-    //const navigation = useNavigation<NavigationProp<Record<string, object>>>();
     
     const explore = [
         { id: 1, color: '#C8FFF5' },
@@ -240,10 +219,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
             : (setshowCalender(!showCalender), setModalType('END_DATE'));
     };
     const today = new Date().toISOString().split('T')[0];
-    const minDate = ModalType === 'START_DATE' ? today : startDate?.dateString || today;
-
-    //console.log(today);
-    
+    const minDate = ModalType === 'START_DATE' ? today : startDate?.dateString || today;    
     
     const selected_commodity = warehouse?.Commodity?.find((item) => {
         return item.name === SelectedCommodity;
@@ -325,8 +301,6 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
                               ? startDate?.dateString || today
                               : endDate?.dateString || 'defaultEndDate']: {
                               selected: true,
-                              // selectedColor: '#0C447D',
-                              // selectedTextColor: '#FFFFFF',
                             },
                           }}
         
@@ -376,9 +350,8 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
                 items={Unit.map(u=>u.unit)}
                 label="Unit"
                 placeholder="Unit"
-                //icon={<Commodity/>}
                 height='100%'
-                width="35%" // Specify the width here
+                width="35%" 
               />
                     </View>
                     <View
@@ -418,7 +391,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
                 label="Bag Size"
                 placeholder="Bag Size"
                 height="100%"
-                width="35%" // Specify the width here
+                width="35%" 
               />
             </View>
                     
@@ -476,7 +449,6 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         width: 328,
         height: 260,
-        // backgroundColor: 'purple'
     },
     calender: {
         backgroundColor: 'white',
@@ -484,7 +456,6 @@ const styles = StyleSheet.create({
         zIndex: 1,
         position: 'absolute',
         top: '23%',
-        // left: '5%',
         borderWidth: 0.5,
         borderRadius: 8,
         shadowColor: '#000',
@@ -499,8 +470,6 @@ const styles = StyleSheet.create({
         zIndex: 1,
         position: 'absolute',
         top: '50%',
-        // left: '5%',
-        // height: 443,
         borderWidth: 0.5,
         borderRadius: 8,
         shadowColor: '#000',
@@ -542,18 +511,19 @@ const styles = StyleSheet.create({
         elevation: 5,
     },
     modalOverlay: {
-        backgroundColor: '#5E5E5EB2',
-        width: '100%',
-        height: '100%',
+        flex: 1,
+        backgroundColor: 'rgba(0,0,0,0.5)',
+        justifyContent: 'center',
+        alignItems: 'center',
     },
     modalContainer: {
-        width: 330,
+        position: 'absolute',
+        width: '80%',
         height: 222,
-        top: 257,
-        left: 16,
+        left: (width * 0.1), 
+        top: (height - 222) / 2,
         borderRadius: 16,
         backgroundColor: '#FFFFFF',
-        position: 'absolute',
     },
     DissmissBotton: {
         position: 'absolute',

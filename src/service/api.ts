@@ -60,6 +60,7 @@ api.interceptors.response.use(
 
 // Interface for the response
 interface ApiResponse {
+  message(message: any): unknown;
   data: any;
   status: number;
 }
@@ -1078,14 +1079,11 @@ const Withdrawalapi = {
         phone: phone,
         otp: otp,
       });
-      if (response.status === 200) {
-        return true;
+      if (response.status === 200) {        
+        return response.data;
       }
       return false;
-    } catch (error: any) {
-
-
-      console.log('12==2',error.response.data, 1);
+    } catch (error: any) {      
       return error.response.data.error
       throw error;
     }
