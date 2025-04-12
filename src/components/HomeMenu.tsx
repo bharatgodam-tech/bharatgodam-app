@@ -102,7 +102,10 @@ export default function HomeMenu(props: HomeMenuProps) {
       navigation.navigate('InvoiceFarmer', {});
       return;
     }
-
+    if (route === 'Documents') {
+      navigation.navigate('KycOwner');
+      return;
+    }
     if (route === 'Add warehouse') {
       navigation.navigate('AddWarehouse');
       return;

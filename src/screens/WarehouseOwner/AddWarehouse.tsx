@@ -287,8 +287,6 @@ const { t } = useTranslation();
                     <MapComponent
                       onAddressSelected={address => {
                         setAddress(address);
-
-                        console.log(address);
                       }}
                     />
                   </View>
