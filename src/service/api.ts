@@ -1668,7 +1668,6 @@ const addPledge = async (data: any, id: string): Promise<AxiosResponse<ApiRespon
 }
 
 const getAllBanks = async (): Promise<AxiosResponse<ApiResponse>> => {
-
   const url = `/api/admin/get-all-banks`;
   return api.get<ApiResponse>(url);
 }

@@ -46,6 +46,7 @@ const banks = [
   { id: '7', name: 'Bank of India' },
   { id: '8', name: 'Central Bank of India' },
 ];
+
 const ApplyLoan = () => {
   const navigation = useNavigation();
   const [isClickedBookingId, setIsClickedBookingId] = useState<
