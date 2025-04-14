@@ -75,7 +75,7 @@ const AddBank: React.FC<AddBankScreenProps> = ({ navigation }) => {
 
     try {
       console.log(name, status, type, ifsc)
-      const response = await addBankbyAdmin(name, status);
+      const response = await addBankbyAdmin(name, status, type, ifsc);
       // if (response.data) {
       //   console.log("Bank data : ", response.data);
         navigation.goBack();

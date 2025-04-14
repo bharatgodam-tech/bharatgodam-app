@@ -28,7 +28,7 @@ import CustomModal from '../../components/LoadingModal';
 import textStyles from '../../components/textStyles';
 import InvoiceDropdown from '../../components/InvoiceDropdown';
 import Dropdown_btn from '../../components/Dropdown_btn';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 
 
@@ -158,7 +158,6 @@ const Bank_table = ({ route }) => {
       console.log(temp);
       
       
-
       const tempy = [];
       for (const item of temp) {
 
@@ -193,6 +192,14 @@ const Bank_table = ({ route }) => {
     getData();
     //setTimeout(getData(variant), 500);
   }, [route.params]);
+
+
+useFocusEffect(
+  useCallback(() => {
+    // This will run every time the screen comes into focus
+    getData();
+  }, [])
+);
 
   return (
     <View style={styles.container}>

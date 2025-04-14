@@ -1742,11 +1742,15 @@ const addWarehousebyAdmin = async (data: any): Promise<AxiosResponse<ApiResponse
   return api.post<ApiResponse>(url, data);
 }
 
-const addBankbyAdmin = async (name: string, status: string): Promise<AxiosResponse<ApiResponse>> => {
+const addBankbyAdmin = async (name: string, status: string, type: string, ifsc: string): Promise<AxiosResponse<ApiResponse>> => {
   const url = `/api/admin/bank`;
   return api.post<ApiResponse>(url, {
+    // "bankName": name,
+    // "status": status
     "bankName": name,
-    "status": status
+    "ifscCode": ifsc,
+    "status": status,
+    "type": type
   });
 }
 

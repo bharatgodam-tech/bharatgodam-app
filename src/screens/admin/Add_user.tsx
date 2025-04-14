@@ -72,6 +72,7 @@ const AddUser: React.FC<AddBankScreenProps> = ({ navigation }) => {
           text1: "Bank user added successfully",
         })
         navigation.goBack();
+        getData();
       }
     } catch (error: any) {
       Toast.show({
@@ -85,7 +86,7 @@ const AddUser: React.FC<AddBankScreenProps> = ({ navigation }) => {
 
  const fetchdata = async()=>{
   const response = await getAllBanks();
-  console.log(response.data.data);
+  // console.log(response.data.data);
   setBanks(response.data.data)
  }
 
@@ -102,7 +103,8 @@ const AddUser: React.FC<AddBankScreenProps> = ({ navigation }) => {
       <HeaderComponent title={'Add Bank User'} />
       <View
         style={{ marginVertical: '2%', borderRadius: 7 }}>
-        <DropdownInput label="Bank name" placeholder="Bank Name" items={banks.map((item)=>[item._id,item.bankName])} selectedValue={selectedbank[1]} setSelectedValue={setSelectedBank}/>
+          {/* {  console.log(banks.map((bank) => bank))} */}
+        <DropdownInput label="Bank name" placeholder="Bank Name" items={banks.map((bank)=>[bank?._id, `${bank.bankName} - ${bank?.ifscCode}`])} selectedValue={selectedbank[1]} setSelectedValue={setSelectedBank}/>
       </View>
       <View
         style={{ marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
