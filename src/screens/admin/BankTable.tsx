@@ -160,12 +160,13 @@ const Bank_table = ({ route }) => {
       
       const tempy = [];
       for (const item of temp) {
+        console.log(item._id);
 
         const data = [
           <Image source={{ uri: item.profilePicture || '' }} style={{ width: 40, height: 40, borderRadius: 99, backgroundColor: '#00000033' }} />,
           item.firstName,
           item.bankName,
-          <Dropdown_btn onSelect={(selectedOption) => handleSelect(item._id, selectedOption)} options={['Active', 'Inactive']} title={item.isActive?'Active':'Inactive'} />,
+          <Dropdown_btn onSelect={(selectedOption) => handleSelect(item._id, selectedOption)} options={['Active', 'InActive']} title={item.status == 'Active' ? 'Active' : 'Inactive'} />,
           item._id,
         ];
 
@@ -202,7 +203,9 @@ useFocusEffect(
 );
 
   return (
+    // 67acfa42711fe0c5a0f95fa4
     <View style={styles.container}>
+      {console.log(data)}
       <ScrollView
         style={styles.container}
         contentContainerStyle={{ alignItems: 'center' }}>

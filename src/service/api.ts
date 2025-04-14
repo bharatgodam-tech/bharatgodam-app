@@ -1544,7 +1544,7 @@ const AdminSideUpdateBank = async (bankId: string, status: string) => {
       headers: { Authorization: `Bearer ${token}` },
     };
 
-    const url = `/api/admin/update-bank-status/${bankId}`;
+    const url = `/api/admin/all-bank-users/${bankId}`;
     console.log('Request URL:', url);
     
     // // Log the request body to verify it's correct
