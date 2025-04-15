@@ -122,27 +122,23 @@ const weight_verification = () => {
             }}>
             <DropdownInput label='BookingId' placeholder='BookingID' items={booking} selectedValue={selectedBooking} setSelectedValue={handleSelected} />
             </View>
-            
+
+        <View style={styles.content}>
             {bookingDetails.length > 0 && (
                 <View style={styles.requestContainer}>
                     {heading.map((item, index) => renderText(item, index))}
                 </View>
             )}
             <View
-                style={{
-                    marginHorizontal: '5%',
-                    marginVertical: '2%',
-                    borderWidth: 1,
-                    borderRadius: 7,
-                }}>
+                style={styles.inputContainer}>
                 <CustomInputText
                     placeholder='Lot number'
                     onTextChange={setLot}
                 />
             </View>
+            </View>
 
-
-            <View  style={{marginLeft:15, margin:'3%'}}>
+            <View  style={{marginLeft:15, marginHorizontal:'3%'}}>
             <CustomButton
               role="iButton"
               disabled={selectedBooking===''}
@@ -172,8 +168,19 @@ const styles = StyleSheet.create({
         paddingVertical: '5%',
         // marginTop: 24,
     },
+    inputContainer: {
+        borderWidth: 1,
+        borderRadius: 7,
+        marginHorizontal: 2,
+        marginVertical: 12,
+    },
+    content:{
+        paddingHorizontal: 16, 
+        marginTop: 16,
+        paddingRight: 24
+    },
     requestTextContainer: {
-        height: '6%',
+        height: 24,
         flexDirection: 'row',
     },
     desc: {
