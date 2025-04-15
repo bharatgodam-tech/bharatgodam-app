@@ -188,7 +188,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
   };
 
   const handleSubmit = async () => {
-    const data = [doc1, doc2];
+    const data = [doc1, doc2, doc3];    
     await UploadKycFiles(data);
     navigation.navigate('Dashboard');
   };
