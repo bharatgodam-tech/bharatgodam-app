@@ -1848,6 +1848,85 @@
   resolved "https://registry.npmjs.org/@react-native-google-signin/google-signin/-/google-signin-13.2.0.tgz"
   integrity sha512-1D7eWPE7itfPmNwLkBylaoiIXAvHQNalt+AfKWcgLp45ZvPh6D5wJEhbs03PJtwO7j+Nc7Z9+DjZ2auIlWzZjw==
 
+"@react-native-windows/cli@0.78.0":
+  version "0.78.0"
+  resolved "https://registry.npmjs.org/@react-native-windows/cli/-/cli-0.78.0.tgz"
+  integrity sha512-Ecuhmo9jH1QpQ2m4s5ZEukwTgbxgmU1hg1m3MWrLndPi059ms9ZoX1B2snccxvgCQuNekNSgQz0tSlVoOLaa6w==
+  dependencies:
+    "@react-native-windows/codegen" "0.78.0"
+    "@react-native-windows/fs" "0.78.0"
+    "@react-native-windows/package-utils" "0.78.0"
+    "@react-native-windows/telemetry" "0.78.0"
+    "@xmldom/xmldom" "^0.7.7"
+    chalk "^4.1.0"
+    cli-spinners "^2.2.0"
+    envinfo "^7.5.0"
+    find-up "^4.1.0"
+    glob "^7.1.1"
+    lodash "^4.17.15"
+    mustache "^4.0.1"
+    ora "^3.4.0"
+    prompts "^2.4.1"
+    semver "^7.3.2"
+    shelljs "^0.8.4"
+    username "^5.1.0"
+    xml-formatter "^2.4.0"
+    xml-parser "^1.2.1"
+    xpath "^0.0.27"
+
+"@react-native-windows/codegen@0.78.0":
+  version "0.78.0"
+  resolved "https://registry.npmjs.org/@react-native-windows/codegen/-/codegen-0.78.0.tgz"
+  integrity sha512-ibe2xdbZKfH/uB8eOnPZ6y5YkEYfys8pPMBlRaQw2j6V1yRDyU4YtTaaeskua8xwXg6/h4NrAmeBa/fY1NiJMg==
+  dependencies:
+    "@react-native-windows/fs" "0.78.0"
+    chalk "^4.1.0"
+    globby "^11.1.0"
+    mustache "^4.0.1"
+    source-map-support "^0.5.19"
+    yargs "^16.2.0"
+
+"@react-native-windows/find-repo-root@0.78.0":
+  version "0.78.0"
+  resolved "https://registry.npmjs.org/@react-native-windows/find-repo-root/-/find-repo-root-0.78.0.tgz"
+  integrity sha512-ts3zioNoo8M0Fct1m1w657Bn7KZ5ILGaprW0HBUUWNmc3NPBg1qfKMq0dZ1ivwpBTwKEcqyCrfJ7MMLFMhH7qQ==
+  dependencies:
+    "@react-native-windows/fs" "0.78.0"
+    find-up "^4.1.0"
+
+"@react-native-windows/fs@0.78.0":
+  version "0.78.0"
+  resolved "https://registry.npmjs.org/@react-native-windows/fs/-/fs-0.78.0.tgz"
+  integrity sha512-7RasiN+xySObTujqkpujTsY2ZMv95JVvvY5CytoJuy1NFoKRyXyxBsJtAVWDNx3tGpl1E2xE7H8ObCiT/mnVuQ==
+  dependencies:
+    graceful-fs "^4.2.8"
+
+"@react-native-windows/package-utils@0.78.0":
+  version "0.78.0"
+  resolved "https://registry.npmjs.org/@react-native-windows/package-utils/-/package-utils-0.78.0.tgz"
+  integrity sha512-6KaHvQRUxZsm52HgLhdzU/ySoNroJH+m/trSRxsIDx1x1VKUhr6SzwNYSfx5ec7TaGt6gYtQwYLYVj7L+hwdIw==
+  dependencies:
+    "@react-native-windows/find-repo-root" "0.78.0"
+    "@react-native-windows/fs" "0.78.0"
+    get-monorepo-packages "^1.2.0"
+    lodash "^4.17.15"
+
+"@react-native-windows/telemetry@0.78.0":
+  version "0.78.0"
+  resolved "https://registry.npmjs.org/@react-native-windows/telemetry/-/telemetry-0.78.0.tgz"
+  integrity sha512-q7Y9gZUFuLHi4GOMmNkgVO4UWdy7lQEh9wcN8GEHiW0HDyMM7vzeo8EYPr1iUcM//xuCayj3FuYwhP+W17C+4g==
+  dependencies:
+    "@azure/core-auth" "1.5.0"
+    "@microsoft/1ds-core-js" "^4.3.0"
+    "@microsoft/1ds-post-js" "^4.3.0"
+    "@react-native-windows/fs" "0.78.0"
+    "@xmldom/xmldom" "^0.7.7"
+    ci-info "^3.2.0"
+    envinfo "^7.8.1"
+    lodash "^4.17.21"
+    os-locale "^5.0.0"
+    xpath "^0.0.27"
+
 "@react-native/assets-registry@0.73.1":
   version "0.73.1"
   resolved "https://registry.npmjs.org/@react-native/assets-registry/-/assets-registry-0.73.1.tgz"
@@ -6125,7 +6204,7 @@ mkdirp@^1.0.4:
 mkdirp@^3.0.1:
   version "3.0.1"
 
-moment@^2.29.4:
+moment@^2.29.4, moment@^2.30.1:
   version "2.30.1"
   resolved "https://registry.npmjs.org/moment/-/moment-2.30.1.tgz"
   integrity sha512-uEmtNhbDOrWPFS+hdjFCBfy9f2YoyzRpwcl+DqpC6taX21FzsTLQVbMV/W7PzNSX6x/bhC1zA3c2UQ5NzH6how==

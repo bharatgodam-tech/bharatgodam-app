@@ -202,5 +202,15 @@
   "Choose an existing file": "Choose an existing file",
   "Camera": "Camera",
   "Take a Photo": "Take a Photo",
-  "Are you sure you want to delete the photo?": "Are you sure you want to delete the photo?"
+  "Are you sure you want to delete the photo?": "Are you sure you want to delete the photo?",
+  "Admin Panel": "Admin Panel",
+  "Upload Data": "Upload Data",
+  "User KYC Details": "User KYC Details",
+  "Showing": "Showing",
+  "to": "to",
+  "of": "of",
+  "Add Bank": "Add Bank",
+  "Bank User Details": "Bank User Details",
+  "Add Bank User": "Add Bank User",
+    "View": "View"
 }

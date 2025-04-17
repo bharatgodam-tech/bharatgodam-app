@@ -42,8 +42,6 @@
   "jowar": "జొన్నలు",
   "maize": "మొక్కజొన్న",
   "showing": "చూపిస్తోంది",
-  "to": "నుండి",
-  "of": "లో",
   "Dashboard": "డాష్‌బోర్డ్",
   "Weight": "బరువు",
   "No of bags": "బ్యాగుల సంఖ్య",
@@ -224,5 +222,15 @@
   "Choose an existing file": "ఒక ఉన్న ఫైల్ ఎంచుకోండి",
   "Camera": "క్యామెరా",
   "Take a Photo": "ఫోటో తీసుకోండి",
-  "Are you sure you want to delete the photo?": "మీరు ఫోటోను డిలీట్ చేయాలనుకుంటున్నారా?"
+  "Are you sure you want to delete the photo?": "మీరు ఫోటోను డిలీట్ చేయాలనుకుంటున్నారా?",
+  "Admin Panel": "అడ్మిన్ ప్యానెల్",
+  "Upload Data": "డేటా అప్‌లోడ్ చేయండి",
+  "User KYC Details": "వినియోగదారుల KYC వివరాలు",
+  "Showing": "చూపిస్తోంది",
+  "to": "కి",
+  "of": "లోని",
+  "Add Bank": "బ్యాంక్‌ని జోడించండి",
+  "Bank User Details": "బ్యాంక్ వినియోగదారు వివరాలు",
+  "Add Bank User": "బ్యాంక్ వినియోగదారుని జోడించండి",
+    "View": "చూడండి"
 }

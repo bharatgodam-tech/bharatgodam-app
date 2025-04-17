@@ -34,10 +34,12 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import DocumentPicker, { DocumentPickerResponse } from 'react-native-document-picker';
 import { FileType, UploadUserData } from '../../service/fileupload';
 import { ImageBackground } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 const height = Dimensions.get('window').height;
 
 const User_table = ({ route }) => {
+  const { t, i18n } = useTranslation();
   //const { variant } = route.params;
   const [fileUri, setFileUri] = useState<string | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
@@ -106,6 +108,8 @@ const User_table = ({ route }) => {
   }
 
   const openFile = async (fileUrl) => {
+    console.log(fileUrl)
+
     try {
       // Open the file using the default browser or app
       await Linking.openURL(fileUrl);
@@ -132,8 +136,11 @@ const User_table = ({ route }) => {
 
   const pickDocument = async (): Promise<void> => {
     try {
+      // const res: DocumentPickerResponse[] = await DocumentPicker.pick({
+      //   type: [DocumentPicker.types.csv, DocumentPicker.types.pdf],
+      // });
       const res: DocumentPickerResponse[] = await DocumentPicker.pick({
-        type: [DocumentPicker.types.csv, DocumentPicker.types.pdf],
+        type: [DocumentPicker.types.allFiles], // Allow all file types
       });
 
       if (res.length > 0) {
@@ -256,7 +263,9 @@ const User_table = ({ route }) => {
       temp = temp.filter((item) => item.role !== 'admin' && item.kyc);
 
       const handleActiveStatusChange = async (selectedOption: string, userId: string) => {
+
         const isActive = selectedOption === 'Active';
+        // console.log(isActive)
 
         // Update the `temp` array directly
         // const updatedTemp = temp.map(item => {
@@ -269,59 +278,62 @@ const User_table = ({ route }) => {
         // Call the API to update user status
         try {
           await updateUserStatus(userId, selectedOption); // No need to pass token, as per your request
+          getData();
+          // console.log(`User ${userId} status updated to ${selectedOption}`);
         } catch (error) {
           console.error("Error updating user status:", error);
         }
 
         // Rebuild the `tempy` array after updating the status
-        const tempy = updatedTemp.map(item => {
-          return [
-            <Image
-              source={{ uri: item.profilePicture || '' }}
-              style={{ width: 40, height: 40, borderRadius: 99, backgroundColor: '#00000033' }}
-            />,
-            item.firstName,
-            item.role,
-            <TouchableOpacity
-              style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }}
-              onPress={async () => await handlePress(item.kyc.aadharcard)}
-            />,
-            <TouchableOpacity style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }} />,
-            <TouchableOpacity
-              style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }}
-              onPress={async () => await handlePress(item.kyc.pancard)}
-            />,
-            <Dropdown_btn
-              onSelect={(selectedOption) => {
-                handleSelect(selectedOption, item._id);
-              }}
-              options={['Verify', 'Reject']}
-              title={item.isKycDone ? 'verified' : 'rejected'}
-              bgcolor={item.isKycDone ? 'green' : 'rgba(255, 32, 32, 1)'}
-            />,
-            <Dropdown_btn
-              onSelect={(selectedOption) => handleActiveStatusChange(selectedOption, item._id)}
-              options={['Active', 'Inactive']}
-              title={item.isActive ? 'Active' : 'Inactive'}
-            />,
-            item._id,
-          ];
-        });
+        // const tempy = updatedTemp.map(item => {
+        //   return [
+        //     <Image
+        //       source={{ uri: item.profilePicture || '' }}
+        //       style={{ width: 40, height: 40, borderRadius: 99, backgroundColor: '#00000033' }}
+        //     />,
+        //     item.firstName,
+        //     item.role,
+        //     <TouchableOpacity
+        //       style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }}
+        //       onPress={async () => await handlePress(item.kyc.aadharcard)}
+        //     />,
+        //     <TouchableOpacity style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }} />,
+        //     <TouchableOpacity
+        //       style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }}
+        //       onPress={async () => await handlePress(item.kyc.pancard)}
+        //     />,
+        //     <Dropdown_btn
+        //       onSelect={(selectedOption) => {
+        //         handleSelect(selectedOption, item._id);
+        //       }}
+        //       options={['Verify', 'Reject']}
+        //       title={item.isKycDone ? 'verified' : 'rejected'}
+        //       bgcolor={item.isKycDone ? 'green' : 'rgba(255, 32, 32, 1)'}
+        //     />,
+        //     <Dropdown_btn
+        //       onSelect={(selectedOption) => handleActiveStatusChange(selectedOption, item._id)}
+        //       options={['Active', 'Inactive']}
+        //       title={item.isActive ? 'Active' : 'Inactive'}
+        //     />,
+        //     item._id,
+        //   ];
+        // });
 
-        // Update the states to trigger a UI update
-        const max = tempy.length >= 10 ? 10 : tempy.length;
-        const condition = tempy.length >= 10;
-        setFront(condition);
-        setMax(max);
-        setMin(0);
-        setStaticData(tempy);
-        setData(tempy.slice(0, max));
-        setReload(false);
-
-        console.log(`User ${userId} status updated to ${selectedOption}`);
+        // // Update the states to trigger a UI update
+        // const max = tempy.length >= 10 ? 10 : tempy.length;
+        // const condition = tempy.length >= 10;
+        // setFront(condition);
+        // setMax(max);
+        // setMin(0);
+        // setStaticData(tempy);
+        // setData(tempy.slice(0, max));
+        // setReload(false);
       };
 
+      console.log('temp', temp)
+
       const tempy = temp.map(item => {
+        console.log('item', item)
         return [
           <Image
             source={{ uri: item.profilePicture || '' }}
@@ -405,9 +417,9 @@ const User_table = ({ route }) => {
           notificationCallBack={handleNotification}
         />
         <View style={styles.rowContainer}>
-          <Text style={styles.heading}>Admin Panel</Text>
+          <Text style={styles.heading}>{t('Admin Panel')}</Text>
           <TouchableOpacity style={styles.sortContainer} onPress={() => pickDocument()}>
-            <Text style={[textStyles.headingH6_5, { color: 'white' }]}>Upload Data</Text>
+            <Text style={[textStyles.headingH6_5, { color: 'white' }]}>{t('Upload Data')}</Text>
           </TouchableOpacity>
         </View>
         {fileUri && fileName && (
@@ -428,7 +440,7 @@ const User_table = ({ route }) => {
           </View>
         )}
         <View style={styles.userKycContainer}>
-          <Text style={textStyles.headingH6_5}>User and KYC Details</Text>
+          <Text style={textStyles.headingH6_5}>{t('User KYC Details')}</Text>
         </View>
         <CustomModal isVisible={loading} setIsVisible={setLoading} />
         <Table
@@ -452,7 +464,7 @@ const User_table = ({ route }) => {
             <Prev color={back && 'white'} />
           </TouchableOpacity>
           <Text style={styles.navText}>
-            Showing {min + 1} to {max} of {Staticdata.length}
+            {t('Showing')} {min + 1} {t('to')} {max} {t('of')} {Staticdata.length}
           </Text>
           <TouchableOpacity
             style={[

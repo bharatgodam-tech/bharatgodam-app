@@ -224,6 +224,14 @@
   "Choose an existing file": "एक मौजूदा फ़ाइल चुनें",
   "Camera": "कैमरा",
   "Take a Photo": "फ़ोटो लें",
-  "Are you sure you want to delete the photo?": "क्या आप वाकई फ़ोटो हटाना चाहते हैं?"
+  "Are you sure you want to delete the photo?": "क्या आप वाकई फ़ोटो हटाना चाहते हैं?",
+  "Admin Panel": "एडमिन पैनल",
+  "Upload Data": "डेटा अपलोड करें",
+  "User KYC Details": "यूज़र KYC विवरण",
+  "Showing": "दिखा रहा है",
+  "Add Bank": "बैंक जोड़ें",
+  "Bank User Details": "बैंक उपयोगकर्ता विवरण",
+  "Add Bank User": "बैंक उपयोगकर्ता जोड़ें",
+    "View": "देखें"
   }
   

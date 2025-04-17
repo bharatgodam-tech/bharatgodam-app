@@ -6,7 +6,7 @@ import {
     View,
     ViewStyle,
 } from 'react-native';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import textStyles from '../../components/textStyles';
 import Location from '../../assets/Location';
@@ -24,70 +24,68 @@ import Layout from '../../layouts/layout';
 import HeartIcon from '../../assets/add-fav';
 import Star from '../../assets/Star';
 import HeaderComponent from '../../components/Header';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 type SearchScreenProps = NativeStackScreenProps<
     RootStackParamList,
     'Wishlist'
 >;
 
-const warehouses = [
-    {
-        warehouse_name: "Central Storage Hub",
-        main_photo: ["https://example.com/image1.jpg"],
-        locality_area: "Industrial Area",
-        city: "New York",
-        remainingCapacity: 150,
-        Commodity: [
-            {
-                name: "Rice",
-                weight: 20,
-            },
-        ],
-    },
-    {
-        warehouse_name: "East Side Depot",
-        main_photo: ["https://example.com/image2.jpg"],
-        locality_area: "East District",
-        city: "Los Angeles",
-        remainingCapacity: 75,
-        Commodity: [
-            {
-                name: "Wheat",
-                weight: 25,
-            },
-        ],
-    },
-    {
-        warehouse_name: "West Coast Storage",
-        main_photo: ["https://example.com/image3.jpg"],
-        locality_area: "Westport",
-        city: "San Francisco",
-        remainingCapacity: 100,
-        Commodity: [
-            {
-                name: "Corn",
-                weight: 30,
-            },
-        ],
-    },
-    {
-        warehouse_name: "Northern Supplies",
-        main_photo: ["https://example.com/image4.jpg"],
-        locality_area: "North End",
-        city: "Chicago",
-        remainingCapacity: 200,
-        Commodity: [
-            {
-                name: "Soybean",
-                weight: 15,
-            },
-        ],
-    },
-];
-
-
-
 const Wishlist: React.FC<SearchScreenProps> = ({ navigation }) => {
+
+    const [favorites, setFavorites] = useState([]); // Store favorite warehouses
+
+    useEffect(() => {
+        getFavorites(); // Fetch favorites when component mounts
+    }, []);
+
+    const handleToggleFavorite = async (warehouse, Bookingdata, simmilarWarehouses) => {
+        try {
+            const warehouseData = { warehouse, Bookingdata, simmilarWarehouses };
+
+            // Fetch stored favorites from AsyncStorage
+            const storedFavorites = await AsyncStorage.getItem('favorites');
+            let favorites = storedFavorites ? JSON.parse(storedFavorites) : [];
+
+            // Check if warehouse is already in favorites
+            const isFavorite = favorites.some(item => item.warehouse._id === warehouse._id);
+
+            // console.log(isLiked, isFavorite);
+
+            if (isFavorite) {
+                // Remove the warehouse if it's already in favorites
+
+                favorites = favorites.filter(item => item.warehouse._id !== warehouse._id);
+            } else {
+                console.log('pushedx')
+                // Add the warehouse if it's not already in favorites
+                favorites.push(warehouseData);
+            }
+
+            // Save the updated list back to AsyncStorage
+            await AsyncStorage.setItem('favorites', JSON.stringify(favorites));
+
+            // await AsyncStorage.setItem('favorites', JSON.stringify([]));
+            // Refresh the list of favorites
+            getFavorites();
+
+        } catch (error) {
+            console.error('Error toggling favorite:', error);
+        }
+    };
+
+    const getFavorites = async () => {
+        try {
+            // Fetch existing favorites from AsyncStorage
+            const storedFavorites = await AsyncStorage.getItem('favorites');
+            console.log('storedFavorites', storedFavorites)
+            if (storedFavorites) {
+                setFavorites(JSON.parse(storedFavorites)); // Update state with fetched favorites
+            }
+        } catch (error) {
+            console.error('Error fetching favorites:', error);
+        }
+    };
     return (
         <Layout>
             <HeaderComponent title="Wishlist" />
@@ -95,33 +93,51 @@ const Wishlist: React.FC<SearchScreenProps> = ({ navigation }) => {
                 alignItems: 'center',
                 justifyContent: 'center'
             }}>
-                {warehouses && warehouses.length > 0 ? (
-                    warehouses.map((item, index) => {
+                {favorites && favorites.length > 0 ? (
+                    favorites.map((item, index) => {
+
+                        const isFavorite = favorites.some(fav => {
+                            const isMatch = fav.warehouse._id === item.warehouse._id;
+                            // console.log(fav.warehouse._id === item._id);
+                            return isMatch;
+                          });
                         // console.log('Warehouses :', warehouses);
-                        const firstCommodity = item.Commodity[0];
+                        const firstCommodity = item.warehouse.Commodity[0];
                         return (
                             <View key={index} style={styles.warehouseCard}>
                                 <View style={styles.warehouseImageContainer}>
                                     <Image
-                                        source={{ uri: item.main_photo[0] }}
+                                        source={{ uri: item.warehouse.main_photo[0] }}
                                         style={styles.warehouseImage}
                                     />
                                     <View style={styles.addToFavIcon}>
-                                        <TouchableOpacity>
+                                        <TouchableOpacity 
+                                        onPress={() => {handleToggleFavorite( 
+                                            item.warehouse, item.Bookingdata, item.simmilarWarehouses,
+                                          )}}
+                                        style={{backgroundColor: isFavorite ? 'red' : 'black'}}
+                                        >
                                             <HeartIcon />
                                         </TouchableOpacity>
                                     </View>
                                 </View>
                                 <TouchableOpacity
                                     key={index + 1}
-                                    onPress={() => {
-                                        console.log('Hello world')
-                                    }}
+                                    onPress={() =>
+                                        navigation.navigate('WarehouseDetails', {
+                                          warehouse: item.warehouse,
+                                          Bookingdata: item.Bookingdata,
+                                          simmilarWarehouses: item.simmilarWarehouses,
+                                        })
+                                      }
+                                    // onPress={() => {
+                                    //     console.log('Hello world')
+                                    // }}
                                     style={styles.warehouseDetailsContainer}>
                                     <View style={styles.titleContainer}>
                                         <Text
                                             style={[textStyles.headingH6_5, { color: 'black' }]}>
-                                            {item.warehouse_name}
+                                            {item.warehouse.warehouse_name}
                                         </Text>
                                         <View style={styles.ratingContainer}>
                                             <Star height={16} width={16} />
@@ -136,15 +152,15 @@ const Wishlist: React.FC<SearchScreenProps> = ({ navigation }) => {
                                             style={[
                                                 textStyles.bodyB3,
                                                 { color: 'black', marginLeft: 6 },
-                                            ]}>{`${item.locality_area},\n${item.city},`}</Text>
+                                            ]}>{`${item.warehouse.locality_area},\n${item.warehouse.city},`}</Text>
                                     </View>
                                     <View>
                                         <Text style={textStyles.bodyB4}>
-                                            {item.remainingCapacity}MT Available capacity
+                                            {item.warehouse.remainingCapacity}MT Available capacity
                                         </Text>
                                     </View>
                                     <View style={{ alignItems: 'flex-end' }}>
-                                        
+
                                         <View>
                                             <Text style={textStyles.bodyB4}>
                                                 {'+₹ 5/km transport charge'}
@@ -174,7 +190,7 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: '#F7F7F7',
         width: '95%',
-        marginLeft:'2.5%'
+        marginLeft: '2.5%'
 
     },
     headerContainer: {

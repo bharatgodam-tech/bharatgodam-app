@@ -60,6 +60,7 @@ api.interceptors.response.use(
 
 // Interface for the response
 interface ApiResponse {
+  message(message: any): unknown;
   data: any;
   status: number;
 }
@@ -1080,14 +1081,11 @@ const Withdrawalapi = {
         phone: phone,
         otp: otp,
       });
-      if (response.status === 200) {
-        return true;
+      if (response.status === 200) {        
+        return response.data;
       }
       return false;
-    } catch (error: any) {
-
-
-      console.log('12==2',error.response.data, 1);
+    } catch (error: any) {      
       return error.response.data.error
       throw error;
     }
@@ -1487,7 +1485,9 @@ const getallBookings = async () => {
 
 const getallusers = async () => {
   const url = '/api/admin/getAll/users'
-
+  const token = await getToken();
+  console.log('Token:', token);
+  
   try {
     const response = await api.get<ApiRes<User[]>>(url);
     return response.data.data;
@@ -1500,19 +1500,153 @@ const getallusers = async () => {
 
 const updateUserStatus = async (userId: string, status: string) => {
   try {
+    const token = await getToken();
+    console.log('Token:', token);
+    
+    const config: AxiosRequestConfig = {
+      headers: { Authorization: `Bearer ${token}` },
+    };
+
     const url = `/api/admin/update-user-status/${userId}`;
-    const response = await api.put<ApiRes<any>>(url,
-      {
-        "status": status
-      }
+    console.log('Request URL:', url);
+    
+    // // Log the request body to verify it's correct
+    // console.log(status === 'Active')
+    const requestBody = {
+      isActive: status === 'Active' // status.toLowerCase(), // Ensure status is lowercase ("active" or "inactive")
+    };
+    console.log('Request Body:', requestBody);
+    
+    const response = await api.put<ApiResponse>(
+      url,
+      requestBody,
+      config
     );
+    
     return response.data;
   } catch (error) {
-    console.error(error);
+    // Log the full error to inspect the response
+    console.error('Error:', error);
+    if (error.response) {
+      // If the server responded, log the response details
+      console.error('Error Response:', error.response);
+    }
     return error;
   }
 };
 
+const AdminSideUpdateBank = async (bankId: string, status: string) => {
+  try {
+    const token = await getToken();
+    console.log('Token:', token);
+    
+    const config: AxiosRequestConfig = {
+      headers: { Authorization: `Bearer ${token}` },
+    };
+
+    const url = `/api/admin/all-bank-users/${bankId}`;
+    console.log('Request URL:', url);
+    
+    // // Log the request body to verify it's correct
+    // console.log(status === 'Active')
+    const requestBody = {
+      status: status  // === 'Active' // status.toLowerCase(), // Ensure status is lowercase ("active" or "inactive")
+    };
+    
+    console.log('Token:', token, "bankId", bankId, "status", status);
+    const response = await api.put<ApiResponse>(
+      url,
+      requestBody,
+      config
+    );
+    
+    return response.data;
+  } catch (error) {
+    // Log the full error to inspect the response
+    console.error('Error:', error);
+    if (error.response) {
+      // If the server responded, log the response details
+      console.error('Error Response:', error.response);
+    }
+    return error;
+  }
+};
+
+
+// const AdminSideUpdateBank = async (bankId: string, status: string) => {
+//   try {
+//     const token = await getToken();
+//     console.log('Token:', token, "bankId", bankId, "status", status);
+    
+//     const config: AxiosRequestConfig = {
+//       headers: { Authorization: `Bearer ${token}` },
+//     };
+
+//     const url = `/api/admin/update-bank-status/`;
+//     console.log('Request URL:', url);
+    
+//     // // Log the request body to verify it's correct
+//     // console.log(status === 'Active')
+//     const requestBody = {
+//       bankId: bankId,
+//       isActive: status === 'Active' // status.toLowerCase(), // Ensure status is lowercase ("active" or "inactive")
+//     };
+//     console.log('Request Body:', requestBody);
+    
+//     const response = await api.put<ApiResponse>(
+//       url,
+//       requestBody,
+//       config
+//     );
+    
+//     return response.data;
+//   } catch (error) {
+//     // Log the full error to inspect the response
+//     console.error('Error:', error);
+//     if (error.response) {
+//       // If the server responded, log the response details
+//       console.error('Error Response:', error.response);
+//     }
+//     return error;
+//   }
+// }
+
+// const updateUserStatus = async (userId: string, status: string) => {
+//   try {
+//     const token = await getToken();
+//     console.log('Token:', token);
+    
+//     const config: AxiosRequestConfig = {
+//       headers: { Authorization: `Bearer ${token}` },
+//     };
+
+//     const url = `/api/admin/update-user-status/${userId}`;
+//     console.log('Request URL:', url);
+    
+//     console.log(status === 'Active')
+//     // Log the request body to verify it's correct
+//     const requestBody = {
+//       isActive: status === 'Active',//status.toLowerCase(), // Ensure status is lowercase ("active" or "inactive")
+//     };
+//     console.log('Request Body:', requestBody);
+    
+//     const response = await api.put<ApiResponse>(
+//       url,
+//       requestBody,
+//       config
+//     );
+    
+//     return response.data;
+//   } catch (error) {
+//     // Log the full error to inspect the response
+//     console.error('Error:', error);
+//     if (error.response) {
+//       // If the server responded, log the response details
+//       console.error('Error Response:', error.response);
+//     }
+//     return error;
+//   }
+// };
 
 const getallWarehouses = async () => {
   const url = '/api/admin/fetchAll-warehouses'
@@ -1534,7 +1668,6 @@ const addPledge = async (data: any, id: string): Promise<AxiosResponse<ApiRespon
 }
 
 const getAllBanks = async (): Promise<AxiosResponse<ApiResponse>> => {
-
   const url = `/api/admin/get-all-banks`;
   return api.get<ApiResponse>(url);
 }
@@ -1609,11 +1742,15 @@ const addWarehousebyAdmin = async (data: any): Promise<AxiosResponse<ApiResponse
   return api.post<ApiResponse>(url, data);
 }
 
-const addBankbyAdmin = async (name: string, status: string): Promise<AxiosResponse<ApiResponse>> => {
+const addBankbyAdmin = async (name: string, status: string, type: string, ifsc: string): Promise<AxiosResponse<ApiResponse>> => {
   const url = `/api/admin/bank`;
   return api.post<ApiResponse>(url, {
+    // "bankName": name,
+    // "status": status
     "bankName": name,
-    "status": status
+    "ifscCode": ifsc,
+    "status": status,
+    "type": type
   });
 }
 
@@ -1654,6 +1791,7 @@ export {
   SendMlmessage,
   getallusers,
   updateUserStatus,
+  AdminSideUpdateBank,
   getallWarehouses,
   getallBankUsers,
   verifyKYC,

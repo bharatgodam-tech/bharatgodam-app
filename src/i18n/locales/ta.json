@@ -224,5 +224,13 @@
   "Choose an existing file": "ஒரு உள்ளமைவு கோப்பை தேர்வு செய்யவும்",
   "Camera": "கேமரா",
   "Take a Photo": "புகைப்படம் எடுக்கவும்",
-  "Are you sure you want to delete the photo?": "நீங்கள் புகைப்படத்தை நீக்க விரும்புகிறீர்களா?"
+  "Are you sure you want to delete the photo?": "நீங்கள் புகைப்படத்தை நீக்க விரும்புகிறீர்களா?",
+  "Admin Panel": "நிர்வாக குழு",
+  "Upload Data": "தரவை பதிவேற்றவும்",
+  "User KYC Details": "பயனர் KYC விவரங்கள்",
+  "Showing": "காட்டுகிறது",
+  "Add Bank": "வங்கியை சேர்க்கவும்",
+  "Bank User Details": "வங்கி பயனர் விவரங்கள்",
+  "Add Bank User": "வங்கி பயனரைச் சேர்க்கவும்",
+    "View": "பார்க்க"
 }

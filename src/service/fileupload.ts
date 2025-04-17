@@ -33,7 +33,7 @@ export const UploadKycFiles = async (files: { [key: string]: FileType | null }) 
   }
   const formData = new FormData();
   // Append each file with the corresponding key
-  const fields = ["aadharcard","pancard"]
+  const fields = ["aadharcard","pancard","gst"]
 
   Object.keys(files).forEach(key => {
     console.log(fields[key])
@@ -49,7 +49,7 @@ export const UploadKycFiles = async (files: { [key: string]: FileType | null }) 
 
   try {
     const response = await api.post('/api/auth/upload/kyc', formData); 
-    console.log('Upload Success', response.data);
+    console.log('Upload Success', response);
   } catch (error) {
     console.error('Upload Error', error);
     Toast.show({
@@ -60,41 +60,52 @@ export const UploadKycFiles = async (files: { [key: string]: FileType | null }) 
   }
 };
 
-export const UploadMultipleFiles = async (id: string, files: { [key: string]: FileType[] | null }) => {
+export const UploadMultipleFiles = async (id: string, files: { [key: string]: FileType[] | string[] | null }) => {
   if (!token) {
     return null;
   }
-   console.log("Multiple files",files);
-   
-  const formData = new FormData();
-  const fields = ["main_photo", "other_photo","logo"];
 
+  console.log("Multiple files:", files);
+
+  const formData = new FormData();
+  const fields = ["main_photo", "other_photo", "logo"];
+  
   fields.forEach(field => {
     const fileArray = files[field];
-    if (fileArray) {
+    if (Array.isArray(fileArray)) {
       fileArray.forEach(file => {
         formData.append(field, {
           uri: file.uri,
           type: file.type,
           name: file.name,
-          height:file.height,
-          width:file.width
+          height: file.height,
+          width: file.width
         });
       });
     }
   });
-  console.log(formData);
- console.log(`/api/upload/${id}`);
- 
+
+  // Handle delete_photos separately if it's an array of strings
+  if (Array.isArray(files.delete_photos)) {
+    files.delete_photos.forEach(filename => {
+      formData.append("delete_photos[]", filename); // Ensures it's sent as an array
+    });
+  }
+
+  console.log("Final FormData:", formData);
+  console.log(`/api/upload/${id}`);
+
   try {
     const response = await api.post(`/api/upload/${id}`, formData);
-    console.log('Upload Success', response.data.data);
+    console.log("Upload Success", response.data.data);
+    
     Toast.show({
-      text1:"success!",
-      text2:"File uploaded successfully",
-    })
-    return response.data
-  } catch (error : any) {
+      text1: "Success!",
+      text2: "File uploaded successfully",
+    });
+
+    return response.data;
+  } catch (error: any) {
     console.error("Upload Error:", error?.response?.data || error.message || error);
 
     Toast.show({
@@ -104,6 +115,7 @@ export const UploadMultipleFiles = async (id: string, files: { [key: string]: Fi
     });
   }
 };
+
 
 export const UpdateProfilePicture = async (files: { [key: string]: FileType[] | null }) => {
   if (!token) {

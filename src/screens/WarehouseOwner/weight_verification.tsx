@@ -122,9 +122,9 @@ const weight_verification = () => {
                     zIndex: 1,
                     // marginLeft:15
                 }}>
-                    <DropdownInput label='BookingId' placeholder='BookingID' items={booking} selectedValue={selectedBooking} setSelectedValue={handleSelected} />
+                     <DropdownInput label='BookingId' placeholder='BookingID' items={booking} selectedValue={selectedBooking} setSelectedValue={handleSelected} />
                 </View>
-
+            <View style={styles.content}>
                 {bookingDetails.length > 0 && (
                     <View style={styles.requestContainer}>
                         {heading.map((item, index) => renderText(item, index))}
@@ -143,6 +143,7 @@ const weight_verification = () => {
                     />
                 </View>
             </View>
+            </View>
 
 
             <View style={{ marginLeft: 15, margin: '3%' }}>
@@ -156,6 +157,7 @@ const weight_verification = () => {
                     onPress={handleSendmessage}
                 />
             </View>
+           
 
         </SafeAreaView>
     )
@@ -175,8 +177,19 @@ const styles = StyleSheet.create({
         paddingVertical: '5%',
         // marginTop: 24,
     },
+    inputContainer: {
+        borderWidth: 1,
+        borderRadius: 7,
+        marginHorizontal: 2,
+        marginVertical: 12,
+    },
+    content:{
+        paddingHorizontal: 16, 
+        marginTop: 16,
+        paddingRight: 24
+    },
     requestTextContainer: {
-        height: '6%',
+        height: 24,
         flexDirection: 'row',
     },
     desc: {

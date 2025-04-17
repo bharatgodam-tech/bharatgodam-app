@@ -224,5 +224,13 @@
   "Choose an existing file": "ಒಂದು ಹಾಜರಾತಿ ಫೈಲ್ ಆಯ್ಕೆ ಮಾಡಿ",
   "Camera": "ಕ್ಯಾಮೆರಾ",
   "Take a Photo": "ಫೋಟೋ ತೆಗೆಯಿರಿ",
-  "Are you sure you want to delete the photo?": "ನೀವು ಫೋಟೋವನ್ನು ಅಳಿಸಲು ಖಚಿತವಾಗಿದ್ದೀರಾ?"
+  "Are you sure you want to delete the photo?": "ನೀವು ಫೋಟೋವನ್ನು ಅಳಿಸಲು ಖಚಿತವಾಗಿದ್ದೀರಾ?",
+  "Admin Panel": "ನಿರ್ವಹಣಾ ಫಲಕ",
+  "Upload Data": "ಡೇಟಾ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ",
+  "User KYC Details": "ಬಳಕೆದಾರರ KYC ವಿವರಗಳು",
+  "Showing": "ತೋರಿಸಲಾಗುತ್ತಿದೆ",
+  "Add Bank": "ಬ್ಯಾಂಕ್ ಸೇರಿಸಿ",
+  "Bank User Details": "ಬ್ಯಾಂಕ್ ಬಳಕೆದಾರ ವಿವರಗಳು",
+  "Add Bank User": "ಬ್ಯಾಂಕ್ ಬಳಕೆದಾರರನ್ನು ಸೇರಿಸಿ",
+    "View": "ನೋಡಿ"
 }

@@ -224,5 +224,13 @@
   "Choose an existing file": "એક અસ્તિત્વમાં આવેલી ફાઇલ પસંદ કરો",
   "Camera": "કૅમેરા",
   "Take a Photo": "ફોટો લો",
-  "Are you sure you want to delete the photo?": "શું તમે ખરેખર ફોટો કાઢી નાખવા માંગો છો?"
+  "Are you sure you want to delete the photo?": "શું તમે ખરેખર ફોટો કાઢી નાખવા માંગો છો?",
+  "Admin Panel": "એડમિન પેનલ",
+  "Upload Data": "ડેટા અપલોડ કરો",
+  "User KYC Details": "યૂઝર KYC વિગતો",
+  "Showing": "બતાવી રહ્યું છે",
+  "Add Bank": "બેંક ઉમેરો",
+  "Bank User Details": "બેંક યુઝર વિગતો",
+  "Add Bank User": "બેંક યુઝર ઉમેરો",
+    "View": "જુઓ"
 }
