@@ -86,7 +86,6 @@ const AddUser: React.FC<AddBankScreenProps> = ({ navigation }) => {
 
  const fetchdata = async()=>{
   const response = await getAllBanks();
-  // console.log(response.data.data);
   setBanks(response.data.data)
  }
 
@@ -94,16 +93,12 @@ const AddUser: React.FC<AddBankScreenProps> = ({ navigation }) => {
   fetchdata();
  },[])
 
-  // const handleNavigation = () => {
-  //   navigation.navigate('Warehouse');
-  // };
 
   return (
     <View style={{ marginHorizontal: 16, flex: 1 }}>
       <HeaderComponent title={'Add Bank User'} />
       <View
         style={{ marginVertical: '2%', borderRadius: 7 }}>
-          {/* {  console.log(banks.map((bank) => bank))} */}
         <DropdownInput label="Bank name" placeholder="Bank Name" items={banks.map((bank)=>[bank?._id, `${bank.bankName} - ${bank?.ifscCode}`])} selectedValue={selectedbank[1]} setSelectedValue={setSelectedBank}/>
       </View>
       <View

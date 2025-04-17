@@ -1669,6 +1669,16 @@ const getAllBanks = async (): Promise<AxiosResponse<ApiResponse>> => {
   const url = `/api/admin/get-all-banks`;
   return api.get<ApiResponse>(url);
 }
+const updateBankById =async(id:string,userData:any): Promise<AxiosResponse<ApiResponse>>=>{
+  const url=`/api/admin/update-bank-details/${id}`;
+  try {
+    const response = await api.put<ApiRes<User>>(url, userData);
+    return response;
+  } catch (error: any) {
+    console.log(error.response.data.error);
+    throw error;
+  }
+}
 
 const getallBankUsers = async () => {
   const url = '/api/admin/all-bank-users'
@@ -1795,6 +1805,7 @@ export {
   verifyKYC,
   addPledge,
   getAllBanks,
+  updateBankById,
   addWarehousebyAdmin,
   addBankbyAdmin,
   getliveWarehouse,

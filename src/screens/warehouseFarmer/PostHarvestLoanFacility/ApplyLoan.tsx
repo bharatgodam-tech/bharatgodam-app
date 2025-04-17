@@ -221,8 +221,7 @@ const ApplyLoan = () => {
                           width: 24,
                           height: 24,
                           borderRadius: 4,
-                          //borderWidth: 2,
-                          borderColor: '#707371', // Color of the border for unchecked state
+                          borderColor: '#707371', 
                           justifyContent: 'center',
                           alignItems: 'center',
                           marginHorizontal: 6,
@@ -237,7 +236,6 @@ const ApplyLoan = () => {
                           }
 
                         }}
-                      //color="#0C447D"
                       />
                     ) : (
                       <TouchableOpacity
