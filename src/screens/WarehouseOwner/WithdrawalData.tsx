@@ -6,6 +6,7 @@ import {
   ScrollView,
   Modal,
   Dimensions,
+  Alert
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
 import Back from '../../assets/Back';
@@ -69,6 +70,9 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
   const [error, setError] = useState(false);
   const { t, i18n } = useTranslation();
   const [condition,setCondition] = useState(false)
+  const [startDate, setStartDate] = useState(null)
+  const [endDate, setEndDate] = useState(null)
+
   const heading = [
     'Name',
     'Email id',
@@ -122,9 +126,22 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
       parseFloat(temp.totalWeight).toFixed(2) + ' MT',
       //(temp.totalWeight) + ' MT',
       temp.noOfBags,
-      temp.bagSize ,
-    ])
-
+      temp.bagSize,
+    ]);
+    const startDateStr = `${temp.fromDate}`;
+    const startyear = parseInt(startDateStr.substring(0, 4));
+    const startmonth = parseInt(startDateStr.substring(4, 6)) - 1; // JavaScript months are 0-based
+    const startday = parseInt(startDateStr.substring(6, 8));
+    const startDateObj = new Date(startyear, startmonth, startday);
+    setStartDate(startDateObj);
+  
+    const endDateStr = `${temp.toDate}`;
+    const endyear = parseInt(endDateStr.substring(0, 4));
+    const endmonth = parseInt(endDateStr.substring(4, 6)) - 1; // JavaScript months are 0-based
+    const endday = parseInt(endDateStr.substring(6, 8));
+    const enddateObj = new Date(endyear, endmonth, endday);
+    setEndDate(enddateObj)
+  
     setPayload({
       driverName:"TN-12-9955",
       truckNumber:"Riyaz Khan",
@@ -179,9 +196,38 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation,route}) => {
       })
     }
   }
+
+  const parseDateString = (dateStr) => {
+    const [day, monthStr, year] = dateStr.split(" ");
+    const months = {
+      Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5,
+      Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11
+    };
+  
+    const month = months[monthStr];
+    return new Date(parseInt(year), month, parseInt(day));
+  };
   const handleotp = async() => {
+    const iniDate = new Date(today).setHours(0, 0, 0, 0);
+    const sDate = startDate;
+    const eDate = endDate;
+
+    sDate?.setHours(0, 0, 0, 0);
+    eDate?.setHours(0, 0, 0, 0);
+
+    // throw error if initial date = start date
+    if (iniDate === sDate) {
+      Alert.alert('Cannot withdraw on start date');
+      return;
+    }
+    const withdrawalDate = new Date(parseDateString(tentative));
+    // throw error if tentative withdrawal > end date
+    if (withdrawalDate > eDate) {
+      Alert.alert('Withdrawal date cannot be greater than end date');
+      return;
+    }
     setOtp(!otp);
-    await Withdrawalapi.sendOTP(phone)
+    await Withdrawalapi.sendOTP(phone);
   };
  
   const handleverifyotp = async () => {
