@@ -566,6 +566,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({ navigation, route }
                   keyboard="numeric"
                 />
               )}
+              </TouchableWithoutFeedback>
             </View>
             {showTare &&
         <View >
@@ -653,7 +654,6 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({ navigation, route }
             </Text>
           </View>
         </View>
-      </View>
       <View style={{ ...styles.buttonModalContainer }}>
         <TouchableOpacity
           style={[
