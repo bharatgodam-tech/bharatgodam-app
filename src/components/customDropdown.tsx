@@ -124,7 +124,7 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
                 width: '100%',
                 borderRadius: 8,
                 // backgroundColor: 'white',
-                zIndex: 100,
+                zIndex: 10000,
                 height: 50,
                 justifyContent: 'flex-start',
                 flexDirection: 'row',
@@ -153,7 +153,7 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
           ))}
         </ScrollView>
       )}
-    </>
+    </View>
   );
 };
 

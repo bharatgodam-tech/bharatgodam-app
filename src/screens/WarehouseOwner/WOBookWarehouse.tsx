@@ -24,6 +24,7 @@ import DropdownInput from '../../components/customDropdown'
 import BookingTick from '../../assets/BookingTick'
 import CustomInput from '../../components/CustomInputText';
 import { Dimensions } from 'react-native'
+import CustomInputText from '../../components/CustomInputText'
 
 
 interface DateObject {
@@ -63,6 +64,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
     const [menu, setMenu] = useState<boolean>(false);
     const [notification, setNotification] = useState<boolean>(false);
     const [noOfBags, setNoOfBags] = useState<string>('');
+    const [loading, setLoading] = useState<boolean>(false)
     const handleMenu = () => {
         setMenu(!menu);
     };
@@ -164,6 +166,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
     const handleBooking = async () => {
         const totalDays = calculateDaysBetweenDates(Bookingdata?.startDate?.dateString, Bookingdata?.endDate?.dateString);
         const totalCost = calculateCostPerBagPerDay(warehouse, Bookingdata) * totalDays * Bookingdata?.numberOfBags;
+        setLoading(true)
         try {
 
             const booking = await Booking.create_booking(warehouse?._id || '', {
@@ -178,10 +181,12 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
                 requestcapacity: Bookingdata.weight || ''
             })
             await Booking.accept_booking(booking._id)
+            setLoading(false)
             setIsVisible(true);
         } catch (error) {
             console.error("Error in booking : ", error);
             navigation.goBack()
+            setLoading(false)
         }
 
     };
@@ -392,7 +397,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
                                 borderRadius: 8,
                                 flexDirection: 'row',
                                 alignItems: 'center',
-                                zIndex: 2,
+                                zIndex: 990,
                             }}>
                             <View style={{ justifyContent: 'center', marginLeft: 14, }}>
                                 <Bag />
@@ -412,8 +417,8 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
               />
             </View>
                     
-                </View>
-                <View style={{  marginTop: 16, paddingHorizontal: 20,  }}>
+               </View>
+            <View style={{  marginTop: 16, paddingHorizontal: 20, zIndex: -1, marginBottom: 24 }}>
                 { allFieldsFilled && <View style={{ width: 328 }}>
                     <Text style={[textStyles.headingH6_5, { marginTop: 24, color: 'black' }]}>Booking payment details</Text>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 16 }}><Text style={[textStyles.bodyB3, { width: 206, color: 'black' }]}>{`${calculateDaysBetweenDates(Bookingdata?.startDate?.dateString,Bookingdata?.endDate?.dateString)} days ${formatDate(Bookingdata?.startDate?.dateString || "")} - ${formatDate(Bookingdata?.endDate?.dateString || "")} for \n ${Bookingdata?.weight} ${Bookingdata?.SelectedUnit}  / ${Bookingdata.numberOfBags} (${Bookingdata.SelectedBagsize})`}</Text><Text style={[textStyles.bodyB2, { color: 'black' }]}>₹ {(calculateCostPerBagPerDay(warehouse,Bookingdata)*calculateDaysBetweenDates(Bookingdata?.startDate?.dateString,Bookingdata?.endDate?.dateString)*Bookingdata?.numberOfBags).toFixed(2)}</Text></View>
@@ -431,6 +436,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
                         bgcolor="#0C447D"
                         borderColor="#0C447D"
                         onPress={handleBooking}
+                        loading={loading}
                     />
                 </View>
             </View>

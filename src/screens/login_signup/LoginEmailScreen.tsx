@@ -48,7 +48,7 @@ const Home = () => {
         setisVisible(true)
         try {
             const response = await authApi.LOGIN_WITH_EMAIL(Email, Pass);
-            console.log(response);
+            console.log('[response]', response);
 
             if (response.data.data.role === 'Pledge') {
                 Toast.show({
@@ -84,8 +84,8 @@ const Home = () => {
             }
         } catch (error) {
             if (error instanceof AxiosError) {
-                console.log('error');
-                console.log(error);
+                console.log('[error-]', error);
+                alert(error)
                 Toast.show({
                     type: 'error',
                     text1: "An error occurred",

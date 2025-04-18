@@ -803,7 +803,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                 }}
               />
             </View>
-            <View style={{marginTop: 10}}>
+            <View style={{marginTop: 10, zIndex: 1000}}>
               <Text
                 style={[
                   textStyles.headingH6,
@@ -826,6 +826,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                 checkbox={true}
                 isOpen={openDropdown === 'banks'}
                 setIsOpen={isOpen => setOpenDropdown(isOpen ? 'banks' : null)}
+                scrollViewStyle={{backgroundColor: '#fff'}}
               />
             </View>
             {selectedBank !== '' &&
@@ -870,7 +871,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({ navigation, route
                 ]}>
                 {t('Add new commodity')}
               </Text>
-              <View style={{}}>
+              <View style={{zIndex: 1000}}>
                 <DropdownInput
                   selectedValue={SelectedCommodity}
                   setSelectedValue={value => {

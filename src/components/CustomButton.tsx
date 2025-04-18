@@ -1,4 +1,4 @@
-import { Dimensions, StyleSheet, Text, TextStyle, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Dimensions, StyleSheet, Text, TextStyle, TouchableOpacity, View } from 'react-native';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -15,22 +15,29 @@ interface CustomButtonProps {
     role?: string;
     component?: React.FC;
     disabled?: boolean;
+    loading?: boolean;
 }
 
-const CustomButton: React.FC<CustomButtonProps> = ({ text, onPress, bgcolor, txtcolor, marginT, marginB, borderColor, role, component: Component, disabled }) => {
+const CustomButton: React.FC<CustomButtonProps> = ({ text, onPress, bgcolor, txtcolor, marginT, marginB, borderColor, role, component: Component, disabled, loading }) => {
     const { t } = useTranslation();
     return (
         <TouchableOpacity
             style={[
                 styles.container,
                 { backgroundColor: bgcolor, marginTop: marginT, marginBottom: marginB, borderColor: borderColor },
-                disabled && styles.disabledContainer
+                (disabled || loading) && styles.disabledContainer
             ]}
             onPress={disabled ? undefined : onPress}
-            disabled={disabled}
+            disabled={disabled || loading}
         >
             {Component && <Component />}
-            <Text style={[styles.text, { color: txtcolor }, disabled && styles.disabledText]}>
+            {
+                loading &&
+                <View style={styles.loader}>
+                    <ActivityIndicator size={'small'} color={'#000'} />
+                </View>
+            }
+            <Text style={[styles.text, { color: txtcolor }, (disabled || loading) && styles.disabledText]}>
                 {t(text||"")}
                 {(() => {
                     if (role === 'phone') {
@@ -56,6 +63,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         borderRadius: 8,
         borderWidth: 1,
+        position: 'relative'
     },
     disabledContainer: {
         backgroundColor: '#989E9A',
@@ -72,6 +80,15 @@ const styles = StyleSheet.create({
     disabledText: {
         color: 'black',
     },
+    loader:{
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        justifyContent: 'center',
+        alignItems: 'center'
+    }
 });
 
 export default CustomButton;

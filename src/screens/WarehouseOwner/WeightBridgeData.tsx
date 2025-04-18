@@ -527,6 +527,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({ navigation, route }
               justifyContent: 'space-between',
             }}>
             <TouchableWithoutFeedback onPress={() => Keyboard.dismiss()}>
+              <>
               <View style={{ flexDirection: 'row', gap: 8, width: '70%' }}>
                 <View style={{ justifyContent: 'center', marginLeft: 14 }}>
                   <Weight />
@@ -566,6 +567,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({ navigation, route }
                   keyboard="numeric"
                 />
               )}
+              </>
               </TouchableWithoutFeedback>
             </View>
             {showTare &&
