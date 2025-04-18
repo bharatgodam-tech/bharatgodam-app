@@ -161,27 +161,8 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({ navigation, route }
       })
     }
   };
-  const getData = async () => {
+   const getData = async () => {
     try {
-      console.log(variant);
-      let temp = await Booking.get_all_bookings_farmer();
-      temp = temp.filter(item => item.isAccepted);
-      if (variant === 'outbound') {
-        temp = temp.filter(item => item.isBookingWithdrawn)
-      } else {
-        temp = temp.filter(item => item.isAccepted && !item.isBookingWeighbridgeAdded)
-        //temp = temp.filter(item=>!item.isBookingWithdrawn)
-      }
-      console.log(temp[0], 100);
-      const tempy: [string, string[], string][] = temp.map(item => {
-        return [item.bookingId!, [item.Commodity[0].name, item.fromDate, item.toDate], item._id];
-      });
-      const temp1 = tempy.map(item => item[0]);
-      const temp2 = tempy.map(item => item[1]);
-      const temp3 = tempy.map(item => item[2]);
-      setBooking(temp1);
-      setStaticBookingDetails(temp2);
-      setBookingId(temp3);
     console.log('12==',variant);
     let temp = await Booking.get_all_bookings_farmer();
     // temp = temp.filter(item => item.isAccepted);
