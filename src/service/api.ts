@@ -387,7 +387,12 @@ const warehouseApi = {
     const url = `/api/warehouse`;
     return api.post<ApiResponse>(url, data);
   },
+  deleteWarehouse: async (id: string): Promise<AxiosResponse<ApiResponse>> => {
+    console.log("data in add warehouse : ", id);
 
+    const url = `/api/warehouse/${id}`;
+    return api.delete<ApiResponse>(url);
+  },
   addWarehouseManager: async (data: any): Promise<AxiosResponse<ApiResponse>> => {
 
     const url = `/api/warehouse/add-manager`;
@@ -663,6 +668,7 @@ const warehouseApi = {
     return api.get<ApiResponse>(url);
   },
 };
+
 
 // Shipping API
 const shippingApi = {

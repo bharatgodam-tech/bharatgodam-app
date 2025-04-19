@@ -1,4 +1,4 @@
-import {Modal, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {ActivityIndicator, Modal, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import React, {useCallback, useEffect, useState} from 'react';
 import HomeMenu from '../../components/HomeMenu';
 import HomeNotification from '../../components/HomeNotification';
@@ -23,6 +23,16 @@ import {Booking, authApi, warehouseApi} from '../../service/api';
 import {  Warehouse as warehouse } from '../../types/entities';
 import CustomText from '../../components/Customtext';
 import { useTranslation } from 'react-i18next';
+import Icons from 'react-native-vector-icons/MaterialCommunityIcons';
+import Toast from 'react-native-toast-message';
+
+type DeleteBoxProps = {
+  onConfirm: () => void;
+  onCancel: () => void;
+};
+
+
+
 
 const Warehouse = ({route}) => {
   const data = route.params && route.params.data ? route.params.data : [];
@@ -33,9 +43,9 @@ const Warehouse = ({route}) => {
   const [kycStatus, setKycStatus] = useState(false);
   const [booking, setBooking] = useState<warehouse[]|null>(null);
   const {t} = useTranslation();
-
+  const [selectedToDelete, setSelectedToDelete] = useState<warehouse | null>(null);
+  const [loading, setLoading] =useState<boolean>(false)
   const role = useSelector((state: RootState) => state.user.role);
-  //console.log(role);
   
   useEffect(() => {
     const getData = async () => {
@@ -46,13 +56,39 @@ const Warehouse = ({route}) => {
       temp = await warehouseApi.getAllWarehousesForOwner();
       }
       setBooking(temp);
-      const user = await authApi.getUserProfile();
+      const user = await authApi.getUserProfile();      
       setKycStatus(user.isKycDone)
     };
     getData();
   },[booking]);
   
-
+  const deleteWarehouse = async (id: any) => {
+    try {
+      setLoading(true)
+      const response = await warehouseApi.deleteWarehouse(id);  
+      if (response?.status === 200 && response?.data?.message) {
+        Toast.show({
+          type: 'success',
+          text1: 'Warehouse added successfully',
+                });
+      } else {
+         Toast.show({
+                  type: 'error',
+                  text1:  `${response?.data?.message}` || 'Unknown error',
+                });
+      }
+    } catch (error: any) {
+      Toast.show({
+        type: 'error',
+        text1:  error?.message,
+      });
+    } finally {
+      setLoading(false)
+      setSelectedToDelete(null);
+    }
+  };
+  
+  
   const handleMenu = () => {
     setMenu(!menu);
   };
@@ -67,7 +103,7 @@ const Warehouse = ({route}) => {
           menuCallBack={handleMenu}
           notificationCallBack={handleNotification}
         />
-        {booking==null || booking?.length === 0 ? (
+        {booking == null || booking?.length === 0 ? (
           <View style={{marginHorizontal: 16}}>
             <View
               style={{
@@ -84,7 +120,6 @@ const Warehouse = ({route}) => {
                 find and book with you.
               </Text>
               <View style={{width: 194, height: 48}}>
-                
                 <ButtonWithAutoWidth
                   role="iButton"
                   text="  Add warehouse"
@@ -108,30 +143,32 @@ const Warehouse = ({route}) => {
           <View style={{flex: 1}}>
             <View style={{gap: 4, marginBottom: 24}}>
               <CustomText
-                translationKey='Warehouses'
+                translationKey="Warehouses"
                 style={[
                   textStyles.headingH6,
                   {textAlign: 'center', color: '#1C1C1C'},
-                ]}/>
-                
-              
-              {role==='manager'?null:<TouchableOpacity
-                style={{
-                  gap: 4,
-                  padding: 4,
-                  flexDirection: 'row',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}
-                onPress={() => {
-                  navigation.navigate('AddWarehouse', {data: data});
-                }}>
-                <Plus color={'#0C447D'} props={undefined} />
-                <CustomText style={[textStyles.buttonTextUnderline, {}]} translationKey='Add warehouse'/>
-                  
-                
-              </TouchableOpacity>
-}
+                ]}
+              />
+
+              {role === 'manager' ? null : (
+                <TouchableOpacity
+                  style={{
+                    gap: 4,
+                    padding: 4,
+                    flexDirection: 'row',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                  }}
+                  onPress={() => {
+                    navigation.navigate('AddWarehouse', {data: data});
+                  }}>
+                  <Plus color={'#0C447D'} props={undefined} />
+                  <CustomText
+                    style={[textStyles.buttonTextUnderline, {}]}
+                    translationKey="Add warehouse"
+                  />
+                </TouchableOpacity>
+              )}
             </View>
             <FlatList
               scrollEnabled
@@ -139,20 +176,85 @@ const Warehouse = ({route}) => {
               keyExtractor={(item, index) => index.toString()}
               renderItem={({item}) => (
                 <View style={{alignItems: 'center'}}>
+                  <Modal
+                    transparent={true}
+                    visible={!!selectedToDelete}
+                    animationType="fade"
+                    onRequestClose={() => setSelectedToDelete(null)}>
+                    <View
+                      style={{
+                        flex: 1,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        backgroundColor: 'rgba(0,0,0,0.5)',
+                      }}>
+                      <View
+                        style={{
+                          width: '80%',
+                          padding: 20,
+                          backgroundColor: 'white',
+                          borderRadius: 10,
+                          borderWidth: 1,
+                          borderColor: '#ccc',
+                          shadowColor: '#000',
+                          shadowOffset: {width: 0, height: 2},
+                          shadowOpacity: 0.1,
+                          shadowRadius: 4,
+                          elevation: 4,
+                        }}>
+                          {loading&& <ActivityIndicator color={'#ccc'} size={'large'} />}
+                        <Text
+                          style={{
+                            fontSize: 16,
+                            marginBottom: 16,
+                            color: '#000',
+                          }}>
+                          {`Are you sure you want to delete Warehouse ${selectedToDelete?.warehouse_name}?`}
+                        </Text>
+                        <View
+                          style={{
+                            flexDirection: 'row',
+                            justifyContent: 'space-around',
+                          }}>
+                          <TouchableOpacity
+                            onPress={() => setSelectedToDelete(null)}>
+                            <Text style={{color: 'gray'}}>{t("Cancel")}</Text>
+                          </TouchableOpacity>
+                          <TouchableOpacity
+                            onPress={() => {
+                              deleteWarehouse(selectedToDelete?._id)
+                            }}>
+                            <Text style={{color: 'red'}}>Delete</Text>
+                          </TouchableOpacity>
+                        </View>
+                      </View>
+                    </View>
+                  </Modal>
+
                   <View style={{alignItems: 'center'}}>
                     <View>
                       <Text style={[textStyles.headingH6_5, {color: 'black'}]}>
                         {item.warehouse_name}
                       </Text>
                     </View>
+
                     <View style={{flexDirection: 'row', gap: 4}}>
-                      <View >
+                      <TouchableOpacity
+                        style={{
+                          position: 'absolute',
+                          left: '80%',
+                          bottom:20
+                        }}
+                        onPress={() => setSelectedToDelete(item)}>
+                        <Icons name="delete-circle" color="red" size={24} />
+                      </TouchableOpacity>
+                      <View>
                         <Location />
                       </View>
                       <Text
                         style={[
                           textStyles.bodyB3,
-                          {color: 'black',textAlign: 'center'},
+                          {color: 'black', textAlign: 'center'},
                         ]}>
                         {`${item.locality_area}, ${item.city}, ${item.State}`}
                       </Text>
@@ -169,12 +271,13 @@ const Warehouse = ({route}) => {
                         alignItems: 'center',
                       }}>
                       <CustomText
-                        translationKey='Total capacity'
+                        translationKey="Total capacity"
                         style={[
                           textStyles.bodyTable,
                           {color: '#1C1C1C', width: 70},
-                        ]}/>
-                       
+                        ]}
+                      />
+
                       <Text style={[textStyles.headingH7, {color: '#1C1C1C'}]}>
                         {item.total_capacity}
                       </Text>
@@ -193,7 +296,7 @@ const Warehouse = ({route}) => {
                           textStyles.bodyTable,
                           {color: '#1C1C1C', width: 65},
                         ]}>
-                        {t("Filled capacity")}
+                        {t('Filled capacity')}
                       </Text>
                       <Text style={[textStyles.headingH7, {color: '#1C1C1C'}]}>
                         {item.filled_capacity}
@@ -213,7 +316,7 @@ const Warehouse = ({route}) => {
                           textStyles.bodyTable,
                           {color: '#1C1C1C', width: 78},
                         ]}>
-                        {t("Remaining capacity")}
+                        {t('Remaining capacity')}
                       </Text>
                       <Text style={[textStyles.headingH7, {color: '#1C1C1C'}]}>
                         {item.remainingCapacity}
@@ -233,9 +336,11 @@ const Warehouse = ({route}) => {
                         text="View details"
                         borderColor="#07294B"
                         txtcolor="#07294B"
-                        onPress={() => navigation.navigate('ViewDetails', {
-                          warehouse : item as warehouse
-                        })}
+                        onPress={() =>
+                          navigation.navigate('ViewDetails', {
+                            warehouse: item as warehouse,
+                          })
+                        }
                       />
                     </View>
                     <View style={{width: '46%'}}>
@@ -246,7 +351,7 @@ const Warehouse = ({route}) => {
                         txtcolor="#07294B"
                         onPress={() => {
                           navigation.navigate('WarehouseDetailOwner', {
-                            warehouse:item as warehouse
+                            warehouse: item as warehouse,
                           });
                         }}
                         component={() => <Edit />}
@@ -261,8 +366,8 @@ const Warehouse = ({route}) => {
                       bgcolor="#0C447D"
                       txtcolor="#FFFFFF"
                       onPress={() => {
-                        navigation.navigate('WOBookWarehouse',  {
-                          warehouse:item as Partial<warehouse>
+                        navigation.navigate('WOBookWarehouse', {
+                          warehouse: item as Partial<warehouse>,
                         });
                       }}
                     />
@@ -331,10 +436,7 @@ const Warehouse = ({route}) => {
           <HomeMenu exitCallBack={handleMenu} />
         </Modal>
         <Modal visible={notification} transparent={true}>
-          <HomeNotification
-            exitCallBack={handleNotification}
-            
-          />
+          <HomeNotification exitCallBack={handleNotification} />
         </Modal>
       </Layout>
       <NavBar current="Warehouse" />
