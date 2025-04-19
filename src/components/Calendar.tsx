@@ -50,7 +50,7 @@ export default function CalendarModal({
             return <ChevronRight />;
           }}
           onDayPress={days => {
-            const cday = new Date().getDate();
+            const cday = new Date().getDate()-1;            
             const cmonth = new Date().getMonth();
             if (days.month < cmonth + 1) {
               setError(true);

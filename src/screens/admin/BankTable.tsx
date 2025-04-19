@@ -218,6 +218,9 @@ useFocusEffect(
           <TouchableOpacity onPress={() => navigation.navigate('AddBank')}>
             <Text style={[textStyles.buttonTextUnderline]}>{t('Add Bank')}</Text>
           </TouchableOpacity>
+          <TouchableOpacity onPress={() => navigation.navigate('EditBank')}>
+            <Text style={[textStyles.buttonTextUnderline]}>{t('Edit Bank')}</Text>
+          </TouchableOpacity>
         </View>
         <View style={styles.userKycContainer}>
           <Text style={textStyles.headingH6_5}>{t('Bank User Details')}</Text>
