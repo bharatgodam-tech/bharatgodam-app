@@ -357,7 +357,7 @@ const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
           <CustomText translationKey="My bookings" style={styles.heading} />
           <View style={{ flex: 1, alignItems: 'flex-end' }}>
             <TouchableOpacity onPress={() => printTable(heading, Staticdata as string[][])}>
-              <CustomText translationKey="Download" style={[textStyles.buttonTextUnderline,{marginRight:24}]} />
+              <CustomText translationKey={t("download")} style={[textStyles.buttonTextUnderline,{marginRight:24}]} />
             </TouchableOpacity>
           </View>
         </View>
@@ -377,7 +377,7 @@ const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
                   ? styles.buttonTextIdle
                   : styles.buttonText
               }>
-              {t("Booking requests")}
+              {t("booking Requests")}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
