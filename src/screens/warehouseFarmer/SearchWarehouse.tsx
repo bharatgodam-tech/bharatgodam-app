@@ -239,7 +239,7 @@ const SearchWarehouse = () => {
         <View style={styles.content}>
           <View style={styles.SearchContainer}>
             <Text style={[textStyles.bodyB3, {color: 'black', left: -9}]}>
-              {t('Look for the available warehouses in 30 km radius')}
+              {t('Look_for_warehouses')}
             </Text>
             <View
               style={{
@@ -252,9 +252,9 @@ const SearchWarehouse = () => {
               }}>
               <CustomInput
                 PlaceHolder={
-                  addr ? `${addr.city}, ${addr.State} ` : 'Fetching data'
+                  addr ? `${addr.city}, ${addr.State} ` : t('Fetching_data')
                 }
-                //txt={addr ? `${addr.city}, ${addr.State} ` : "Fetching data"}
+                //txt={addr ? `${addr.city}, ${addr.State} ` : "Fetching_data"}
                 readonly={true}
                 component={() => (
                   <View style={{justifyContent: 'center', marginLeft: 15}}>
@@ -322,7 +322,7 @@ const SearchWarehouse = () => {
                 </View>
                 <View>
                   {endDate == null ? null : (
-                    <Text style={textStyles.bodyB4}>{t('End date')}</Text>
+                    <Text style={textStyles.bodyB4}>{t('End Date')}</Text>
                   )}
                   {/* <Text style={textStyles.bodyB4}>End date</Text> */}
                   <Text
@@ -331,7 +331,7 @@ const SearchWarehouse = () => {
                         ? textStyles.bodyB3
                         : [textStyles.headingH8, {color: 'black'}]
                     }>
-                    {endDate == null ? t('End date') : endDate.dateString}
+                    {endDate == null ? t('End Date') : endDate.dateString}
                   </Text>
                 </View>
               </TouchableOpacity>
@@ -473,7 +473,7 @@ const SearchWarehouse = () => {
                     lineHeight: 24,
                     color: '#1C1C1C',
                   }}>
-                  Explore our other services
+                  {t("Explore_services")}
                 </Text>
               </View>
               <CustomImageCarousal

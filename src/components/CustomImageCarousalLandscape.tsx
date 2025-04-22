@@ -8,6 +8,7 @@ import Animated, {
 import Pagination from './Pagination';
 import MovingTruck from '../assets/MovingTruck';
 import textStyles from './textStyles';
+import {useTranslation} from 'react-i18next';
 
 interface ImageData {
     key: string;
@@ -38,6 +39,7 @@ const CustomImageCarousal: React.FC<CustomImageCarousalProps> = ({
     const SIZE = width * 0.6;
     const SPACER = (width - SIZE) / 8;
     const x = useSharedValue(0);
+    const {t} = useTranslation();
 
     const onScroll = useAnimatedScrollHandler({
         onScroll: (event) => {
@@ -90,8 +92,8 @@ const CustomImageCarousal: React.FC<CustomImageCarousalProps> = ({
                                 <View style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}>
                                     <MovingTruck />
                                 </View>
-                                <Text style={[textStyles.headingH7, { color: '#151515' }]}>Logistics tracking</Text>
-                                <Text style={[textStyles.bodyTable, { color: '#151515' }]}> Follow your shipment from anywhere.</Text>
+                                <Text style={[textStyles.headingH7, { color: '#151515' }]}>{t("Logistics_tracking")}</Text>
+                                <Text style={[textStyles.bodyTable, { color: '#151515' }]}>{t("Follow_your_shipment")}</Text>
                             </Animated.View>
                         </View>
                     );

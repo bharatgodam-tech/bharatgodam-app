@@ -134,7 +134,7 @@ export const Profile: React.FC<ProfileProps> = ({ navigation }) => {
 
           <TouchableOpacity style={styles.editButton} onPress={() => navigation.navigate(variant === 'user' ? 'KycFarmer' : 'KycOwner')}>
             <Edit />
-            <CustomText translationKey='Edit profile' style={styles.editText} />
+            <CustomText translationKey={t('Edit_profile')} style={styles.editText} />
           </TouchableOpacity>
         </View>
 
