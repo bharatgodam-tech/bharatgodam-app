@@ -1,15 +1,17 @@
-import {FlatList, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
-import React from 'react';
-import {dummyWarehouses} from '../../utils/dummyData.js';
-import textStyles from '../textStyles';
-import Next from '../../assets/Next';
-import { ScrollView } from 'react-native-gesture-handler';
-import { Warehouse } from '../../types/entities.js';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
+import React from 'react';
+import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView } from 'react-native-gesture-handler';
+import Next from '../../assets/Next';
+import { Warehouse } from '../../types/entities.js';
 import { RootStackParamList } from '../../types/navigationTypes.js';
+import textStyles from '../textStyles';
 
-const WarehousesList : React.FC<{warehouses : Warehouse[],onviewLive :()=>void}> = ({warehouses,onviewLive}) => {
-  const navigation = useNavigation<NavigationProp<RootStackParamList>>()
+const WarehousesList: React.FC<{
+  warehouses: Warehouse[];
+  onviewLive: () => void;
+}> = ({warehouses, onviewLive}) => {
+  const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   return (
     <ScrollView style={styles.container}>
       <Text style={[textStyles.headingH7, styles.heading]}>Warehouses</Text>
@@ -29,16 +31,17 @@ const WarehousesList : React.FC<{warehouses : Warehouse[],onviewLive :()=>void}>
                 Available Capacity - {item.remainingCapacity} MT
               </Text>
               <TouchableOpacity onPress={onviewLive}>
-              <Text style={textStyles.buttonTextUnderline}>
-                View Live
-              </Text>
-            </TouchableOpacity>
+                <Text style={textStyles.buttonTextUnderline}>View Live</Text>
+              </TouchableOpacity>
             </View>
-            <TouchableOpacity onPress={()=>navigation.navigate('ViewDetails',{
-              warehouse: item,
-            })}>
+            <TouchableOpacity
+              onPress={() =>
+                navigation.navigate('ViewDetails', {
+                  warehouse: item,
+                })
+              }>
               <Next color={'#557CA4'} />
-            </TouchableOpacity >
+            </TouchableOpacity>
           </View>
         )}
       />

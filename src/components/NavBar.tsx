@@ -1,13 +1,13 @@
-import {StyleSheet, Text, View, TouchableOpacity} from 'react-native';
+import {NavigationProp, useNavigation} from '@react-navigation/native';
 import React from 'react';
-import Profile from '../assets/Profile';
-import Warehouse from '../assets/Warehouse';
+import {StyleSheet, TouchableOpacity, View} from 'react-native';
+import {useSelector} from 'react-redux';
+import DashBoard from '../assets/DashBoard';
 import Home from '../assets/Home';
 import MyBookings from '../assets/MyBookings';
-import DashBoard from '../assets/DashBoard';
+import Profile from '../assets/Profile';
+import Warehouse from '../assets/Warehouse';
 import {RootState} from '../redux/store';
-import {useNavigation, NavigationProp} from '@react-navigation/native';
-import {useSelector} from 'react-redux';
 import CustomText from './Customtext';
 
 interface NavBarProps {
@@ -51,7 +51,10 @@ export default function NavBar(props: NavBarProps) {
         disabled={condition}
         onPress={() => returnNavigationFunction(navElement[1])}>
         <Icon selected={condition} filled={condition} />
-        <CustomText translationKey={navElement[1]} style={condition ? styles.navTextCurrent : styles.navText}/>
+        <CustomText
+          translationKey={navElement[1]}
+          style={condition ? styles.navTextCurrent : styles.navText}
+        />
       </TouchableOpacity>
     );
   };

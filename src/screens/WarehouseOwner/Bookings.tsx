@@ -1,41 +1,39 @@
+import React, {useEffect, useState} from 'react';
+import {useTranslation} from 'react-i18next';
 import {
+  Dimensions,
+  Modal,
   StyleSheet,
   Text,
-  View,
-  TouchableOpacity,
-  Modal,
   TextInput,
-  Dimensions,
+  TouchableOpacity,
+  View,
 } from 'react-native';
-import React, { useEffect, useState, useCallback } from 'react';
-import Table from '../../components/Table';
+import {ScrollView} from 'react-native-gesture-handler';
+import RNPrint from 'react-native-print';
+import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
+import Next from '../../assets/Next';
+import Prev from '../../assets/Prev';
+import Searching from '../../assets/Searching';
+import Sort from '../../assets/Sort';
+import CustomText from '../../components/Customtext';
 import HomeHeader from '../../components/HomeHeader';
 import HomeMenu from '../../components/HomeMenu';
 import HomeNotification from '../../components/HomeNotification';
-import Sort from '../../assets/Sort';
-import Searching from '../../assets/Searching';
-import { ScrollView } from 'react-native-gesture-handler';
-import NavBar from '../../components/NavBar';
-import Next from '../../assets/Next';
-import Prev from '../../assets/Prev';
-import { convertDate } from '../../utils/date';
-import { Booking, authApi } from '../../service/api';
-import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types';
-import { RootStackParamList } from '../../types/navigationTypes';
-import { ActivityIndicator } from 'react-native-paper';
 import CustomModal from '../../components/LoadingModal';
-import CustomText from '../../components/Customtext';
-import { useTranslation } from 'react-i18next';
-import { getUsername } from '../../utils/api';
+import NavBar from '../../components/NavBar';
+import Table from '../../components/Table';
 import textStyles from '../../components/textStyles';
-import RNPrint from 'react-native-print';
+import {Booking} from '../../service/api';
+import {RootStackParamList} from '../../types/navigationTypes';
+import {convertDate} from '../../utils/date';
 type BookingsProps = NativeStackScreenProps<RootStackParamList, 'Bookings'>;
 
 const height = Dimensions.get('window').height;
 
-const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
-  const { variant } = route.params;
-  const { t } = useTranslation();
+const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
+  const {variant} = route.params;
+  const {t} = useTranslation();
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
   const [search, setSearch] = useState('');
@@ -89,8 +87,8 @@ const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
     }
     const filteredData = Staticdata.filter(item =>
       item.some(val =>
-        String(val).toLowerCase().includes(search.toLowerCase())
-      )
+        String(val).toLowerCase().includes(search.toLowerCase()),
+      ),
     );
     setData(filteredData.slice(min, max));
   };
@@ -109,43 +107,71 @@ const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
 
     switch (option) {
       case 'Customer name : A to Z':
-        sortedData.sort((a, b) => String(a[customerNameIndex]).localeCompare(String(b[customerNameIndex])));
+        sortedData.sort((a, b) =>
+          String(a[customerNameIndex]).localeCompare(
+            String(b[customerNameIndex]),
+          ),
+        );
         break;
 
       case 'Customer name : Z to A':
-        sortedData.sort((a, b) => String(b[customerNameIndex]).localeCompare(String(a[customerNameIndex])));
+        sortedData.sort((a, b) =>
+          String(b[customerNameIndex]).localeCompare(
+            String(a[customerNameIndex]),
+          ),
+        );
         break;
 
       case 'Total weight : Low to high':
         sortedData.sort(
-          (a, b) => parseFloat(String(a[totalWeightIndex]).replace(' MT', '')) - parseFloat(String(b[totalWeightIndex]).replace(' MT', ''))
+          (a, b) =>
+            parseFloat(String(a[totalWeightIndex]).replace(' MT', '')) -
+            parseFloat(String(b[totalWeightIndex]).replace(' MT', '')),
         );
         break;
 
       case 'Total weight : High to low':
         sortedData.sort(
-          (a, b) => parseFloat(String(b[totalWeightIndex]).replace(' MT', '')) - parseFloat(String(a[totalWeightIndex]).replace(' MT', ''))
+          (a, b) =>
+            parseFloat(String(b[totalWeightIndex]).replace(' MT', '')) -
+            parseFloat(String(a[totalWeightIndex]).replace(' MT', '')),
         );
         break;
 
       case 'Start date':
-        sortedData.sort((a, b) => new Date(String(b[startDateIndex])).getTime() - new Date(String(a[startDateIndex])).getTime());
+        sortedData.sort(
+          (a, b) =>
+            new Date(String(b[startDateIndex])).getTime() -
+            new Date(String(a[startDateIndex])).getTime(),
+        );
         break;
 
       case 'End date':
-        sortedData.sort((a, b) => new Date(String(a[endDateIndex])).getTime() - new Date(String(b[endDateIndex])).getTime());
+        sortedData.sort(
+          (a, b) =>
+            new Date(String(a[endDateIndex])).getTime() -
+            new Date(String(b[endDateIndex])).getTime(),
+        );
         break;
 
       case 'commodity type':
-        sortedData.sort((a, b) => String(a[commodityTypeIndex]).localeCompare(String(b[commodityTypeIndex])));
+        sortedData.sort((a, b) =>
+          String(a[commodityTypeIndex]).localeCompare(
+            String(b[commodityTypeIndex]),
+          ),
+        );
         break;
 
       case 'Accepted':
-        sortedData = Staticdata.filter(item => item[statusIndex] === 'Accepted');
+        sortedData = Staticdata.filter(
+          item => item[statusIndex] === 'Accepted',
+        );
         break;
 
       case 'Rejected':
-        sortedData = Staticdata.filter(item => item[statusIndex] === 'Rejected');
+        sortedData = Staticdata.filter(
+          item => item[statusIndex] === 'Rejected',
+        );
         break;
 
       default:
@@ -187,8 +213,6 @@ const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
     setData(Staticdata.slice(max, max + 10));
   };
   const handlePrev = () => {
-
-
     if (max % 10 > 1) {
       setMax(max - (max % 10));
       setMin(min - 10);
@@ -228,7 +252,7 @@ const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
     try {
       setLoading(true);
       let temp = await Booking.get_all_bookings();
-      temp = temp.filter((booking)=>!booking.isBookingWithdrawn)
+      temp = temp.filter(booking => !booking.isBookingWithdrawn);
       if (variant === 'accepted') {
         temp = temp.filter(item => item.isAccepted);
       }
@@ -241,11 +265,8 @@ const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
         const action = item.isRejected
           ? 'Rejected'
           : item.isAccepted
-            ? 'Accepted'
-            : 'Action';
-
-
-
+          ? 'Accepted'
+          : 'Action';
 
         let price = item.total_price ? Math.round(item.total_price) : 0;
         // const user = await getUsername(item.user)
@@ -270,7 +291,7 @@ const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
       const condition = tempy.length >= 10;
       setFront(condition);
       setMax(max);
-      setMin(0)
+      setMin(0);
       setStaticData(tempy);
       setAllBookingsData(tempy)
       setData(tempy.slice(0, max));
@@ -287,16 +308,24 @@ const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
     //setTimeout(getData(variant), 500);
   }, [route.params]);
 
-    const generateHTML = (headings: string[], data: string[][]): string => {
-        const tableHead = `<tr>${headings.map((head) => `<th>${head}</th>`).join('')}</tr>`;
-        const tableRows = data
-          .map(
-            (row) =>
-              `<tr>${row.slice(0, -1).map((cell) => `<td style="border: 1px solid #ddd; padding: 8px;">${cell}</td>`).join('')}</tr>`,
-          )
-          .join('');
-    
-        return `
+  const generateHTML = (headings: string[], data: string[][]): string => {
+    const tableHead = `<tr>${headings
+      .map(head => `<th>${head}</th>`)
+      .join('')}</tr>`;
+    const tableRows = data
+      .map(
+        row =>
+          `<tr>${row
+            .slice(0, -1)
+            .map(
+              cell =>
+                `<td style="border: 1px solid #ddd; padding: 8px;">${cell}</td>`,
+            )
+            .join('')}</tr>`,
+      )
+      .join('');
+
+    return `
           <html>
             <head>
               <style>
@@ -325,44 +354,46 @@ const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
             </body>
           </html>
         `;
-      };
-    
-      const printTable = async (headings: string[], data: string[][]): Promise<void> => {
-        try {
-          const htmlContent = generateHTML(headings, data);
-    
-          // Print the HTML content
-          await RNPrint.print({
-            html: htmlContent,
-          });
-    
-          
-        } catch (error) {
-          console.error('Error printing table:', error);
-          
-        }
-      };
+  };
+
+  const printTable = async (
+    headings: string[],
+    data: string[][],
+  ): Promise<void> => {
+    try {
+      const htmlContent = generateHTML(headings, data);
+
+      // Print the HTML content
+      await RNPrint.print({
+        html: htmlContent,
+      });
+    } catch (error) {
+      console.error('Error printing table:', error);
+    }
+  };
 
   return (
     <View style={styles.container}>
       <ScrollView
         style={styles.container}
-        contentContainerStyle={{ alignItems: 'center' }}>
+        contentContainerStyle={{alignItems: 'center'}}>
         <HomeHeader
           menuCallBack={handleMenu}
           notificationCallBack={handleNotification}
         />
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <View style={{ flex: 1 }} />
+        <View style={{flexDirection: 'row', alignItems: 'center'}}>
+          <View style={{flex: 1}} />
           <CustomText translationKey="My bookings" style={styles.heading} />
-          <View style={{ flex: 1, alignItems: 'flex-end' }}>
-            <TouchableOpacity onPress={() => printTable(heading, Staticdata as string[][])}>
-              <CustomText translationKey="Download" style={[textStyles.buttonTextUnderline,{marginRight:24}]} />
+          <View style={{flex: 1, alignItems: 'flex-end'}}>
+            <TouchableOpacity
+              onPress={() => printTable(heading, Staticdata as string[][])}>
+              <CustomText
+                translationKey="Download"
+                style={[textStyles.buttonTextUnderline, {marginRight: 24}]}
+              />
             </TouchableOpacity>
           </View>
         </View>
-
-
 
         <View style={styles.navigationButtonContainer}>
           <TouchableOpacity
@@ -377,7 +408,7 @@ const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
                   ? styles.buttonTextIdle
                   : styles.buttonText
               }>
-              {t("Booking requests")}
+              {t('Booking requests')}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -392,7 +423,7 @@ const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
                   ? styles.buttonTextIdle
                   : styles.buttonText
               }>
-              {t("Accepted bookings")}
+              {t('Accepted bookings')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -467,9 +498,7 @@ const Bookings: React.FC<BookingsProps> = ({ route, navigation }) => {
           <HomeMenu exitCallBack={handleMenu} />
         </Modal>
         <Modal visible={notification} transparent={true}>
-          <HomeNotification
-            exitCallBack={handleNotification}
-          />
+          <HomeNotification exitCallBack={handleNotification} />
         </Modal>
       </ScrollView>
       <NavBar current="Bookings" />
@@ -528,7 +557,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     marginRight: 5,
   },
-  dropDownOptions: { height: '10%', width: '80%', justifyContent: 'center' },
+  dropDownOptions: {height: '10%', width: '80%', justifyContent: 'center'},
   dropDownText: {
     fontFamily: 'NotoSerif-Regular',
     color: 'black',
@@ -549,7 +578,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 8,
     shadowColor: '#000',
-    shadowOffset: { width: 5, height: 2 },
+    shadowOffset: {width: 5, height: 2},
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 5,

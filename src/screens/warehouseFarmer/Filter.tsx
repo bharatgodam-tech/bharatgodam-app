@@ -1,16 +1,16 @@
+import React, {useState} from 'react';
 import {
+  ScrollView,
   StyleSheet,
   Text,
-  View,
-  ScrollView,
   TouchableOpacity,
+  View,
 } from 'react-native';
-import React, {useState} from 'react';
-import HeaderComponent from '../../components/Header';
+import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
 import CheckBox from '../../components/CheckBox';
 import CheckButton from '../../components/CheckButton';
+import HeaderComponent from '../../components/Header';
 import Slider from '../../components/Slider';
-import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
 import {RootStackParamList} from '../../types/navigationTypes';
 
 type FilterProps = NativeStackScreenProps<RootStackParamList, 'Filter'>;

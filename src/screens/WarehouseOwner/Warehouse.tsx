@@ -1,28 +1,24 @@
+import {NavigationProp, useNavigation} from '@react-navigation/native';
+import React, {useEffect, useState} from 'react';
+import {useTranslation} from 'react-i18next';
+import {FlatList} from 'react-native-gesture-handler';
+import {useSelector} from 'react-redux';
+import Dissmiss from '../../assets/Dissmiss';
+import Edit from '../../assets/Edit';
+import Location from '../../assets/Location';
+import Plus from '../../assets/Plus';
+import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth';
+import HomeHeader from '../../components/HomeHeader';
 import {ActivityIndicator, Modal, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
-import React, {useCallback, useEffect, useState} from 'react';
 import HomeMenu from '../../components/HomeMenu';
 import HomeNotification from '../../components/HomeNotification';
-import {
-  NavigationProp,
-  useFocusEffect,
-  useNavigation,
-} from '@react-navigation/native';
-import HomeHeader from '../../components/HomeHeader';
-import textStyles from '../../components/textStyles';
-import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth';
-import Plus from '../../assets/Plus';
-import Dissmiss from '../../assets/Dissmiss';
-import {FlatList} from 'react-native-gesture-handler';
-import Location from '../../assets/Location';
-import Edit from '../../assets/Edit';
 import NavBar from '../../components/NavBar';
+import textStyles from '../../components/textStyles';
 import Layout from '../../layouts/layout';
-import {useSelector} from 'react-redux';
 import {RootState} from '../../redux/store';
 import {Booking, authApi, warehouseApi} from '../../service/api';
 import {  Warehouse as warehouse } from '../../types/entities';
 import CustomText from '../../components/Customtext';
-import { useTranslation } from 'react-i18next';
 import Icons from 'react-native-vector-icons/MaterialCommunityIcons';
 import Toast from 'react-native-toast-message';
 
@@ -41,7 +37,7 @@ const Warehouse = ({route}) => {
   const [notification, setNotification] = useState<boolean>(false);
   const [isVisible, setIsVisible] = useState<boolean | undefined>(false);
   const [kycStatus, setKycStatus] = useState(false);
-  const [booking, setBooking] = useState<warehouse[]|null>(null);
+  const [booking, setBooking] = useState<warehouse[] | null>(null);
   const {t} = useTranslation();
   const [selectedToDelete, setSelectedToDelete] = useState<warehouse | null>(null);
   const [loading, setLoading] =useState<boolean>(false)
@@ -49,11 +45,11 @@ const Warehouse = ({route}) => {
   
   useEffect(() => {
     const getData = async () => {
-      let temp = null
-      if(role==='manager'){
+      let temp = null;
+      if (role === 'manager') {
         temp = await warehouseApi.getAllWarehousesForManager();
-      }else{
-      temp = await warehouseApi.getAllWarehousesForOwner();
+      } else {
+        temp = await warehouseApi.getAllWarehousesForOwner();
       }
       setBooking(temp);
       const user = await authApi.getUserProfile();      

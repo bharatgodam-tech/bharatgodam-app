@@ -1,33 +1,35 @@
 import React from 'react';
-import { Modal, View, StyleSheet, TouchableOpacity } from 'react-native';
+import { Modal, StyleSheet, TouchableOpacity, View } from 'react-native';
 import Video from 'react-native-video';
 import Cross from '../../assets/Cross';
-
 
 // Define the props type
 interface VideoStreamModalProps {
   visible: boolean;
-  onClose: () => void; 
-  streamUrl: string; 
+  onClose: () => void;
+  streamUrl: string;
 }
 
-const VideoStreamModal: React.FC<VideoStreamModalProps> = ({ visible, onClose, streamUrl }) => {
+const VideoStreamModal: React.FC<VideoStreamModalProps> = ({
+  visible,
+  onClose,
+  streamUrl,
+}) => {
   return (
     <Modal
       animationType="slide"
       transparent={false}
       visible={visible}
-      onRequestClose={onClose} 
-    >
+      onRequestClose={onClose}>
       <View style={styles.modalContainer}>
         <Video
-          source={{ uri: streamUrl }}
+          source={{uri: streamUrl}}
           style={styles.video}
           controls
           resizeMode="contain"
         />
         <TouchableOpacity style={styles.closeButton} onPress={onClose}>
-          <Cross color={'white'}/>
+          <Cross color={'white'} />
         </TouchableOpacity>
       </View>
     </Modal>

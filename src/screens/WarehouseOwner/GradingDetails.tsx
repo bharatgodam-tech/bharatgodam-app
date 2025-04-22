@@ -1,25 +1,25 @@
+import React, {useEffect, useState} from 'react';
 import {
+  Dimensions,
+  ScrollView,
   StyleSheet,
   Text,
-  View,
   TextInput,
-  Dimensions,
   TouchableOpacity,
-  ScrollView,
+  View,
 } from 'react-native';
-import React, {useEffect, useState} from 'react';
+import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
 import Back from '../../assets/Back';
-import Searching from '../../assets/Searching';
-import Sort from '../../assets/Sort';
-import Table from '../../components/Table';
 import Next from '../../assets/Next';
 import Prev from '../../assets/Prev';
-import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
-import {RootStackParamList} from '../../types/navigationTypes';
-import {Booking, GradeAndDeposit} from '../../service/api';
-import { convertDate } from '../../utils/date';
-import CustomModal from '../../components/LoadingModal';
+import Searching from '../../assets/Searching';
+import Sort from '../../assets/Sort';
 import CustomText from '../../components/Customtext';
+import CustomModal from '../../components/LoadingModal';
+import Table from '../../components/Table';
+import {Booking, GradeAndDeposit} from '../../service/api';
+import {RootStackParamList} from '../../types/navigationTypes';
+import {convertDate} from '../../utils/date';
 
 type GradingDetailsProps = NativeStackScreenProps<
   RootStackParamList,
@@ -37,7 +37,7 @@ const GradingDetails: React.FC<GradingDetailsProps> = ({navigation}) => {
   const [min, setMin] = useState(0);
   const [max, setMax] = useState(10);
   const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(false);
+  const [error, setError] = useState(false);
   const rangeOptions = [
     'Start date',
     'End date',
@@ -64,7 +64,7 @@ const GradingDetails: React.FC<GradingDetailsProps> = ({navigation}) => {
     'Weevilled\ngrains in %',
     'Grade',
   ];
-  const [Staticdata,setStaticData] = useState<string[][]>([])
+  const [Staticdata, setStaticData] = useState<string[][]>([]);
   const [data, setData] = useState<string[][]>([]);
 
   // handle search logic here
@@ -132,77 +132,82 @@ const GradingDetails: React.FC<GradingDetailsProps> = ({navigation}) => {
     setData(Staticdata.slice(min - 10, max - 10));
   };
 
-  const fetchBooking = async(BookingId : string) =>{
+  const fetchBooking = async (BookingId: string) => {
     console.log(BookingId);
-    
-    let booking;
-        try {
-          booking = await Booking.get_bookings_by_booking_id(BookingId);
-          
-        } catch (WarehouseError :any) {
-          console.error(`Error `, WarehouseError?.response?.data.error);
-          
-        }
 
-        return booking;
-  }
+    let booking;
+    try {
+      booking = await Booking.get_bookings_by_booking_id(BookingId);
+    } catch (WarehouseError: any) {
+      console.error(`Error `, WarehouseError?.response?.data.error);
+    }
+
+    return booking;
+  };
 
   useEffect(() => {
     const getData = async () => {
-      setLoading(true);  
+      setLoading(true);
 
       try {
-          let temp = await GradeAndDeposit.get_grading();
-          //console.log(temp);
-          
-          temp = temp.filter(item => item && item.bookingId && item.depositDate  && item.expiraryDate);
-          //console.log(temp);
+        let temp = await GradeAndDeposit.get_grading();
+        //console.log(temp);
 
-          const bookingPromises = temp.map(async item => {
-            const booking = await fetchBooking(item.bookingId);
-            return {
-                item,
-                booking : booking
-            };
+        temp = temp.filter(
+          item =>
+            item && item.bookingId && item.depositDate && item.expiraryDate,
+        );
+        //console.log(temp);
+
+        const bookingPromises = temp.map(async item => {
+          const booking = await fetchBooking(item.bookingId);
+          return {
+            item,
+            booking: booking,
+          };
         });
 
         const results = await Promise.all(bookingPromises);
-        
-          
-          const tempy = results.map(({item,booking}) => {
+
+        const tempy = results.map(({item, booking}) => {
           //console.log(booking);
-          
-              return [
-              item._id,
-              booking?.Commodity[0]?.name || "",
-              convertDate(item.depositDate.replaceAll("-", "").slice(0, 8)),
-              item.slotNumber,
-              item.revalidationDate ? convertDate(item.revalidationDate.replaceAll("-", "").slice(0, 8)) : "Exchange",
-              convertDate(item.expiraryDate.replaceAll("-", "").slice(0, 8)),
-              item.foreignMatter,
-              item.otherFoodGrain,
-              item.other,
-              item.damagedGrain,
-              item.immatureGrain,
-              item.weevilledGrain,
-              item.grade,
-              ""
-          ]});
 
-          const max = temp.length >= 10 ? 10 : tempy.length;
-          const condition = temp.length >= 10;
+          return [
+            item._id,
+            booking?.Commodity[0]?.name || '',
+            convertDate(item.depositDate.replaceAll('-', '').slice(0, 8)),
+            item.slotNumber,
+            item.revalidationDate
+              ? convertDate(
+                  item.revalidationDate.replaceAll('-', '').slice(0, 8),
+                )
+              : 'Exchange',
+            convertDate(item.expiraryDate.replaceAll('-', '').slice(0, 8)),
+            item.foreignMatter,
+            item.otherFoodGrain,
+            item.other,
+            item.damagedGrain,
+            item.immatureGrain,
+            item.weevilledGrain,
+            item.grade,
+            '',
+          ];
+        });
 
-          setFront(condition);
-          setMax(max);
-          setData(tempy.slice(min, max));
-          setStaticData(tempy);
+        const max = temp.length >= 10 ? 10 : tempy.length;
+        const condition = temp.length >= 10;
+
+        setFront(condition);
+        setMax(max);
+        setData(tempy.slice(min, max));
+        setStaticData(tempy);
       } catch (error) {
-          console.error("Error fetching grading data:", error);
-          setError(true);  // Set error state if there's an error
+        console.error('Error fetching grading data:', error);
+        setError(true); // Set error state if there's an error
       } finally {
-          setLoading(false);  // Set loading to false when fetching ends
+        setLoading(false); // Set loading to false when fetching ends
       }
-  };
+    };
     getData();
   }, []);
   return (
@@ -214,7 +219,10 @@ const GradingDetails: React.FC<GradingDetailsProps> = ({navigation}) => {
           <TouchableOpacity onPress={() => navigation.goBack()}>
             <Back />
           </TouchableOpacity>
-          <CustomText translationKey={'Grading & expiry date\ndetails'} style={styles.heading}/>
+          <CustomText
+            translationKey={'Grading & expiry date\ndetails'}
+            style={styles.heading}
+          />
         </View>
         <View style={styles.filterContainer}>
           <View style={styles.searchContainer}>
@@ -238,7 +246,7 @@ const GradingDetails: React.FC<GradingDetailsProps> = ({navigation}) => {
             </View>
           )}
         </View>
-        <CustomModal isVisible={loading} setIsVisible={setLoading}/>
+        <CustomModal isVisible={loading} setIsVisible={setLoading} />
         <Table
           height={height}
           heading={heading}

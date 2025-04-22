@@ -1,6 +1,6 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
-import { FarmerBooking } from '../types/entities';
+import {StyleSheet, View} from 'react-native';
+import {FarmerBooking} from '../types/entities';
 import CustomText from './Customtext';
 
 interface BookingDetailsProps {
@@ -13,28 +13,44 @@ const formatDate = (dateNumber: number): string => {
   const month = dateString.substring(4, 6);
   const day = dateString.substring(6, 8);
   const date = new Date(`${year}-${month}-${day}`);
-  const options: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'short', day: 'numeric' };
+  const options: Intl.DateTimeFormatOptions = {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  };
   return date.toLocaleDateString(undefined, options);
 };
 
-const BookingDetails: React.FC<BookingDetailsProps> = ({ booking }) => {
+const BookingDetails: React.FC<BookingDetailsProps> = ({booking}) => {
   return (
     <View style={styles.container}>
-      <DetailRow label="Commodity" value={booking.Commodity[0]?.name || ""} />
+      <DetailRow label="Commodity" value={booking.Commodity[0]?.name || ''} />
       <DetailRow label="Start Date" value={formatDate(booking.fromDate)} />
       <DetailRow label="End Date" value={formatDate(booking.toDate)} />
-      <DetailRow label="Price" value={`₹${booking.total_price.toLocaleString()}`} />
+      <DetailRow
+        label="Price"
+        value={`₹${booking.total_price.toLocaleString()}`}
+      />
     </View>
   );
 };
 
-const DetailRow: React.FC<{ label: string; value: string }> = ({ label, value }) => (
+const DetailRow: React.FC<{label: string; value: string}> = ({
+  label,
+  value,
+}) => (
   <View style={styles.detailRow}>
     <View style={styles.labelContainer}>
-      <CustomText translationKey={label} style={[styles.bodyTable, styles.labelText]}/>
+      <CustomText
+        translationKey={label}
+        style={[styles.bodyTable, styles.labelText]}
+      />
     </View>
     <View style={styles.valueContainer}>
-      <CustomText translationKey={value} style={[styles.headingH8, styles.valueText]}/>
+      <CustomText
+        translationKey={value}
+        style={[styles.headingH8, styles.valueText]}
+      />
     </View>
   </View>
 );

@@ -1,3 +1,5 @@
+import {NavigationProp, useNavigation} from '@react-navigation/native';
+import React, {useEffect, useState} from 'react';
 import {
   Dimensions,
   Modal,
@@ -7,30 +9,27 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, {useEffect, useRef, useState} from 'react';
+import {Calendar} from 'react-native-calendars';
+import Bag from '../../assets/Bag';
+import Calender from '../../assets/Calender';
+import Commodity from '../../assets/Commodity';
+import Search from '../../assets/Search';
+import Weight from '../../assets/Weight';
+import CustomButton from '../../components/CustomButton';
+import CustomImageCarousal from '../../components/CustomImageCarousalLandscape';
+import CustomInput from '../../components/CustomInputText';
 import HomeHeader from '../../components/HomeHeader';
 import HomeMenu from '../../components/HomeMenu';
 import HomeNotification from '../../components/HomeNotification';
-import CustomButton from '../../components/CustomButton';
-import {Calendar} from 'react-native-calendars';
-import EmailInput from '../../components/EmailInput';
-import CustomInput from '../../components/CustomInputText';
-import CustomImageCarousal from '../../components/CustomImageCarousalLandscape';
-import {NavigationProp, useNavigation} from '@react-navigation/native';
-import textStyles from '../../components/textStyles';
-import Search from '../../assets/Search';
-import Calender from '../../assets/Calender';
-import Weight from '../../assets/Weight';
-import Commodity from '../../assets/Commodity';
-import Bag from '../../assets/Bag';
 import NavBar from '../../components/NavBar';
+import textStyles from '../../components/textStyles';
 import {warehouseApi} from '../../service/api';
 import getAddressFromLocation from '../../utils/Location';
 //import { get } from '../../utils/auth';
-import {Warehouse} from '../../types/entities';
-import DropdownInput from '../../components/customDropdown';
-import {SafeAreaView} from 'react-native-safe-area-context';
 import {useTranslation} from 'react-i18next';
+import {SafeAreaView} from 'react-native-safe-area-context';
+import DropdownInput from '../../components/customDropdown';
+import {Warehouse} from '../../types/entities';
 
 interface DateObject {
   dateString: string;
