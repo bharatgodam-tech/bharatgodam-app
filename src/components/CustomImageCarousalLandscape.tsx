@@ -8,6 +8,7 @@ import Animated, {
 import MovingTruck from '../assets/MovingTruck';
 import Pagination from './Pagination';
 import textStyles from './textStyles';
+import {useTranslation} from 'react-i18next';
 
 interface ImageData {
   key: string;
@@ -26,18 +27,20 @@ const CustomImageCarousal: React.FC<CustomImageCarousalProps> = ({
   autoPlay,
   pagination,
 }) => {
-  const scrollViewRef = React.useRef<Animated.ScrollView>(null);
-  const interval = React.useRef<NodeJS.Timeout | null>(null);
-  const [isAutoPlay, setIsAutoPlay] = React.useState(autoPlay);
-  const [newData] = React.useState<ImageData[]>([
-    {key: 'spacer-left'},
-    ...data,
-    {key: 'spacer-right'},
-  ]);
-  const {width} = useWindowDimensions();
-  const SIZE = width * 0.6;
-  const SPACER = (width - SIZE) / 8;
-  const x = useSharedValue(0);
+    const scrollViewRef = React.useRef<Animated.ScrollView>(null);
+    const interval = React.useRef<NodeJS.Timeout | null>(null);
+    const [isAutoPlay, setIsAutoPlay] = React.useState(autoPlay);
+    const [newData] = React.useState<ImageData[]>([
+        { key: 'spacer-left' },
+        ...data,
+        { key: 'spacer-right' },
+    ]);
+    const { width } = useWindowDimensions();
+    const SIZE = width * 0.6;
+    const SPACER = (width - SIZE) / 8;
+    const x = useSharedValue(0);
+    const {t} = useTranslation();
+
 
   const onScroll = useAnimatedScrollHandler({
     onScroll: event => {
@@ -66,71 +69,41 @@ const CustomImageCarousal: React.FC<CustomImageCarousalProps> = ({
     };
   }, [SIZE, isAutoPlay, data.length, x]);
 
-  return (
-    <View>
-      <Animated.ScrollView
-        ref={scrollViewRef}
-        onScroll={onScroll}
-        scrollEventThrottle={16}
-        decelerationRate="fast"
-        snapToInterval={SIZE + 16}
-        horizontal
-        bounces={false}
-        showsHorizontalScrollIndicator={false}>
-        {newData.map((item, index) => {
-          const style = {
-            transform: [
-              {
-                scale: interpolate(
-                  x.value,
-                  [(index - 2) * SIZE, (index - 1) * SIZE, index * SIZE],
-                  [1, 1, 1],
-                ),
-              },
-            ],
-          };
-          if (!item.id) {
-            return <View style={{width: SPACER}} key={index} />;
-          }
-          return (
-            <View
-              style={{
-                width: SIZE,
-                height: 133,
-                marginRight: 16,
-                marginBottom: 20,
-              }}
-              key={index}>
-              <Animated.View
-                style={[
-                  styles.imageContainer,
-                  style,
-                  {backgroundColor: item.color},
-                ]}>
-                <View
-                  style={{
-                    width: 40,
-                    height: 40,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}>
-                  <MovingTruck />
-                </View>
-                <Text style={[textStyles.headingH7, {color: '#151515'}]}>
-                  Logistics tracking
-                </Text>
-                <Text style={[textStyles.bodyTable, {color: '#151515'}]}>
-                  {' '}
-                  Follow your shipment from anywhere.
-                </Text>
-              </Animated.View>
-            </View>
-          );
-        })}
-      </Animated.ScrollView>
-      {pagination && <Pagination data={data} x={x} size={SIZE + 20} />}
-    </View>
-  );
+    return (
+        <View>
+            <Animated.ScrollView
+                ref={scrollViewRef}
+                onScroll={onScroll}
+                scrollEventThrottle={16}
+                decelerationRate="fast"
+                snapToInterval={SIZE + 16}
+                horizontal
+                bounces={false}
+                showsHorizontalScrollIndicator={false}>
+                {newData.map((item, index) => {
+                    const style = {
+                        transform: [{ scale: interpolate(x.value, [(index - 2) * SIZE, (index - 1) * SIZE, index * SIZE], [1, 1, 1]) }],
+                    };
+                    if (!item.id) {
+                        return <View style={{ width: SPACER }} key={index} />;
+                    }
+                    return (
+                        <View style={{ width: SIZE, height: 133, marginRight: 16, marginBottom: 20 }} key={index}>
+                            <Animated.View style={[styles.imageContainer, style, { backgroundColor: item.color }]}>
+                                <View style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}>
+                                    <MovingTruck />
+                                </View>
+                                <Text style={[textStyles.headingH7, { color: '#151515' }]}>{t("Logistics_tracking")}</Text>
+                                <Text style={[textStyles.bodyTable, { color: '#151515' }]}>{t("Follow_your_shipment")}</Text>
+                            </Animated.View>
+                        </View>
+                    );
+                })}
+            </Animated.ScrollView>
+            {pagination && <Pagination data={data} x={x} size={SIZE + 20} />}
+        </View>
+    );
+
 };
 
 export default CustomImageCarousal;

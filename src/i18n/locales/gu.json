@@ -204,5 +204,12 @@
   "Add Bank": "બેંક ઉમેરો",
   "Bank User Details": "બેંક યુઝર વિગતો",
   "Add Bank User": "બેંક યુઝર ઉમેરો",
-    "View": "જુઓ"
+  "View": "જુઓ",
+  "Fetching_data": "ડેટા લાવવામાં આવી રહ્યું છે",
+  "Look_for_warehouses": "૩૦ કિમી વ્યાસમાં ઉપલબ્ધ વેરહાઉસ શોધો",
+  "Explore_services": "અમારી અન્ય સેવાઓને જાણો",
+  "Logistics_tracking": "લોજિસ્ટિક્સ ટ્રેકિંગ",
+  "Follow_your_shipment": "તમારું શિપમેન્ટ ક્યાંથી પણ અનુસરો.",
+  "Rejected": "નકારાયું",
+  "MyBooking": "મારું બુકિંગ"
 }

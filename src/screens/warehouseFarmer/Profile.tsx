@@ -156,7 +156,8 @@ export const Profile: React.FC<ProfileProps> = ({navigation}) => {
               navigation.navigate(variant === 'user' ? 'KycFarmer' : 'KycOwner')
             }>
             <Edit />
-            <CustomText translationKey="Edit profile" style={styles.editText} />
+            <CustomText translationKey={t('Edit_profile')} style={styles.editText} />
+
           </TouchableOpacity>
         </View>
 
