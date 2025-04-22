@@ -16,7 +16,7 @@ type CheckBoxProps = {
   //value?:boolean
 };
 
-const CheckBox: React.FC<CheckBoxProps> = ({disabled, style,onPress}) => {
+const CheckBox: React.FC<CheckBoxProps> = ({disabled, style, onPress}) => {
   let width: DimensionValue | undefined = undefined;
   let height: DimensionValue | undefined = undefined;
   let [selected, setSelected] = useState<boolean>(false);

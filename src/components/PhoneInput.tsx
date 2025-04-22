@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
-import { View, TextInput, StyleSheet, Text } from 'react-native';
+import React, {useState} from 'react';
+import {StyleSheet, Text, TextInput, View} from 'react-native';
 
 interface PhoneInputProps {
   onPhoneNumberChange?: (phoneNumber: string) => void;
 }
 
-const PhoneInput: React.FC<PhoneInputProps> = ({ onPhoneNumberChange }) => {
+const PhoneInput: React.FC<PhoneInputProps> = ({onPhoneNumberChange}) => {
   const [phoneNumber, setPhoneNumber] = useState('');
 
   const handleTextChange = (input: string) => {
@@ -48,7 +48,7 @@ const styles = StyleSheet.create({
   },
   countryCode: {
     fontSize: 16,
-    color:"black",
+    color: 'black',
     marginHorizontal: 8,
   },
   separator: {
@@ -60,7 +60,7 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     fontSize: 16,
-    color:"black",
+    color: 'black',
     paddingVertical: 8,
   },
 });

@@ -1,9 +1,14 @@
 import React from 'react';
-import { View, Image, Text, TouchableOpacity, StyleSheet, Modal } from 'react-native';
-import LeftArrow from '../assets/LeftArrow';
-import Arrow from '../assets/Arrow';
-import Prev from '../assets/Prev';
+import {
+  Image,
+  Modal,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import Next from '../assets/Next';
+import Prev from '../assets/Prev';
 
 import Cross from '../assets/Cross';
 
@@ -11,7 +16,7 @@ interface ImageCollageProps {
   imageUris: string[];
 }
 
-const ImageCollage: React.FC<ImageCollageProps> = ({ imageUris }) => {
+const ImageCollage: React.FC<ImageCollageProps> = ({imageUris}) => {
   const [modalVisible, setModalVisible] = React.useState(false);
   const [selectedIndex, setSelectedIndex] = React.useState<number>(0);
 
@@ -26,11 +31,13 @@ const ImageCollage: React.FC<ImageCollageProps> = ({ imageUris }) => {
   };
 
   const handleNext = () => {
-    setSelectedIndex((prevIndex) => (prevIndex + 1) % imageUris.length);
+    setSelectedIndex(prevIndex => (prevIndex + 1) % imageUris.length);
   };
 
   const handlePrevious = () => {
-    setSelectedIndex((prevIndex) => (prevIndex - 1 + imageUris.length) % imageUris.length);
+    setSelectedIndex(
+      prevIndex => (prevIndex - 1 + imageUris.length) % imageUris.length,
+    );
   };
 
   const renderImages = () => {
@@ -40,16 +47,21 @@ const ImageCollage: React.FC<ImageCollageProps> = ({ imageUris }) => {
     switch (imagesToShow.length) {
       case 1:
         return (
-          <TouchableOpacity onPress={() => handleImagePress(0)} style={styles.fullImageWrapper}>
-            <Image source={{ uri: imageUris[0] }} style={styles.image} />
+          <TouchableOpacity
+            onPress={() => handleImagePress(0)}
+            style={styles.fullImageWrapper}>
+            <Image source={{uri: imageUris[0]}} style={styles.image} />
           </TouchableOpacity>
         );
       case 2:
         return (
           <View style={styles.imageGrid}>
             {imagesToShow.map((uri, index) => (
-              <TouchableOpacity key={index} onPress={() => handleImagePress(index)} style={styles.halfImageWrapper}>
-                <Image source={{ uri: uri }} style={styles.image} />
+              <TouchableOpacity
+                key={index}
+                onPress={() => handleImagePress(index)}
+                style={styles.halfImageWrapper}>
+                <Image source={{uri: uri}} style={styles.image} />
               </TouchableOpacity>
             ))}
           </View>
@@ -59,11 +71,16 @@ const ImageCollage: React.FC<ImageCollageProps> = ({ imageUris }) => {
         return (
           <View style={styles.imageGrid}>
             {imagesToShow.map((uri, index) => (
-              <TouchableOpacity key={index} onPress={() => handleImagePress(index)} style={styles.imageWrapper}>
-                <Image source={{ uri: uri }} style={styles.image} />
+              <TouchableOpacity
+                key={index}
+                onPress={() => handleImagePress(index)}
+                style={styles.imageWrapper}>
+                <Image source={{uri: uri}} style={styles.image} />
                 {index === 3 && hasExtraImages && (
                   <View style={styles.overlay}>
-                    <Text style={styles.overlayText}>+{imageUris.length - 3}</Text>
+                    <Text style={styles.overlayText}>
+                      +{imageUris.length - 3}
+                    </Text>
                   </View>
                 )}
               </TouchableOpacity>
@@ -80,21 +97,31 @@ const ImageCollage: React.FC<ImageCollageProps> = ({ imageUris }) => {
       {renderImages()}
 
       {modalVisible && (
-        <Modal visible={modalVisible} transparent={true} onRequestClose={closeImageModal}>
+        <Modal
+          visible={modalVisible}
+          transparent={true}
+          onRequestClose={closeImageModal}>
           <View style={styles.modalContainer}>
             {selectedIndex > 0 && (
-              <TouchableOpacity style={styles.iconWrapper} onPress={handlePrevious}>
+              <TouchableOpacity
+                style={styles.iconWrapper}
+                onPress={handlePrevious}>
                 <Prev size={32} color="#fff" />
               </TouchableOpacity>
             )}
-            <Image source={{ uri: imageUris[selectedIndex] }} style={styles.enlargedImage} />
+            <Image
+              source={{uri: imageUris[selectedIndex]}}
+              style={styles.enlargedImage}
+            />
             {selectedIndex < imageUris.length - 1 && (
               <TouchableOpacity style={styles.iconWrapper} onPress={handleNext}>
                 <Next height={30} color="#fff" />
               </TouchableOpacity>
             )}
-            <TouchableOpacity style={styles.closeButton} onPress={closeImageModal}>
-              <Cross color="#fff" height={32}/> 
+            <TouchableOpacity
+              style={styles.closeButton}
+              onPress={closeImageModal}>
+              <Cross color="#fff" height={32} />
             </TouchableOpacity>
           </View>
         </Modal>
@@ -118,19 +145,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   imageWrapper: {
-    width: '48%', 
-    height: '25%', 
+    width: '48%',
+    height: '25%',
     margin: 1, // Space between the images
   },
   fullImageWrapper: {
-    width: '96%', 
-    height: '100%',  
-    margin: 1, 
+    width: '96%',
+    height: '100%',
+    margin: 1,
   },
   halfImageWrapper: {
     width: '48%',
-    height: '100%', 
-    margin: 1, 
+    height: '100%',
+    margin: 1,
   },
   image: {
     width: '100%',
