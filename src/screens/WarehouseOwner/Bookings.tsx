@@ -283,7 +283,6 @@ const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
           item._id,
         ];
 
-        //console.log(data[4]);
 
         tempy.push(variant === 'accepted' ? data.slice(0, 9) : data.slice(1));
       }
