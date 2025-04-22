@@ -204,5 +204,12 @@
   "Add Bank": "बँक जोडा",
   "Bank User Details": "बँक वापरकर्ता तपशील",
   "Add Bank User": "बँक वापरकर्ता जोडा",
-    "View": "पहा"
+  "View": "पहा",
+  "Fetching_data": "डेटा आणला जात आहे",
+  "Look_for_warehouses": "30 किमी परिसरातील उपलब्ध वेअरहाऊसेस शोधा",
+  "Explore_services": "आमच्या इतर सेवा एक्सप्लोर करा",
+   "Logistics_tracking": "लॉजिस्टिक्स ट्रॅकिंग",
+  "Follow_your_shipment": "तुमचे शिपमेंट कुठूनही ट्रॅक करा.",
+  "Rejected": "नाकारले",
+  "MyBooking": "माझे बुकिंग"
 }

@@ -1,40 +1,50 @@
-import { 
-  StyleSheet, Text, View, TouchableOpacity, Modal, Image, Pressable, ScrollView, ActivityIndicator 
+import React, {ReactNode, useEffect, useRef, useState} from 'react';
+import {useTranslation} from 'react-i18next';
+import {
+  ActivityIndicator,
+  Animated,
+  Image,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
-import React, { ReactNode, useEffect, useRef, useState } from 'react';
-import NavBar from '../../components/NavBar';
-import { Verified, NotVerified } from '../../components/ProfileComponents';
-import CameraModal from '../../components/ProfileComponents';
+import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
+import {useSelector} from 'react-redux';
+import Aadhar from '../../assets/Aadhar';
 import Camera from '../../assets/Camera';
 import Edit from '../../assets/Edit';
-import Aadhar from '../../assets/Aadhar';
-import PAN from '../../assets/PAN';
 import GST from '../../assets/GST';
+import PAN from '../../assets/PAN';
 import Profiles from '../../assets/Profile';
-import { useSelector } from 'react-redux';
-import { RootState } from '../../redux/store';
-import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types';
-import { RootStackParamList } from '../../types/navigationTypes';
-import { authApi } from '../../service/api';
-import { User } from '../../types/entities';
-import { Animated } from 'react-native';
-import { useTranslation } from 'react-i18next';
 import CustomText from '../../components/Customtext';
+import NavBar from '../../components/NavBar';
+import CameraModal, {
+  NotVerified,
+  Verified,
+} from '../../components/ProfileComponents';
+import {RootState} from '../../redux/store';
+import {authApi} from '../../service/api';
+import {User} from '../../types/entities';
+import {RootStackParamList} from '../../types/navigationTypes';
 
 type ProfileProps = NativeStackScreenProps<RootStackParamList, 'Profile'>;
 
 type Documents = [string, string, ReactNode];
 
-export const Profile: React.FC<ProfileProps> = ({ navigation }) => {
+export const Profile: React.FC<ProfileProps> = ({navigation}) => {
   const [user, setUser] = useState<Partial<User>>({});
   const [status, setStatus] = useState(true);
-  const [loading, setLoading] = useState(true); 
+  const [loading, setLoading] = useState(true);
   const role = useSelector((state: RootState) => state.user.role);
   const variant = useSelector((state: RootState) => state.user.role);
   const [camera, setCamera] = useState(false);
   const [isModalVisible, setModalVisible] = useState(false);
   const scaleAnim = useRef(new Animated.Value(0)).current;
-  const { t } = useTranslation();
+  const {t} = useTranslation();
 
   const fetchUser = async () => {
     setLoading(true);
@@ -45,7 +55,7 @@ export const Profile: React.FC<ProfileProps> = ({ navigation }) => {
         setStatus(response.isKycDone);
       }
     } catch (error) {
-      console.error("Error fetching user profile:", error);
+      console.error('Error fetching user profile:', error);
     } finally {
       setLoading(false);
     }
@@ -68,19 +78,22 @@ export const Profile: React.FC<ProfileProps> = ({ navigation }) => {
 
   const handleImagePress = () => {
     setModalVisible(true);
-    Animated.spring(scaleAnim, { toValue: 1, useNativeDriver: true }).start();
+    Animated.spring(scaleAnim, {toValue: 1, useNativeDriver: true}).start();
   };
 
   const closeModal = () => {
-    Animated.timing(scaleAnim, { toValue: 0, duration: 300, useNativeDriver: true })
-      .start(() => setModalVisible(false));
+    Animated.timing(scaleAnim, {
+      toValue: 0,
+      duration: 300,
+      useNativeDriver: true,
+    }).start(() => setModalVisible(false));
   };
 
   const handleCamera = () => setCamera(!camera);
 
   const documents: Documents[] = [
     [`${t('aadhar')}`, '2 MB', <Aadhar />],
-    [`${t('pan')}`, '2 MB', <PAN />]
+    [`${t('pan')}`, '2 MB', <PAN />],
   ];
 
   if (variant === 'user') {
@@ -108,7 +121,7 @@ export const Profile: React.FC<ProfileProps> = ({ navigation }) => {
       )}
 
       <View style={styles.header}>
-        <Text style={styles.headerText}>{t("Profile")}</Text>
+        <Text style={styles.headerText}>{t('Profile')}</Text>
       </View>
 
       <ScrollView>
@@ -116,12 +129,17 @@ export const Profile: React.FC<ProfileProps> = ({ navigation }) => {
           <View style={styles.photoContainer}>
             {user.profilePicture ? (
               <TouchableOpacity onPress={handleImagePress}>
-                <Image source={{ uri: user.profilePicture }} style={styles.photo} />
+                <Image
+                  source={{uri: user.profilePicture}}
+                  style={styles.photo}
+                />
               </TouchableOpacity>
             ) : (
               <Profiles filled={true} fill={true} color={'#545554'} />
             )}
-            <TouchableOpacity style={styles.cameraIconContainer} onPress={handleCamera}>
+            <TouchableOpacity
+              style={styles.cameraIconContainer}
+              onPress={handleCamera}>
               <Camera />
             </TouchableOpacity>
           </View>
@@ -132,28 +150,39 @@ export const Profile: React.FC<ProfileProps> = ({ navigation }) => {
             <Text style={styles.detailsNumber}>+91 {user.phone}</Text>
           </View>
 
-          <TouchableOpacity style={styles.editButton} onPress={() => navigation.navigate(variant === 'user' ? 'KycFarmer' : 'KycOwner')}>
+          <TouchableOpacity
+            style={styles.editButton}
+            onPress={() =>
+              navigation.navigate(variant === 'user' ? 'KycFarmer' : 'KycOwner')
+            }>
             <Edit />
-            <CustomText translationKey='Edit profile' style={styles.editText} />
+            <CustomText translationKey={t('Edit_profile')} style={styles.editText} />
+
           </TouchableOpacity>
         </View>
 
         <View style={styles.addressContainer}>
           <View style={styles.addressHeaderContiner}>
-            <Text style={styles.addressHeaderText}>{t("Address")}</Text>
-            <View style={styles.statusContainer}>{status ? <Verified /> : <NotVerified />}</View>
+            <Text style={styles.addressHeaderText}>{t('Address')}</Text>
+            <View style={styles.statusContainer}>
+              {status ? <Verified /> : <NotVerified />}
+            </View>
           </View>
           <Text style={styles.addressText}>{user.Address?.buildingName}</Text>
           <Text style={styles.addressText}>{user.Address?.street}</Text>
           <Text style={styles.addressText}>Near {user.Address?.landmark}</Text>
-          <Text style={styles.addressText}>{user.Address?.city} - {user.Address?.pincode}</Text>
+          <Text style={styles.addressText}>
+            {user.Address?.city} - {user.Address?.pincode}
+          </Text>
           <Text style={styles.addressText}>{user.Address?.state}</Text>
         </View>
 
         <View style={styles.documentsContainer}>
           <View style={styles.addressHeaderContiner}>
             <Text style={styles.addressHeaderText}>Documents</Text>
-            <View style={styles.statusContainer}>{status ? <Verified /> : <NotVerified />}</View>
+            <View style={styles.statusContainer}>
+              {status ? <Verified /> : <NotVerified />}
+            </View>
           </View>
           {documents.map(renderDocuments)}
         </View>
@@ -162,11 +191,19 @@ export const Profile: React.FC<ProfileProps> = ({ navigation }) => {
           <CameraModal exitCallBack={handleUploadComplete} />
         </Modal>
 
-        <Modal visible={isModalVisible} transparent={true} animationType="fade" onRequestClose={closeModal}>
+        <Modal
+          visible={isModalVisible}
+          transparent={true}
+          animationType="fade"
+          onRequestClose={closeModal}>
           <Pressable style={styles.modalOverlay} onPress={closeModal} />
-          <Animated.View style={[styles.modalContent, { transform: [{ scale: scaleAnim }] }]}>
+          <Animated.View
+            style={[styles.modalContent, {transform: [{scale: scaleAnim}]}]}>
             <Pressable onPress={closeModal}>
-              <Image source={{ uri: user.profilePicture }} style={styles.enlargedPhoto} />
+              <Image
+                source={{uri: user.profilePicture}}
+                style={styles.enlargedPhoto}
+              />
             </Pressable>
           </Animated.View>
         </Modal>
@@ -176,7 +213,6 @@ export const Profile: React.FC<ProfileProps> = ({ navigation }) => {
     </View>
   );
 };
-
 
 const styles = StyleSheet.create({
   container: {
@@ -254,8 +290,8 @@ const styles = StyleSheet.create({
     marginTop: '3%',
     borderRadius: 8,
     padding: 16,
-    gap:4,
-    marginVertical:16
+    gap: 4,
+    marginVertical: 16,
   },
   addressHeaderContiner: {
     flexDirection: 'row',
@@ -267,12 +303,10 @@ const styles = StyleSheet.create({
   addressHeaderText: {
     fontFamily: 'Poppins-SemiBold',
     color: '#1C1C1C',
-    
   },
   addressText: {
     fontFamily: 'NotoSerif-Regular',
     color: 'black',
-    
   },
   documentsContainer: {
     backgroundColor: 'white',
@@ -282,7 +316,7 @@ const styles = StyleSheet.create({
     marginVertical: '4%',
     borderRadius: 8,
     padding: 16,
-    gap:8
+    gap: 8,
   },
   documentOptionContainer: {
     width: '100%',
@@ -291,7 +325,7 @@ const styles = StyleSheet.create({
   },
   documentOptionPhotoContainer: {
     width: 72,
-    aspectRatio:1,
+    aspectRatio: 1,
     borderRadius: 10,
   },
   documentOptionDetailsContainer: {
@@ -324,8 +358,8 @@ const styles = StyleSheet.create({
     width: 300, // Larger size for modal image
     height: 300,
     borderRadius: 150,
-    borderWidth:5,
-    borderColor: '#fff'
+    borderWidth: 5,
+    borderColor: '#fff',
   },
   modalCloseArea: {
     flex: 1,

@@ -1,3 +1,5 @@
+import {NavigationProp, useNavigation} from '@react-navigation/native';
+import React, {useEffect, useState} from 'react';
 import {
   Dimensions,
   Modal,
@@ -7,30 +9,27 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, {useEffect, useRef, useState} from 'react';
+import {Calendar} from 'react-native-calendars';
+import Bag from '../../assets/Bag';
+import Calender from '../../assets/Calender';
+import Commodity from '../../assets/Commodity';
+import Search from '../../assets/Search';
+import Weight from '../../assets/Weight';
+import CustomButton from '../../components/CustomButton';
+import CustomImageCarousal from '../../components/CustomImageCarousalLandscape';
+import CustomInput from '../../components/CustomInputText';
 import HomeHeader from '../../components/HomeHeader';
 import HomeMenu from '../../components/HomeMenu';
 import HomeNotification from '../../components/HomeNotification';
-import CustomButton from '../../components/CustomButton';
-import {Calendar} from 'react-native-calendars';
-import EmailInput from '../../components/EmailInput';
-import CustomInput from '../../components/CustomInputText';
-import CustomImageCarousal from '../../components/CustomImageCarousalLandscape';
-import {NavigationProp, useNavigation} from '@react-navigation/native';
-import textStyles from '../../components/textStyles';
-import Search from '../../assets/Search';
-import Calender from '../../assets/Calender';
-import Weight from '../../assets/Weight';
-import Commodity from '../../assets/Commodity';
-import Bag from '../../assets/Bag';
 import NavBar from '../../components/NavBar';
+import textStyles from '../../components/textStyles';
 import {warehouseApi} from '../../service/api';
 import getAddressFromLocation from '../../utils/Location';
 //import { get } from '../../utils/auth';
-import {Warehouse} from '../../types/entities';
-import DropdownInput from '../../components/customDropdown';
-import {SafeAreaView} from 'react-native-safe-area-context';
 import {useTranslation} from 'react-i18next';
+import {SafeAreaView} from 'react-native-safe-area-context';
+import DropdownInput from '../../components/customDropdown';
+import {Warehouse} from '../../types/entities';
 
 interface DateObject {
   dateString: string;
@@ -239,7 +238,7 @@ const SearchWarehouse = () => {
         <View style={styles.content}>
           <View style={styles.SearchContainer}>
             <Text style={[textStyles.bodyB3, {color: 'black', left: -9}]}>
-              {t('Look for the available warehouses in 30 km radius')}
+              {t('Look_for_warehouses')}
             </Text>
             <View
               style={{
@@ -252,9 +251,9 @@ const SearchWarehouse = () => {
               }}>
               <CustomInput
                 PlaceHolder={
-                  addr ? `${addr.city}, ${addr.State} ` : 'Fetching data'
+                  addr ? `${addr.city}, ${addr.State} ` : t('Fetching_data')
                 }
-                //txt={addr ? `${addr.city}, ${addr.State} ` : "Fetching data"}
+                //txt={addr ? `${addr.city}, ${addr.State} ` : "Fetching_data"}
                 readonly={true}
                 component={() => (
                   <View style={{justifyContent: 'center', marginLeft: 15}}>
@@ -322,7 +321,7 @@ const SearchWarehouse = () => {
                 </View>
                 <View>
                   {endDate == null ? null : (
-                    <Text style={textStyles.bodyB4}>{t('End date')}</Text>
+                    <Text style={textStyles.bodyB4}>{t('End Date')}</Text>
                   )}
                   {/* <Text style={textStyles.bodyB4}>End date</Text> */}
                   <Text
@@ -331,7 +330,7 @@ const SearchWarehouse = () => {
                         ? textStyles.bodyB3
                         : [textStyles.headingH8, {color: 'black'}]
                     }>
-                    {endDate == null ? t('End date') : endDate.dateString}
+                    {endDate == null ? t('End Date') : endDate.dateString}
                   </Text>
                 </View>
               </TouchableOpacity>
@@ -473,7 +472,7 @@ const SearchWarehouse = () => {
                     lineHeight: 24,
                     color: '#1C1C1C',
                   }}>
-                  Explore our other services
+                  {t("Explore_services")}
                 </Text>
               </View>
               <CustomImageCarousal

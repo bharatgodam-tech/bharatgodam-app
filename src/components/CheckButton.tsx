@@ -1,5 +1,5 @@
-import {StyleSheet, View, TouchableOpacity} from 'react-native';
 import React, {useState} from 'react';
+import {StyleSheet, TouchableOpacity, View} from 'react-native';
 
 interface CheckButtonProps {
   onPress?: () => void;

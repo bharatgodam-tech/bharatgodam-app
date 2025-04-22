@@ -1,93 +1,110 @@
-import React, { useState } from 'react';
-import { SafeAreaView, Text, TouchableOpacity, View, Alert, ScrollView } from 'react-native';
-import CustomCheckBox from '../../components/customCheckBox';
-import textStyles from '../../components/textStyles';
-import CustomInputText from '../../components/CustomInputText';
-import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth';
-import { useNavigation } from '@react-navigation/native';
-import Plus from '../../assets/Plus';
-import { AddCommodityAdmin } from '../../service/api';
+import {useNavigation} from '@react-navigation/native';
+import React, {useState} from 'react';
+import {
+  Alert,
+  SafeAreaView,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import Toast from 'react-native-toast-message';
+import Plus from '../../assets/Plus';
+import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth';
+import CustomCheckBox from '../../components/customCheckBox';
+import CustomInputText from '../../components/CustomInputText';
 import HeaderComponent from '../../components/Header';
+import textStyles from '../../components/textStyles';
+import {AddCommodityAdmin} from '../../service/api';
 
 const AddCommodity = () => {
   const [commodities, setCommodities] = useState([
-    { name: '', selectedWeights: [] as string[], newWeights: [] as string[] },
+    {name: '', selectedWeights: [] as string[], newWeights: [] as string[]},
   ]);
   const navigation = useNavigation();
 
   const weights = ['25kg', '50kg', '75kg', '100kg'];
 
   const handleWeightSelection = (index: number, weight: string) => {
-    setCommodities((prev) =>
+    setCommodities(prev =>
       prev.map((commodity, i) =>
         i === index
           ? {
               ...commodity,
               selectedWeights: commodity.selectedWeights.includes(weight)
-                ? commodity.selectedWeights.filter((w) => w !== weight)
+                ? commodity.selectedWeights.filter(w => w !== weight)
                 : [...commodity.selectedWeights, weight],
             }
-          : commodity
-      )
+          : commodity,
+      ),
     );
   };
 
   const handleNameChange = (index: number, text: string) => {
-    setCommodities((prev) =>
+    setCommodities(prev =>
       prev.map((commodity, i) =>
-        i === index ? { ...commodity, name: text } : commodity
-      )
+        i === index ? {...commodity, name: text} : commodity,
+      ),
     );
   };
 
   const handleAddCommodity = () => {
-    setCommodities((prev) => [
+    setCommodities(prev => [
       ...prev,
-      { name: '', selectedWeights: [], newWeights: [] },
+      {name: '', selectedWeights: [], newWeights: []},
     ]);
   };
 
   const handleAddNewWeight = (index: number) => {
-    setCommodities((prev) =>
+    setCommodities(prev =>
       prev.map((commodity, i) =>
         i === index
-          ? { ...commodity, newWeights: [...commodity.newWeights, ''] }
-          : commodity
-      )
+          ? {...commodity, newWeights: [...commodity.newWeights, '']}
+          : commodity,
+      ),
     );
   };
 
-  const handleNewWeightChange = (index: number, weightIndex: number, text: string) => {
-    setCommodities((prev) =>
+  const handleNewWeightChange = (
+    index: number,
+    weightIndex: number,
+    text: string,
+  ) => {
+    setCommodities(prev =>
       prev.map((commodity, i) =>
         i === index
           ? {
               ...commodity,
               newWeights: commodity.newWeights.map((w, wi) =>
-                wi === weightIndex ? text : w
+                wi === weightIndex ? text : w,
               ),
             }
-          : commodity
-      )
+          : commodity,
+      ),
     );
   };
 
   const handleSave = async () => {
-    for (const { name, selectedWeights, newWeights } of commodities) {
+    for (const {name, selectedWeights, newWeights} of commodities) {
       if (!name) {
-        Alert.alert('Error', 'Please enter a commodity name for all commodities.');
+        Alert.alert(
+          'Error',
+          'Please enter a commodity name for all commodities.',
+        );
         return;
       }
-      if (selectedWeights.length === 0 && newWeights.every((w) => w === '')) {
-        Alert.alert('Error', 'Please select or add at least one bag size for all commodities.');
+      if (selectedWeights.length === 0 && newWeights.every(w => w === '')) {
+        Alert.alert(
+          'Error',
+          'Please select or add at least one bag size for all commodities.',
+        );
         return;
       }
     }
 
     try {
-      for (const { name, selectedWeights, newWeights } of commodities) {
-        const allWeights = [...selectedWeights, ...newWeights.filter((w) => w)];
+      for (const {name, selectedWeights, newWeights} of commodities) {
+        const allWeights = [...selectedWeights, ...newWeights.filter(w => w)];
         await AddCommodityAdmin(name, allWeights);
       }
 
@@ -102,28 +119,33 @@ const AddCommodity = () => {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1,gap: 4 }}>
-      <HeaderComponent title='Add new Commodity'/>
-      <ScrollView style={{ width: '100%' }}>
+    <SafeAreaView style={{flex: 1, gap: 4}}>
+      <HeaderComponent title="Add new Commodity" />
+      <ScrollView style={{width: '100%'}}>
         {commodities.map((commodity, index) => (
-          <View key={index} style={{ marginVertical: 10, alignItems: 'center' }}>
+          <View key={index} style={{marginVertical: 10, alignItems: 'center'}}>
             <View
               style={{
                 marginVertical: '5%',
                 borderWidth: 1,
                 borderRadius: 7,
                 width: '90%',
-              }}
-            >
+              }}>
               <CustomInputText
                 PlaceHolder={`Commodity ${index + 1}`}
-                onTextChange={(text) => handleNameChange(index, text)}
+                onTextChange={text => handleNameChange(index, text)}
                 value={commodity.name}
               />
             </View>
-            <View style={{ width: '95%',marginLeft:'5%' }}>
-              <Text style={[textStyles.headingH7,{textAlign:'center',color:'black'}]}>Available Options</Text>
-              {weights.map((weight) => (
+            <View style={{width: '95%', marginLeft: '5%'}}>
+              <Text
+                style={[
+                  textStyles.headingH7,
+                  {textAlign: 'center', color: 'black'},
+                ]}>
+                Available Options
+              </Text>
+              {weights.map(weight => (
                 <View
                   key={weight}
                   style={{
@@ -132,13 +154,12 @@ const AddCommodity = () => {
                     borderBottomWidth: 1,
                     borderColor: '#E0E1E1',
                     height: 62,
-                  }}
-                >
+                  }}>
                   <CustomCheckBox
                     value={commodity.selectedWeights.includes(weight)}
                     onPress={() => handleWeightSelection(index, weight)}
                   />
-                  <Text style={{ marginLeft: 10 }}>{weight}</Text>
+                  <Text style={{marginLeft: 10}}>{weight}</Text>
                 </View>
               ))}
               {commodity.newWeights.map((newWeight, weightIndex) => (
@@ -148,57 +169,66 @@ const AddCommodity = () => {
                     flexDirection: 'row',
                     alignItems: 'center',
                     marginVertical: 5,
-                  }}
-                >
+                  }}>
                   <CustomInputText
                     PlaceHolder="Enter new bag size"
                     value={newWeight}
-                    onTextChange={(text) =>
+                    onTextChange={text =>
                       handleNewWeightChange(index, weightIndex, text)
                     }
                   />
                 </View>
               ))}
-              <View style={{flexDirection:'row',alignItems:'center',gap:8,justifyContent:'center',marginTop:16}}>
-      <TouchableOpacity
-        onPress={() => handleAddNewWeight(index)}
-        style={{
-          
-          // backgroundColor: '#0C447D',
-          alignItems: 'center',
-          justifyContent: 'center',
-          borderRadius: 24,
-          // marginBottom: 10,
-        }}
-      >
-        <Plus props={undefined} color={'#0C447D'} />
-      </TouchableOpacity>
-      <Text style={[textStyles.buttonTextUnderline]}>
-        Add new bag Size
-      </Text>
-      </View>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 8,
+                  justifyContent: 'center',
+                  marginTop: 16,
+                }}>
+                <TouchableOpacity
+                  onPress={() => handleAddNewWeight(index)}
+                  style={{
+                    // backgroundColor: '#0C447D',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    borderRadius: 24,
+                    // marginBottom: 10,
+                  }}>
+                  <Plus props={undefined} color={'#0C447D'} />
+                </TouchableOpacity>
+                <Text style={[textStyles.buttonTextUnderline]}>
+                  Add new bag Size
+                </Text>
+              </View>
             </View>
           </View>
         ))}
       </ScrollView>
-      <View style={{flexDirection:'row',alignItems:'center',gap:8,justifyContent:'center'}}>
-      <TouchableOpacity
-        onPress={handleAddCommodity}
+      <View
         style={{
-          width: 40,
-          height: 40,
-          backgroundColor: '#0C447D',
+          flexDirection: 'row',
           alignItems: 'center',
+          gap: 8,
           justifyContent: 'center',
-          borderRadius: 24,
-          marginBottom: 10,
-        }}
-      >
-        <Plus props={undefined} color={'#fff'} />
-      </TouchableOpacity>
-      <Text style={[textStyles.headingH6_5, { color: 'black' }]}>
-        Add another commodity
-      </Text>
+        }}>
+        <TouchableOpacity
+          onPress={handleAddCommodity}
+          style={{
+            width: 40,
+            height: 40,
+            backgroundColor: '#0C447D',
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: 24,
+            marginBottom: 10,
+          }}>
+          <Plus props={undefined} color={'#fff'} />
+        </TouchableOpacity>
+        <Text style={[textStyles.headingH6_5, {color: 'black'}]}>
+          Add another commodity
+        </Text>
       </View>
       <View
         style={{
@@ -207,11 +237,10 @@ const AddCommodity = () => {
           width: '92%',
           marginBottom: '10%',
           marginTop: '2%',
-          marginLeft:'4%',
+          marginLeft: '4%',
           gap: 8,
-        }}
-      >
-        <View style={{ width: '46%' }}>
+        }}>
+        <View style={{width: '46%'}}>
           <ButtonWithAutoWidth
             role="iButton"
             text="Cancel"
@@ -220,7 +249,7 @@ const AddCommodity = () => {
             onPress={() => navigation.goBack()}
           />
         </View>
-        <View style={{ width: '46%' }}>
+        <View style={{width: '46%'}}>
           <ButtonWithAutoWidth
             role="iButton"
             text="Save"
@@ -234,7 +263,5 @@ const AddCommodity = () => {
     </SafeAreaView>
   );
 };
-
-
 
 export default AddCommodity;

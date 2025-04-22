@@ -121,7 +121,6 @@
   "Total amount": "Total Amount",
   "Action": "Action",
   "Status": "Status",
-  "Address": "Address",
   "Edit profile": "Edit Profile",
   "Enter weighbridge data": "Enter Weighbridge Data",
   "Delivery inbound": "Delivery Inbound",
@@ -184,7 +183,15 @@
   "Add Bank": "Add Bank",
   "Bank User Details": "Bank User Details",
   "Add Bank User": "Add Bank User",
-    "View": "View",
-    "bookReq" : "Booking requests",
-    "acceptReq" :"Accepted Bookings"
+  "View": "View",
+  "Fetching_data" : "Fetching data",
+  "Look_for_warehouses":"Look for the available warehouses in 30 km radius",
+  "Explore_services":"Explore our other services",
+  "Logistics_tracking":"Logistics tracking",
+  "Follow_your_shipment":"Follow your shipment from anywhere.",
+  "Rejected":"Rejected",
+  "MyBooking":"MyBooking",
+  
+  "Edit_profile":"Edit Profile",
+  "Address": "Address"
 }
