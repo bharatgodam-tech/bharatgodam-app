@@ -89,9 +89,10 @@ const GenerateInvoice: React.FC<InvoiceProps> = ({ navigation, route }) => {
         text1: 'Success',
         text2: 'Bill Generated Successfully',
       })
-      navigation.goBack()
+      // navigation.goBack()
     } catch (error : any) {
-      console.log(error);
+      console.log('12==', error.response?.data.error,
+      );
       Toast.show({
         type: 'error',
         text1: 'Error',

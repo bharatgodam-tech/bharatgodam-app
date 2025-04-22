@@ -106,83 +106,88 @@ const weight_verification = () => {
     }
   };
 
-  return (
-    <View style={{flex: 1}}>
-      <HeaderComponent title="Weight verification" />
-      <View
-        style={{
-          width: '90%',
-          justifyContent: 'center',
-          alignItems: 'center',
-          marginLeft: 15,
-        }}>
-        <DropdownInput
-          label="BookingId"
-          placeholder="BookingID"
-          items={booking}
-          selectedValue={selectedBooking}
-          setSelectedValue={handleSelected}
-        />
-      </View>
+    return (
+        <View style = {{flex:1}}>
+            <HeaderComponent title='Weight verification' />
+            <View style={{
+                width:'90%',
+                justifyContent: 'center',
+                alignItems: 'center',
+                marginLeft:15
+            }}>
+            <DropdownInput label='BookingId' placeholder='BookingID' items={booking} selectedValue={selectedBooking} setSelectedValue={handleSelected} />
+            </View>
 
-      {bookingDetails.length > 0 && (
-        <View style={styles.requestContainer}>
-          {heading.map((item, index) => renderText(item, index))}
+        <View style={styles.content}>
+            {bookingDetails.length > 0 && (
+                <View style={styles.requestContainer}>
+                    {heading.map((item, index) => renderText(item, index))}
+                </View>
+            )}
+            <View
+                style={styles.inputContainer}>
+                <CustomInputText
+                    placeholder='Lot number'
+                    onTextChange={setLot}
+                />
+            </View>
+            </View>
+
+            <View  style={{marginLeft:15, marginHorizontal:'3%'}}>
+            <CustomButton
+              role="iButton"
+              disabled={selectedBooking===''}
+              text="Verify and send message"
+              txtcolor="#FFFFFF"
+              bgcolor="#0C447D"
+              borderColor="#0C447D"
+              onPress={handleSendmessage}
+            />
+            </View>
+            
         </View>
-      )}
-      <View
-        style={{
-          marginHorizontal: '5%',
-          marginVertical: '2%',
-          borderWidth: 1,
-          borderRadius: 7,
-        }}>
-        <CustomInputText placeholder="Lot number" onTextChange={setLot} />
-      </View>
-
-      <View style={{marginLeft: 15, margin: '3%'}}>
-        <CustomButton
-          role="iButton"
-          disabled={selectedBooking === ''}
-          text="Verify and send message"
-          txtcolor="#FFFFFF"
-          bgcolor="#0C447D"
-          borderColor="#0C447D"
-          onPress={handleSendmessage}
-        />
-      </View>
-    </View>
-  );
-};
+    )
+}
 
 export default weight_verification;
 
 const styles = StyleSheet.create({
-  requestContainer: {
-    width: '100%',
-    height: '60%',
-    alignSelf: 'center',
-    borderColor: '#C1C4C2',
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingLeft: '5%',
-    paddingVertical: '5%',
-    // marginTop: 24,
-  },
-  requestTextContainer: {
-    height: '6%',
-    flexDirection: 'row',
-  },
-  desc: {
-    fontFamily: 'NotoSerif-Regular',
-    color: 'black',
-    fontSize: 12,
-    flex: 1,
-  },
-  value: {
-    fontFamily: 'Poppins-SemiBold',
-    color: 'black',
-    fontSize: 11,
-    flex: 1,
-  },
-});
+    requestContainer: {
+        width: '100%',
+        height: '60%',
+        alignSelf: 'center',
+        borderColor: '#C1C4C2',
+        borderWidth: 1,
+        borderRadius: 8,
+        paddingLeft: '5%',
+        paddingVertical: '5%',
+        // marginTop: 24,
+    },
+    inputContainer: {
+        borderWidth: 1,
+        borderRadius: 7,
+        marginHorizontal: 2,
+        marginVertical: 12,
+    },
+    content:{
+        paddingHorizontal: 16, 
+        marginTop: 16,
+        paddingRight: 24
+    },
+    requestTextContainer: {
+        height: 24,
+        flexDirection: 'row',
+    },
+    desc: {
+        fontFamily: 'NotoSerif-Regular',
+        color: 'black',
+        fontSize: 12,
+        flex: 1,
+    },
+    value: {
+        fontFamily: 'Poppins-SemiBold',
+        color: 'black',
+        fontSize: 11,
+        flex: 1,
+    },
+})

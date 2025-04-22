@@ -8,6 +8,7 @@ import {
   Text,
   TouchableOpacity,
   View,
+  Image,
 } from 'react-native';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
@@ -25,8 +26,10 @@ import HeaderComponent from '../../components/Header';
 import textStyles from '../../components/textStyles';
 import {Booking, Weighbridge} from '../../service/api';
 import {RootStackParamList} from '../../types/navigationTypes';
-import {convertDate} from '../../utils/date';
+import { convertDate, formatDate } from '../../utils/date';
 
+const imageUrl=require('../../assets/modal-gross.png')
+const imageUrlTare=require('../../assets/modal-tare.png')
 interface DateObject {
   dateString: string;
   day: number;
@@ -40,7 +43,7 @@ type WeightBridgeDataProps = NativeStackScreenProps<
   'New weighbridge data'
 >;
 
-const height = Dimensions.get('window').height;
+const {height,width} = Dimensions.get('window');
 
 const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
   navigation,
@@ -58,6 +61,8 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
   const [Txt1, setTxt1] = useState<string>('');
   const [DepositDate, setDepositDate] = useState<string>('');
   const [showCalender, setshowCalender] = useState<boolean>(false);
+  const [showGross, setshowGross] = useState<boolean>(false);
+  const [showTare, setshowTare] = useState<boolean>(false);
   const [booking, setBooking] = useState<string[]>([]);
   const [bookingDetails, setBookingDetails] = useState<string[]>([]);
   const [staticBookingDetails, setStaticBookingDetails] = useState<string[][]>(
@@ -125,6 +130,12 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
     setSelectedUnit1('');
     setTrigger(!trigger);
   };
+  const handleInfo = (str: string) => {
+    setshowGross(str === 'gross' ? prev => !prev : false);
+    setshowTare(str === 'tare' ? prev => !prev : false);
+  };
+  
+  
   const saveData = async () => {
     try {
       const res = await Weighbridge.add_details(
@@ -135,7 +146,6 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
         SelectedUnit1,
         Time,
       );
-      console.log('success :', res);
       Toast.show({
         text1: 'Success',
         text2: 'Weighbridge Added Successfully',
@@ -152,31 +162,29 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
   };
   const getData = async () => {
     try {
-      console.log(variant);
-      let temp = await Booking.get_all_bookings_farmer();
-      temp = temp.filter(item => item.isAccepted);
-      if (variant === 'outbound') {
-        temp = temp.filter(item => item.isBookingWithdrawn);
-      } else {
-        temp = temp.filter(
-          item => item.isAccepted && !item.isBookingWeighbridgeAdded,
-        );
-        //temp = temp.filter(item=>!item.isBookingWithdrawn)
-      }
-      console.log(temp[0], 100);
-      const tempy: [string, string[], string][] = temp.map(item => {
-        return [
-          item.bookingId!,
-          [item.Commodity[0].name, item.fromDate, item.toDate],
-          item._id,
-        ];
-      });
-      const temp1 = tempy.map(item => item[0]);
-      const temp2 = tempy.map(item => item[1]);
-      const temp3 = tempy.map(item => item[2]);
-      setBooking(temp1);
-      setStaticBookingDetails(temp2);
-      setBookingId(temp3);
+    console.log('12==',variant);
+    let temp = await Booking.get_all_bookings_farmer();
+    // temp = temp.filter(item => item.isAccepted);
+    if(variant==='outbound'){
+      temp = temp.filter(item=>item.isBookingWithdrawn)
+      console.log('12==11',temp);
+      
+    }else{
+      temp = temp.filter(item=>item.isAccepted&&!item.isBookingWeighbridgeAdded)
+      console.log('12==2',temp);
+
+      //temp = temp.filter(item=>!item.isBookingWithdrawn)
+    }
+    console.log(temp, 100);
+    const tempy: [string, string[],string][] = temp.map(item => {
+      return [item.bookingId!, [item.Commodity[0].name, item.fromDate, item.toDate],item._id];
+    });
+    const temp1 = tempy.map(item => item[0]);
+    const temp2 = tempy.map(item => item[1]);
+    const temp3 = tempy.map(item =>item[2]);
+    setBooking(temp1);
+    setStaticBookingDetails(temp2);
+    setBookingId(temp3);
     } catch (error) {
       console.log(error);
     }
@@ -198,7 +206,6 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
     );
   };
   useEffect(() => {
-    console.log(99);
     getData();
     setTimeout(getData, 500);
   }, [route.params]);
@@ -425,9 +432,13 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
                 />
               )}
             </View>
+            {showGross &&
+        <View >
+           <Image source={imageUrl} style={{height:height*0.2, width:width*0.5, position:'absolute', bottom:-15,left:-width*0.18}} />
+        </View>
+      }
             <TouchableOpacity
-              onPressIn={() => {}}
-              onPressOut={() => {}}
+              onPress={() => {handleInfo('gross')}}
               style={{justifyContent: 'center'}}>
               <Info />
             </TouchableOpacity>
@@ -533,9 +544,13 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
                 />
               )}
             </View>
+            {showTare &&
+        <View >
+           <Image source={imageUrlTare} style={{height:height*0.2, width:width*0.5, position:'absolute', bottom:-15,left:-width*0.18}} />
+        </View>
+      }
             <TouchableOpacity
-              onPressIn={() => {}}
-              onPressOut={() => {}}
+              onPress={() => {handleInfo('tare')}}
               style={{justifyContent: 'center'}}>
               <Info />
             </TouchableOpacity>
@@ -655,6 +670,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
           </Text>
         </TouchableOpacity>
       </View>
+      
       <Modal visible={clearToggle} transparent={true}>
         <TouchableOpacity
           style={styles.modalContainer}

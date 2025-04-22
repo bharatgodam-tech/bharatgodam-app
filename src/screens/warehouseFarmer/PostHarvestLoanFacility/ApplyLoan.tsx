@@ -46,6 +46,7 @@ const banks = [
   {id: '7', name: 'Bank of India'},
   {id: '8', name: 'Central Bank of India'},
 ];
+
 const ApplyLoan = () => {
   const navigation = useNavigation();
   const [isClickedBookingId, setIsClickedBookingId] = useState<
@@ -241,8 +242,7 @@ const ApplyLoan = () => {
                           width: 24,
                           height: 24,
                           borderRadius: 4,
-                          //borderWidth: 2,
-                          borderColor: '#707371', // Color of the border for unchecked state
+                          borderColor: '#707371', 
                           justifyContent: 'center',
                           alignItems: 'center',
                           marginHorizontal: 6,
@@ -256,7 +256,6 @@ const ApplyLoan = () => {
                             setSelectedPledge(bank);
                           }
                         }}
-                        //color="#0C447D"
                       />
                     ) : (
                       <TouchableOpacity

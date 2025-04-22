@@ -66,7 +66,6 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
   const [doc2, setDoc2] = useState<Document | null>(null);
   const [doc3, setDoc3] = useState<Document | null>(null);
   const token = useSelector(state => state.user.token);
-  console.log('User token in kyc : ', token);
   const [errors, setErrors] = useState<Errors>({
     fnameError: '',
     lnameError: '',
@@ -114,7 +113,6 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
       } else {
         setDoc(doc as Document);
         setErrorMessage(null);
-        console.log(doc);
       }
     } catch (err) {
       if (DocumentPicker.isCancel(err)) {
@@ -145,9 +143,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
       }));
     };
 
-  const handleUpdate = async () => {
-    console.log('check==');
-
+  const handleUpdate = async () => {    
     const fnError = validateFirstName(userData.firstName);
     const lsError = validateLastName(userData.lastName);
     const emError = validateEmail(userData.email);
@@ -167,57 +163,58 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
     }
 
     try {
-      console.log('Update called with User Data: ', userData);
       const updatedUser = await authApi.updateUser(userData);
-      console.log('Updated user:', updatedUser);
       setIsClickedContinue(true);
     } catch (error) {
       console.error('Error in kyc: ', error);
     }
   };
 
-  const handleSubmit = async () => {
-    const data = [doc1, doc2];
-    await UploadKycFiles(data);
-    navigation.navigate('Dashboard');
-  };
-
+  
   const mappingFunction = (item: {name: any; id: any}) => `${item.name}`;
   const allFieldsFilled1 =
-    Object.values(userData).every(input => input !== '') &&
-    selectedItem !== null;
-  console.log('==12', allFieldsFilled1);
-
+  Object.values(userData).every(input => input !== '') &&
+  selectedItem !== null;
+  
   const allFieldsFilled = doc1 !== null && doc2 !== null && doc3 !== null;
-
+  
   useEffect(() => {
     const fetchUserProfile = async () => {
       try {
         const user = await authApi.getUserProfile();
         setUserData({
-          firstName: user.firstName || '',
-          lastName: user.lastName || '',
-          Address: {
-            street: user.Address?.street || '',
-            landmark: user.Address?.landmark || '',
-            pincode: user.Address?.pincode || '',
-            city: user.Address?.city || '',
-            state: user.Address?.state || '',
-            buildingName: user.Address?.buildingName || '',
-          },
-          phone: user.phone || '',
-          email: user.email || '',
-        });
-      } catch (error) {
-        console.error('Failed to fetch user profile:', error);
+            firstName: user.firstName || '',
+            lastName: user.lastName || '',
+            Address: {
+              street: user.Address?.street || '',
+              landmark: user.Address?.landmark || '',
+              pincode: user.Address?.pincode || '',
+              city: user.Address?.city || '',
+              state: user.Address?.state || '',
+              buildingName: user.Address?.buildingName || '',
+            },
+            phone: user.phone || '',
+            email: user.email || '',
+          });
+        } catch (error) {
+          console.error('Failed to fetch user profile:', error);
+        }
+      };
+      
+      fetchUserProfile();
+    }, []);
+    
+    const handleSubmit = async () => {
+      console.log('12==',allFieldsFilled);
+      if (allFieldsFilled) {
+        const data = [doc1, doc2, doc3];    
+        await UploadKycFiles(data);
       }
+      navigation.navigate('Dashboard');
     };
-
-    fetchUserProfile();
-  }, []);
-
-  return (
-    <Layout>
+    
+    return (
+      <Layout>
       <View style={styles.container}>
         {/* <Text>KycFarmer</Text> */}
         <HeaderComponent title={'Profile'} />
@@ -952,7 +949,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                     borderColor="#0C447D"
                     txtcolor="#FFFFFF"
                     onPress={handleSubmit}
-                    disabled={!allFieldsFilled}
+                    // disabled={!allFieldsFilled}
                   />
                 </View>
               </View>

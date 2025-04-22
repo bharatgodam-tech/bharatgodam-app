@@ -15,7 +15,7 @@ import textStyles from './textStyles';
 const sharedScrollViewStyle: ViewStyle = {
   backgroundColor: 'white',
   width: '100%',
-  zIndex: 1,
+  zIndex: 100,
   position: 'absolute',
   top: '108%',
   height: 'auto',
@@ -40,7 +40,7 @@ interface DropdownInputProps {
   icon?: ReactNode;
   width?: string | number; // Allow both string (percentage) and number (pixels) types
   height?: string | number;
-  checkbox?: boolean;
+  checkbox?: boolean
 }
 
 const DropdownInput: React.FC<DropdownInputProps> = ({
@@ -71,8 +71,8 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
   };
 
   return (
-    <View
-      style={{
+    <>
+      <View style={{
         width: width as any, // Use the width prop here
         borderWidth: 1,
         borderRadius: 8,
@@ -82,46 +82,52 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
         justifyContent: 'center',
         paddingLeft: 12,
         position: 'relative',
-        zIndex: isClicked ? 1 : 0,
+        zIndex: isClicked ? 1 : 0
       }}>
-      <TouchableOpacity
-        onPress={() => {
-          setIsClicked(!isClicked);
-          onpress && onpress();
-        }}
-        style={{
-          flex: 1,
-          alignItems: 'center',
-          flexDirection: 'row',
-        }}>
-        {icon && <View style={{marginRight: 10}}>{icon}</View>}
-        <View
+        <TouchableOpacity
+          onPress={() => {
+            setIsClicked(!isClicked)
+            onpress && onpress()
+          }}
           style={{
             flex: 1,
-          }}>
-          {selectedValue === '' ? null : checkbox ? null : (
-            <CustomText translationKey={label} style={textStyles.bodyB4} />
+            alignItems: 'center',
+            flexDirection: 'row'
+          }}
+        >
+          {icon && (
+            <View style={{ marginRight: 10 }}>
+              {icon}
+            </View>
           )}
-          <CustomText
-            translationKey={
-              selectedValue === '' || checkbox ? placeholder : selectedValue
-            }
-            style={
-              selectedValue === ''
-                ? (textStyles.bodyB3 as StyleProp<TextStyle>)
-                : [textStyles.headingH8, {color: 'black'}]
-            }
-          />
-        </View>
-        <View style={{marginHorizontal: 10}}>
-          <Dropdown />
-        </View>
-      </TouchableOpacity>
+          <View style={{
+            flex: 1
+          }}>
+            {selectedValue === '' ? null : checkbox ? null : (
+              <CustomText translationKey={label} style={textStyles.bodyB4} />
+            )}
+            <CustomText
+              translationKey={selectedValue === '' || checkbox ? placeholder : selectedValue}
+              style={
+                selectedValue === ''
+                  ? textStyles.bodyB3 as StyleProp<TextStyle>
+                  : [textStyles.headingH8, { color: 'black' }]
+              }
+            />
+          </View>
+          <View style={{ marginHorizontal: 10 }}>
+            <Dropdown />
+          </View>
+        </TouchableOpacity>
+      </View>
+
       {isClicked && (
         <ScrollView
           showsVerticalScrollIndicator={false}
-          style={[sharedScrollViewStyle, scrollViewStyle]}>
-          {items.map((item, index) => (
+          style={[sharedScrollViewStyle, scrollViewStyle]}
+
+        >
+          {items?.map((item, index) => (
             <TouchableOpacity
               key={index}
               style={{
@@ -143,20 +149,18 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
               }}>
               {checkbox && (
                 <CustomCheckBox
-                  style={{marginLeft: 10}}
+                  style={{ marginLeft: 10 }}
                   value={selectedValues.includes(item)}
                   onPress={() => handleCheckboxPress(item)} // Handle toggle
                 />
               )}
-              <CustomText
-                translationKey={item}
-                style={{fontWeight: 'bold', paddingLeft: 8, color: 'black'}}
-              />
+              {/* {console.log(item)} */}
+              <CustomText translationKey={item} style={{ fontWeight: 'bold', paddingLeft: 8, color: "black" }} />
             </TouchableOpacity>
           ))}
         </ScrollView>
       )}
-    </View>
+    </>
   );
 };
 

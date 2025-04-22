@@ -13,6 +13,8 @@ import UserTable from '../admin/UserTable';
 import Warehouse_table from '../admin/Warehouse_Table';
 import ListManager from '../WarehouseOwner/ListManager';
 import WarehouseDetailsOwner from '../WarehouseOwner/WarehouseDetailsOwner';
+import EditBank from '../admin/EditBank';
+
 
 const Stack = createStackNavigator<RootStackParamList>();
 
@@ -26,6 +28,7 @@ const AdminStack = () => {
       <Stack.Screen name="Warehouses" component={Warehouse_table} />
       <Stack.Screen name="Commodities" component={Commodity_table} />
       <Stack.Screen name="AddBank" component={AddBank} />
+      <Stack.Screen name="EditBank" component={EditBank} />
       <Stack.Screen name="AddUser" component={AddUser} />
       <Stack.Screen name="Addwarehouse" component={AddWarehouse} />
       <Stack.Screen name="Transition details" component={Transition_Table} />

@@ -99,10 +99,13 @@ export default function HomeMenu(props: HomeMenuProps) {
     }
 
     if (route === 'Invoices' && variant === 'user') {
-      navigation.navigate('InvoiceFarmer', {});
+      navigation.navigate('InvoiceFarmer', {variant: variant});
       return;
     }
-
+    if (route === 'Documents') {
+      navigation.navigate('KycOwner');
+      return;
+    }
     if (route === 'Add warehouse') {
       navigation.navigate('AddWarehouse');
       return;

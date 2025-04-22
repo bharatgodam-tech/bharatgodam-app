@@ -174,5 +174,15 @@
   "welcome": "Welcome to BharatGodam",
   "skip": "Skip for now",
   "signUp": "Sign up",
-  "logIn": "Log in"
+  "logIn": "Log in",
+  "Admin Panel": "Admin Panel",
+  "Upload Data": "Upload Data",
+  "User KYC Details": "User KYC Details",
+  "Showing": "Showing",
+  "to": "to",
+  "of": "of",
+  "Add Bank": "Add Bank",
+  "Bank User Details": "Bank User Details",
+  "Add Bank User": "Add Bank User",
+    "View": "View"
 }

@@ -96,7 +96,6 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
     setValue: setCode,
   });
   const renderText = (item: string, index: number) => {
-    console.log(index);
     return (
       <View style={styles.requestTextContainer}>
         <Text style={styles.desc}>{item}</Text>
@@ -114,22 +113,12 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
   const handleSearch = async (option: string) => {
     setToggleDeposite(!toggleDeposite);
     setSearchID(option);
-    const tempy: WithdrawalDetails = StaticData[depositId.indexOf(option)];
-    //console.log(tempy,22)
-    const temp: WithdrawalDetails = await Booking.get_bookings_by_booking_id(
-      tempy.bookingId._id,
-    );
-    console.log(temp, 10000);
-
-    const user_id = tempy.bookingId.user;
-    console.log('condition : ', user_id === tempy.User);
-    setCondition(user_id === tempy.User);
-    console.log('variant : ', variant !== 'user');
-
-    // console.log(user_id,102)
-    const userDetails = await authApi.getUser(user_id);
-    console.log(userDetails);
-    setPhone(userDetails.phone);
+    const tempy:WithdrawalDetails = StaticData[depositId.indexOf(option)]
+    const temp:WithdrawalDetails = await Booking.get_bookings_by_booking_id(tempy.bookingId._id)    
+    const user_id = tempy.bookingId.user
+    setCondition(user_id === tempy.User)
+    const userDetails = await authApi.getUser(user_id)
+    setPhone(userDetails.phone)
     setData([
       userDetails.firstName,
       userDetails.email,
@@ -155,12 +144,10 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
     });
 
     setParams({
-      warehouse_id: tempy.bookingId.warehouse,
-      booking_id: tempy.bookingId._id,
-    });
-
-    console.log(100);
-  };
+      warehouse_id : tempy.bookingId.warehouse,
+      booking_id : tempy.bookingId._id
+    })
+    };
   const handleWithdrawal = (option: string) => {
     setToggleWithdrawal(!toggleWithdrawal);
     setWithdrawal(option);
@@ -180,7 +167,6 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
       });
       return;
     }
-    console.log('Payload :', payload);
     try {
       const payloadWithWithdrawalStatus = {
         ...payload,
@@ -209,15 +195,15 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
         text2: error.response.data.error,
       });
     }
-  };
-  const handleotp = async () => {
+  }
+  const handleotp = async() => {
     setOtp(!otp);
-    await Withdrawalapi.sendOTP(phone);
+    await Withdrawalapi.sendOTP(phone)
   };
 
   const handleverifyotp = async () => {
     try {
-      const response = await Withdrawalapi.verifyOTP(code, phone);
+      const response = await Withdrawalapi.verifyOTP(code, phone);      
       setCode('');
       if (response?.message) {
         const payloadWithWithdrawalStatus = {
@@ -287,12 +273,11 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
         return;
       }
       let temp = await GradeAndDeposit.get_deposit();
-      temp = temp.filter(item => !item.bookingId.isBookingWithdrawn);
-      console.log(temp.map(item => item._id));
-      setDepositId(temp.map(item => item._id));
-      setStaticData(temp);
-
-      // console.log(temp[0],222)
+      temp = temp.filter(
+        item=> !item.bookingId.isBookingWithdrawn
+      )
+      setDepositId(temp.map((item) => item._id))
+      setStaticData(temp)
     };
     getData();
   }, []);

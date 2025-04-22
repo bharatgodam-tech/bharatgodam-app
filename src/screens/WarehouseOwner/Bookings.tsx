@@ -71,6 +71,7 @@ const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
   }
 
   const [Staticdata, setStaticData] = useState<(string | boolean)[][]>([]);
+  const [allBookingsData, setAllBookingsData] = useState<(string | boolean)[][]>([]);
   const [data, setData] = useState<(string | boolean)[][]>([]);
   const handleMenu = () => {
     setMenu(!menu);
@@ -94,7 +95,7 @@ const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
 
   // handle sort logic here
   const handleSort = (option: string) => {
-    let sortedData = [...Staticdata];
+    let sortedData = [...allBookingsData];
 
     const customerNameIndex = variant === 'accepted' ? 2 : 1;
     const totalWeightIndex = variant === 'accepted' ? 6 : 5;
@@ -292,6 +293,7 @@ const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
       setMax(max);
       setMin(0);
       setStaticData(tempy);
+      setAllBookingsData(tempy)
       setData(tempy.slice(0, max));
       setReload(false);
     } catch (error) {

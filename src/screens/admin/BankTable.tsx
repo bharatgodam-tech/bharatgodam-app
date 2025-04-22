@@ -1,4 +1,3 @@
-import {useNavigation} from '@react-navigation/native';
 import React, {useEffect, useState} from 'react';
 import {
   Dimensions,
@@ -17,13 +16,26 @@ import Dropdown_btn from '../../components/Dropdown_btn';
 import HomeHeader from '../../components/HomeHeader';
 import HomeMenu from '../../components/HomeMenu';
 import HomeNotification from '../../components/HomeNotification';
+import Sort from '../../assets/Sort';
+import Searching from '../../assets/Searching';
+import NavBar from '../../components/NavBar';
+import { convertDate } from '../../utils/date';
+import { AdminSideUpdateBank, Booking, UpdateBank, authApi, getallBankUsers, getallusers } from '../../service/api';
+import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types';
+import { RootStackParamList } from '../../types/navigationTypes';
+import { ActivityIndicator } from 'react-native-paper';
 import CustomModal from '../../components/LoadingModal';
 import textStyles from '../../components/textStyles';
-import {UpdateBank, getallBankUsers} from '../../service/api';
+import InvoiceDropdown from '../../components/InvoiceDropdown';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { useTranslation } from 'react-i18next';
+
+
 
 const height = Dimensions.get('window').height;
 
-const Bank_table = ({route}) => {
+const Bank_table = ({ route }) => {
+    const { t, i18n } = useTranslation();
   const navigation = useNavigation();
   //const { variant } = route.params;
   const [menu, setMenu] = useState<boolean>(false);
@@ -66,9 +78,10 @@ const Bank_table = ({route}) => {
     setData(filteredData.slice(min, max));
   };
 
-  const handleSelect = async (option: string) => {
-    console.log(option);
-    const res = await UpdateBank(option);
+
+  const handleSelect = async (bankId: string, option: string) => {
+    console.log(bankId, option);
+    const res = await AdminSideUpdateBank(bankId, option);
     getData();
   };
 
@@ -134,9 +147,12 @@ const Bank_table = ({route}) => {
       setLoading(true);
       let temp = await getallBankUsers();
       console.log(temp);
-
+      
+      
       const tempy = [];
       for (const item of temp) {
+        console.log(item._id);
+
         const data = [
           <Image
             source={{uri: item.profilePicture || ''}}
@@ -149,11 +165,7 @@ const Bank_table = ({route}) => {
           />,
           item.firstName,
           item.bankName,
-          <Dropdown_btn
-            onSelect={selectedOption => handleSelect(selectedOption)}
-            options={['Active', 'Inactive']}
-            title={item.isActive ? 'Active' : 'Inactive'}
-          />,
+          <Dropdown_btn onSelect={(selectedOption) => handleSelect(item._id, selectedOption)} options={['Active', 'InActive']} title={item.status == 'Active' ? 'Active' : 'Inactive'} />,
           item._id,
         ];
 
@@ -181,8 +193,18 @@ const Bank_table = ({route}) => {
     //setTimeout(getData(variant), 500);
   }, [route.params]);
 
+
+useFocusEffect(
+  useCallback(() => {
+    // This will run every time the screen comes into focus
+    getData();
+  }, [])
+);
+
   return (
+    // 67acfa42711fe0c5a0f95fa4
     <View style={styles.container}>
+      {console.log(data)}
       <ScrollView
         style={styles.container}
         contentContainerStyle={{alignItems: 'center'}}>
@@ -191,19 +213,18 @@ const Bank_table = ({route}) => {
           notificationCallBack={handleNotification}
         />
         <View style={styles.rowContainer}>
-          <Text style={styles.heading}>Admin Panel</Text>
+          <Text style={styles.heading}>{t('Admin Panel')}</Text>
           <TouchableOpacity onPress={() => navigation.navigate('AddBank')}>
-            <Text style={[textStyles.buttonTextUnderline]}>Add Bank</Text>
+            <Text style={[textStyles.buttonTextUnderline]}>{t('Add Bank')}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => navigation.navigate('EditBank')}>
+            <Text style={[textStyles.buttonTextUnderline]}>{t('Edit Bank')}</Text>
           </TouchableOpacity>
         </View>
         <View style={styles.userKycContainer}>
-          <Text style={textStyles.headingH6_5}>Bank User Details</Text>
-          <TouchableOpacity
-            style={styles.sortContainer}
-            onPress={() => navigation.navigate('AddUser')}>
-            <Text style={[textStyles.headingH8, {color: 'white'}]}>
-              Add Bank User
-            </Text>
+          <Text style={textStyles.headingH6_5}>{t('Bank User Details')}</Text>
+          <TouchableOpacity style={styles.sortContainer} onPress={() => navigation.navigate('AddUser')}>
+            <Text style={[textStyles.headingH8, { color: 'white' }]}>{t('Add Bank User')}</Text>
           </TouchableOpacity>
         </View>
 
@@ -229,7 +250,7 @@ const Bank_table = ({route}) => {
             <Prev color={back && 'white'} />
           </TouchableOpacity>
           <Text style={styles.navText}>
-            Showing {min + 1} to {max} of {Staticdata.length}
+            {t('Showing')} {min + 1} {t('to')} {max} {t('of')} {Staticdata.length}
           </Text>
           <TouchableOpacity
             style={[

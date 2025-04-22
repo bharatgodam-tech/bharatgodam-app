@@ -1,7 +1,6 @@
 import {NavigationProp, useNavigation} from '@react-navigation/native';
 import React, {useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
-import {Modal, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {FlatList} from 'react-native-gesture-handler';
 import {useSelector} from 'react-redux';
 import Dissmiss from '../../assets/Dissmiss';
@@ -9,16 +8,27 @@ import Edit from '../../assets/Edit';
 import Location from '../../assets/Location';
 import Plus from '../../assets/Plus';
 import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth';
-import CustomText from '../../components/Customtext';
 import HomeHeader from '../../components/HomeHeader';
+import {ActivityIndicator, Modal, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import HomeMenu from '../../components/HomeMenu';
 import HomeNotification from '../../components/HomeNotification';
 import NavBar from '../../components/NavBar';
 import textStyles from '../../components/textStyles';
 import Layout from '../../layouts/layout';
 import {RootState} from '../../redux/store';
-import {authApi, warehouseApi} from '../../service/api';
-import {Warehouse as warehouse} from '../../types/entities';
+import {Booking, authApi, warehouseApi} from '../../service/api';
+import {  Warehouse as warehouse } from '../../types/entities';
+import CustomText from '../../components/Customtext';
+import Icons from 'react-native-vector-icons/MaterialCommunityIcons';
+import Toast from 'react-native-toast-message';
+
+type DeleteBoxProps = {
+  onConfirm: () => void;
+  onCancel: () => void;
+};
+
+
+
 
 const Warehouse = ({route}) => {
   const data = route.params && route.params.data ? route.params.data : [];
@@ -29,10 +39,10 @@ const Warehouse = ({route}) => {
   const [kycStatus, setKycStatus] = useState(false);
   const [booking, setBooking] = useState<warehouse[] | null>(null);
   const {t} = useTranslation();
-
+  const [selectedToDelete, setSelectedToDelete] = useState<warehouse | null>(null);
+  const [loading, setLoading] =useState<boolean>(false)
   const role = useSelector((state: RootState) => state.user.role);
-  //console.log(role);
-
+  
   useEffect(() => {
     const getData = async () => {
       let temp = null;
@@ -42,12 +52,39 @@ const Warehouse = ({route}) => {
         temp = await warehouseApi.getAllWarehousesForOwner();
       }
       setBooking(temp);
-      const user = await authApi.getUserProfile();
-      setKycStatus(user.isKycDone);
+      const user = await authApi.getUserProfile();      
+      setKycStatus(user.isKycDone)
     };
     getData();
-  }, [booking]);
-
+  },[booking]);
+  
+  const deleteWarehouse = async (id: any) => {
+    try {
+      setLoading(true)
+      const response = await warehouseApi.deleteWarehouse(id);  
+      if (response?.status === 200 && response?.data?.message) {
+        Toast.show({
+          type: 'success',
+          text1: 'Warehouse added successfully',
+                });
+      } else {
+         Toast.show({
+                  type: 'error',
+                  text1:  `${response?.data?.message}` || 'Unknown error',
+                });
+      }
+    } catch (error: any) {
+      Toast.show({
+        type: 'error',
+        text1:  error?.message,
+      });
+    } finally {
+      setLoading(false)
+      setSelectedToDelete(null);
+    }
+  };
+  
+  
   const handleMenu = () => {
     setMenu(!menu);
   };
@@ -135,14 +172,79 @@ const Warehouse = ({route}) => {
               keyExtractor={(item, index) => index.toString()}
               renderItem={({item}) => (
                 <View style={{alignItems: 'center'}}>
+                  <Modal
+                    transparent={true}
+                    visible={!!selectedToDelete}
+                    animationType="fade"
+                    onRequestClose={() => setSelectedToDelete(null)}>
+                    <View
+                      style={{
+                        flex: 1,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        backgroundColor: 'rgba(0,0,0,0.5)',
+                      }}>
+                      <View
+                        style={{
+                          width: '80%',
+                          padding: 20,
+                          backgroundColor: 'white',
+                          borderRadius: 10,
+                          borderWidth: 1,
+                          borderColor: '#ccc',
+                          shadowColor: '#000',
+                          shadowOffset: {width: 0, height: 2},
+                          shadowOpacity: 0.1,
+                          shadowRadius: 4,
+                          elevation: 4,
+                        }}>
+                          {loading&& <ActivityIndicator color={'#ccc'} size={'large'} />}
+                        <Text
+                          style={{
+                            fontSize: 16,
+                            marginBottom: 16,
+                            color: '#000',
+                          }}>
+                          {`Are you sure you want to delete Warehouse ${selectedToDelete?.warehouse_name}?`}
+                        </Text>
+                        <View
+                          style={{
+                            flexDirection: 'row',
+                            justifyContent: 'space-around',
+                          }}>
+                          <TouchableOpacity
+                            onPress={() => setSelectedToDelete(null)}>
+                            <Text style={{color: 'gray'}}>{t("Cancel")}</Text>
+                          </TouchableOpacity>
+                          <TouchableOpacity
+                            onPress={() => {
+                              deleteWarehouse(selectedToDelete?._id)
+                            }}>
+                            <Text style={{color: 'red'}}>Delete</Text>
+                          </TouchableOpacity>
+                        </View>
+                      </View>
+                    </View>
+                  </Modal>
+
                   <View style={{alignItems: 'center'}}>
                     <View>
                       <Text style={[textStyles.headingH6_5, {color: 'black'}]}>
                         {item.warehouse_name}
                       </Text>
                     </View>
+
                     <View style={{flexDirection: 'row', gap: 4}}>
-                      <View style={{padding: 5}}>
+                      <TouchableOpacity
+                        style={{
+                          position: 'absolute',
+                          left: '80%',
+                          bottom:20
+                        }}
+                        onPress={() => setSelectedToDelete(item)}>
+                        <Icons name="delete-circle" color="red" size={24} />
+                      </TouchableOpacity>
+                      <View>
                         <Location />
                       </View>
                       <Text
@@ -150,11 +252,7 @@ const Warehouse = ({route}) => {
                           textStyles.bodyB3,
                           {color: 'black', textAlign: 'center'},
                         ]}>
-                        {item.locality_area}
-                        {'\n'}
-                        {item.city}
-                        {'\n'}
-                        {item.State}
+                        {`${item.locality_area}, ${item.city}, ${item.State}`}
                       </Text>
                     </View>
                   </View>

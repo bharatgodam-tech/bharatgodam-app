@@ -141,6 +141,7 @@ const Grading = ({route}) => {
       });
     }
   };
+
   useEffect(() => {
     const getbooking = async () => {
       try {
@@ -181,12 +182,6 @@ const Grading = ({route}) => {
       }
     }
   };
-
-  const allFieldsFilled =
-    Object.values(inputs).every(input => input !== '') &&
-    ExpiryDate !== null &&
-    SelectedCommodity !== '' &&
-    isCheckBox == true;
 
   return (
     <View style={styles.container}>
@@ -347,6 +342,10 @@ const Grading = ({route}) => {
                   style={{width: 72, height: 72, borderRadius: 8}}
                 />
                 <View style={{gap: 8}}>
+                  <Image
+                    source={{uri: doc1.uri}}
+                    style={{width: 56, height: 56, borderRadius: 4}}
+                  />
                   <Text
                     style={{
                       fontWeight: '500',
@@ -354,7 +353,7 @@ const Grading = ({route}) => {
                       fontSize: 16,
                       lineHeight: 19.2,
                     }}>
-                    Photo
+                    {doc1.name}
                   </Text>
                   <Text style={[textStyles.bodyB3, {color: '#545554'}]}>
                     {(doc1.size / 1000 / 1000).toFixed(2)}MB

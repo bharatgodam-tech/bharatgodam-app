@@ -282,8 +282,6 @@ const AddWarehouse = ({route}: {route: any}) => {
                     <MapComponent
                       onAddressSelected={address => {
                         setAddress(address);
-
-                        console.log(address);
                       }}
                     />
                   </View>

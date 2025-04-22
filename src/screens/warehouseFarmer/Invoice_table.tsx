@@ -28,6 +28,7 @@ import {InvoiceApi, authApi, warehouseApi} from '../../service/api';
 import {Invoice, User} from '../../types/entities';
 import {RootStackParamList} from '../../types/navigationTypes';
 import {convertDate} from '../../utils/date';
+import { useTranslation } from 'react-i18next';
 
 type BookingsProps = NativeStackScreenProps<
   RootStackParamList,
@@ -45,11 +46,13 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
   const [back, setBack] = useState(false);
   const [front, setFront] = useState(true);
   const [min, setMin] = useState(0);
+  const [invoicesType, setInvoicesType] = useState(true)
   const [max, setMax] = useState(10);
   const [reload, setReload] = useState(true);
   const [loading, setLoading] = useState(true);
   const [downloadingInvoice, setDownloadingInvoice] = useState('');
   const [completedInvoice, setCompletedInvoice] = useState<string[]>([]);
+  const { t, i18n } = useTranslation();
 
   const generateHTMLContent = (invoice: Invoice, user: User) => `
 <!DOCTYPE html>
@@ -196,19 +199,30 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
     setMin(min - 10);
     setData(Staticdata.slice(min - 10, max - 10));
   };
-  const handleNavigation = () => {
-    navigation.navigate('InvoiceFarmer', {
-      variant: variant === 'accepted' ? 'requests' : 'accepted',
-    });
+  const handleNavigation = (typees: string) => {
+    setInvoicesType(typees == 'Pending')
+    console.log(typees == 'Pending')
+    // console.log('============= variant', variant)
+
+    // navigation.navigate('InvoiceFarmer', {
+    //   variant: variant === 'accepted' ? 'requests' : 'accepted',
+    // });
   };
+
   const getData = async (variant: string) => {
     try {
       setLoading(true);
 
-      let temp = await InvoiceApi.get_all_invoice_farmer();
-      let temp1 = await InvoiceApi.get_all_bills_farmer();
-      console.log(temp);
-      console.log(temp1);
+      let temp;
+      if(invoicesType){
+        temp = await InvoiceApi.get_all_bills_farmer(); // Pending
+      }else{
+        temp = await InvoiceApi.get_all_invoice_farmer(); // Paid
+      }
+      
+      // let temp1 = await InvoiceApi.get_all_bills_farmer(); // Pending
+      // console.log('temp', temp);
+      // console.log('temp1', temp1);
       let dataSource = [];
 
       if (variant === 'accepted') {
@@ -237,12 +251,11 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
             warehouse?.warehouse_name || '',
             convertDate(item.bookingId.toDate),
             '₹ ' + item.bookingId.total_price,
-            '₹ ' + '0',
-            <TouchableOpacity
-              onPress={() =>
-                navigation.navigate('printInvoice', {invoice: item._id})
-              }>
-              <Text style={textStyles.buttonTextUnderline}>View</Text>
+            '₹ ' + "0",
+            <TouchableOpacity onPress={() => navigation.navigate('printInvoice', { invoice: item._id })}>
+              <Text style={textStyles.buttonTextUnderline}>
+                {t('View')}
+              </Text>
             </TouchableOpacity>,
             <TouchableOpacity
               onPress={() => handleDownloadPDF(item._id, item, user)}>
@@ -254,7 +267,7 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
           dataSource.push(data);
         }
       } else {
-        for (const item of temp1) {
+        for (const item of temp) {
           let user;
           try {
             user = await authApi.getUser(item.User._id);
@@ -273,16 +286,18 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
           );
           const data = [
             item.bookingId.bookingId,
-            '',
+            item.bookingId._id,
+            // '',
             user.firstName,
             item.bookingId.Commodity[0].name,
             warehouse?.warehouse_name || '',
             convertDate(item.bookingId.toDate),
             '₹ ' + item.bookingId.total_price,
-            '₹ ' + item.bookingId?.pending_payment || 0,
-            <TouchableOpacity
-              onPress={() => navigation.navigate('printBill', {Bill: item})}>
-              <Text style={textStyles.buttonTextUnderline}>View</Text>
+            invoicesType ? '₹ ' + item.bookingId?.pending_price || 0 : '-',
+            <TouchableOpacity onPress={() => navigation.navigate('printBill', { "Bill": item })}>
+              <Text style={textStyles.buttonTextUnderline}>
+                {t('View')}
+              </Text>
             </TouchableOpacity>,
             <TouchableOpacity
               onPress={() => navigation.navigate('printBill', {Bill: item})}>
@@ -311,7 +326,7 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
 
   useEffect(() => {
     getData(variant);
-  }, [route.params]);
+  }, [route.params, invoicesType]);
 
   return (
     <View style={styles.container}>
@@ -335,36 +350,41 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
         <View style={styles.navigationButtonContainer}>
           <TouchableOpacity
             style={
-              variant === 'accepted'
-                ? styles.idleButton
-                : [styles.focusButton, {backgroundColor: '#FFC997'}]
+              invoicesType ? 
+              [styles.focusButton, { backgroundColor: '#FFC997' }]
+              :
+              styles.idleButton 
             }
-            disabled={variant === 'accepted' ? false : true}
-            onPress={handleNavigation}>
+            // disabled={variant === 'accepted' ? false : true}
+            onPress={() => handleNavigation('Pending')}>
             <Text
               style={
-                variant === 'accepted'
+                !invoicesType
                   ? styles.buttonTextIdle
                   : [styles.buttonText]
               }>
-              Pending
+              {t('pending')}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
+            // style={
+            //   variant !== 'accepted' ? styles.idleButton : [styles.focusButton, { backgroundColor: '#00A241' }]
+            // }
             style={
-              variant !== 'accepted'
-                ? styles.idleButton
-                : [styles.focusButton, {backgroundColor: '#00A241'}]
+              !invoicesType ? 
+              [styles.focusButton, { backgroundColor: '#FFC997' }]
+              :
+              styles.idleButton 
             }
-            disabled={variant !== 'accepted' ? false : true}
-            onPress={handleNavigation}>
+            // disabled={variant !== 'accepted' ? false : true}
+            onPress={() => handleNavigation('paid')}>
             <Text
               style={
-                variant !== 'accepted'
+                invoicesType
                   ? styles.buttonTextIdle
                   : [styles.buttonText]
               }>
-              Paid
+              {t('paid')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -399,7 +419,7 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
             <Prev color={back && 'white'} />
           </TouchableOpacity>
           <Text style={styles.navText}>
-            Showing {min + 1} to {max} of {Staticdata.length}
+            {t('Showing')} {min + 1} {t('to')} {max} {t('of')} {Staticdata.length}
           </Text>
           <TouchableOpacity
             style={[
