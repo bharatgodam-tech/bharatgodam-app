@@ -205,7 +205,7 @@ const Warehouse = ({route}) => {
                             marginBottom: 16,
                             color: '#000',
                           }}>
-                          {`Are you sure you want to delete Warehouse ${selectedToDelete?.warehouse_name}?`}
+                          {`${t("confirmDelete")} ${selectedToDelete?.warehouse_name}`}
                         </Text>
                         <View
                           style={{
@@ -220,7 +220,7 @@ const Warehouse = ({route}) => {
                             onPress={() => {
                               deleteWarehouse(selectedToDelete?._id)
                             }}>
-                            <Text style={{color: 'red'}}>Delete</Text>
+                            <Text style={{color: 'red'}}>{t("delete")}</Text>
                           </TouchableOpacity>
                         </View>
                       </View>
@@ -290,7 +290,7 @@ const Warehouse = ({route}) => {
                       <Text
                         style={[
                           textStyles.bodyTable,
-                          {color: '#1C1C1C', width: 65},
+                          {color: '#1C1C1C', width: 65,padding:3},
                         ]}>
                         {t('Filled capacity')}
                       </Text>
@@ -310,7 +310,7 @@ const Warehouse = ({route}) => {
                       <Text
                         style={[
                           textStyles.bodyTable,
-                          {color: '#1C1C1C', width: 78},
+                          {color: '#1C1C1C', width: 78,padding:3},
                         ]}>
                         {t('Remaining capacity')}
                       </Text>

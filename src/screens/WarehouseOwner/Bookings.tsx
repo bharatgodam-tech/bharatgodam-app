@@ -283,7 +283,6 @@ const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
           item._id,
         ];
 
-        //console.log(data[4]);
 
         tempy.push(variant === 'accepted' ? data.slice(0, 9) : data.slice(1));
       }
@@ -384,13 +383,9 @@ const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
         <View style={{flexDirection: 'row', alignItems: 'center'}}>
           <View style={{flex: 1}} />
           <CustomText translationKey="My bookings" style={styles.heading} />
-          <View style={{flex: 1, alignItems: 'flex-end'}}>
-            <TouchableOpacity
-              onPress={() => printTable(heading, Staticdata as string[][])}>
-              <CustomText
-                translationKey="Download"
-                style={[textStyles.buttonTextUnderline, {marginRight: 24}]}
-              />
+          <View style={{ flex: 1, alignItems: 'flex-end' }}>
+            <TouchableOpacity onPress={() => printTable(heading, Staticdata as string[][])}>
+              <CustomText translationKey={t("download")} style={[textStyles.buttonTextUnderline,{marginRight:24}]} />
             </TouchableOpacity>
           </View>
         </View>
@@ -408,7 +403,7 @@ const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
                   ? styles.buttonTextIdle
                   : styles.buttonText
               }>
-              {t('Booking requests')}
+              {t("booking Requests")}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -432,7 +427,7 @@ const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
             <Searching />
             <TextInput
               style={styles.search}
-              placeholder="Search"
+              placeholder={t("Search")}
               placeholderTextColor={'#707371'}
               onChangeText={text => setSearch(text)}
               onSubmitEditing={handleSearch}
@@ -440,7 +435,7 @@ const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
           </View>
 
           <TouchableOpacity style={styles.sortby} onPress={handleToggleSort}>
-            <Text style={styles.sortText}>Sort by</Text>
+            <Text style={styles.sortText}>{t("SortBy")}</Text>
             <Sort />
           </TouchableOpacity>
           {toggleSort && (
@@ -480,7 +475,7 @@ const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
             <Prev color={back && 'white'} />
           </TouchableOpacity>
           <Text style={styles.navText}>
-            Showing {min + 1} to {max} of {Staticdata.length}
+            {t("Showing")} {min + 1} {t("to")} {max} {t("of")} {Staticdata.length}
           </Text>
           <TouchableOpacity
             style={[
@@ -556,6 +551,7 @@ const styles = StyleSheet.create({
     fontFamily: 'NotoSerif-Regular',
     fontSize: 14,
     marginRight: 5,
+    paddingHorizontal:10
   },
   dropDownOptions: {height: '10%', width: '80%', justifyContent: 'center'},
   dropDownText: {

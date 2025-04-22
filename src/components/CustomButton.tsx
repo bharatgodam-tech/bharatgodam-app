@@ -94,6 +94,7 @@ const styles = StyleSheet.create({
     lineHeight: 19.2,
     textAlign: 'center',
     color: '#626262',
+    padding:5
   } as TextStyle,
   disabledText: {
     color: 'black',
