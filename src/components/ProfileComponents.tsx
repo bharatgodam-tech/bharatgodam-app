@@ -10,6 +10,7 @@ import TakePhoto from '../assets/TakePhoto';
 import {authApi} from '../service/api';
 import {UpdateProfilePicture} from '../service/fileupload';
 import CustomText from './Customtext';
+import { useTranslation } from 'react-i18next';
 
 type FileType = {
   uri: string;
@@ -48,6 +49,7 @@ interface CameraModalProps {
 
 const CameraModal: React.FC<CameraModalProps> = props => {
   const [mainPhotos, setMainPhotos] = useState<FileType[]>([]);
+  const {t} = useTranslation();
 
   const pickImage = async (
     setImages: React.Dispatch<React.SetStateAction<FileType[]>>,
@@ -125,12 +127,12 @@ const CameraModal: React.FC<CameraModalProps> = props => {
   const cameraOptions: Camera[] = [
     [
       'Gallery',
-      'Choose an existing photo',
+      'choose_file',
       <Gallery />,
       () => pickImage(setMainPhotos),
     ],
-    ['Camera', 'Take a picture', <TakePhoto />, () => takePhoto(setMainPhotos)],
-    ['Delete', 'Delete the existing photo', <Delete />, deletePhoto],
+    ['Camera', 'Take_a_Photo', <TakePhoto />, () => takePhoto(setMainPhotos)],
+    ['delete', 'Delete_Photos', <Delete />, deletePhoto],
   ];
 
   return (
@@ -141,7 +143,7 @@ const CameraModal: React.FC<CameraModalProps> = props => {
           onPress={props.exitCallBack}>
           <Cross />
         </TouchableOpacity>
-        <Text style={styles.cameraHeaderText}>Select profile photo</Text>
+        <Text style={styles.cameraHeaderText}>{t("Select_photos")}</Text>
         {cameraOptions.map((item, index) => (
           <TouchableOpacity
             key={index}

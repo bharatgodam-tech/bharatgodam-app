@@ -105,7 +105,7 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
               justifyContent: 'space-between',
               marginTop: 24,
             }}>
-            <Text style={[textStyles.headingH7, {color: 'black'}]}>
+            <Text style={[textStyles.headingH7, {color: 'black',padding:3}]}>
               {t('Warehouse manager')}
             </Text>
             <Text style={[textStyles.bodyB2, {color: 'black'}]}>
@@ -167,7 +167,7 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
           </View>
           <View style={{gap: 16, marginTop: 24}}>
             <Text style={[textStyles.headingH6_5, {color: '#1C1C1C'}]}>
-              {t('Warehouse logo')}
+              {t('warehouse Logo')}
             </Text>
 
             <Image
@@ -186,9 +186,6 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
                 </Text>
               );
             })}
-            {/* <Text style={[textStyles.bodyB3, { color: '#1C1C1C' }]}>{t("SBI")}</Text>
-                        <Text style={[textStyles.bodyB3, { color: '#1C1C1C' }]}>{t("Bank of india")}</Text>
-                        <Text style={[textStyles.bodyB3, { color: '#1C1C1C' }]}>{t("Central Bank of India")}</Text> */}
           </View>
           <View style={{gap: 16, marginTop: 24}}>
             <Text style={[textStyles.headingH6_5, {color: '#1C1C1C'}]}>

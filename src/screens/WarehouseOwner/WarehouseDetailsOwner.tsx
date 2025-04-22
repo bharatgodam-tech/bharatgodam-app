@@ -435,7 +435,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
               marginTop: 24,
             }}>
             <Text style={[textStyles.headingH7, {color: 'black'}]}>
-              {'Warehouse manager'}
+              {t('Warehouse manager')}
             </Text>
             <Text style={[textStyles.bodyB2, {color: 'black'}]}>
               {Manager?.firstName || '+'}
@@ -514,9 +514,9 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
               <Text
                 style={[
                   textStyles.headingH6_5,
-                  {color: '#1C1C1C', marginBottom: 10},
+                  {color: '#1C1C1C', marginVertical: 8},
                 ]}>
-                {t('Warehouse Logo')}
+                {t('warehouse Logo')}
               </Text>
             }
             data={warehouselogo}
@@ -558,10 +558,10 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
                     marginVertical: 4,
                   }}>
                   <Text style={[textStyles.headingH7, {color: 'black'}]}>
-                    Warehouse Logo
+                  {t('warehouse Logo')}
                   </Text>
                   <Text style={[textStyles.bodyB3, {color: '#707371'}]}>
-                    File format: JPG, PNG
+                    {t("Photo_format")}
                   </Text>
                   <View style={{width: '42%'}}>
                     <ButtonWithAutoWidth
@@ -628,7 +628,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
                             fontSize: 10,
                             color: 'white',
                           }}>
-                          Add more photos
+                          {t("Add_more_photos")}
                         </Text>
                       </TouchableOpacity>
                     ) : null
@@ -666,8 +666,8 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
                         color: '#707371',
                       },
                     ]}>
-                    File format: JPG, PNG
-                  </Text>
+                    {t("Photo_format")}
+                    </Text>
                   <View style={{width: '42%'}}>
                     <ButtonWithAutoWidth
                       text="  Upload"
@@ -720,7 +720,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
                             fontSize: 10,
                             color: 'white',
                           }}>
-                          Add more photos
+                          {t("Add_more_photos")}
                         </Text>
                       </TouchableOpacity>
                     ) : null
@@ -758,8 +758,8 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
                         color: '#707371',
                       },
                     ]}>
-                    File format: JPG, PNG
-                  </Text>
+                    {t("Photo_format")}
+                    </Text>
                   <View style={{width: '42%'}}>
                     <ButtonWithAutoWidth
                       text="  Upload"
@@ -790,7 +790,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
               marginVertical: 4,
             }}>
             <Text style={[textStyles.headingH7, {color: 'black'}]}>
-              Delete Photos
+              {t("Delete_Photos")}
             </Text>
             <FlatList
               data={imageUris}
@@ -835,16 +835,17 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
                   textAlign: 'left',
                   marginBottom: 10,
                   fontWeight: '600',
+                  padding:3
                 },
               ]}>
-              Select Banks
+              {t("Select_Banks")}
             </Text>
             <DropdownInput
               selectedValue={selectedBank}
               setSelectedValue={setSelectedBank}
               items={Banks.map((i: any) => i.bankName)}
-              label="Select Banks"
-              placeholder="Select Banks"
+              label={t("Select_Banks")}
+              placeholder={t("Select_Banks")}
               checkbox={true}
               isOpen={openDropdown === 'banks'}
               setIsOpen={isOpen => setOpenDropdown(isOpen ? 'banks' : null)}
@@ -886,7 +887,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
             })}
           <View style={{gap: 10}}>
             <Text
-              style={[textStyles.headingH6, {color: '#1C1C1C', marginTop: 15}]}>
+              style={[textStyles.headingH6, {color: '#1C1C1C', marginTop: 15,padding:3}]}>
               {t('Add new commodity')}
             </Text>
             <View style={{}}>
@@ -1095,7 +1096,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
                 <Plus props={undefined} color={'#fff'} />
               </TouchableOpacity>
               <Text style={[textStyles.headingH6_5, {color: 'black'}]}>
-                {t('Add another commodity')}
+                {t('Add_commodity')}
               </Text>
             </View>
 
@@ -1149,7 +1150,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
                   color: '#1C1C1C',
                 },
               ]}>
-              Select photos
+              {t("Select_photos")}
             </Text>
           </View>
           <TouchableOpacity
@@ -1175,10 +1176,10 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
               </View>
               <View>
                 <Text style={[textStyles.headingH7, {color: '#1C1C1C'}]}>
-                  Gallery
+                  {t("Gallery")}
                 </Text>
                 <Text style={[textStyles.bodyB3, {color: '#707371'}]}>
-                  Choose an existing file
+                  {t("choose_file")}
                 </Text>
               </View>
             </TouchableOpacity>
@@ -1200,10 +1201,10 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
               </View>
               <View>
                 <Text style={[textStyles.headingH7, {color: '#1C1C1C'}]}>
-                  Camera
+                  {t("Camera")}
                 </Text>
                 <Text style={[textStyles.bodyB3, {color: '#707371'}]}>
-                  Take a Photo
+                  {t("Take_a_Photo")}
                 </Text>
               </View>
             </TouchableOpacity>
@@ -1226,7 +1227,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
           <View style={styles.optionPosition1}>
             <View style={styles.modalTitle1}>
               <Text style={styles.modalText1}>
-                Are you sure you want to delete the photo?
+                {t("confirmDeletePhoto")}
               </Text>
               <View style={styles.buttonRow1}>
                 <View style={styles.buttonHalf1}>

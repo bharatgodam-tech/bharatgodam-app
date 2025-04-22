@@ -211,5 +211,37 @@
   "Logistics_tracking": "లాజిస్టిక్స్ ట్రాకింగ్",
   "Follow_your_shipment": "మీ షిప్మెంట్‌ను ఎక్కడినుంచైనా ట్రాక్ చేయండి.",
   "Rejected": "తిరస్కరించబడింది",
-  "MyBooking": "నా బుకింగ్"
-}
+  "MyBooking": "నా బుకింగ్",
+    "delete": "తొలగించు",
+    "confirmDelete": "మీరు నిజంగా గోదామును తొలగించాలనుకుంటున్నారా?",
+      "Banks": "బ్యాంకులు",
+      "Delete_Photos": "ఫోటోలు తొలగించు",
+      "Photo_format": "ఫైల్ ఫార్మాట్: JPG, PNG",
+      "Select_Banks": "బ్యాంకులను ఎంచుకోండి",
+      "Add_commodity": "మరొక సరుకు జోడించండి",
+      
+        "Select_photos": "ఫోటోలు ఎంచుకోండి",
+        "choose_file": "ఉన్న ఫైల్ ఎంచుకోండి",
+        "Camera": "కెమెరా",
+        "Gallery": "గ్యాలరీ",
+        "Take_a_Photo": "ఫోటో తీయండి",
+        "confirmDeletePhoto": "మీరు నిజంగా ఈ ఫోటోను తొలగించాలనుకుంటున్నారా?",
+        "Add_more_photos": "ఇంకా ఫోటోలు జోడించండి",
+        
+          "State": "రాష్ట్రం",
+          "WDRA_facilities": "WDRA మరియు గోదాం సౌకర్యాలు",
+          "WDRA_registered": "మీరు WDRA నమోదితులా?",
+          "WDRA_certificate": "WDRA సర్టిఫికెట్",
+          "File_format": "ఫైల్ ఫార్మాట్",
+          "Facilities": "సౌకర్యాలు",
+          "Add_facilities": "మీ గోదాంలోని సౌకర్యాలు జోడించండి",
+          "security": "భద్రత",
+          "Cold_storage": "చల్లని నిల్వ",
+          "Dry_storage": "ఎండు నిల్వ",
+          "Bank_loan": "బ్యాంకు లోన్",
+          "license": "లైసెన్స్",
+          "Logistics": "లాజిస్టిక్స్",
+          "Climate_control": "క్లైమేట్ కంట్రోల్",
+          "Fire_safety": "ఫైర్ సేఫ్టీ"
+        }
+ 

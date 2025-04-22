@@ -51,7 +51,7 @@ const ButtonWithAutoWidth: React.FC<CustomButtonProps> = ({
       onPress={disabled ? undefined : onPress}
       disabled={disabled}>
       {Component && <Component />}
-      <Text style={[styles.text, {color: txtcolor}]}>
+      <Text style={[styles.text, {color: txtcolor,padding:10}]}>
         {t(text || '')}
         {(() => {
           if (role == 'phone') {
