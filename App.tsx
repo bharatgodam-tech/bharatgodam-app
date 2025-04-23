@@ -21,8 +21,7 @@ const AppContent: React.FC = () => {
   const dispatch = useDispatch();
   const loggedIn = useSelector((state: RootState) => state.user.loggedIn);
   const role = useSelector((state: RootState) => state.user.role);
-  console.log(role);
-  
+    
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {  
