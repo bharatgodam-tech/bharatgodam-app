@@ -145,14 +145,14 @@ export const Profile: React.FC<ProfileProps> = ({ navigation }) => {
           </View>
           <Text style={styles.addressText}>{user.Address?.buildingName}</Text>
           <Text style={styles.addressText}>{user.Address?.street}</Text>
-          <Text style={styles.addressText}>Near {user.Address?.landmark}</Text>
+          <Text style={styles.addressText}>{t("Near")}{user.Address?.landmark}</Text>
           <Text style={styles.addressText}>{user.Address?.city} - {user.Address?.pincode}</Text>
           <Text style={styles.addressText}>{user.Address?.state}</Text>
         </View>
 
         <View style={styles.documentsContainer}>
           <View style={styles.addressHeaderContiner}>
-            <Text style={styles.addressHeaderText}>Documents</Text>
+            <Text style={styles.addressHeaderText}>{t("Documents")}</Text>
             <View style={styles.statusContainer}>{status ? <Verified /> : <NotVerified />}</View>
           </View>
           {documents.map(renderDocuments)}

@@ -191,7 +191,7 @@
   "Follow_your_shipment":"Follow your shipment from anywhere.",
   "Rejected":"Rejected",
   "MyBooking":"MyBooking",
-  
-  "Edit_profile":"Edit Profile",
-  "Address": "Address"
+  "Address": "Address",
+  "Near":"Near",
+  "Edit_profile":"Edit"
 }
