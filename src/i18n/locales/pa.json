@@ -146,5 +146,39 @@
   "MyBooking": "ਮੇਰੀ ਬੁਕਿੰਗ",
   "Near": "ਨੇੜੇ",
   "Edit_profile": "ਸੰਪਾਦਿਤ ਕਰੋ",  
-  "Address": "ਪਤਾ"
-}
+  "Address": "ਪਤਾ",
+  "delete": "ਹਟਾਓ",
+  "confirmDelete": "ਕੀ ਤੁਸੀਂ ਪੱਕਾ ਗੋਦਾਮ ਨੂੰ ਹਟਾਉਣਾ ਚਾਹੁੰਦੇ ਹੋ?",
+  
+    "Banks": "ਬੈਂਕ",
+    "Delete_Photos": "ਤਸਵੀਰਾਂ ਹਟਾਓ",
+    "Photo_format": "ਫਾਇਲ ਫਾਰਮੈਟ: JPG, PNG",
+    "Select_Banks": "ਬੈਂਕ ਚੁਣੋ",
+    "Add_commodity": "ਹੋਰ ਇਕ ਵਸਤੂ ਜੋੜੋ",
+    
+      "Select_photos": "ਤਸਵੀਰਾਂ ਚੁਣੋ",
+      "choose_file": "ਮੌਜੂਦਾ ਫਾਇਲ ਚੁਣੋ",
+      "Camera": "ਕੈਮਰਾ",
+      "Gallery": "ਗੈਲਰੀ",
+      "Take_a_Photo": "ਤਸਵੀਰ ਖਿੱਚੋ",
+      "confirmDeletePhoto": "ਕੀ ਤੁਸੀਂ ਪੱਕਾ ਤਸਵੀਰ ਹਟਾਉਣਾ ਚਾਹੁੰਦੇ ਹੋ?",
+      "Add_more_photos": "ਹੋਰ ਤਸਵੀਰਾਂ ਜੋੜੋ",
+      
+        "State": "ਰਾਜ",
+        "WDRA_facilities": "WDRA ਅਤੇ ਗੋਦਾਮ ਸਹੂਲਤਾਂ",
+        "WDRA_registered": "ਕੀ ਤੁਸੀਂ WDRA ਵਿੱਚ ਰਜਿਸਟਰ ਹੋ?",
+        "WDRA_certificate": "WDRA ਸਰਟੀਫਿਕੇਟ",
+        "File_format": "ਫਾਇਲ ਫਾਰਮੈਟ",
+        "Facilities": "ਸਹੂਲਤਾਂ",
+        "Add_facilities": "ਆਪਣੇ ਗੋਦਾਮ ਦੀਆਂ ਸਹੂਲਤਾਂ ਸ਼ਾਮਲ ਕਰੋ",
+        "security": "ਸੁਰੱਖਿਆ",
+        "Cold_storage": "ਠੰਢਾ ਸਟੋਰੇਜ",
+        "Dry_storage": "ਸੁੱਕਾ ਸਟੋਰੇਜ",
+        "Bank_loan": "ਬੈਂਕ ਲੋਣ",
+        "license": "ਲਾਇਸੈਂਸ",
+        "Logistics": "ਲੋਜਿਸਟਿਕਸ",
+        "Climate_control": "ਮੌਸਮ ਨਿਯੰਤਰਣ",
+        "Fire_safety": "ਅੱਗ ਸੁਰੱਖਿਆ"
+      }
+  
+

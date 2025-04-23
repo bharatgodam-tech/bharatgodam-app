@@ -193,5 +193,36 @@
   "MyBooking": "আমার বুকিং",
   "Near": "নিকটে",
   "Edit_profile": "সম্পাদনা",
-  "Address": "ঠিকানা"
-}
+    "delete": "মুছে ফেলুন",
+  "confirmDelete": "আপনি কি সত্যিই গুদাম মুছে ফেলতে চান?",
+    "Banks": "ব্যাংক",
+    "Delete_Photos": "ছবি মুছে ফেলুন",
+    "Photo_format": "ফাইল ফরম্যাট: JPG, PNG",
+    "Select_Banks": "ব্যাংক নির্বাচন করুন",
+    "Add_commodity": "আরেকটি পণ্য যুক্ত করুন",
+      "Select_photos": "ছবি নির্বাচন করুন",
+      "choose_file": "বিদ্যমান ফাইল নির্বাচন করুন",
+      "Camera": "ক্যামেরা",
+      "Gallery": "গ্যালারি",
+      "Take_a_Photo": "ছবি তুলুন",
+      "confirmDeletePhoto": "আপনি কি সত্যিই এই ছবিটি মুছে ফেলতে চান?",
+      "Add_more_photos": "আরও ছবি যোগ করুন",
+      
+        "State": "রাজ্য",
+        "WDRA_facilities": "WDRA এবং গুদাম সুবিধাসমূহ",
+        "WDRA_registered": "আপনি কি WDRA নিবন্ধিত?",
+        "WDRA_certificate": "WDRA সার্টিফিকেট",
+        "File_format": "ফাইল ফরম্যাট",
+        "Facilities": "সুবিধাসমূহ",
+        "Add_facilities": "আপনার গুদামের সুবিধাসমূহ যোগ করুন",
+        "security": "নিরাপত্তা",
+        "Cold_storage": "ঠান্ডা স্টোরেজ",
+        "Dry_storage": "শুকনো স্টোরেজ",
+        "Bank_loan": "ব্যাংক ঋণ",
+        "license": "লাইসেন্স",
+        "Logistics": "লজিস্টিক্স",
+        "Climate_control": "জলবায়ু নিয়ন্ত্রণ",
+        "Fire_safety": "অগ্নি নিরাপত্তা"
+      }
+    
+

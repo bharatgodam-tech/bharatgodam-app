@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import {
   DimensionValue,
   StyleProp,
@@ -13,10 +13,15 @@ type CheckBoxProps = {
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
   onPress?: () => void;
-  value:boolean
+  value: boolean;
 };
 
-const CustomCheckBox: React.FC<CheckBoxProps> = ({disabled, style,value = false, onPress}) => {
+const CustomCheckBox: React.FC<CheckBoxProps> = ({
+  disabled,
+  style,
+  value = false,
+  onPress,
+}) => {
   let width: DimensionValue | undefined = undefined;
   let height: DimensionValue | undefined = undefined;
   let [selected, setSelected] = useState<boolean>(value);

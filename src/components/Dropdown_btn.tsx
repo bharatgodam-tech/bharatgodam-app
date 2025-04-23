@@ -1,21 +1,39 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { View, TouchableOpacity, Text, StyleSheet, Dimensions, Modal } from 'react-native';
-import Dropup from '../assets/Dropup';
+import React, {useEffect, useRef, useState} from 'react';
+import {
+  Dimensions,
+  Modal,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import Dropdown from '../assets/Dropdown';
+import Dropup from '../assets/Dropup';
 
 interface InvoiceDropdownProps {
   onSelect: (selectedOption: string) => void;
-  options : string[]
-  title?:string;
+  options: string[];
+  title?: string;
   bgcolor?: any;
-  dropdown ?:boolean;
+  dropdown?: boolean;
 }
 
 const width = Dimensions.get('window').width;
 
-const Dropdown_btn: React.FC<InvoiceDropdownProps> = ({ onSelect,options,title,bgcolor ='#0C447D',dropdown=true}) => {
+const Dropdown_btn: React.FC<InvoiceDropdownProps> = ({
+  onSelect,
+  options,
+  title,
+  bgcolor = '#0C447D',
+  dropdown = true,
+}) => {
   const [isOpen, setIsOpen] = useState(false);
-  const [buttonLayout, setButtonLayout] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
+  const [buttonLayout, setButtonLayout] = useState<{
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  } | null>(null);
   const buttonRef = useRef<TouchableOpacity>(null);
 
   //const options = ['Generate Bill', 'Generate Invoice', 'Download Invoice'];
@@ -23,7 +41,7 @@ const Dropdown_btn: React.FC<InvoiceDropdownProps> = ({ onSelect,options,title,b
   useEffect(() => {
     if (buttonRef.current) {
       buttonRef.current.measure((fx, fy, width, height, px, py) => {
-        setButtonLayout({ x: px, y: py, width, height });
+        setButtonLayout({x: px, y: py, width, height});
       });
     }
   }, [isOpen]);
@@ -34,21 +52,21 @@ const Dropdown_btn: React.FC<InvoiceDropdownProps> = ({ onSelect,options,title,b
   };
 
   return (
-    <View style={{ position: 'relative' }}>
+    <View style={{position: 'relative'}}>
       <TouchableOpacity
         ref={buttonRef}
-        style={[styles.dropdownButton,{backgroundColor: bgcolor}]}
+        style={[styles.dropdownButton, {backgroundColor: bgcolor}]}
         onPress={() => {
-          if(dropdown){
-            setIsOpen(!isOpen)
-          }else{
+          if (dropdown) {
+            setIsOpen(!isOpen);
+          } else {
             console.log('.....');
           }
-          
         }} // Toggle dropdown
       >
-        <Text style={styles.text}>{title||"Actions"}</Text>
-        {dropdown&&(isOpen?<Dropup color={'white'}/>:<Dropdown color={'white'}/>)}
+        <Text style={styles.text}>{title || 'Actions'}</Text>
+        {dropdown &&
+          (isOpen ? <Dropup color={'white'} /> : <Dropdown color={'white'} />)}
       </TouchableOpacity>
 
       {/* Show dropdown if open */}
@@ -57,16 +75,23 @@ const Dropdown_btn: React.FC<InvoiceDropdownProps> = ({ onSelect,options,title,b
           transparent={true}
           animationType="fade"
           visible={isOpen}
-          onRequestClose={() => setIsOpen(false)}
-        >
-          <TouchableOpacity style={styles.overlay} onPress={()=>setIsOpen(false)}>
-            <View style={[styles.dropdown, { top: buttonLayout.y + buttonLayout.height, left: buttonLayout.x }]}>
+          onRequestClose={() => setIsOpen(false)}>
+          <TouchableOpacity
+            style={styles.overlay}
+            onPress={() => setIsOpen(false)}>
+            <View
+              style={[
+                styles.dropdown,
+                {
+                  top: buttonLayout.y + buttonLayout.height,
+                  left: buttonLayout.x,
+                },
+              ]}>
               {options.map((option, index) => (
                 <TouchableOpacity
                   key={index}
                   onPress={() => handleSelect(option)}
-                  style={styles.dropdownItem}
-                >
+                  style={styles.dropdownItem}>
                   <Text style={styles.dropdownText}>{option}</Text>
                 </TouchableOpacity>
               ))}
@@ -88,9 +113,9 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.3)',
   },
   dropdownButton: {
-    width: width * 0.30,
+    width: width * 0.3,
     height: 50,
-    
+
     justifyContent: 'space-evenly',
     alignItems: 'center',
     borderRadius: 8,
@@ -103,11 +128,11 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   dropdown: {
-    width: width * 0.30,
+    width: width * 0.3,
     backgroundColor: 'white',
     borderRadius: 5,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
+    shadowOffset: {width: 0, height: 2},
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 5,

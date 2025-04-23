@@ -1,14 +1,14 @@
-import {FlatList, StyleSheet, Text, View} from 'react-native';
 import React from 'react';
-import textStyles from '../textStyles';
+import {FlatList, StyleSheet, Text, View} from 'react-native';
+import {ScrollView} from 'react-native-gesture-handler';
+import {FarmerBooking} from '../../types/entities.js';
 import {dummyWarehouses} from '../../utils/dummyData.js';
-import { ScrollView } from 'react-native-gesture-handler';
-import { FarmerBooking } from '../../types/entities.js';
+import textStyles from '../textStyles';
 
-const FutureBookings : React.FC<{bookings ?: FarmerBooking[]}> = ({bookings}) => {
+const FutureBookings: React.FC<{bookings?: FarmerBooking[]}> = ({bookings}) => {
   const totalWeight = bookings?.reduce(
     (total, booking) => total + booking.totalWeight,
-    0
+    0,
   );
   return (
     <ScrollView style={styles.container}>
@@ -17,49 +17,51 @@ const FutureBookings : React.FC<{bookings ?: FarmerBooking[]}> = ({bookings}) =>
         Total future bookings to be deposited
       </Text>
       <Text style={[textStyles.headingH7, styles.title]}>{totalWeight} MT</Text>
-      {bookings?<FlatList
-        data={bookings}
-        keyExtractor={(item, index) => index.toString()}
-        renderItem={({item}) => (
-          <View style={styles.card}>
-            <View style={styles.cardContent}>
-              <Text style={[textStyles.bodyB4, styles.bookingText]}>
-                Booking ID
-              </Text>
-              <View style={styles.cardDetails}>
-                <Text style={[textStyles.headingH8, styles.bookingID]}>
-                  {item.bookingId}
+      {bookings ? (
+        <FlatList
+          data={bookings}
+          keyExtractor={(item, index) => index.toString()}
+          renderItem={({item}) => (
+            <View style={styles.card}>
+              <View style={styles.cardContent}>
+                <Text style={[textStyles.bodyB4, styles.bookingText]}>
+                  Booking ID
                 </Text>
-                <Text style={[textStyles.headingH7, styles.quantity]}>
-                  {item.totalWeight}MT
-                </Text>
+                <View style={styles.cardDetails}>
+                  <Text style={[textStyles.headingH8, styles.bookingID]}>
+                    {item.bookingId}
+                  </Text>
+                  <Text style={[textStyles.headingH7, styles.quantity]}>
+                    {item.totalWeight}MT
+                  </Text>
+                </View>
               </View>
             </View>
-          </View>
-        )}
-      />:
-      <FlatList
-        data={dummyWarehouses}
-        keyExtractor={(item, index) => index.toString()}
-        renderItem={({item}) => (
-          <View style={styles.card}>
-            <View style={styles.cardContent}>
-              <Text style={[textStyles.bodyB4, styles.bookingText]}>
-                Booking ID
-              </Text>
-              <View style={styles.cardDetails}>
-                <Text style={[textStyles.headingH8, styles.bookingID]}>
-                  #277204
+          )}
+        />
+      ) : (
+        <FlatList
+          data={dummyWarehouses}
+          keyExtractor={(item, index) => index.toString()}
+          renderItem={({item}) => (
+            <View style={styles.card}>
+              <View style={styles.cardContent}>
+                <Text style={[textStyles.bodyB4, styles.bookingText]}>
+                  Booking ID
                 </Text>
-                <Text style={[textStyles.headingH7, styles.quantity]}>
-                  6MT
-                </Text>
+                <View style={styles.cardDetails}>
+                  <Text style={[textStyles.headingH8, styles.bookingID]}>
+                    #277204
+                  </Text>
+                  <Text style={[textStyles.headingH7, styles.quantity]}>
+                    6MT
+                  </Text>
+                </View>
               </View>
             </View>
-          </View>
-        )}
-      />
-      }
+          )}
+        />
+      )}
     </ScrollView>
   );
 };

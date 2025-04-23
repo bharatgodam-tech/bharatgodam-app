@@ -1,15 +1,15 @@
-import {StyleSheet, Text, View, TouchableOpacity, Modal} from 'react-native';
 import React, {useEffect, useState} from 'react';
+import {Modal, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import Back from '../../assets/Back';
 import Cross from '../../assets/Cross';
 
-import {Booking} from '../../service/api';
+import {AxiosError} from 'axios';
+import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
+import Toast from 'react-native-toast-message';
 import {useSelector} from 'react-redux';
 import {RootState} from '../../redux/store';
-import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
+import {Booking} from '../../service/api';
 import {RootStackParamList} from '../../types/navigationTypes';
-import Toast from 'react-native-toast-message';
-import { AxiosError } from 'axios';
 
 type ActionProps = NativeStackScreenProps<RootStackParamList, 'Action'>;
 
@@ -30,17 +30,16 @@ const Action: React.FC<ActionProps> = ({route, navigation}) => {
 
   const {data} = route.params;
 
-
   useEffect(() => {
     const fetchuser = async () => {
       try {
         const booking = await Booking.get_bookings_by_booking_id(data.at(-1));
-        
+
         if (booking) {
-          const userEmail = booking.user.email||"";
+          const userEmail = booking.user.email || '';
           const newData = [...data];
           if (newData[2] !== userEmail) {
-            newData.splice(2, 0, userEmail || "");
+            newData.splice(2, 0, userEmail || '');
           }
           setUpdatedData(newData);
         } else {
@@ -50,12 +49,9 @@ const Action: React.FC<ActionProps> = ({route, navigation}) => {
         console.error('Error fetching user:', error);
       }
     };
-    
+
     fetchuser();
   }, [data]);
-
-  
-
 
   const renderText = (item: string, index: number) => {
     return (
@@ -65,32 +61,31 @@ const Action: React.FC<ActionProps> = ({route, navigation}) => {
       </View>
     );
   };
-  const handleAccept = async() => {
-    console.log(data.at(-1),100)
+  const handleAccept = async () => {
+    console.log(data.at(-1), 100);
     try {
       await Booking.accept_booking(data.at(-1));
-    navigation.navigate('Bookings', {variant: 'requests'});
-    Toast.show({
-      type:'success',
-      text1: 'Success',
-      text2: 'Booking Accepted Successfully',
-    })
+      navigation.navigate('Bookings', {variant: 'requests'});
+      Toast.show({
+        type: 'success',
+        text1: 'Success',
+        text2: 'Booking Accepted Successfully',
+      });
     } catch (error) {
-      if(error instanceof  AxiosError){
+      if (error instanceof AxiosError) {
         Toast.show({
-          type:'error',
+          type: 'error',
           text1: 'An error occurred!',
           text2: error.response?.data.error,
-        })
-      }else{
+        });
+      } else {
         Toast.show({
-          type:'error',
+          type: 'error',
           text1: 'An error occurred!',
           //text2: error.response?.data.error,
-        })
+        });
       }
     }
-    
   };
   const handleReject = () => {
     setToggleReject(!toggleReject);
@@ -102,14 +97,15 @@ const Action: React.FC<ActionProps> = ({route, navigation}) => {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={()=>navigation.goBack()}>
+        <TouchableOpacity onPress={() => navigation.goBack()}>
           <Back />
         </TouchableOpacity>
-        
+
         <Text style={styles.heading}>Request to book warehouse </Text>
       </View>
       <View style={styles.requestContainer}>
-        {updatedData.length>0&&heading.map((item, index) => renderText(item, index))}
+        {updatedData.length > 0 &&
+          heading.map((item, index) => renderText(item, index))}
         <View style={styles.buttonContainer}>
           <TouchableOpacity style={styles.reject} onPress={handleReject}>
             <Text style={styles.rejectText}>Reject</Text>

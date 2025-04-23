@@ -24,6 +24,7 @@ import DropdownInput from '../../components/customDropdown'
 import BookingTick from '../../assets/BookingTick'
 import CustomInput from '../../components/CustomInputText';
 import { Dimensions } from 'react-native'
+import { useTranslation } from 'react-i18next'
 
 
 interface DateObject {
@@ -41,6 +42,8 @@ type DetailsScreenProps = NativeStackScreenProps<
 const { width, height } = Dimensions.get('window');
 
 const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
+      const {t} = useTranslation();
+    
     const [isClickedCommodity, setIsClickedCommodity] = useState<
         boolean | undefined
     >(false);
@@ -263,9 +266,9 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
                                 <Calender />
                             </View>
                             <View>
-                                {startDate == null ? null : <Text style={textStyles.bodyB4}>Start Date</Text>}
+                                {startDate == null ? null : <Text style={textStyles.bodyB4}>{t("Start Date")}</Text>}
                                 <Text style={startDate == null ? textStyles.bodyB3 : [textStyles.headingH8, { color: 'black' }]}>
-                                    {startDate == null ? 'Start Date' : startDate.dateString}
+                                    {startDate == null ? `${t('Start Date')}` : startDate.dateString}
                                 </Text>
                             </View>
                         </TouchableOpacity>
@@ -283,9 +286,8 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
                                 <Calender />
                             </View>
                             <View>
-                                {endDate == null ? null : <Text style={textStyles.bodyB4}>End date</Text>}
-                                {/* <Text style={textStyles.bodyB4}>End date</Text> */}
-                                <Text style={endDate == null ? textStyles.bodyB3 : [textStyles.headingH8, { color: 'black' }]}>{endDate == null ? 'End date' : endDate.dateString}</Text>
+                                {endDate == null ? null : <Text style={textStyles.bodyB4}>{t("End Date")}</Text>}
+                                <Text style={endDate == null ? textStyles.bodyB3 : [textStyles.headingH8, { color: 'black' }]}>{endDate == null ? `${t('End Date')}` : endDate.dateString}</Text>
                             </View>
                         </TouchableOpacity>
                     </View>
@@ -388,8 +390,8 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
                 selectedValue={SelectedBagsize}
                 setSelectedValue={setSelectedBagsize}
                 items={BagSize.map(b => b.BagSize)}
-                label="Bag Size"
-                placeholder="Bag Size"
+                label={t("Bag Size")}
+                placeholder={t("Bag Size")}
                 height="100%"
                 width="35%" 
               />

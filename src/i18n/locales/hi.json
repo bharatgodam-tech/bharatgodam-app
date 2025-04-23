@@ -212,8 +212,38 @@
   "Follow_your_shipment": "अपने शिपमेंट को कहीं से भी ट्रैक करें।",
   "Rejected": "अस्वीकृत",
   "MyBooking": "मेरी बुकिंग",
-  "Address": "पता",
   "Near": "निकट",
-  "Edit_profile": "संपादित करें"
-  }
+  "Edit_profile": "संपादित करें",
+   "delete": "हटाएं",
+  "confirmDelete": "क्या आप वाकई वेयरहाउस हटाना चाहते हैं?",
+    "Banks": "बैंक",
+    "Delete_Photos": "फ़ोटो हटाएं",
+    "Photo_format": "फ़ाइल प्रारूप: JPG, PNG",
+    "Select_Banks": "बैंक चुनें",
+    "Add_commodity": "एक और वस्तु जोड़ें",
+      "Select_photos": "फोटो चुनें",
+      "choose_file": "मौजूदा फ़ाइल चुनें",
+      "Camera": "कैमरा",
+      "Gallery": "गैलरी",
+      "Take_a_Photo": "फोटो लें",
+      "confirmDeletePhoto": "क्या आप वाकई फोटो हटाना चाहते हैं?",
+      "Add_more_photos": "अधिक फोटो जोड़ें",
+      
+        "State": "राज्य",
+        "WDRA_facilities": "WDRA और वेयरहाउस सुविधाएं",
+        "WDRA_registered": "क्या आप WDRA पंजीकृत हैं?",
+        "WDRA_certificate": "WDRA प्रमाणपत्र",
+        "File_format": "फाइल प्रारूप",
+        "Facilities": "सुविधाएं",
+        "Add_facilities": "अपने वेयरहाउस की सुविधाएं जोड़ें",
+        "security": "सुरक्षा",
+        "Cold_storage": "ठंडा भंडारण",
+        "Dry_storage": "सूखा भंडारण",
+        "Bank_loan": "बैंक ऋण",
+        "license": "लाइसेंस",
+        "Logistics": "लॉजिस्टिक्स",
+        "Climate_control": "जलवायु नियंत्रण",
+        "Fire_safety": "अग्नि सुरक्षा"
+      }
+  
   
