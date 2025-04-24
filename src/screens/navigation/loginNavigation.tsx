@@ -1,14 +1,14 @@
+import {createStackNavigator} from '@react-navigation/stack';
 import React from 'react';
-import { createStackNavigator } from '@react-navigation/stack';
-import { TouchableOpacity } from 'react-native-gesture-handler';
+import {TouchableOpacity} from 'react-native-gesture-handler';
 // Assuming you're using Ionicons for the back button
 
+import Register from '../login_signup/Finish_creating_account';
+import LoginScreen from '../login_signup/LoginEmailScreen';
 import LoginMain from '../login_signup/LoginMain';
 import LoginMobScreen from '../login_signup/LoginMobScreen';
 import LoginOTPScreen from '../login_signup/LoginOTPScreen';
-import LoginScreen from '../login_signup/LoginEmailScreen';
 import SignUpMob from '../login_signup/SignUpMob';
-import Register from '../login_signup/Finish_creating_account';
 
 // Define the type for navigation props
 type RootStackParamList = {
@@ -29,16 +29,16 @@ const LoginNavigation: React.FC = () => {
         name="SignupMob"
         component={SignUpMob}
         options={{
-          headerTitle: "Create Account",
-          headerTitleAlign: "center",
+          headerTitle: 'Create Account',
+          headerTitleAlign: 'center',
           headerLeft: () => (
-            <TouchableOpacity onPress={() => {
-              console.log("go back");
-
-            }}>
+            <TouchableOpacity
+              onPress={() => {
+                console.log('go back');
+              }}>
               {/* <Ionicons name="arrow-back" size={24} color="black" /> */}
             </TouchableOpacity>
-          )
+          ),
         }}
       />
       {/* Add similar styling options for other screens */}

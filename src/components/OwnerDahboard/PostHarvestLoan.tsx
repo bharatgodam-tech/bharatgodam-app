@@ -1,21 +1,23 @@
-import {StyleSheet, Text, View} from 'react-native';
 import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import textStyles from '../textStyles';
+import { useTranslation } from 'react-i18next';
 
-const PostHarvestLoan = ({length,pledgeLength}) => {
+const PostHarvestLoan = ({length,pledgeLength}:any) => {
+    const {t} = useTranslation();
   return (
     <View style={styles.container}>
       <Text style={[textStyles.headingH6_5, styles.heading]}>
-        Post harvest loan
+        {t("Post_harvest_loan")}
       </Text>
       <View style={styles.row}>
         <View style={styles.card}>
           <Text style={[textStyles.headingH7, styles.cardText]}>{pledgeLength||25}</Text>
-          <Text style={[textStyles.bodyB2, styles.cardSubText]}>Pledges</Text>
+          <Text style={[textStyles.bodyB2, styles.cardSubText]}>{t("Pledges")}</Text>
         </View>
         <View style={styles.card}>
           <Text style={[textStyles.headingH7, styles.cardText]}>{length||10}</Text>
-          <Text style={[textStyles.bodyB2, styles.cardSubText]}>Warehouses</Text>
+          <Text style={[textStyles.bodyB2, styles.cardSubText]}>{t("Warehouses")}</Text>
         </View>
       </View>
     </View>

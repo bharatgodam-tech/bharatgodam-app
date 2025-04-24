@@ -1,4 +1,4 @@
-import React, { FC, useEffect, useState } from 'react';
+import React, {FC, useEffect, useState} from 'react';
 import {
   Dimensions,
   Image,
@@ -9,12 +9,12 @@ import {
   View,
 } from 'react-native';
 import RNPrint from 'react-native-print';
-import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types';
+import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
 import CustomButton from '../../components/CustomButton';
 import HeaderComponent from '../../components/Header';
-import { warehouseApi } from '../../service/api';
-import { RootStackParamList } from '../../types/navigationTypes';
-import { formatDate } from '../../utils/date';
+import {warehouseApi} from '../../service/api';
+import {RootStackParamList} from '../../types/navigationTypes';
+import {formatDate} from '../../utils/date';
 const {width, height} = Dimensions.get('window');
 
 interface BookingPaymentDetail {

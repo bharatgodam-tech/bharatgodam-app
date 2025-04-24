@@ -1,18 +1,17 @@
-import { Text, View, TouchableOpacity, Dimensions, FlatList, Modal, StyleSheet } from 'react-native';
-import React, { useEffect, useState } from 'react';
-import Cross from '../assets/Cross'; // Ensure you have a cross icon component
+import React, {useEffect, useState} from 'react';
+import {Dimensions, FlatList, Text, TouchableOpacity, View} from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
+import Cross from '../assets/Cross'; // Ensure you have a cross icon component
 //import { cacheNotifications, fetchNotificationsFromAPI, getCachedNotifications } from '../utils/Notification';
-import { getNotification, Mark_as_read } from '../service/api';
-import { Notification } from '../types/entities';
-import { NavigationProp, useNavigation } from '@react-navigation/native';
-import { RootStackParamList } from '../types/navigationTypes';
-import { convertDate } from '../utils/Notification';
-import { timeAgo } from '../utils/date';
-import { useTranslation } from 'react-i18next';
+import {NavigationProp, useNavigation} from '@react-navigation/native';
+import {useTranslation} from 'react-i18next';
+import {getNotification, Mark_as_read} from '../service/api';
+import {Notification} from '../types/entities';
+import {RootStackParamList} from '../types/navigationTypes';
+import {timeAgo} from '../utils/date';
 import RatingModal from './RatingsModal';
 
-EStyleSheet.build({ $rem: Dimensions.get('window').width / 380 });
+EStyleSheet.build({$rem: Dimensions.get('window').width / 380});
 
 interface HomeMenuProps {
   exitCallBack: () => void;
@@ -27,18 +26,22 @@ interface HomeMenuProps {
 // }
 
 export default function HomeNotification(props: HomeMenuProps) {
-  const { t } = useTranslation();
-  const navigation = useNavigation<NavigationProp<RootStackParamList>>()
+  const {t} = useTranslation();
+  const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   // Dummy data
 
   const [notificationAll, setNotificationAll] = useState<Notification[]>([]);
   const [currentPage, setCurrentPage] = useState<string>('All');
   const [modalVisible, setModalVisible] = useState<boolean>(false);
   // const [modalVisible, setModalVisible] = useState<boolean>(true);
-  const [bookingId, setBookingId] = useState("");
+  const [bookingId, setBookingId] = useState('');
 
-  const notificationRead = notificationAll.filter(item => item.messageStatus === 'read');
-  const notificationUnRead = notificationAll.filter(item => item.messageStatus === 'unread');
+  const notificationRead = notificationAll.filter(
+    item => item.messageStatus === 'read',
+  );
+  const notificationUnRead = notificationAll.filter(
+    item => item.messageStatus === 'unread',
+  );
 
   const handleAll = () => {
     setCurrentPage('All');
@@ -52,42 +55,44 @@ export default function HomeNotification(props: HomeMenuProps) {
     setCurrentPage('Read');
   };
 
-
-
   const handleNotificationPress = async (notification: Notification) => {
     // setBookingId('BK-7964');
     // setModalVisible(true);
 
     if (notification.messageStatus === 'unread') {
       try {
-        const response = await Mark_as_read(notification._id)
-        await fetchNotifications()
+        const response = await Mark_as_read(notification._id);
+        await fetchNotifications();
         console.log('Message marked as unread');
       } catch (error) {
         console.log(error);
       }
     }
 
-    if (notification.message.includes("Grading and expiry date confirmation for your booking")) {
+    if (
+      notification.message.includes(
+        'Grading and expiry date confirmation for your booking',
+      )
+    ) {
       const bookingIdRegex = /BK-[0-9]+/;
       const match = notification.message.match(bookingIdRegex);
       if (match) {
-        navigation.navigate('AcceptWithdrawal', { bookingId: match[0] });
+        navigation.navigate('AcceptWithdrawal', {bookingId: match[0]});
         props.exitCallBack();
       }
     }
 
     // console.log(notification.message)
 
-    if(notification.message.includes("Withdrawl")){
+    if (notification.message.includes('Withdrawl')) {
       const bookingIdRegex = /BK-[0-9]+/;
       const match = notification.message.match(bookingIdRegex);
-      console.log('match', match)
-       if(match){
+      console.log('match', match);
+      if (match) {
         setBookingId(match[0]); //
-        console.log("Hello, " + bookingId);
+        console.log('Hello, ' + bookingId);
         setModalVisible(true);
-       }
+      }
     }
   };
 
@@ -100,22 +105,21 @@ export default function HomeNotification(props: HomeMenuProps) {
   const fetchNotifications = async () => {
     try {
       const response = await getNotification();
-      setNotificationAll(response)
+      setNotificationAll(response);
     } catch (error: any) {
       console.log(error.response.data.error);
       console.error('Failed to fetch notifications', error);
     }
   };
 
-
-
-
   return (
     <View style={styles.notificationContainer}>
       <View style={styles.notification}>
         <View style={styles.notificationHeader}>
           <View style={styles.notificationHeaderTextContainer}>
-            <Text style={styles.notificationHeaderText}>{t("Notification")}</Text>
+            <Text style={styles.notificationHeaderText}>
+              {t('Notification')}
+            </Text>
           </View>
           <TouchableOpacity
             style={styles.headerButton}
@@ -133,13 +137,15 @@ export default function HomeNotification(props: HomeMenuProps) {
                   ? styles.notificationOptionsTextActive
                   : styles.notificationOptionsTextIdle
               }>
-              {t("All")}
+              {t('All')}
             </Text>
-            {notificationUnRead.length > 0 && <View style={styles.notificationOptionCountContainer}>
-              <Text style={styles.notificationOptionCount}>
-                {notificationUnRead.length}
-              </Text>
-            </View>}
+            {notificationUnRead.length > 0 && (
+              <View style={styles.notificationOptionCountContainer}>
+                <Text style={styles.notificationOptionCount}>
+                  {notificationUnRead.length}
+                </Text>
+              </View>
+            )}
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.notificationOptions}
@@ -150,7 +156,7 @@ export default function HomeNotification(props: HomeMenuProps) {
                   ? styles.notificationOptionsTextActive
                   : styles.notificationOptionsTextIdle
               }>
-              {t("Unread")}
+              {t('Unread')}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -162,24 +168,42 @@ export default function HomeNotification(props: HomeMenuProps) {
                   ? styles.notificationOptionsTextActive
                   : styles.notificationOptionsTextIdle
               }>
-              {t("Read")}
+              {t('Read')}
             </Text>
           </TouchableOpacity>
         </View>
-        {notificationAll.length > 0 && <FlatList
-          data={currentPage === 'All' ? notificationAll : currentPage === 'UnRead' ? notificationUnRead : notificationRead}
-          renderItem={({ item }) => (
-            <TouchableOpacity
-              style={item.messageStatus === 'read' ? styles.notificationRead : styles.notificationUnRead}
-              onPress={() => handleNotificationPress(item)}
-            >
-              <Text style={styles.notificationTitle}>{item.message}</Text>
-              <Text style={styles.notificationsTime}>{timeAgo(new Date(item.createdAt))}</Text>
-            </TouchableOpacity>
-          )}
-        />}
+        {notificationAll.length > 0 && (
+          <FlatList
+            data={
+              currentPage === 'All'
+                ? notificationAll
+                : currentPage === 'UnRead'
+                ? notificationUnRead
+                : notificationRead
+            }
+            renderItem={({item}) => (
+              <TouchableOpacity
+                style={
+                  item.messageStatus === 'read'
+                    ? styles.notificationRead
+                    : styles.notificationUnRead
+                }
+                onPress={() => handleNotificationPress(item)}>
+                <Text style={styles.notificationTitle}>{item.message}</Text>
+                <Text style={styles.notificationsTime}>
+                  {timeAgo(new Date(item.createdAt))}
+                </Text>
+              </TouchableOpacity>
+            )}
+          />
+        )}
       </View>
-      <RatingModal isVisible={modalVisible} setIsVisible={setModalVisible} bookingId={bookingId} onclose={() => setModalVisible(false)} />
+      <RatingModal
+        isVisible={modalVisible}
+        setIsVisible={setModalVisible}
+        bookingId={bookingId}
+        onclose={() => setModalVisible(false)}
+      />
     </View>
   );
 }

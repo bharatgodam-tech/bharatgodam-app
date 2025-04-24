@@ -1,8 +1,7 @@
-import React, { useState } from 'react';
-import { TouchableOpacity, Text, View, StyleSheet } from 'react-native';
-import Dropup from '../assets/Dropup';
+import React, {useState} from 'react';
+import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import Dropdown from '../assets/Dropdown';
-
+import Dropup from '../assets/Dropup';
 
 interface DropdownButtonProps {
   options: string[];
@@ -10,7 +9,11 @@ interface DropdownButtonProps {
   onSelect: (value: string) => void;
 }
 
-const DropdownButton: React.FC<DropdownButtonProps> = ({ options, selected, onSelect }) => {
+const DropdownButton: React.FC<DropdownButtonProps> = ({
+  options,
+  selected,
+  onSelect,
+}) => {
   const [isOpen, setIsOpen] = useState(false);
 
   const handleSelect = (option: string) => {
@@ -20,14 +23,19 @@ const DropdownButton: React.FC<DropdownButtonProps> = ({ options, selected, onSe
 
   return (
     <View style={styles.container}>
-      <TouchableOpacity style={styles.button} onPress={() => setIsOpen(!isOpen)}>
+      <TouchableOpacity
+        style={styles.button}
+        onPress={() => setIsOpen(!isOpen)}>
         <Text style={styles.buttonText}>{selected}</Text>
-        {isOpen?<Dropup/>:<Dropdown/>}
+        {isOpen ? <Dropup /> : <Dropdown />}
       </TouchableOpacity>
       {isOpen && (
         <View style={styles.dropdown}>
           {options.map((option, index) => (
-            <TouchableOpacity key={index} style={styles.option} onPress={() => handleSelect(option)}>
+            <TouchableOpacity
+              key={index}
+              style={styles.option}
+              onPress={() => handleSelect(option)}>
               <Text style={styles.optionText}>{option}</Text>
             </TouchableOpacity>
           ))}

@@ -1,23 +1,27 @@
-import {StyleSheet, Text, View, Dimensions} from 'react-native';
+import {NavigationProp, useNavigation} from '@react-navigation/native';
+import {AxiosError} from 'axios';
 import React, {useEffect, useState} from 'react';
-import HeaderComponent from '../../components/Header';
-import {TouchableOpacity} from 'react-native';
+import {useTranslation} from 'react-i18next';
+import {
+  Dimensions,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import {RadioButton} from 'react-native-paper';
+import Toast from 'react-native-toast-message';
 import Calender from '../../assets/Calender';
 import CalendarModal from '../../components/Calendar';
-import textStyles from '../../components/textStyles';
-import {Calendar} from 'react-native-calendars';
-import CustomInputText from '../../components/CustomInputText';
-import {ScrollView} from 'react-native';
 import CustomButton from '../../components/CustomButton';
-import {NavigationProp, useNavigation} from '@react-navigation/native';
-import {RadioButton} from 'react-native-paper';
+import CustomInputText from '../../components/CustomInputText';
+import HeaderComponent from '../../components/Header';
+import textStyles from '../../components/textStyles';
 import Layout from '../../layouts/layout';
-import {GradeAndDeposit, Booking, authApi} from '../../service/api';
+import {Booking, GradeAndDeposit, authApi} from '../../service/api';
 import {WithdrawalDetails, addDeposit} from '../../types/entities';
-import { convertDate } from '../../utils/date';
-import { AxiosError } from 'axios';
-import Toast from 'react-native-toast-message';
-import { useTranslation } from 'react-i18next';
+import {convertDate} from '../../utils/date';
 
 interface DateObject {
   dateString: string;
@@ -46,38 +50,38 @@ const NewDeposit = () => {
   const [bookingDetails, setBookingDetails] = useState<string[]>([]);
   const [bookingId, setBookingId] = useState<string[]>([]);
   const [bookingid, setbookingid] = useState<string>('');
-  const [tobeGraded,settobeGraded] = useState<boolean>(true);
+  const [tobeGraded, settobeGraded] = useState<boolean>(true);
   // Temp fix
-  const formatDate = (date:string) => {
-    if (date === ""){
-        return ""
+  const formatDate = (date: string) => {
+    if (date === '') {
+      return '';
     }
     console.log(date);
-    
-const parts = date.split(" ");
-console.log(parts);
 
-const day = parts[0].padStart(2,"0");
-const month = parts[1];
-const year = parts[2];
-const months:{[key:string]:string} = {
-  "Jan": "01",
-  "Feb": "02",
-  "Mar": "03",
-  "Apr": "04",
-  "May": "05",
-  "Jun": "06",
-  "Jul": "07",
-  "Aug": "08",
-  "Sept": "09",
-  "Sep": "09",
-  "Oct": "10",
-  "Nov": "11",
-  "Dec": "12"
-};
-const monthNumber = months[month];
-return `${year}-${monthNumber}-${day}`;
-  }
+    const parts = date.split(' ');
+    console.log(parts);
+
+    const day = parts[0].padStart(2, '0');
+    const month = parts[1];
+    const year = parts[2];
+    const months: {[key: string]: string} = {
+      Jan: '01',
+      Feb: '02',
+      Mar: '03',
+      Apr: '04',
+      May: '05',
+      Jun: '06',
+      Jul: '07',
+      Aug: '08',
+      Sept: '09',
+      Sep: '09',
+      Oct: '10',
+      Nov: '11',
+      Dec: '12',
+    };
+    const monthNumber = months[month];
+    return `${year}-${monthNumber}-${day}`;
+  };
   const Booking_ID = [
     {booking_ID: '#78877'},
     {booking_ID: '#78878'},
@@ -90,18 +94,16 @@ return `${year}-${monthNumber}-${day}`;
 
   useEffect(() => {
     const getData = async () => {
-
       let temp = await Booking.get_all_bookings_farmer();
       temp = temp.filter(item => item.isAccepted);
-      temp = temp.filter(item=>!item.isBookingDeposited)
-      console.log(temp[0],103)
+      temp = temp.filter(item => !item.isBookingDeposited);
+      console.log(temp[0], 103);
       setBooking(temp.map(item => item.bookingId!));
       setBookingId(temp.map(item => item._id!));
       setStaticData(temp);
     };
     getData();
     console.log(booking);
-    
   }, []);
 
   const handleChangeDate = (date: DateObject) => {
@@ -152,7 +154,7 @@ return `${year}-${monthNumber}-${day}`;
   };
 
   useEffect(() => {
-    checked == 'exchangeCommodity' ? setRevalidationDate("") : null;
+    checked == 'exchangeCommodity' ? setRevalidationDate('') : null;
   }, [checked]);
 
   const allFieldsFilled =
@@ -185,9 +187,9 @@ return `${year}-${monthNumber}-${day}`;
   };
   const handleSelected = async (item: string) => {
     setSelectedCommodity(item);
-    setbookingid(bookingId[booking.indexOf(item)])
+    setbookingid(bookingId[booking.indexOf(item)]);
     const temp: WithdrawalDetails = StaticData[booking.indexOf(item)];
-    console.log(temp,990)
+    console.log(temp, 990);
     const user_id = temp.user;
     const userDetails = await authApi.getUser(user_id);
     setBookingDetails([
@@ -202,16 +204,16 @@ return `${year}-${monthNumber}-${day}`;
       temp.noOfBags,
       temp.bagSize,
     ]);
-    console.log(1)
+    console.log(1);
     setIsClickedCommodity(!isClickedCommodity);
   };
   const handleSubmit = async () => {
     console.log(bookingDetails);
-    
+
     const payload: addDeposit = {
       bookingId: bookingid,
       depositDate: formatDate(DepositDate),
-      slotNumber:SlotNo,
+      slotNumber: SlotNo,
       expiraryDate: formatDate(ExpiryDate),
       commodityType: checked,
     };
@@ -220,39 +222,38 @@ return `${year}-${monthNumber}-${day}`;
       console.log(checked);
       payload.revalidationDate = formatDate(RevalidationDate);
     }
-    
+
     try {
       await GradeAndDeposit.addDeposit(payload);
-      if(tobeGraded){
-        navigation.navigate("Pending transactions", {});
-      }else{
-        navigation.goBack()
+      if (tobeGraded) {
+        navigation.navigate('Pending transactions', {});
+      } else {
+        navigation.goBack();
       }
       Toast.show({
-        type:'success',
-        text2:"Deposit added successfully !",
-        text1:"Success!"
-      })
+        type: 'success',
+        text2: 'Deposit added successfully !',
+        text1: 'Success!',
+      });
     } catch (error) {
       if (error instanceof AxiosError) {
-        console.error("Axios error: ", error.message);
-        console.error("Response data: ", error.response?.data);
-        console.error("Status: ", error.response?.status);
+        console.error('Axios error: ', error.message);
+        console.error('Response data: ', error.response?.data);
+        console.error('Status: ', error.response?.status);
         Toast.show({
-          type:'error',
-          text1:"An error occured !",
-          text2:error.response?.data?.error||error.response?.data?.message
-        })
+          type: 'error',
+          text1: 'An error occured !',
+          text2: error.response?.data?.error || error.response?.data?.message,
+        });
       } else {
-        console.error("Unknown error: ", error);
+        console.error('Unknown error: ', error);
         Toast.show({
-          type:'error',
-          text1:"An error occured !",
+          type: 'error',
+          text1: 'An error occured !',
           //text2:error.response?.data?.error
-        })
+        });
       }
     }
-    
   };
 
   return (
@@ -277,7 +278,7 @@ return `${year}-${monthNumber}-${day}`;
                 }}>
                 <View>
                   {SelectedCommodity == '' ? null : (
-                    <Text style={textStyles.bodyB4}>{t("Booking ID")}</Text>
+                    <Text style={textStyles.bodyB4}>{t('Booking ID')}</Text>
                   )}
                   <Text
                     style={
@@ -285,7 +286,9 @@ return `${year}-${monthNumber}-${day}`;
                         ? textStyles.bodyB3
                         : [textStyles.headingH8, {color: 'black'}]
                     }>
-                    {SelectedCommodity == '' ? t("Booking ID") : SelectedCommodity}
+                    {SelectedCommodity == ''
+                      ? t('Booking ID')
+                      : SelectedCommodity}
                   </Text>
                 </View>
               </TouchableOpacity>
@@ -305,7 +308,12 @@ return `${year}-${monthNumber}-${day}`;
                       onPress={() => {
                         handleSelected(item);
                       }}>
-                      <Text style={{fontWeight: 'bold', paddingLeft: 20,color:"black"}}>
+                      <Text
+                        style={{
+                          fontWeight: 'bold',
+                          paddingLeft: 20,
+                          color: 'black',
+                        }}>
                         {item}
                       </Text>
                     </TouchableOpacity>
@@ -347,7 +355,7 @@ return `${year}-${monthNumber}-${day}`;
                 </View>
                 <View>
                   {DepositDate == '' ? null : (
-                    <Text style={textStyles.bodyB4}>{t("Deposit date")}</Text>
+                    <Text style={textStyles.bodyB4}>{t('Deposit date')}</Text>
                   )}
                   <Text
                     style={
@@ -355,7 +363,7 @@ return `${year}-${monthNumber}-${day}`;
                         ? textStyles.bodyB3
                         : [textStyles.headingH8, {color: 'black'}]
                     }>
-                    {DepositDate == '' ? t("Deposit date") : DepositDate}
+                    {DepositDate == '' ? t('Deposit date') : DepositDate}
                   </Text>
                 </View>
               </TouchableOpacity>
@@ -403,7 +411,9 @@ return `${year}-${monthNumber}-${day}`;
                   </View>
                   <View>
                     {RevalidationDate == '' ? null : (
-                      <Text style={textStyles.bodyB4}>{t("Revalidation date")}</Text>
+                      <Text style={textStyles.bodyB4}>
+                        {t('Revalidation date')}
+                      </Text>
                     )}
                     <Text
                       style={[
@@ -413,7 +423,7 @@ return `${year}-${monthNumber}-${day}`;
                         {width: 103},
                       ]}>
                       {RevalidationDate == ''
-                        ? t("Revalidation date")
+                        ? t('Revalidation date')
                         : RevalidationDate}
                     </Text>
                   </View>
@@ -440,7 +450,9 @@ return `${year}-${monthNumber}-${day}`;
                   </View>
                   <View>
                     {RevalidationDate == '' ? null : (
-                      <Text style={textStyles.bodyB4}>{t("Revalidation date")}</Text>
+                      <Text style={textStyles.bodyB4}>
+                        {t('Revalidation date')}
+                      </Text>
                     )}
                     <Text
                       style={[
@@ -477,16 +489,15 @@ return `${year}-${monthNumber}-${day}`;
                 </View>
                 <View>
                   {ExpiryDate == '' ? null : (
-                    <Text style={textStyles.bodyB4}>{t("Expiry date")}</Text>
+                    <Text style={textStyles.bodyB4}>{t('Expiry date')}</Text>
                   )}
-                  {/* <Text style={textStyles.bodyB4}>End date</Text> */}
                   <Text
                     style={
                       ExpiryDate == ''
                         ? textStyles.bodyB3
                         : [textStyles.headingH8, {color: 'black'}]
                     }>
-                    {ExpiryDate == '' ? t("Expiry date") : ExpiryDate}
+                    {ExpiryDate == '' ? t('Expiry date') : ExpiryDate}
                   </Text>
                 </View>
               </TouchableOpacity>
@@ -500,7 +511,9 @@ return `${year}-${monthNumber}-${day}`;
                   }
                   onPress={() => setChecked('exchangeCommodity')}
                 />
-                <Text style={styles.radioButtonText}>{t("Exchange commodity")}</Text>
+                <Text style={styles.radioButtonText}>
+                  {t('Exchange commodity')}
+                </Text>
               </View>
               <View style={styles.radioButton}>
                 <RadioButton
@@ -513,47 +526,42 @@ return `${year}-${monthNumber}-${day}`;
                   onPress={() => setChecked('non-exchangeCommodity')}
                 />
                 <Text style={styles.radioButtonText}>
-                  {t("Non-exchange commodity")}
+                  {t('Non-exchange commodity')}
                 </Text>
               </View>
             </View>
             <View>
-              <Text style={{
-                fontSize: 18,
-                fontWeight: '400',
-                color: 'black',
-              }}>{t("Grading")}</Text>
+              <Text
+                style={{
+                  fontSize: 18,
+                  fontWeight: '400',
+                  color: 'black',
+                }}>
+                {t('Grading')}
+              </Text>
             </View>
 
             <View>
               <View style={styles.radioButton}>
                 <RadioButton
                   value="Pledge"
-                  status={
-                    tobeGraded === true ? 'checked' : 'unchecked'
-                  }
+                  status={tobeGraded === true ? 'checked' : 'unchecked'}
                   onPress={() => settobeGraded(true)}
                 />
-                <Text style={styles.radioButtonText}>Yes</Text>
+                <Text style={styles.radioButtonText}>{t("Yes")}</Text>
               </View>
               <View style={styles.radioButton}>
                 <RadioButton
                   value="Pledge"
-                  status={
-                    tobeGraded === false
-                      ? 'checked'
-                      : 'unchecked'
-                  }
+                  status={tobeGraded === false ? 'checked' : 'unchecked'}
                   onPress={() => settobeGraded(false)}
                 />
-                <Text style={styles.radioButtonText}>
-                  No
-                </Text>
+                <Text style={styles.radioButtonText}>{t("No")}</Text>
               </View>
             </View>
 
             <CustomButton
-              text="Save deposit"
+              text="save_deposit"
               txtcolor="#FFFFFF"
               bgcolor="#0C447D"
               borderColor="#0C447D"
@@ -565,10 +573,16 @@ return `${year}-${monthNumber}-${day}`;
         </ScrollView>
       </View>
       <CalendarModal
-              toggleCalendar={showCalender}
-              setDate={ModalType === 'Deposit date' ? setDepositDate : ModalType === 'Revalidation date' ? setRevalidationDate : setExpiryDate}
-              handleToggleCalendar={()=>setshowCalender(false)}
-            />
+        toggleCalendar={showCalender}
+        setDate={
+          ModalType === 'Deposit date'
+            ? setDepositDate
+            : ModalType === 'Revalidation date'
+            ? setRevalidationDate
+            : setExpiryDate
+        }
+        handleToggleCalendar={() => setshowCalender(false)}
+      />
     </Layout>
   );
 };

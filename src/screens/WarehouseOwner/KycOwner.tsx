@@ -1,5 +1,6 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import React, {useEffect, useState} from 'react';
 import {
-  Image,
   Modal,
   ScrollView,
   StyleSheet,
@@ -7,35 +8,26 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, {useEffect, useState} from 'react';
-import HeaderComponent from '../../components/Header';
-import KycPersonalDetail from '../../components/KycPersonalDetail';
-import CustomButton from '../../components/CustomButton';
-import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth';
+import DocumentPicker from 'react-native-document-picker';
+import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
+import {useSelector} from 'react-redux';
+import Aadhar from '../../assets/Aadhar';
 import ArrowUpload from '../../assets/ArrowUpload';
 import Dissmiss from '../../assets/Dissmiss';
+import Dropdown from '../../assets/Dropdown';
+import GST from '../../assets/GST';
+import PAN from '../../assets/PAN';
+import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth';
 import CheckBox from '../../components/CheckBox';
-import {NavigationProp, useNavigation} from '@react-navigation/native';
 import CustomInputText from '../../components/CustomInputText';
-import EmailInput from '../../components/EmailInput';
-import PhoneInput from '../../components/PhoneInput';
+import HeaderComponent from '../../components/Header';
 import statesOfIndia from '../../components/State';
 import textStyles from '../../components/textStyles';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import DocumentPicker from 'react-native-document-picker';
-import {useSelector} from 'react-redux';
-import {AuthState} from '../../redux/slices/user';
-import {IUpdateUserRequest} from '../../types/entities';
-import {authApi} from '../../service/api';
-import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
-import {RootStackParamList} from '../../types/navigationTypes';
-import {UploadKycFiles} from '../../service/fileupload';
-import {getToken} from '../../utils/auth';
 import Layout from '../../layouts/layout';
-import Aadhar from '../../assets/Aadhar';
-import PAN from '../../assets/PAN';
-import GST from '../../assets/GST';
-import Dropdown from '../../assets/Dropdown';
+import {authApi} from '../../service/api';
+import {UploadKycFiles} from '../../service/fileupload';
+import {IUpdateUserRequest} from '../../types/entities';
+import {RootStackParamList} from '../../types/navigationTypes';
 import {
   validateEmail,
   validateFirstName,
@@ -51,10 +43,7 @@ interface Document {
   type: string;
   uri: string;
 }
-type SearchScreenProps = NativeStackScreenProps<
-  RootStackParamList,
-  'KycOwner'
->;
+type SearchScreenProps = NativeStackScreenProps<RootStackParamList, 'KycOwner'>;
 
 interface Errors {
   fnameError: string;
@@ -77,7 +66,6 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
   const [doc2, setDoc2] = useState<Document | null>(null);
   const [doc3, setDoc3] = useState<Document | null>(null);
   const token = useSelector(state => state.user.token);
-  console.log('User token in kyc : ', token);
   const [errors, setErrors] = useState<Errors>({
     fnameError: '',
     lnameError: '',
@@ -125,7 +113,6 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
       } else {
         setDoc(doc as Document);
         setErrorMessage(null);
-        console.log(doc);
       }
     } catch (err) {
       if (DocumentPicker.isCancel(err)) {
@@ -156,9 +143,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
       }));
     };
 
-  const handleUpdate = async () => {
-    console.log('check==');
-    
+  const handleUpdate = async () => {    
     const fnError = validateFirstName(userData.firstName);
     const lsError = validateLastName(userData.lastName);
     const emError = validateEmail(userData.email);
@@ -178,34 +163,26 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
     }
 
     try {
-      console.log('Update called with User Data: ', userData);
       const updatedUser = await authApi.updateUser(userData);
-      console.log('Updated user:', updatedUser);
       setIsClickedContinue(true);
     } catch (error) {
       console.error('Error in kyc: ', error);
     }
   };
 
-  const handleSubmit = async () => {
-    const data = [doc1, doc2, doc3];    
-    await UploadKycFiles(data);
-    navigation.navigate('Dashboard');
-  };
-
+  
   const mappingFunction = (item: {name: any; id: any}) => `${item.name}`;
   const allFieldsFilled1 =
-    Object.values(userData).every(input => input !== '') &&
-    selectedItem !== null;
-    console.log('==12',allFieldsFilled1);
-    
+  Object.values(userData).every(input => input !== '') &&
+  selectedItem !== null;
+  
   const allFieldsFilled = doc1 !== null && doc2 !== null && doc3 !== null;
-
-   useEffect(() => {
-      const fetchUserProfile = async () => {
-        try {
-          const user = await authApi.getUserProfile();
-          setUserData({
+  
+  useEffect(() => {
+    const fetchUserProfile = async () => {
+      try {
+        const user = await authApi.getUserProfile();
+        setUserData({
             firstName: user.firstName || '',
             lastName: user.lastName || '',
             Address: {
@@ -223,12 +200,21 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
           console.error('Failed to fetch user profile:', error);
         }
       };
-  
+      
       fetchUserProfile();
     }, []);
-
-  return (
-    <Layout>
+    
+    const handleSubmit = async () => {
+      console.log('12==',allFieldsFilled);
+      if (allFieldsFilled) {
+        const data = [doc1, doc2, doc3];    
+        await UploadKycFiles(data);
+      }
+      navigation.navigate('Dashboard');
+    };
+    
+    return (
+      <Layout>
       <View style={styles.container}>
         {/* <Text>KycFarmer</Text> */}
         <HeaderComponent title={'Profile'} />
@@ -963,7 +949,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                     borderColor="#0C447D"
                     txtcolor="#FFFFFF"
                     onPress={handleSubmit}
-                    disabled={!allFieldsFilled}
+                    // disabled={!allFieldsFilled}
                   />
                 </View>
               </View>
