@@ -346,7 +346,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
             </View>
             <View>
               {DepositDate === '' ? null : (
-                <Text style={textStyles.bodyB4}>Today's date</Text>
+                <Text style={textStyles.bodyB4}>{t("Today_date")}</Text>
               )}
               <Text
                 style={
@@ -354,7 +354,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
                     ? textStyles.bodyB3
                     : [textStyles.headingH8, {color: 'black'}]
                 }>
-                {DepositDate === '' ? "Today's date" : DepositDate}
+                {DepositDate === '' ? `${t("Today_date")}` : DepositDate}
               </Text>
             </View>
           </TouchableOpacity>
@@ -388,7 +388,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
                     ? textStyles.bodyB3
                     : [textStyles.headingH8, {color: 'black'}]
                 }>
-                {Time == '' ? 'Time' : Time}
+                {Time == '' ? `${t('Time')}` : Time}
               </Text>
             </View>
           </TouchableOpacity>
@@ -619,8 +619,8 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
         </View>
         <View style={{flexDirection: 'row', alignItems: 'center', gap: 22}}>
           <Text style={textStyles.headingH8}>
-            Net weight{' '}
-            <Text style={textStyles.bodyB4}>(automatically calculated)</Text>
+            {t("Net weight")}{' '}
+            <Text style={textStyles.bodyB4}>({t("automatically_calculated")})</Text>
           </Text>
           <View
             style={{
@@ -651,7 +651,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
               styles.rejectText,
               {color: clearFormCondition ? '#989E9A' : '#07294B'},
             ]}>
-            {t('Clear Form')}
+            {t('clear_form')}
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -682,16 +682,16 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
               </TouchableOpacity>
             </View>
             <Text style={styles.prompt}>
-              This will clear all information from the form. Are you sure?
+              {t("confirm_clear_form")}
             </Text>
             <View style={styles.buttonPopupContainer}>
               <TouchableOpacity
                 style={styles.reject}
                 onPress={handleClearToggle}>
-                <Text style={styles.rejectText}>No</Text>
+                <Text style={styles.rejectText}>{t("No")}</Text>
               </TouchableOpacity>
               <TouchableOpacity style={styles.accept} onPress={handleClear}>
-                <Text style={styles.acceptText}>Yes, clear form</Text>
+                <Text style={styles.acceptText}>{t("Yes")}, {t("clear_form")}</Text>
               </TouchableOpacity>
             </View>
           </View>

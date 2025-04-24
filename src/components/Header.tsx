@@ -77,6 +77,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     lineHeight: 24,
     letterSpacing: -1,
+    padding:3
   },
 });
 

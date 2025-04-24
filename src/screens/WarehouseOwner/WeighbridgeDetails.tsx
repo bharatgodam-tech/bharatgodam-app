@@ -23,6 +23,7 @@ import {warehouseApi, Weighbridge} from '../../service/api';
 import {Warehouse} from '../../types/entities';
 import {RootStackParamList} from '../../types/navigationTypes';
 import {convertDate} from '../../utils/date';
+import { useTranslation } from 'react-i18next';
 
 type WeighbridgeDetailsProps = NativeStackScreenProps<
   RootStackParamList,
@@ -72,6 +73,7 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
     (string | boolean | undefined)[][]
   >([]);
   const [data, setData] = useState<(string | boolean | undefined)[][]>([]);
+  const {t} = useTranslation();
   const handleMenu = () => {
     setMenu(!menu);
   };
@@ -316,7 +318,7 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
                   ? styles.buttonText
                   : styles.buttonTextIdle
               }>
-              Delivery inbound
+              {t("Delivery inbound")}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -331,7 +333,7 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
                   ? styles.buttonText
                   : styles.buttonTextIdle
               }>
-              Delivery outbound
+              {t("Delivery outbound")}
             </Text>
           </TouchableOpacity>
         </View>
@@ -340,7 +342,7 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
             <Searching />
             <TextInput
               style={styles.search}
-              placeholder="Search"
+              placeholder={t("Search")}
               placeholderTextColor={'#707371'}
               onChangeText={text => setSearch(text)}
               onSubmitEditing={handleSearch}
@@ -348,7 +350,7 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
           </View>
 
           <TouchableOpacity style={styles.sortby} onPress={handleToggleSort}>
-            <Text style={styles.sortText}>Sort by</Text>
+            <Text style={styles.sortText}>{t("SortBy")}</Text>
             <Sort />
           </TouchableOpacity>
           {toggleSort && (
@@ -358,8 +360,7 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
           )}
         </View>
         <Text style={styles.desc}>
-          Here's the weighbridge data for commodities{'\n'}entering the
-          warehouse.
+          {t("weighbridge_commodities")}
         </Text>
         <CustomModal isVisible={loading} setIsVisible={setLoading} />
         <Table
@@ -532,7 +533,7 @@ const styles = StyleSheet.create({
     color: '#707371',
   },
   sortby: {
-    width: '30%',
+    width: '35%',
     height: '100%',
     borderWidth: 1,
     borderRadius: 8,

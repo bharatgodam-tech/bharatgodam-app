@@ -3,6 +3,7 @@ import { Dimensions, StyleSheet, Text, View } from 'react-native';
 import { ProgressChart } from 'react-native-chart-kit';
 import { Warehouse } from '../../types/entities';
 import textStyles from '../textStyles';
+import { useTranslation } from 'react-i18next';
 
 const screenWidth = Dimensions.get('window').width;
 
@@ -30,9 +31,10 @@ export const CapacityChart: React.FC<{warehouses ?: Warehouse[]}> = ({warehouses
     barPercentage: totalRemainingCapacity/totalCapacity,
     useShadowColorFromDataset: false, // optional
   };
+     const { t } = useTranslation();
   return (
     <View style={styles.container}>
-      <Text style={styles.heading}>Capacity</Text>
+      <Text style={styles.heading}>{t("Capacity")}</Text>
 
       <View
         style={{
@@ -40,11 +42,10 @@ export const CapacityChart: React.FC<{warehouses ?: Warehouse[]}> = ({warehouses
           justifyContent: 'space-between',
           alignItems: 'center',
         }}>
-        {/* Progress Chart */}
         <View style={styles.chartContainer}>
           <ProgressChart
             data={data}
-            width={screenWidth / 4} // Adjust to make the chart smaller
+            width={screenWidth / 4} 
             height={104}
             strokeWidth={12}
             radius={40}
@@ -53,7 +54,6 @@ export const CapacityChart: React.FC<{warehouses ?: Warehouse[]}> = ({warehouses
           />
         </View>
 
-        {/* Capacity Info */}
         <View style={styles.capacityInfo}>
           <View style={styles.capacityRow}>
             <View style={[styles.square, {backgroundColor: '#FFF0A1'}]} />
@@ -63,7 +63,7 @@ export const CapacityChart: React.FC<{warehouses ?: Warehouse[]}> = ({warehouses
                 textStyles.bodyBoldB3,
                 {color: '#1C1C1C'},
               ]}>
-              Total
+              {t("Total")}
             </Text>
             <Text style={[textStyles.bodyBoldB3, {color: '#1C1C1C'}]}>
               {totalCapacity} MT
@@ -77,7 +77,7 @@ export const CapacityChart: React.FC<{warehouses ?: Warehouse[]}> = ({warehouses
                 textStyles.bodyBoldB3,
                 {color: '#1C1C1C'},
               ]}>
-              Available
+              {t("Available")}
             </Text>
             <Text style={[textStyles.bodyBoldB3, {color: '#1C1C1C'}]}>
              {totalRemainingCapacity} MT
@@ -94,7 +94,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 10,
     padding: 20,
-    // alignItems: 'center',
     height: 200,
   },
   heading: {
@@ -115,7 +114,6 @@ const styles = StyleSheet.create({
   capacityRow: {
     width: 'auto',
     flexDirection: 'row',
-    // alignItems: 'center',
     marginVertical: 10,
   },
   square: {

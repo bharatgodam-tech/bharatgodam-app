@@ -65,7 +65,7 @@ const Warehouse = ({route}) => {
       if (response?.status === 200 && response?.data?.message) {
         Toast.show({
           type: 'success',
-          text1: 'Warehouse added successfully',
+          text1: 'Warehouse deleted successfully',
                 });
       } else {
          Toast.show({
@@ -142,7 +142,7 @@ const Warehouse = ({route}) => {
                 translationKey="Warehouses"
                 style={[
                   textStyles.headingH6,
-                  {textAlign: 'center', color: '#1C1C1C'},
+                  {textAlign: 'center', color: '#1C1C1C',padding:3},
                 ]}
               />
 

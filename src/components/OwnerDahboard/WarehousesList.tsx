@@ -6,15 +6,17 @@ import Next from '../../assets/Next';
 import { Warehouse } from '../../types/entities.js';
 import { RootStackParamList } from '../../types/navigationTypes.js';
 import textStyles from '../textStyles';
+import { useTranslation } from 'react-i18next';
 
 const WarehousesList: React.FC<{
   warehouses: Warehouse[];
   onviewLive: () => void;
 }> = ({warehouses, onviewLive}) => {
+   const { t } = useTranslation();
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   return (
     <ScrollView style={styles.container}>
-      <Text style={[textStyles.headingH7, styles.heading]}>Warehouses</Text>
+      <Text style={[textStyles.headingH7, styles.heading]}>{t("Warehouses")}</Text>
       <FlatList
         data={warehouses}
         keyExtractor={(item, index) => index.toString()}
@@ -25,13 +27,13 @@ const WarehousesList: React.FC<{
                 {item.warehouse_name} - {item.warehouse_id}
               </Text>
               <Text style={[textStyles.bodyB4, styles.text]}>
-                Total Capacity -{item.total_capacity} MT
+                {t("Total capacity")} -{item.total_capacity} MT
               </Text>
               <Text style={[textStyles.bodyBoldB3, styles.availableCapacity]}>
-                Available Capacity - {item.remainingCapacity} MT
+                {t("Available_Capacity")} - {item.remainingCapacity} MT
               </Text>
               <TouchableOpacity onPress={onviewLive}>
-                <Text style={textStyles.buttonTextUnderline}>View Live</Text>
+                <Text style={textStyles.buttonTextUnderline}>{t("View_Live")}</Text>
               </TouchableOpacity>
             </View>
             <TouchableOpacity
