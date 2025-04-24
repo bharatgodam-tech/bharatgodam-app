@@ -19,7 +19,8 @@ const textStyles = StyleSheet.create({
         lineHeight: 24,
         letterSpacing: -0.01,
         textAlign: 'center',
-        color:"#696969"
+        color:"#696969",
+        paddingTop:3
     },
     headingH6_5: {
         fontFamily: 'Poppins-Regular',
@@ -64,8 +65,8 @@ const textStyles = StyleSheet.create({
         lineHeight: 19.2,
         letterSpacing: -0.01,
         textAlign: 'left',
-        color:"#696969"
-
+        color:"#696969",
+        paddingTop:3
     },
     bodyB3: {
         fontFamily: 'NotoSerif-Regular',

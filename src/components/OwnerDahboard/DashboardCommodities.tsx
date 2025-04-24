@@ -3,6 +3,7 @@ import React from 'react';
 import textStyles from '../textStyles';
 import {commodities} from '../../utils/dummyData';
 import {ScrollView} from 'react-native-gesture-handler';
+import { useTranslation } from 'react-i18next';
 
 function processBookingsWithCombinedCommodities(bookings: any[]) {
   const commodityMap: Record<string, number> = {};
@@ -28,18 +29,17 @@ function processBookingsWithCombinedCommodities(bookings: any[]) {
   return combinedCommodityArray;
 }
 
-const DashboardCommodities = ({bookings}) => {
-  // console.log(bookings[0]);
-
+const DashboardCommodities = ({bookings}:any) => {
+   const { t } = useTranslation();
   const combinedCommodities = processBookingsWithCombinedCommodities(bookings);
   return (
     <ScrollView style={styles.container}>
-      <Text style={[textStyles.headingH7, styles.heading]}>Commodities</Text>
+      <Text style={[textStyles.headingH7, styles.heading]}>{t("Commodities")}</Text>
       <View style={styles.header}>
         <Text style={[textStyles.headingH7, styles.columnHeader]}>
-          Commodity
+          {t("Commodity")}
         </Text>
-        <Text style={[textStyles.headingH7, styles.columnHeader]}>Weight</Text>
+        <Text style={[textStyles.headingH7, styles.columnHeader]}>{t("Weight")}</Text>
       </View>
       <FlatList
         data={combinedCommodities}
