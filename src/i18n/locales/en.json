@@ -305,5 +305,14 @@
   "Delhi": "Delhi",
   "Lakshadweep": "Lakshadweep",
   "Puducherry": "Puducherry",
-  "My Bookings": "My Bookings"
+  "My Bookings": "My Bookings",
+
+  "Apply_for_loan": "Apply for an agricultural \nloan with a low interest \nrate",
+  "Apply_loan": "Apply loan",
+  "Fast_loan": "Fast and easy loan application",
+  "Loan_summary": "Loan summary",
+  "Loan_installment_details": "Loan installment details",
+  "Loan_status": "Loan status",
+  "Track_your_loan":"Track your loan"
+
 }
