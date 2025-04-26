@@ -268,7 +268,6 @@
   "Post_harvest_loan": "पिक कापणीनंतरचे कर्ज",
   "Pledges": "गुंतवणूक",
   "Total Farmer/FPO/Trader": "एकूण शेतकरी/FPO/व्यापारी",
-
   "Available_Capacity": "उपलब्ध क्षमता",
   "View_Live": "थेट पहा",
   "capacity": "क्षमता",
@@ -340,4 +339,5 @@
   "Loan_installment_details": "कर्जाच्या हप्त्याचे तपशील",
   "Loan_status": "कर्जाची स्थिती",
   "Track_your_loan": "तुमचे कर्ज ट्रॅक करा"
+  
 }
