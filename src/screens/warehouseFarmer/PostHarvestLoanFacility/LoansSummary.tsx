@@ -11,11 +11,13 @@ import {
 import HeaderComponent from '../../../components/Header';
 import textStyles from '../../../components/textStyles';
 import {getLoansSummary} from '../../../service/api';
+import {useTranslation} from 'react-i18next';
 
 const LoansSummary = () => {
   const navigation = useNavigation();
   const [loans, setLoans] = useState([]);
   const [borrowerName, setBorrowerName] = useState('');
+  const {t} = useTranslation();
 
   const fetchLoansSummary = async () => {
     try {
@@ -60,7 +62,7 @@ const LoansSummary = () => {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <HeaderComponent title="Your Loans" />
+      <HeaderComponent title={t("your Loans")} />
       <View style={styles.container}>
         <Text style={[textStyles.headingH7, {color: '#1C1C1C'}]}>
           {loans.length

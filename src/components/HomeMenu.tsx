@@ -122,7 +122,7 @@ export default function HomeMenu(props: HomeMenuProps) {
   };
 
   const MenuOptions: MenuOption[] = [
-    ['My Bookings', <MyBookings />, styles.shift1],
+    [t('My Bookings'), <MyBookings />, styles.shift1],
     ['Loan', <Loan />, styles.shift1],
     ['Wishlist', <WishList />, styles.shift1],
     ['Withdrawal', <Withdrawal />, styles.shift1],

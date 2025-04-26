@@ -17,6 +17,7 @@ import { NavigationData } from './SearchWarehouse';
 import HeartIcon from '../../assets/add-fav';
 import Star from '../../assets/Star';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {useTranslation} from 'react-i18next';
 
 type SearchScreenProps = NativeStackScreenProps<
   RootStackParamList,
@@ -134,7 +135,7 @@ const SearchResult: React.FC<SearchScreenProps> = ({ route, navigation }) => {
     Bookingdata?.SelectedCommodity!,
     Bookingdata?.SelectedBagsize!,
   );
-
+  const {t} = useTranslation();
   const [sortedWarehouses, setSortedWarehouses] = useState(filteredWarehouses);
   const [togglesort, settogglesort] = useState(false);
   const [Rating, setRating] = useState(false);
@@ -380,7 +381,7 @@ const SearchResult: React.FC<SearchScreenProps> = ({ route, navigation }) => {
         ) : (
         <View>
           <Text style={styles.noWarehouse}>
-            No Warehouse found in your Area
+          {t("No_Warehouse_found")}
           </Text>
         </View>
             )}

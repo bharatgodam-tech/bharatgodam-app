@@ -25,6 +25,7 @@ import HeartIcon from '../../assets/add-fav';
 import Star from '../../assets/Star';
 import HeaderComponent from '../../components/Header';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {useTranslation} from 'react-i18next';
 
 type SearchScreenProps = NativeStackScreenProps<RootStackParamList, 'Wishlist'>;
 
@@ -76,7 +77,7 @@ const Wishlist: React.FC<SearchScreenProps> = ({navigation}) => {
       console.error('Error toggling favorite:', error);
     }
   };
-
+  const {t} = useTranslation();
   const getFavorites = async () => {
     try {
       // Fetch existing favorites from AsyncStorage
@@ -180,7 +181,7 @@ const Wishlist: React.FC<SearchScreenProps> = ({navigation}) => {
         ) : (
           <View>
             <Text style={styles.noWarehouse}>
-              No Warehouse found in your Area
+             {t("No_Warehouse_found")}
             </Text>
           </View>
         )}
