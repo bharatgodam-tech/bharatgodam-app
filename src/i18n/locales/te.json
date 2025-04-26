@@ -324,5 +324,8 @@
   "Loan_summary": "రుణ సారాంశం",
   "Loan_installment_details": "రుణ వాయిదా వివరాలు",
   "Loan_status": "రుణ స్థితి",
-  "Track_your_loan": "మీ రుణాన్ని ట్రాక్ చేయండి"
+  "Track_your_loan": "మీ రుణాన్ని ట్రాక్ చేయండి",
+  "No_Warehouse_found": "మీ ప్రాంతంలో ఏ గోదాం కనుగొనబడలేదు",
+  "IDs_scheduled": "ఈ ఐడీలు ఉపసంహరణ కోసం షెడ్యూల్ చేయబడ్డాయి",
+  "Invoices_Bills": "ఇన్వాయిస్లు మరియు బిల్లులు"
 }

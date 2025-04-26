@@ -339,5 +339,8 @@
   "Loan_summary": "લોન સારાંશ",
   "Loan_installment_details": "લોનની હપ્તાની વિગતો",
   "Loan_status": "લોનની સ્થિતિ",
-  "Track_your_loan": "તમારી લોન ટ્રેક કરો"
+  "Track_your_loan": "તમારી લોન ટ્રેક કરો",
+  "No_Warehouse_found": "તમારા વિસ્તારમાં કોઈ ગોડાઉન મળ્યું નથી",
+  "IDs_scheduled": "આ આઈડીઓ ઉપાડ માટે નિર્ધારિત છે",
+  "Invoices_Bills": "ઇન્વૉઇસ અને બિલ"
 }

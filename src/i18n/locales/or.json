@@ -313,5 +313,8 @@
   "Loan_summary": "ଋଣ ସାରାଂଶ",
   "Loan_installment_details": "ଋଣ ହପ୍ତାର ବିବରଣୀ",
   "Loan_status": "ଋଣର ସ୍ଥିତି",
-  "Track_your_loan": "ଆପଣଙ୍କ ଋଣ ଟ୍ରାକ୍ କରନ୍ତୁ"
+  "Track_your_loan": "ଆପଣଙ୍କ ଋଣ ଟ୍ରାକ୍ କରନ୍ତୁ",
+  "No_Warehouse_found": "ଆପଣଙ୍କ ଅଞ୍ଚଳରେ କୌଣସି ଗୋଦାମ ମିଳିଲା ନାହିଁ",
+  "IDs_scheduled": "ଏହି ଆଇଡିଗୁଡିକୁ ଉତ୍ତୋଳନ ପାଇଁ ନିର୍ଦ୍ଧାରିତ କରାଯାଇଛି",
+  "Invoices_Bills": "ଚାଲାନ ଏବଂ ବିଲଗୁଡିକ"
 }

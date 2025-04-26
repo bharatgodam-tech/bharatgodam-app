@@ -272,5 +272,8 @@
   "Loan_summary": "ਲੋਨ ਦਾ ਸਾਰ",
   "Loan_installment_details": "ਲੋਨ ਦੀ ਕਿਸਤਾਂ ਦੇ ਵੇਰਵੇ",
   "Loan_status": "ਲੋਨ ਦੀ ਸਥਿਤੀ",
-  "Track_your_loan": "ਆਪਣੇ ਲੋਨ ਨੂੰ ਟ੍ਰੈਕ ਕਰੋ"
+  "Track_your_loan": "ਆਪਣੇ ਲੋਨ ਨੂੰ ਟ੍ਰੈਕ ਕਰੋ",
+  "No_Warehouse_found": "ਤੁਹਾਡੇ ਖੇਤਰ ਵਿੱਚ ਕੋਈ ਗੋਦਾਮ ਨਹੀਂ ਮਿਲਿਆ",
+  "IDs_scheduled": "ਇਹ ਆਈਡੀਜ਼ ਵਾਪਸੀ ਲਈ ਨਿਰਧਾਰਤ ਹਨ",
+  "Invoices_Bills": "ਚਲਾਨ ਅਤੇ ਬਿੱਲ"
 }

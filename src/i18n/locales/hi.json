@@ -340,5 +340,8 @@
   "Loan_summary": "ऋण सारांश",
   "Loan_installment_details": "ऋण की किस्त का विवरण",
   "Loan_status": "ऋण की स्थिति",
-  "Track_your_loan": "अपने ऋण को ट्रैक करें"
+  "Track_your_loan": "अपने ऋण को ट्रैक करें",
+  "No_Warehouse_found": "आपके क्षेत्र में कोई गोदाम नहीं मिला",
+  "IDs_scheduled": "ये आईडी निकासी के लिए निर्धारित हैं",
+  "Invoices_Bills": "चालान और बिल"
 }

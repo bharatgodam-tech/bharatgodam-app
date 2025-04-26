@@ -309,11 +309,14 @@
   "Lakshadweep": "লক্ষদ্বীপ",
   "Puducherry": "পুদুচেরি",
   "My Bookings": "আমার বুকিং",
-  "Apply_for_loan": "Apply for an agricultural \nloan with a low interest \nrate",
-  "Apply_loan": "Apply loan",
-  "Fast_loan": "Fast and easy loan application",
-  "Loan_summary": "Loan summary",
-  "Loan_installment_details": "Loan installment details",
-  "Loan_status": "Loan status",
-  "Track_your_loan":"Track your loan"
+  "Apply_for_loan": "কম সুদের হারে কৃষি ঋণের জন্য আবেদন করুন",
+  "Apply_loan": "ঋণের জন্য আবেদন করুন",
+  "Fast_loan": "দ্রুত এবং সহজ ঋণ আবেদন",
+  "Loan_summary": "ঋণের সারাংশ",
+  "Loan_installment_details": "ঋণের কিস্তির বিবরণ",
+  "Loan_status": "ঋণের অবস্থা",
+  "Track_your_loan": "আপনার ঋণ ট্র্যাক করুন",
+  "No_Warehouse_found": "আপনার এলাকায় কোনো গুদাম পাওয়া যায়নি",
+  "IDs_scheduled": "এই আইডিগুলি উত্তোলনের জন্য নির্ধারিত হয়েছে",
+  "Invoices_Bills": "চালান এবং বিল"
 }
