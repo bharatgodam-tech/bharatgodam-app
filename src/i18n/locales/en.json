@@ -226,7 +226,6 @@
   "Mobile_number": "Mobile number",
   "Warehouse_ID": "Warehouse ID",
   "Bag Size": "Bag Size",
-
   "New_weighbridge_data": "New weighbridge data",
   "Weighbridge_details": "Weighbridge details",
   "New_deposit": "New deposit",
@@ -312,7 +311,6 @@
   "Loan_installment_details": "Loan installment details",
   "Loan_status": "Loan status",
   "Track_your_loan":"Track your loan",
-
   "No_Warehouse_found": "No Warehouse found in your Area", 
   "IDs_scheduled": "These IDs are scheduled for withdrawal",
   "Invoices_Bills": "Invoices and Bills"
