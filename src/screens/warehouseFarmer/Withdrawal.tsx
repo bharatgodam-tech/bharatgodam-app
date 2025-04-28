@@ -15,6 +15,7 @@ import {GradeAndDeposit} from '../../service/api';
 import {WithdrawalDetails} from '../../types/entities';
 import {RootStackParamList} from '../../types/navigationTypes';
 import {convertDate} from '../../utils/date';
+import {useTranslation} from 'react-i18next';
 
 type WithdrawalProps = NativeStackScreenProps<RootStackParamList, 'Withdrawal'>;
 
@@ -22,6 +23,7 @@ const height = Dimensions.get('window').height;
 
 const Withdrawal: React.FC<WithdrawalProps> = ({navigation}) => {
   const [data, setData] = useState<WithdrawalDetails[]>([]);
+  const {t} = useTranslation();
   const renderItem = (data: WithdrawalDetails) => {
     return (
       <TouchableOpacity
@@ -101,9 +103,9 @@ const Withdrawal: React.FC<WithdrawalProps> = ({navigation}) => {
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <Back />
         </TouchableOpacity>
-        <Text style={styles.heading}>Withdrawal</Text>
+        <Text style={styles.heading}>{t("Withdrawal")}</Text>
       </View>
-      <Text style={styles.desc}>These IDs are scheduled for withdrawal</Text>
+      <Text style={styles.desc}>{t("IDs_scheduled")}</Text>
       <FlatList data={data} renderItem={({item}) => renderItem(item)} />
     </View>
   );
