@@ -384,7 +384,7 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
             <Prev color={back && 'white'} />
           </TouchableOpacity>
           <Text style={styles.navText}>
-            Showing {min + 1} to {max} of {Staticdata.length}
+            {t("Showing")} {min + 1} {t("to")} {max} {t("of")} {Staticdata.length}
           </Text>
           <TouchableOpacity
             style={[
