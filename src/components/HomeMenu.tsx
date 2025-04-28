@@ -91,7 +91,7 @@ export default function HomeMenu(props: HomeMenuProps) {
       return;
     }
     if (route === 'Withdrawal' && variant !== 'user') {
-      navigation.navigate('WithdrawalData', {});
+      navigation.navigate('WithdrawalData',{});
       return;
     }
     if (route === 'My Bookings') {

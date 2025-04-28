@@ -1,44 +1,35 @@
+import {useNavigation} from '@react-navigation/native';
+import React, {useEffect, useState} from 'react';
 import {
-  StyleSheet,
-  Text,
-  View,
-  TouchableOpacity,
-  Modal,
-  TextInput,
   Dimensions,
   Image,
+  Modal,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
-import React, { useEffect, useState, useCallback } from 'react';
+import DocumentPicker, {
+  DocumentPickerResponse,
+} from 'react-native-document-picker';
+import {ScrollView} from 'react-native-gesture-handler';
+import Icon from 'react-native-vector-icons/MaterialIcons';
+import Edit from '../../assets/Edit';
+import Next from '../../assets/Next';
+import Prev from '../../assets/Prev';
+import Upload from '../../assets/Upload';
 import Table from '../../components/Admin_Table';
 import HomeHeader from '../../components/HomeHeader';
 import HomeMenu from '../../components/HomeMenu';
 import HomeNotification from '../../components/HomeNotification';
-import Sort from '../../assets/Sort';
-import Searching from '../../assets/Searching';
-import { ScrollView } from 'react-native-gesture-handler';
-import NavBar from '../../components/NavBar';
-import Next from '../../assets/Next';
-import Prev from '../../assets/Prev';
-import { convertDate } from '../../utils/date';
-import { Booking, authApi, getallWarehouses, getallusers } from '../../service/api';
-import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types';
-import { RootStackParamList } from '../../types/navigationTypes';
-import { ActivityIndicator } from 'react-native-paper';
 import CustomModal from '../../components/LoadingModal';
 import textStyles from '../../components/textStyles';
-import InvoiceDropdown from '../../components/InvoiceDropdown';
-import Edit from '../../assets/Edit';
-import ArrowUpload from '../../assets/ArrowUpload';
-import { useNavigation } from '@react-navigation/native';
-import Upload from '../../assets/Upload';
-import Icon from 'react-native-vector-icons/MaterialIcons';
-import DocumentPicker, { DocumentPickerResponse } from 'react-native-document-picker';
-import { FileType, UploadWarehouseData } from '../../service/fileupload';
-
+import {getallWarehouses} from '../../service/api';
+import {FileType, UploadWarehouseData} from '../../service/fileupload';
 
 const height = Dimensions.get('window').height;
 
-const Warehouse_table = ({ route }) => {
+const Warehouse_table = ({route}) => {
   const navigation = useNavigation();
   //const { variant } = route.params;
   const [menu, setMenu] = useState<boolean>(false);
@@ -63,7 +54,7 @@ const Warehouse_table = ({ route }) => {
     'Total Capacity',
     'Available Capacity',
     'Edit Details',
-    'Upload Data'
+    'Upload Data',
   ];
   // if (variant === 'accepted') {
   //   heading.pop();
@@ -86,26 +77,31 @@ const Warehouse_table = ({ route }) => {
     }
     const filteredData = Staticdata.filter(item =>
       item.some(val =>
-        String(val).toLowerCase().includes(search.toLowerCase())
-      )
+        String(val).toLowerCase().includes(search.toLowerCase()),
+      ),
     );
     setData(filteredData.slice(min, max));
   };
 
   const handleSelect = (option: string) => {
     console.log(option);
-  }
+  };
 
   const pdfPicker = async (id: string): Promise<void> => {
     setId(id);
     try {
       const res: DocumentPickerResponse[] = await DocumentPicker.pick({
-        type: [DocumentPicker.types.pdf, DocumentPicker.types.doc, DocumentPicker.types.xlsx, DocumentPicker.types.csv],
+        type: [
+          DocumentPicker.types.pdf,
+          DocumentPicker.types.doc,
+          DocumentPicker.types.xlsx,
+          DocumentPicker.types.csv,
+        ],
       });
 
       if (res.length > 0) {
         const file = res[0];
-        setFile(file)
+        setFile(file);
         setFileUri(file.uri);
         setFileName(file.name);
         console.log('PDF File Picked: ', file);
@@ -114,11 +110,13 @@ const Warehouse_table = ({ route }) => {
       if (DocumentPicker.isCancel(err)) {
         console.log('User canceled the picker');
       } else {
-        console.error('DocumentPicker Error: ', err instanceof Error ? err.message : err);
+        console.error(
+          'DocumentPicker Error: ',
+          err instanceof Error ? err.message : err,
+        );
       }
     }
   };
-
 
   const truncateFileName = (name: string | null): string => {
     if (!name) return '';
@@ -131,11 +129,10 @@ const Warehouse_table = ({ route }) => {
   };
 
   const uploadDocument = async () => {
-    const res = await UploadWarehouseData(Id, file!)
+    const res = await UploadWarehouseData(Id, file!);
     setFileUri(null);
     setFileName(null);
   };
-
 
   const handleNext = () => {
     if (max + 10 > Staticdata.length) {
@@ -164,8 +161,6 @@ const Warehouse_table = ({ route }) => {
     setData(Staticdata.slice(max, max + 10));
   };
   const handlePrev = () => {
-
-
     if (max % 10 > 1) {
       setMax(max - (max % 10));
       setMin(min - 10);
@@ -205,21 +200,28 @@ const Warehouse_table = ({ route }) => {
       // }
       const tempy = [];
       for (const item of temp) {
-
         const data = [
-          <Image source={{ uri: item.main_photo[0] || '' }} style={{ width: 40, height: 40, borderRadius: 99, backgroundColor: '#00000033' }} />,
+          <Image
+            source={{uri: item.main_photo[0] || ''}}
+            style={{
+              width: 40,
+              height: 40,
+              borderRadius: 99,
+              backgroundColor: '#00000033',
+            }}
+          />,
           item.warehouse_name,
           item.total_capacity,
           item.remainingCapacity,
-          <TouchableOpacity onPress={() => {
-            navigation.navigate('WarehouseDetailOwner', {
-              warehouse: item,
-            });
-          }}>
+          <TouchableOpacity
+            onPress={() => {
+              navigation.navigate('WarehouseDetailOwner', {
+                warehouse: item,
+              });
+            }}>
             <Edit />
           </TouchableOpacity>,
-          <TouchableOpacity onPress={() => pdfPicker(item._id)
-          }>
+          <TouchableOpacity onPress={() => pdfPicker(item._id)}>
             <Upload />
           </TouchableOpacity>,
           item._id,
@@ -233,7 +235,7 @@ const Warehouse_table = ({ route }) => {
       const condition = tempy.length >= 10;
       setFront(condition);
       setMax(max);
-      setMin(0)
+      setMin(0);
       setStaticData(tempy);
       setData(tempy.slice(0, max));
       setReload(false);
@@ -253,15 +255,19 @@ const Warehouse_table = ({ route }) => {
     <View style={styles.container}>
       <ScrollView
         style={styles.container}
-        contentContainerStyle={{ alignItems: 'center' }}>
+        contentContainerStyle={{alignItems: 'center'}}>
         <HomeHeader
           menuCallBack={handleMenu}
           notificationCallBack={handleNotification}
         />
         <View style={styles.rowContainer}>
           <Text style={styles.heading}>Admin Panel</Text>
-          <TouchableOpacity style={styles.sortContainer} onPress={() => navigation.navigate('Addwarehouse')}>
-            <Text style={[textStyles.headingH8, { color: 'white' }]}>Add Warehouse</Text>
+          <TouchableOpacity
+            style={styles.sortContainer}
+            onPress={() => navigation.navigate('Addwarehouse')}>
+            <Text style={[textStyles.headingH8, {color: 'white'}]}>
+              Add Warehouse
+            </Text>
           </TouchableOpacity>
         </View>
 
@@ -272,11 +278,15 @@ const Warehouse_table = ({ route }) => {
               <Text style={styles.fileName}>{truncateFileName(fileName)}</Text>
               {/* <Text style={styles.fileUri}>{fileUri}</Text> */}
             </View>
-            <View style={{ flexDirection: 'row', gap: 4 }}>
-              <TouchableOpacity onPress={removeDocument} style={styles.removeButton}>
+            <View style={{flexDirection: 'row', gap: 4}}>
+              <TouchableOpacity
+                onPress={removeDocument}
+                style={styles.removeButton}>
                 <Icon name="delete" size={24} color="#FF6347" />
               </TouchableOpacity>
-              <TouchableOpacity onPress={uploadDocument} style={styles.removeButton}>
+              <TouchableOpacity
+                onPress={uploadDocument}
+                style={styles.removeButton}>
                 <Icon name="upload" size={24} color="#FF6347" />
               </TouchableOpacity>
             </View>
@@ -293,7 +303,7 @@ const Warehouse_table = ({ route }) => {
           heading={heading}
           data={data}
           componentIndexes={[0, 4]}
-        //action={true}
+          //action={true}
         />
 
         <View style={styles.navigationContainer}>
@@ -329,7 +339,7 @@ const Warehouse_table = ({ route }) => {
         <Modal visible={notification} transparent={true}>
           <HomeNotification
             exitCallBack={handleNotification}
-          //Notification={[]}
+            //Notification={[]}
           />
         </Modal>
       </ScrollView>
@@ -388,7 +398,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     marginRight: 5,
   },
-  dropDownOptions: { height: '10%', width: '80%', justifyContent: 'center' },
+  dropDownOptions: {height: '10%', width: '80%', justifyContent: 'center'},
   dropDownText: {
     fontFamily: 'NotoSerif-Regular',
     color: 'black',
@@ -409,7 +419,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 8,
     shadowColor: '#000',
-    shadowOffset: { width: 5, height: 2 },
+    shadowOffset: {width: 5, height: 2},
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 5,
@@ -488,7 +498,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     marginVertical: 10,
-    marginBottom: 14
+    marginBottom: 14,
   },
   userKycContainer: {
     width: '90%',

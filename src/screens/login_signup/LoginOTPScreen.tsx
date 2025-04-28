@@ -1,33 +1,37 @@
-import { View, Text, StyleSheet } from 'react-native';
-import React, { useCallback, useEffect, useState } from 'react';
+import {NavigationProp, useNavigation} from '@react-navigation/native';
+import {AxiosError} from 'axios';
+import React, {useCallback, useEffect, useState} from 'react';
+import {StyleSheet, Text, View} from 'react-native';
 import {
   CodeField,
   Cursor,
   useBlurOnFulfill,
   useClearByFocusCell,
 } from 'react-native-confirmation-code-field';
-import { NavigationProp, useNavigation } from '@react-navigation/native';
-import { useDispatch, useSelector } from 'react-redux';
-import HeaderComponent from '../../components/Header';
-import CustomButton from '../../components/CustomButton';
-import textStyles from '../../components/textStyles';
-import { authApi } from '../../service/api';
-import { storeName, storeRole, storeToken } from '../../utils/auth';
-import { updateLoggedIn, setRole, setToken, setName } from '../../redux/slices/user';
-import CustomModal from '../../components/LoadingModal';
 import Toast from 'react-native-toast-message';
-import { AxiosError } from 'axios';
-import { cacheNotifications, fetchNotificationsFromAPI } from '../../utils/Notification';
+import {useDispatch} from 'react-redux';
+import CustomButton from '../../components/CustomButton';
+import HeaderComponent from '../../components/Header';
+import CustomModal from '../../components/LoadingModal';
+import textStyles from '../../components/textStyles';
+import {
+  setName,
+  setRole,
+  setToken,
+  updateLoggedIn,
+} from '../../redux/slices/user';
+import {authApi} from '../../service/api';
+import {storeName, storeRole, storeToken} from '../../utils/auth';
 
 const CELL_COUNT = 4;
 
-const Otp = ({ route }) => {
-  const { token, mobile } = route?.params;
+const Otp = ({route}) => {
+  const {token, mobile} = route?.params;
   const [isVisible, setisVisible] = useState<boolean>(false);
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
   const [code, setCode] = useState('');
-  const [authtoken, setAuthToken] = useState(token)
-  const ref = useBlurOnFulfill({ value: code, cellCount: CELL_COUNT });
+  const [authtoken, setAuthToken] = useState(token);
+  const ref = useBlurOnFulfill({value: code, cellCount: CELL_COUNT});
   const [props, getCellOnLayoutHandler] = useClearByFocusCell({
     value: code,
     setValue: setCode,
@@ -66,30 +70,29 @@ const Otp = ({ route }) => {
 
   const handleResendClick = useCallback(() => {
     // Call your resend function here
-    setisVisible(true)
+    setisVisible(true);
     // navigation.navigate('VerifyMob', { mobile: mobile })
-    authApi.LOGIN_WITH_PHONE(mobile)
+    authApi
+      .LOGIN_WITH_PHONE(mobile)
       .then(async response => {
-        console.log(response, 99)
+        console.log(response, 99);
         if (response.data) {
-          console.log(response.data.token, 11)
-          setAuthToken(response.data.token)
+          console.log(response.data.token, 11);
+          setAuthToken(response.data.token);
         }
       })
       .catch(error => {
-        console.error('error1');
-        console.error(error);
         if (error instanceof AxiosError) {
           Toast.show({
             type: 'error',
-            text1: "An error occurred",
+            text1: 'An error occurred',
             text2: error?.response?.data.error,
-          })
+          });
         } else {
           console.error(error);
         }
       });
-    setisVisible(false)
+    setisVisible(false);
     // Reset timer
     setSeconds(60);
     setCanResend(false);
@@ -112,17 +115,14 @@ const Otp = ({ route }) => {
         dispatch(setRole(role));
         dispatch(setToken(token));
         dispatch(setName(name));
-
       }
     } catch (error) {
-      console.error('error2');
-      console.error(error);
       if (error instanceof AxiosError) {
         Toast.show({
           type: 'error',
-          text1: "An error occurred",
+          text1: 'An error occurred',
           text2: error?.response?.data.error,
-        })
+        });
       } else {
         console.error(error);
       }
@@ -161,14 +161,15 @@ const Otp = ({ route }) => {
         <Text style={[textStyles.bodyB3, styles.resendText]}>
           You didn't receive the code?
           {canResend ? (
-
-            <Text onPress={handleResendClick} style={{
-              color: '#0C447D',
-              fontWeight: 'bold',
-              textDecorationLine: 'underline',
-
-            }}>Resend</Text>
-
+            <Text
+              onPress={handleResendClick}
+              style={{
+                color: '#0C447D',
+                fontWeight: 'bold',
+                textDecorationLine: 'underline',
+              }}>
+              Resend
+            </Text>
           ) : (
             <Text>{`Resend in ${seconds} secs`}</Text>
           )}

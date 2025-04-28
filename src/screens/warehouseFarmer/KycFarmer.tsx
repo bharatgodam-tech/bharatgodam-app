@@ -1,5 +1,5 @@
+import React, {useEffect, useState} from 'react';
 import {
-  Image,
   Modal,
   ScrollView,
   StyleSheet,
@@ -7,34 +7,28 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, {useEffect, useState} from 'react';
-import HeaderComponent from '../../components/Header';
-import KycPersonalDetail from '../../components/KycPersonalDetail';
-import CustomButton from '../../components/CustomButton';
-import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth';
+import DocumentPicker from 'react-native-document-picker';
+import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
+import Toast from 'react-native-toast-message';
+import {useSelector} from 'react-redux';
+import Aadhar from '../../assets/Aadhar';
 import ArrowUpload from '../../assets/ArrowUpload';
 import Dissmiss from '../../assets/Dissmiss';
+import Dropdown from '../../assets/Dropdown';
+import GST from '../../assets/GST';
+import PAN from '../../assets/PAN';
+import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth';
 import CheckBox from '../../components/CheckBox';
-import {NavigationProp, useNavigation} from '@react-navigation/native';
 import CustomInputText from '../../components/CustomInputText';
-import EmailInput from '../../components/EmailInput';
-import PhoneInput from '../../components/PhoneInput';
+import HeaderComponent from '../../components/Header';
 import statesOfIndia from '../../components/State';
 import textStyles from '../../components/textStyles';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import DocumentPicker from 'react-native-document-picker';
-import {useSelector} from 'react-redux';
-import {IUpdateUserRequest} from '../../types/entities';
-import {authApi} from '../../service/api';
-import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
-import {RootStackParamList} from '../../types/navigationTypes';
-import {UploadKycFiles} from '../../service/fileupload';
-import {getToken} from '../../utils/auth';
 import Layout from '../../layouts/layout';
-import Aadhar from '../../assets/Aadhar';
-import PAN from '../../assets/PAN';
-import GST from '../../assets/GST';
-import Dropdown from '../../assets/Dropdown';
+import {RootState} from '../../redux/store';
+import {authApi} from '../../service/api';
+import {UploadKycFiles} from '../../service/fileupload';
+import {IUpdateUserRequest} from '../../types/entities';
+import {RootStackParamList} from '../../types/navigationTypes';
 import {
   validateEmail,
   validateFirstName,
@@ -42,8 +36,6 @@ import {
   validatePhone,
   validatePinCode,
 } from '../../utils/ValidateFunctions';
-import Toast from 'react-native-toast-message';
-import { RootState } from '../../redux/store';
 
 interface Document {
   fileCopyUri: string | null;
@@ -103,8 +95,6 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
     email: '',
   });
 
-  
-
   const selectDoc = async (
     setDoc: React.Dispatch<React.SetStateAction<Document | null>>,
   ) => {
@@ -135,7 +125,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
       field: keyof IUpdateUserRequest,
       nestedField?: keyof IUpdateUserRequest['Address'],
     ) =>
-    (text: string|number) => {
+    (text: string | number) => {
       if (field === 'phone') {
         text = Number('91' + text);
       }
@@ -173,13 +163,13 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
       const updatedUser = await authApi.updateUser(userData);
       console.log('Updated user:', updatedUser);
       setIsClickedContinue(true);
-    } catch (error : any) {
+    } catch (error: any) {
       console.error('Error in kyc: ', error.response.data.error);
       Toast.show({
         type: 'error',
         text1: 'Error!',
-        text2: error?.response?.data.error||'An error occurred',
-      })
+        text2: error?.response?.data.error || 'An error occurred',
+      });
     }
   };
 

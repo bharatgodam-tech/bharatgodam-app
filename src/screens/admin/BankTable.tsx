@@ -1,25 +1,25 @@
+import React, {useEffect, useState} from 'react';
 import {
-  StyleSheet,
-  Text,
-  View,
-  TouchableOpacity,
-  Modal,
-  TextInput,
   Dimensions,
   Image,
   SafeAreaView,
+  Modal,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
-import React, { useEffect, useState, useCallback } from 'react';
+import {ScrollView} from 'react-native-gesture-handler';
+import Next from '../../assets/Next';
+import Prev from '../../assets/Prev';
 import Table from '../../components/Admin_Table';
+import Dropdown_btn from '../../components/Dropdown_btn';
 import HomeHeader from '../../components/HomeHeader';
 import HomeMenu from '../../components/HomeMenu';
 import HomeNotification from '../../components/HomeNotification';
 import Sort from '../../assets/Sort';
 import Searching from '../../assets/Searching';
-import { ScrollView } from 'react-native-gesture-handler';
 import NavBar from '../../components/NavBar';
-import Next from '../../assets/Next';
-import Prev from '../../assets/Prev';
 import { convertDate } from '../../utils/date';
 import { AdminSideUpdateBank, Booking, UpdateBank, authApi, getallBankUsers, getallusers } from '../../service/api';
 import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types';
@@ -28,7 +28,6 @@ import { ActivityIndicator } from 'react-native-paper';
 import CustomModal from '../../components/LoadingModal';
 import textStyles from '../../components/textStyles';
 import InvoiceDropdown from '../../components/InvoiceDropdown';
-import Dropdown_btn from '../../components/Dropdown_btn';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 
@@ -52,12 +51,7 @@ const Bank_table = ({ route }) => {
   const [loading, setLoading] = useState(true);
   //const SortcontainerHeight = variant === 'accepted' ? '650%' : '850%';
 
-  let heading = [
-    'Profile photo',
-    'Name',
-    'Bank Name',
-    'Active/InActive',
-  ];
+  let heading = ['Profile', 'Name', 'Bank Name', 'Active'];
   // if (variant === 'accepted') {
   //   heading.pop();
   //   heading = ['Booking ID', ...heading];
@@ -79,8 +73,8 @@ const Bank_table = ({ route }) => {
     }
     const filteredData = Staticdata.filter(item =>
       item.some(val =>
-        String(val).toLowerCase().includes(search.toLowerCase())
-      )
+        String(val).toLowerCase().includes(search.toLowerCase()),
+      ),
     );
     setData(filteredData.slice(min, max));
   };
@@ -90,8 +84,7 @@ const Bank_table = ({ route }) => {
     console.log(bankId, option);
     const res = await AdminSideUpdateBank(bankId, option);
     getData();
-  }
-
+  };
 
   const handleNext = () => {
     if (max + 10 > Staticdata.length) {
@@ -120,8 +113,6 @@ const Bank_table = ({ route }) => {
     setData(Staticdata.slice(max, max + 10));
   };
   const handlePrev = () => {
-
-
     if (max % 10 > 1) {
       setMax(max - (max % 10));
       setMin(min - 10);
@@ -164,7 +155,15 @@ const Bank_table = ({ route }) => {
         console.log(item._id);
 
         const data = [
-          <Image source={{ uri: item.profilePicture || '' }} style={{ width: 40, height: 40, borderRadius: 99, backgroundColor: '#00000033' }} />,
+          <Image
+            source={{uri: item.profilePicture || ''}}
+            style={{
+              width: 40,
+              height: 40,
+              borderRadius: 99,
+              backgroundColor: '#00000033',
+            }}
+          />,
           item.firstName,
           item.bankName,
           <Dropdown_btn onSelect={(selectedOption) => handleSelect(item._id, selectedOption)} options={['Active', 'InActive']} title={item.status == 'Active' ? 'Active' : 'Inactive'} />,
@@ -179,7 +178,7 @@ const Bank_table = ({ route }) => {
       const condition = tempy.length >= 10;
       setFront(condition);
       setMax(max);
-      setMin(0)
+      setMin(0);
       setStaticData(tempy);
       setData(tempy.slice(0, max));
       setReload(false);
@@ -207,7 +206,7 @@ useFocusEffect(
     <SafeAreaView style={styles.container}>
       <ScrollView
         style={styles.container}
-        contentContainerStyle={{ alignItems: 'center' }}>
+        contentContainerStyle={{alignItems: 'center'}}>
         <HomeHeader
           menuCallBack={handleMenu}
           notificationCallBack={handleNotification}
@@ -216,6 +215,9 @@ useFocusEffect(
           <Text style={styles.heading}>{t('Admin Panel')}</Text>
           <TouchableOpacity onPress={() => navigation.navigate('AddBank')}>
             <Text style={[textStyles.buttonTextUnderline]}>{t('Add Bank')}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => navigation.navigate('EditBank')}>
+            <Text style={[textStyles.buttonTextUnderline]}>{t('Edit Bank')}</Text>
           </TouchableOpacity>
         </View>
         <View style={styles.userKycContainer}>
@@ -230,9 +232,8 @@ useFocusEffect(
           height={height}
           heading={heading}
           data={data}
-
           componentIndexes={[0, 3]}
-        //action={true}
+          //action={true}
         />
 
         <View style={styles.navigationContainer}>
@@ -268,7 +269,7 @@ useFocusEffect(
         <Modal visible={notification} transparent={true}>
           <HomeNotification
             exitCallBack={handleNotification}
-          //Notification={[]}
+            //Notification={[]}
           />
         </Modal>
       </ScrollView>
@@ -327,7 +328,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     marginRight: 5,
   },
-  dropDownOptions: { height: '10%', width: '80%', justifyContent: 'center' },
+  dropDownOptions: {height: '10%', width: '80%', justifyContent: 'center'},
   dropDownText: {
     fontFamily: 'NotoSerif-Regular',
     color: 'black',
@@ -348,7 +349,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 8,
     shadowColor: '#000',
-    shadowOffset: { width: 5, height: 2 },
+    shadowOffset: {width: 5, height: 2},
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 5,
@@ -427,7 +428,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     marginVertical: 10,
-    marginBottom: 14
+    marginBottom: 14,
   },
   userKycContainer: {
     flexDirection: 'row',

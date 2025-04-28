@@ -23,7 +23,7 @@ const textStyles = StyleSheet.create({
     },
     headingH6_5: {
         fontFamily: 'Poppins-Regular',
-        padding: 0,
+        padding: 3,
         margin: 0,
         fontSize: 18,
         fontWeight: '600',
@@ -35,7 +35,7 @@ const textStyles = StyleSheet.create({
     },
     headingH7: {
         fontFamily: 'Poppins-Regular',
-        padding: 0,
+        padding: 3,
         margin: 0,
         fontSize: 16,
         fontWeight: '500',
@@ -121,7 +121,8 @@ const textStyles = StyleSheet.create({
         lineHeight: 16.8,
         letterSpacing: -0.01,
         textAlign: 'center',
-        color:"#696969"
+        color:"#696969",
+        padding:3
 
     },
 });

@@ -1,26 +1,24 @@
-import React, {useState, useEffect} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
-  View,
-  Text,
   Modal,
-  TouchableOpacity,
   ScrollView,
-  SafeAreaView,
   StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import {Calendar} from 'react-native-calendars';
+import Bag from '../assets/Bag';
+import Calender from '../assets/Calender';
+import Commodity from '../assets/Commodity';
+import Cross from '../assets/Cross';
+import Weight from '../assets/Weight';
+import {warehouseApi} from '../service/api';
+import {Warehouse} from '../types/entities'; // Import your types
+import CustomButton from './CustomButton';
 import CustomInput from './CustomInputText';
 import DropdownInput from './customDropdown';
-import CustomButton from './CustomButton';
 import textStyles from './textStyles';
-import {Warehouse} from '../types/entities'; // Import your types
-import Weight from '../assets/Weight';
-import Commodity from '../assets/Commodity';
-import Calender from '../assets/Calender';
-import Search from '../assets/Search';
-import Bag from '../assets/Bag';
-import {warehouseApi} from '../service/api';
-import Cross from '../assets/Cross';
 
 interface SearchWarehouseModalProps {
   visible: boolean;

@@ -8,7 +8,7 @@ import UserStack from './src/screens/navigation/UserStack';
 import { store, RootState } from './src/redux/store';
 import { updateLoggedIn } from './src/redux/slices/user';
 import { getToken } from './src/utils/auth';
-import Toast from 'react-native-toast-message';
+import Toast, { BaseToast } from 'react-native-toast-message';
 import SplashScreen from './src/screens/splash';
 import PledgeStack from './src/screens/navigation/PledgeStack';
 import { I18nextProvider } from 'react-i18next';
@@ -46,6 +46,27 @@ const AppContent: React.FC = () => {
     fetchData();
   }, [dispatch]);
 
+  const toastConfig = {
+    success: (props) => (
+      <BaseToast
+        {...props}
+        style={{
+          borderLeftColor: 'green',
+          zIndex: 9999999999,
+          elevation: 1000000,
+        }}
+        contentContainerStyle={{ paddingHorizontal: 15 }}
+        text1Style={{
+          fontSize: 16,
+          fontWeight: 'bold'
+        }}
+        text2Style={{
+          fontSize: 14,
+          color: '#555'
+        }}
+      />
+    ),
+  };
   if (loading) {
     return <SplashScreen />;
   }
@@ -54,17 +75,17 @@ const AppContent: React.FC = () => {
     <SafeAreaProvider>
       <I18nextProvider i18n={i18n}>
         <NavigationContainer ref={navigationRef}>
-        {loggedIn ? (
-          role === 'Admin' ? (
-            <AdminStack/>
+          {loggedIn ? (
+            role === 'Admin' ? (
+              <AdminStack />
+            ) : (
+              <UserStack />
+            )
           ) : (
-            <UserStack />
-          )
-        ) : (
-          <AuthStack />
-        )}
-          <Toast />
+            <AuthStack />
+          )}
         </NavigationContainer>
+        <Toast />
       </I18nextProvider>
     </SafeAreaProvider>
   );

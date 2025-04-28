@@ -1,37 +1,35 @@
+import {NavigationProp, useNavigation} from '@react-navigation/native';
+import React, {useState} from 'react';
 import {
   StyleSheet,
   Text,
-  View,
   TextInput,
   TouchableOpacity,
+  View,
 } from 'react-native';
-import React, {useState} from 'react';
-import Back from '../../assets/Back';
+import {useSelector} from 'react-redux';
 import CheckButton from '../../components/CheckButton';
-import {useNavigation, NavigationProp} from '@react-navigation/native';
-import { Booking } from '../../service/api';
-import { useSelector } from 'react-redux';
-import { RootState } from '../../redux/store';
 import HeaderComponent from '../../components/Header';
+import {RootState} from '../../redux/store';
+import {Booking} from '../../service/api';
 
 export default function Reasons({route}) {
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
   const {id} = route.params;
-  const token = useSelector((state:RootState) => state.user.token)
+  const token = useSelector((state: RootState) => state.user.token);
   const [reason, setReason] = useState<string>();
   const [other, setOther] = useState<string>();
   const handleReason = (value: string) => {
     setReason(value);
   };
-  const handleReject = async() => {
-    const reasonToReject = reason === "other" ? other : reason
-    Booking.reject_booking(id,"6656040dac1a462e67827c39",reasonToReject)
-    navigation.navigate('Bookings', {variant: 'requests'})
-
-  }
+  const handleReject = async () => {
+    const reasonToReject = reason === 'other' ? other : reason;
+    Booking.reject_booking(id, '6656040dac1a462e67827c39', reasonToReject);
+    navigation.navigate('Bookings', {variant: 'requests'});
+  };
   return (
     <View style={styles.container}>
-      <HeaderComponent title='Reasons to Reject'/>
+      <HeaderComponent title="Reasons to Reject" />
       <Text style={styles.desc}>
         Please select a reason or mention the reasons to reject the booking.
       </Text>
@@ -69,9 +67,7 @@ export default function Reasons({route}) {
           onPress={() => navigation.goBack()}>
           <Text style={styles.BackText}>Back</Text>
         </TouchableOpacity>
-        <TouchableOpacity
-          style={styles.Send}
-          onPress={handleReject}>
+        <TouchableOpacity style={styles.Send} onPress={handleReject}>
           <Text style={styles.SendText}>Send</Text>
         </TouchableOpacity>
       </View>

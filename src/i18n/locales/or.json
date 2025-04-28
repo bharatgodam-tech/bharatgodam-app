@@ -206,5 +206,46 @@
   "Add Bank": "ବ୍ୟାଙ୍କ ଯୋଗ କରନ୍ତୁ",
   "Bank User Details": "ବ୍ୟାଙ୍କ ବ୍ୟବହାରକାରୀ ବିବରଣୀ",
   "Add Bank User": "ବ୍ୟାଙ୍କ ବ୍ୟବହାରକାରୀଙ୍କୁ ଯୋଗ କରନ୍ତୁ",
-    "View": "ଦେଖନ୍ତୁ"
-}
+  "View": "ଦେଖନ୍ତୁ",
+  "Fetching_data": "ଡାଟା ଆଣାଯାଉଛି",
+  "Look_for_warehouses": "30 କି.ମି. ଅଞ୍ଚଳରେ ଉପଲବ୍ଧ ଗୋଦାମ ଖୋଜନ୍ତୁ",
+  "Explore_services": "ଆମର ଅନ୍ୟାନ୍ୟ ସେବା ଅନ୍ୱେଷଣ କରନ୍ତୁ",
+  "Logistics_tracking": "ଲୋଜିଷ୍ଟିକ୍ସ ଟ୍ରାକିଂ",
+  "Follow_your_shipment": "ଆପଣଙ୍କର ଶିପ୍‌ମେଣ୍ଟ୍ କେଉଁଠିଠାରୁ ମଧ୍ୟ ଅନୁସରଣ କରନ୍ତୁ।",
+  "Rejected": "ପ୍ରତ୍ୟାଖ୍ୟାନ",
+  "MyBooking": "ମୋର ବୁକିଂ",
+ "delete": "ହଟାନ୍ତୁ",
+  "confirmDelete": "ଆପଣ ସତରେ ଗୋଦାମ୍ ହଟାଇବାକୁ ଚାହାଁନ୍ତି କି?",
+  
+    "Banks": "ବ୍ୟାଙ୍କଗୁଡ଼ିକ",
+    "Delete_Photos": "ଫଟୋଗୁଡ଼ିକୁ ହଟାନ୍ତୁ",
+    "Photo_format": "ଫାଇଲ୍ ଫର୍ମାଟ୍: JPG, PNG",
+    "Select_Banks": "ବ୍ୟାଙ୍କ ଚୟନ କରନ୍ତୁ",
+    "Add_commodity": "ଅନ୍ୟ ଏକ ସାମଗ୍ରୀ ଯୋଡନ୍ତୁ",
+    
+      "Select_photos": "ଫଟୋ ଚୟନ କରନ୍ତୁ",
+      "choose_file": "ଏକ ଅଛିଥିବା ଫାଇଲ୍ ବାଛନ୍ତୁ",
+      "Camera": "କ୍ୟାମେରା",
+      "Gallery": "ଗ୍ୟାଲେରୀ",
+      "Take_a_Photo": "ଫଟୋ ନିଅନ୍ତୁ",
+      "confirmDeletePhoto": "ଆପଣ ସତରେ ଫଟୋ ହଟାଇବାକୁ ଚାହାଁନ୍ତି କି?",
+      "Add_more_photos": "ଅଧିକ ଫଟୋ ଯୋଡନ୍ତୁ",
+      
+        "State": "ରାଜ୍ୟ",
+        "WDRA_facilities": "WDRA ଓ ଗୋଦାମ ସୁବିଧାଗୁଡ଼ିକ",
+        "WDRA_registered": "ଆପଣ WDRA ରେ ପଞ୍ଜିକୃତ କି?",
+        "WDRA_certificate": "WDRA ସର୍ଟିଫିକେଟ୍",
+        "File_format": "ଫାଇଲ୍ ଫର୍ମାଟ୍",
+        "Facilities": "ସୁବିଧାଗୁଡ଼ିକ",
+        "Add_facilities": "ଆପଣଙ୍କର ଗୋଦାମ ସୁବିଧାଗୁଡ଼ିକ ଯୋଡନ୍ତୁ",
+        "security": "ନିରାପତ୍ତା",
+        "Cold_storage": "ଠଣ୍ଡା ଷ୍ଟୋରେଜ୍",
+        "Dry_storage": "ଶୁଷ୍କ ଷ୍ଟୋରେଜ୍",
+        "Bank_loan": "ବ୍ୟାଙ୍କ ଋଣ",
+        "license": "ଲାଇସେନ୍ସ",
+        "Logistics": "ଲୋଜିଷ୍ଟିକ୍ସ",
+        "Climate_control": "ଜଳବାୟୁ ନିୟନ୍ତ୍ରଣ",
+        "Fire_safety": "ଅଗ୍ନି ସୁରକ୍ଷା"
+      }
+  
+

@@ -1,34 +1,26 @@
+import React, {useEffect, useState} from 'react';
+import {useTranslation} from 'react-i18next';
 import {
   BackHandler,
   FlatList,
   Image,
   Modal,
+  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, {useEffect, useState} from 'react';
-import HomeHeader from '../../components/HomeHeader';
-import HomeMenu from '../../components/HomeMenu';
-import HomeNotification from '../../components/HomeNotification';
-import {NavigationProp, useFocusEffect, useNavigation} from '@react-navigation/native';
-import textStyles from '../../components/textStyles';
-import Location from '../../assets/Location';
-import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth';
-import ArrowUpload from '../../assets/ArrowUpload';
-import Dissmiss from '../../assets/Dissmiss';
-import Commodity from '../../assets/Commodity';
-import CheckBox from '../../components/CheckBox';
-import HeaderComponent from '../../components/Header';
-import Plus from '../../assets/Plus';
 import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
-import {RootStackParamList} from '../../types/navigationTypes';
-import {Manager} from '../../types/entities';
+import Dissmiss from '../../assets/Dissmiss';
+import Location from '../../assets/Location';
+import HeaderComponent from '../../components/Header';
+import textStyles from '../../components/textStyles';
 import {warehouseApi} from '../../service/api';
-import {useTranslation} from 'react-i18next';
+import {Manager} from '../../types/entities';
+import {RootStackParamList} from '../../types/navigationTypes';
+import { useFocusEffect } from '@react-navigation/native';
 
 type DetailsScreenProps = NativeStackScreenProps<
   RootStackParamList,
@@ -114,7 +106,7 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
   );
 
   return (
-    <View style={{flex: 1}}>
+    <SafeAreaView style={{flex: 1}}>
       <HeaderComponent title={'Warehouse details'} />
       <ScrollView scrollEnabled={!isClickedCommodity}>
         <View style={{marginHorizontal: 16, marginBottom: 97, flex: 1}}>
@@ -156,7 +148,7 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
               justifyContent: 'space-between',
               marginTop: 24,
             }}>
-            <Text style={[textStyles.headingH7, {color: 'black'}]}>
+            <Text style={[textStyles.headingH7, {color: 'black',padding:3}]}>
               {t('Warehouse manager')}
             </Text>
             <Text style={[textStyles.bodyB2, {color: 'black'}]}>
@@ -218,7 +210,7 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
           </View>
           <View style={{gap: 16, marginTop: 24}}>
             <Text style={[textStyles.headingH6_5, {color: '#1C1C1C'}]}>
-              {t('Warehouse logo')}
+              {t('warehouse Logo')}
             </Text>
 
             <Image
@@ -237,9 +229,6 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
                 </Text>
               );
             })}
-            {/* <Text style={[textStyles.bodyB3, { color: '#1C1C1C' }]}>{t("SBI")}</Text>
-                        <Text style={[textStyles.bodyB3, { color: '#1C1C1C' }]}>{t("Bank of india")}</Text>
-                        <Text style={[textStyles.bodyB3, { color: '#1C1C1C' }]}>{t("Central Bank of India")}</Text> */}
           </View>
           <View style={{gap: 16, marginTop: 24}}>
             <Text style={[textStyles.headingH6_5, {color: '#1C1C1C'}]}>
@@ -463,7 +452,7 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
           </View>
         </View>
       </Modal>
-    </View>
+    </SafeAreaView>
   );
 };
 

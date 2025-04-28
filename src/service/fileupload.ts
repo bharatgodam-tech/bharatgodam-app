@@ -106,12 +106,16 @@ export const UploadMultipleFiles = async (id: string, files: { [key: string]: Fi
 
     return response.data;
   } catch (error: any) {
-    console.error("Upload Error:", error?.response?.data || error.message || error);
-
+    console.error("Upload Error2:", error?.response?.data || error.message || error);
+    console.log(error?.response?.status === 413);
+    let message = error?.response?.data?.message|| "An error occurred while uploading the files"
+    if(parseInt(error?.response?.status) === 413){
+      message = 'File size too large, failed to upload'
+    }
     Toast.show({
       type: "error",
       text1: "Oops!",
-      text2: error?.response?.data?.message || "An error occurred while uploading the files",
+      text2: message
     });
   }
 };

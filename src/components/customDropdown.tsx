@@ -1,11 +1,16 @@
-import React, { ReactNode, useState } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, StyleProp, ViewStyle, TextStyle } from 'react-native';
-import textStyles from './textStyles';
+import React, {ReactNode, useState} from 'react';
+import {
+  ScrollView,
+  StyleProp,
+  TextStyle,
+  TouchableOpacity,
+  View,
+  ViewStyle,
+} from 'react-native';
 import Dropdown from '../assets/Dropdown';
-import { Checkbox } from 'react-native-paper';
-import CheckBox from './CheckBox';
 import CustomCheckBox from './customCheckBox';
 import CustomText from './Customtext';
+import textStyles from './textStyles';
 
 const sharedScrollViewStyle: ViewStyle = {
   backgroundColor: 'white',
@@ -17,7 +22,7 @@ const sharedScrollViewStyle: ViewStyle = {
   borderWidth: 0.5,
   borderRadius: 8,
   shadowColor: '#000',
-  shadowOffset: { width: 5, height: 2 },
+  shadowOffset: {width: 5, height: 2},
   shadowOpacity: 0.25,
   shadowRadius: 3.84,
   elevation: 5,
@@ -53,7 +58,9 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
 }) => {
   const [isClicked, setIsClicked] = useState(false);
 
-  const selectedValues = Array.isArray(selectedValue) ? selectedValue : [selectedValue];
+  const selectedValues = Array.isArray(selectedValue)
+    ? selectedValue
+    : [selectedValue];
 
   const handleCheckboxPress = (item: string) => {
     if (selectedValues.includes(item)) {
@@ -64,53 +71,57 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
   };
 
   return (
-    <View style={{
-      width: width as any, // Use the width prop here
-      borderWidth: 1,
-      borderRadius: 8,
-      height: height as any,
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'center',
-      paddingLeft: 12,
-      position: 'relative',
-      zIndex: isClicked ? 3 : 0
-    }}>
-      <TouchableOpacity
-        onPress={() => {
-          setIsClicked(!isClicked)
-          onpress && onpress()
-        }}
-        style={{
-          flex: 1,
-          alignItems: 'center',
-          flexDirection: 'row'
-        }}
-      >
-        {icon && (
-          <View style={{ marginRight: 10 }}>
-            {icon}
-          </View>
-        )}
-        <View style={{
-          flex: 1
-        }}>
-          {selectedValue === '' ? null :checkbox?null: (
-            <CustomText translationKey={label} style={textStyles.bodyB4}/>
+    <>
+      <View style={{
+        width: width as any, // Use the width prop here
+        borderWidth: 1,
+        borderRadius: 8,
+        height: height as any,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingLeft: 12,
+        position: 'relative',
+        zIndex: isClicked ? 1 : 0
+      }}>
+        
+        <TouchableOpacity
+          onPress={() => {
+            setIsClicked(!isClicked)
+            onpress && onpress()
+          }}
+          style={{
+            flex: 1,
+            alignItems: 'center',
+            flexDirection: 'row'
+          }}
+        >
+          {icon && (
+            <View style={{ marginRight: 10 }}>
+              {icon}
+            </View>
           )}
-          <CustomText
-            translationKey={selectedValue === ''||checkbox ? placeholder : selectedValue}
-            style={
-              selectedValue === ''
-                ? textStyles.bodyB3 as StyleProp<TextStyle>
-                : [textStyles.headingH8, { color: 'black' }]
-            }
-          />
-        </View>
-        <View style={{ marginHorizontal: 10 }}>
-          <Dropdown/>
-        </View>
-      </TouchableOpacity>
+          <View style={{
+            flex: 1
+          }}>
+            {selectedValue === '' ? null : checkbox ? null : (
+              <CustomText translationKey={label} style={textStyles.bodyB4} />
+            )}
+            <CustomText
+              translationKey={selectedValue === '' || checkbox ? placeholder : selectedValue}
+              style={
+                selectedValue === ''
+                  ? textStyles.bodyB3 as StyleProp<TextStyle>
+                  : [textStyles.headingH8, { color: 'black' }]
+              }
+            />
+          </View>
+          <View style={{ marginHorizontal: 10 }}>
+            <Dropdown />
+          </View>
+        </TouchableOpacity>
+      </View>
+
       {isClicked && (
         <ScrollView
           showsVerticalScrollIndicator={false}
@@ -138,8 +149,7 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
                   setSelectedValue(item);
                   setIsClicked(false);
                 }
-              }}
-            >
+              }}>
               {checkbox && (
                 <CustomCheckBox
                   style={{ marginLeft: 10 }}
@@ -153,7 +163,7 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
           ))}
         </ScrollView>
       )}
-    </View>
+    </>
   );
 };
 

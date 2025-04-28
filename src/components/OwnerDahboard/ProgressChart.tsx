@@ -1,8 +1,8 @@
 import React from 'react';
-import {View, Text, Dimensions, StyleSheet} from 'react-native';
-import {ProgressChart} from 'react-native-chart-kit';
-import textStyles from '../textStyles';
+import { Dimensions, StyleSheet, Text, View } from 'react-native';
+import { ProgressChart } from 'react-native-chart-kit';
 import { Warehouse } from '../../types/entities';
+import textStyles from '../textStyles';
 
 const screenWidth = Dimensions.get('window').width;
 

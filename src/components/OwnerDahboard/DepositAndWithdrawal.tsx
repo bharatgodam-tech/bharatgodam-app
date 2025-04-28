@@ -1,16 +1,20 @@
-import {FlatList, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import React, { useState } from 'react';
-import textStyles from '../textStyles';
-import {dummyWarehouses} from '../../utils/dummyData.js';
+import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import { FarmerBooking } from '../../types/entities.js';
+import { dummyWarehouses } from '../../utils/dummyData.js';
+import textStyles from '../textStyles';
 
-const DepositAndWithdrawal : React.FC<{bookings? : FarmerBooking[]}> = ({bookings}) => {
+const DepositAndWithdrawal: React.FC<{bookings?: FarmerBooking[]}> = ({
+  bookings,
+}) => {
   const totalWeight = bookings?.reduce(
     (total, booking) => total + booking.totalWeight,
-    0
+    0,
   );
-  const [activeTab, setActiveTab] = useState<'Deposit' | 'Withdrawal'>('Deposit');
+  const [activeTab, setActiveTab] = useState<'Deposit' | 'Withdrawal'>(
+    'Deposit',
+  );
   return (
     <ScrollView style={styles.container}>
       <Text style={[textStyles.headingH7, styles.title]}>
@@ -22,65 +26,77 @@ const DepositAndWithdrawal : React.FC<{bookings? : FarmerBooking[]}> = ({booking
       <View style={styles.tabContainer}>
         <TouchableOpacity
           style={[styles.tab, activeTab === 'Deposit' && styles.activeTab]}
-          onPress={() => setActiveTab('Deposit')}
-        >
-          <Text style={[styles.tabText, activeTab === 'Deposit' && styles.activeTabText]}>
+          onPress={() => setActiveTab('Deposit')}>
+          <Text
+            style={[
+              styles.tabText,
+              activeTab === 'Deposit' && styles.activeTabText,
+            ]}>
             Deposit
           </Text>
         </TouchableOpacity>
 
         <TouchableOpacity
           style={[styles.tab, activeTab === 'Withdrawal' && styles.activeTab]}
-          onPress={() => setActiveTab('Withdrawal')}
-        >
-          <Text style={[styles.tabText, activeTab === 'Withdrawal' && styles.activeTabText]}>
+          onPress={() => setActiveTab('Withdrawal')}>
+          <Text
+            style={[
+              styles.tabText,
+              activeTab === 'Withdrawal' && styles.activeTabText,
+            ]}>
             Withdrawal
           </Text>
         </TouchableOpacity>
       </View>
-      {bookings?<FlatList
-        data={activeTab === 'Withdrawal'?bookings : bookings.filter(booking =>!booking.isBookingWithdrawn)}
-        keyExtractor={(item, index) => index.toString()}
-        renderItem={({item}) => (
-          <View style={styles.card}>
-            <View style={styles.cardContent}>
-              <Text style={[textStyles.bodyB4, styles.bookingText]}>
-                Booking ID
-              </Text>
-              <View style={styles.cardDetails}>
-                <Text style={[textStyles.headingH8, styles.bookingID]}>
-                  {item.bookingId}
+      {bookings ? (
+        <FlatList
+          data={
+            activeTab === 'Withdrawal'
+              ? bookings
+              : bookings.filter(booking => !booking.isBookingWithdrawn)
+          }
+          keyExtractor={(item, index) => index.toString()}
+          renderItem={({item}) => (
+            <View style={styles.card}>
+              <View style={styles.cardContent}>
+                <Text style={[textStyles.bodyB4, styles.bookingText]}>
+                  Booking ID
                 </Text>
-                <Text style={[textStyles.headingH7, styles.quantity]}>
-                  {item.requestcapacity}MT
-                </Text>
+                <View style={styles.cardDetails}>
+                  <Text style={[textStyles.headingH8, styles.bookingID]}>
+                    {item.bookingId}
+                  </Text>
+                  <Text style={[textStyles.headingH7, styles.quantity]}>
+                    {item.requestcapacity}MT
+                  </Text>
+                </View>
               </View>
             </View>
-          </View>
-        )}
-      />:
-      <FlatList
-        data={dummyWarehouses}
-        keyExtractor={(item, index) => index.toString()}
-        renderItem={({item}) => (
-          <View style={styles.card}>
-            <View style={styles.cardContent}>
-              <Text style={[textStyles.bodyB4, styles.bookingText]}>
-                Booking ID
-              </Text>
-              <View style={styles.cardDetails}>
-                <Text style={[textStyles.headingH8, styles.bookingID]}>
-                  #277204
+          )}
+        />
+      ) : (
+        <FlatList
+          data={dummyWarehouses}
+          keyExtractor={(item, index) => index.toString()}
+          renderItem={({item}) => (
+            <View style={styles.card}>
+              <View style={styles.cardContent}>
+                <Text style={[textStyles.bodyB4, styles.bookingText]}>
+                  Booking ID
                 </Text>
-                <Text style={[textStyles.headingH7, styles.quantity]}>
-                  6MT
-                </Text>
+                <View style={styles.cardDetails}>
+                  <Text style={[textStyles.headingH8, styles.bookingID]}>
+                    #277204
+                  </Text>
+                  <Text style={[textStyles.headingH7, styles.quantity]}>
+                    6MT
+                  </Text>
+                </View>
               </View>
             </View>
-          </View>
-        )}
-      />
-      }
+          )}
+        />
+      )}
     </ScrollView>
   );
 };
@@ -93,7 +109,7 @@ const styles = StyleSheet.create({
     padding: '4%',
     backgroundColor: '#FFFFFF',
     borderRadius: 10,
-    marginBottom:10
+    marginBottom: 10,
   },
   title: {
     color: '#1C1C1C',

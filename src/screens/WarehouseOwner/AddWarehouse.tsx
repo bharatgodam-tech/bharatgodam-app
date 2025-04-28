@@ -1,8 +1,14 @@
+import {NavigationProp, useNavigation} from '@react-navigation/native';
+import {AxiosError} from 'axios';
+import React, {useEffect, useState} from 'react';
+import {useTranslation} from 'react-i18next';
 import {
   Dimensions,
   FlatList,
   Image,
   Keyboard,
+  KeyboardAvoidingView,
+  Platform,
   ScrollView,
   StyleSheet,
   Switch,
@@ -10,34 +16,29 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, { useEffect, useState } from 'react';
-import HeaderComponent from '../../components/Header';
+import DocumentPicker from 'react-native-document-picker';
+import Toast from 'react-native-toast-message';
+import ArrowUpload from '../../assets/ArrowUpload';
+import Dissmiss from '../../assets/Dissmiss';
+import DropdownArrow from '../../assets/Dropdown';
+import WDRA from '../../assets/WDRA';
+import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth';
+import CheckBox from '../../components/CheckBox';
 import CustomButton from '../../components/CustomButton';
-import { NavigationProp, useNavigation } from '@react-navigation/native';
 import CustomInputText from '../../components/CustomInputText';
-import EmailInput from '../../components/EmailInput';
-import PhoneInput from '../../components/PhoneInput';
-import Dropdown from '../../components/Dropdown';
+import HeaderComponent from '../../components/Header';
+import MapComponent, {Address} from '../../components/MapComponent';
 import statesOfIndia from '../../components/State';
 import textStyles from '../../components/textStyles';
-import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth';
-import ArrowUpload from '../../assets/ArrowUpload';
-import CheckBox from '../../components/CheckBox';
-import PasswordInput from '../../components/PasswordInput';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import Dissmiss from '../../assets/Dissmiss';
-import DocumentPicker from 'react-native-document-picker';
-import { warehouseApi } from '../../service/api';
-import MapComponent, { Address } from '../../components/MapComponent';
-import { Warehouse } from '../../types/entities';
 import Layout from '../../layouts/layout';
-import Toast from 'react-native-toast-message';
-import { AxiosError } from 'axios';
-import DropdownArrow from '../../assets/Dropdown';
-import { validatePhone, validatePinCode, validateWarehouseName } from '../../utils/ValidateFunctions';
-import WDRA from '../../assets/WDRA';
-import { useTranslation } from 'react-i18next';
-const { width, height } = Dimensions.get('window');
+import {warehouseApi} from '../../service/api';
+import {Warehouse} from '../../types/entities';
+import {
+  validatePhone,
+  validatePinCode,
+  validateWarehouseName,
+} from '../../utils/ValidateFunctions';
+const {width, height} = Dimensions.get('window');
 
 interface Document {
   fileCopyUri: string | null;
@@ -48,14 +49,13 @@ interface Document {
 }
 
 interface Errors {
-  
   mobileError: string;
   pinError: string;
 }
 
-const AddWarehouse = ({ route }: {route:any}) => {
+const AddWarehouse = ({route}: {route: any}) => {
   const data = route.params ? route.params.data : [];
-const { t } = useTranslation();
+  const {t} = useTranslation();
   const [isClickedUnit, setIsClickedUnit] = useState<boolean | undefined>(
     false,
   );
@@ -68,8 +68,8 @@ const { t } = useTranslation();
   const [Address, setAddress] = useState<Address | null | undefined>(null);
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
   const [warehouseId, setWarehouseId] = useState<string>('');
-  const mappingFunction = (item: { name: any; id: any }) => `${item.name}`;
-  const [inputs, setInputs] = useState<{ [key: string]: string | number }>({
+  const mappingFunction = (item: {name: any; id: any}) => `${item.name}`;
+  const [inputs, setInputs] = useState<{[key: string]: string | number}>({
     warehouse_name: '',
     warehouse_id: '',
     locality_area: '',
@@ -80,7 +80,7 @@ const { t } = useTranslation();
     total_capacity: '',
     filled_capacity: '',
   });
-  const [inputs1, setInputs1] = useState<{ [key: string]: string }>({
+  const [inputs1, setInputs1] = useState<{[key: string]: string}>({
     managerName: '',
     email: '',
     password: '',
@@ -88,14 +88,13 @@ const { t } = useTranslation();
   const [WDRARegister, setWDRARegister] = useState(false);
   const [selectedDoc, setSelectedDoc] = useState<Document | null>(null);
   const [errors, setErrors] = useState<Errors>({
-    
     mobileError: '',
     pinError: '',
   });
 
   const toggleSwitch = () => setWDRARegister(previousState => !previousState);
 
-  const Unit = [{ unit: 'MT' }, { unit: 'QT' }];
+  const Unit = [{unit: 'MT'}, {unit: 'QT'}];
 
   const selectDoc = async (
     setDoc: React.Dispatch<React.SetStateAction<Document | null>>,
@@ -169,10 +168,8 @@ const { t } = useTranslation();
 
     try {
       const filteredInputs = Object.fromEntries(
-        Object.entries(inputs).filter(([key, value]) => value !== '')
+        Object.entries(inputs).filter(([key, value]) => value !== ''),
       );
-      
-      
       const response = await warehouseApi.addWarehouse(filteredInputs);
       if (response.data) {
         Toast.show({
@@ -190,7 +187,7 @@ const { t } = useTranslation();
         });
       } else {
         Toast.show({
-          type:'error',
+          type: 'error',
           text1: 'Error!',
         });
       }
@@ -202,7 +199,6 @@ const { t } = useTranslation();
     temp.push(inputs);
     navigation.navigate('Warehouse', {});
   };
-  
   const allFieldsFilled =
     inputs.warehouse_name !== '' &&
     inputs.warehouse_id !== '' &&
@@ -214,16 +210,16 @@ const { t } = useTranslation();
     SelectedUnit !== '';
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#ffffff' }}>
+    <View style={{flex: 1, backgroundColor: '#ffffff'}}>
       <Layout>
-      {console.log('inputs')}
-      {console.log(inputs)}
         <HeaderComponent title={'Add warehouse'} />
-        <View style={{ marginHorizontal: 16, flex: 1 }}>
+        <KeyboardAvoidingView style={{flex: 1}} behavior={Platform.OS === 'ios'  ? 'padding' : 'padding'}>
+
+        <View style={{marginHorizontal: 16, flex: 1}}>
           {menu == 0 ? (
             <>
               <View
-                style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                style={{flexDirection: 'row', justifyContent: 'space-between'}}>
                 <View
                   style={{
                     width: '48%',
@@ -251,12 +247,12 @@ const { t } = useTranslation();
               <Text
                 style={[
                   textStyles.headingH6_5,
-                  { color: '#1c1c1c', marginTop: 24, marginBottom: 6 },
+                  {color: '#1c1c1c', marginTop: 24, marginBottom: 6},
                 ]}>
-                {t("Warehouse details")} 
+                {t('Warehouse details')}
               </Text>
               <ScrollView scrollEnabled={!isClicked}>
-                <View style={{ marginBottom: 12 }}>
+                <View style={{marginBottom: 12}}>
                   <View
                     style={{
                       marginVertical: '2%',
@@ -278,7 +274,7 @@ const { t } = useTranslation();
                       borderRadius: 7,
                     }}>
                     <CustomInputText
-                      PlaceHolder="Warehouse ID"
+                      PlaceHolder={t("Warehouse_ID")}
                       onTextChange={handleTextChange('warehouse_id')}
                     />
                   </View>
@@ -316,7 +312,10 @@ const { t } = useTranslation();
                       borderWidth: 1,
                       borderRadius: 7,
                     }}>
-                    <CustomInputText PlaceHolder="Landmark (optional)" onTextChange={handleTextChange('landmark')} />
+                    <CustomInputText
+                      PlaceHolder="Landmark (optional)"
+                      onTextChange={handleTextChange('landmark')}
+                    />
                   </View>
                   <View
                     style={{
@@ -363,7 +362,7 @@ const { t } = useTranslation();
                             }}
                             onPress={() => {
                               setSelectedItem(item);
-                              setInputs((prevInputs) => ({
+                              setInputs(prevInputs => ({
                                 ...prevInputs,
                                 State: item.name,
                               }));
@@ -410,16 +409,16 @@ const { t } = useTranslation();
                         }}>
                         <View>
                           {selectedItem == null ? null : (
-                            <Text style={textStyles.bodyB4}>State</Text>
+                            <Text style={textStyles.bodyB4}>{t("State")}</Text>
                           )}
                           <Text
                             style={
                               selectedItem == null
                                 ? textStyles.bodyB3
-                                : [textStyles.headingH8, { color: 'black' }]
+                                : [textStyles.headingH8, {color: 'black'}]
                             }>
                             {selectedItem == null
-                              ? 'State'
+                            ? `${t('State')}`
                               : mappingFunction(selectedItem)}
                           </Text>
                         </View>
@@ -434,7 +433,7 @@ const { t } = useTranslation();
                       borderRadius: 7,
                     }}>
                     <CustomInputText
-                      PlaceHolder="Mobile number"
+                      PlaceHolder={t("Mobile_number")}
                       onTextChange={handleTextChange('mobile_number')}
                       keyboard="phone-pad"
                       maxLength={10}
@@ -443,9 +442,6 @@ const { t } = useTranslation();
                   {errors.mobileError && (
                     <Text style={styles.errorText}>{errors.mobileError}</Text>
                   )}
-                  {/* <View style={{ marginVertical: '2%', }}>
-                                    <PhoneInput />
-                                </View> */}
                   <View
                     style={{
                       marginVertical: '2%',
@@ -453,7 +449,7 @@ const { t } = useTranslation();
                       justifyContent: 'space-between',
                     }}>
                     <View
-                      style={{ width: '60%', borderWidth: 1, borderRadius: 7 }}>
+                      style={{width: '60%', borderWidth: 1, borderRadius: 7}}>
                       <CustomInputText
                         PlaceHolder="Total capacity"
                         onTextChange={handleTextChange('total_capacity', true)}
@@ -478,18 +474,18 @@ const { t } = useTranslation();
                         }}>
                         <View>
                           {SelectedUnit == '' ? null : (
-                            <Text style={textStyles.bodyB4}>Unit</Text>
+                            <Text style={textStyles.bodyB4}>{t("Unit")}</Text>
                           )}
                           <Text
                             style={
                               SelectedUnit == ''
                                 ? textStyles.bodyB3
-                                : [textStyles.headingH8, { color: 'black' }]
+                                : [textStyles.headingH8, {color: 'black'}]
                             }>
                             {SelectedUnit == '' ? 'Unit' : SelectedUnit}
                           </Text>
                         </View>
-                        <View style={{ marginRight: 12 }}>
+                        <View style={{marginRight: 12}}>
                           <DropdownArrow />
                         </View>
                       </View>
@@ -502,7 +498,7 @@ const { t } = useTranslation();
                       justifyContent: 'space-between',
                     }}>
                     <View
-                      style={{ width: '60%', borderWidth: 1, borderRadius: 7 }}>
+                      style={{width: '60%', borderWidth: 1, borderRadius: 7}}>
                       <CustomInputText
                         PlaceHolder="Filled capacity"
                         onTextChange={handleTextChange('filled_capacity', true)}
@@ -527,18 +523,18 @@ const { t } = useTranslation();
                         }}>
                         <View>
                           {SelectedUnit == '' ? null : (
-                            <Text style={textStyles.bodyB4}>Unit</Text>
+                            <Text style={textStyles.bodyB4}>{t("Unit")}</Text>
                           )}
                           <Text
                             style={
                               SelectedUnit == ''
                                 ? textStyles.bodyB3
-                                : [textStyles.headingH8, { color: 'black' }]
+                                : [textStyles.headingH8, {color: 'black'}]
                             }>
                             {SelectedUnit == '' ? 'Unit' : SelectedUnit}
                           </Text>
                         </View>
-                        <View style={{ marginRight: 12 }}>
+                        <View style={{marginRight: 12}}>
                           <DropdownArrow />
                         </View>
                       </View>
@@ -580,8 +576,8 @@ const { t } = useTranslation();
 
 
                 <CustomButton
-                text={`${t("save_countinue")}`}
-                txtcolor="#FFFFFF"
+                  text={`${t('save_countinue')}`}
+                  txtcolor="#FFFFFF"
                   bgcolor="#0C447D"
                   borderColor="#0C447D"
                   role="iButton"
@@ -596,7 +592,7 @@ const { t } = useTranslation();
           {menu == 1 ? (
             <>
               <View
-                style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                style={{flexDirection: 'row', justifyContent: 'space-between'}}>
                 <View
                   style={{
                     width: '48%',
@@ -624,9 +620,9 @@ const { t } = useTranslation();
               <Text
                 style={[
                   textStyles.headingH6_5,
-                  { color: '#1c1c1c', marginTop: 24, marginBottom: 16 },
+                  {color: '#1c1c1c', marginTop: 24, marginBottom: 16},
                 ]}>
-                WDRA and warehouse facilities
+                {t("WDRA_facilities")}
               </Text>
               <View
                 style={{
@@ -635,13 +631,13 @@ const { t } = useTranslation();
                   justifyContent: 'space-between',
                   alignItems: 'center',
                 }}>
-                <Text style={[textStyles.headingH7, { color: '#1c1c1c' }]}>
-                  Are you WDRA registered?
+                <Text style={[textStyles.headingH7, {color: '#1c1c1c'}]}>
+                  {t("WDRA_registered")}
                 </Text>
                 <Switch
                   value={WDRARegister}
                   onValueChange={toggleSwitch}
-                  trackColor={{ false: '#E6E6E6', true: '#E6E6E6' }}
+                  trackColor={{false: '#E6E6E6', true: '#E6E6E6'}}
                   thumbColor={WDRARegister ? '#0C447D' : '#707371'}
                 />
               </View>
@@ -666,7 +662,7 @@ const { t } = useTranslation();
                         color: 'black',
                       },
                     ]}>
-                    WDRA certificate
+                    {t("WDRA_certificate")}
                   </Text>
                   <Text
                     style={[
@@ -675,9 +671,9 @@ const { t } = useTranslation();
                         color: '#707371',
                       },
                     ]}>
-                    File format : Pdf
+                    {t("File_format")} : Pdf
                   </Text>
-                  <View style={{ width: '42%' }}>
+                  <View style={{width: '42%'}}>
                     <ButtonWithAutoWidth
                       text="  Upload"
                       role="iButton"
@@ -711,7 +707,7 @@ const { t } = useTranslation();
                       resizeMode="contain"
                     /> */}
                     <WDRA height={72} width={72} />
-                    <View style={{ gap: 8 }}>
+                    <View style={{gap: 8}}>
                       <Text
                         style={{
                           fontWeight: '500',
@@ -719,11 +715,8 @@ const { t } = useTranslation();
                           fontSize: 16,
                           lineHeight: 19.2,
                         }}>
-                        WDRA certificate
+                        {t("WDRA_certificate")}
                       </Text>
-                      {/* <Text style={[textStyles.bodyB3, {color: '#545554'}]}>
-                        {(selectedDoc.size / 1000 / 1000).toFixed(2)}MB
-                      </Text> */}
                     </View>
                   </View>
                   <TouchableOpacity
@@ -740,14 +733,14 @@ const { t } = useTranslation();
                   </TouchableOpacity>
                 </View>
               )}
-              <View style={{ gap: 8, marginVertical: 16 }}>
-                <Text style={[textStyles.headingH7, { color: '#1c1c1c' }]}>
-                  Facilities
+              <View style={{gap: 8, marginVertical: 16}}>
+                <Text style={[textStyles.headingH7, {color: '#1c1c1c'}]}>
+                  {t("Facilities")}
                 </Text>
-                <Text style={[textStyles.bodyB3, { color: '#1c1c1c' }]}>
-                  Add the facilities that your warehouse has
+                <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
+                  {t("Add_facilities")}
                 </Text>
-                <View style={{ gap: 10 }}>
+                <View style={{gap: 10}}>
                   <View
                     style={{
                       flexDirection: 'row',
@@ -755,8 +748,8 @@ const { t } = useTranslation();
                       gap: 8,
                     }}>
                     <CheckBox />
-                    <Text style={[textStyles.bodyB3, { color: '#1c1c1c' }]}>
-                      24 x 7 security
+                    <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
+                      24 x 7 {t("security")}
                     </Text>
                   </View>
                   <View
@@ -766,8 +759,8 @@ const { t } = useTranslation();
                       gap: 8,
                     }}>
                     <CheckBox />
-                    <Text style={[textStyles.bodyB3, { color: '#1c1c1c' }]}>
-                      Cold storage
+                    <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
+                      {t("Cold_storage")}
                     </Text>
                   </View>
                   <View
@@ -777,8 +770,8 @@ const { t } = useTranslation();
                       gap: 8,
                     }}>
                     <CheckBox />
-                    <Text style={[textStyles.bodyB3, { color: '#1c1c1c' }]}>
-                      Dry storage
+                    <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
+                      {t("Dry_storage")}
                     </Text>
                   </View>
                   <View
@@ -788,8 +781,8 @@ const { t } = useTranslation();
                       gap: 8,
                     }}>
                     <CheckBox />
-                    <Text style={[textStyles.bodyB3, { color: '#1c1c1c' }]}>
-                      Bank loan
+                    <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
+                      {t("Bank_loan")}
                     </Text>
                   </View>
                   <View
@@ -799,8 +792,8 @@ const { t } = useTranslation();
                       gap: 8,
                     }}>
                     <CheckBox />
-                    <Text style={[textStyles.bodyB3, { color: '#1c1c1c' }]}>
-                      license
+                    <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
+                      {t("license")}
                     </Text>
                   </View>
                   <View
@@ -810,8 +803,8 @@ const { t } = useTranslation();
                       gap: 8,
                     }}>
                     <CheckBox />
-                    <Text style={[textStyles.bodyB3, { color: '#1c1c1c' }]}>
-                      Logistics
+                    <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
+                      {t("Logistics")}
                     </Text>
                   </View>
                   <View
@@ -821,8 +814,8 @@ const { t } = useTranslation();
                       gap: 8,
                     }}>
                     <CheckBox />
-                    <Text style={[textStyles.bodyB3, { color: '#1c1c1c' }]}>
-                      Climate control
+                    <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
+                      {t("Climate_control")}
                     </Text>
                   </View>
                   <View
@@ -832,14 +825,14 @@ const { t } = useTranslation();
                       gap: 8,
                     }}>
                     <CheckBox />
-                    <Text style={[textStyles.bodyB3, { color: '#1c1c1c' }]}>
-                      Fire safety
+                    <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
+                      {t("Fire_safety")}
                     </Text>
                   </View>
                 </View>
               </View>
               <CustomButton
-                text={`${t("save_countinue")}`}
+                text={`${t('save_countinue')}`}
                 txtcolor="#FFFFFF"
                 bgcolor="#0C447D"
                 borderColor="#0C447D"
@@ -853,81 +846,9 @@ const { t } = useTranslation();
           ) : (
             <></>
           )}
-          {/* {menu == 2 ? (
-          <>
-            <View
-              style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <View
-                style={{
-                  width: 100,
-                  height: 6,
-                  borderRadius: 4,
-                  backgroundColor: '#CEDAE5',
-                }}></View>
-              <View
-                style={{
-                  width: 100,
-                  height: 6,
-                  borderRadius: 4,
-                  backgroundColor: '#CEDAE5',
-                }}></View>
-              <View
-                style={{
-                  width: 100,
-                  height: 6,
-                  borderRadius: 4,
-                  backgroundColor: '#0038FF',
-                }}></View>
-            </View>
-            <Text
-              style={[
-                textStyles.headingH6_5,
-                { color: '#1c1c1c', marginTop: 24, marginBottom: 14 },
-              ]}>
-              Manager details
-            </Text>
-            <View
-              style={{ marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
-              <CustomInputText
-                PlaceHolder="Manager name"
-                onTextChange={handleTextChange1('managerName')}
-              />
-            </View>
-            <View
-              style={{ marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
-              <CustomInputText
-                PlaceHolder="Manager email id"
-                onTextChange={handleTextChange1('email')}
-              />
-            </View>
-            <View style={{ marginVertical: '2%', borderRadius: 7 }}>
-              <PasswordInput
-                onTextChange={handleTextChange1('password')}
-                PlaceHolder="Create password"
-              />
-            </View>
-            <Text
-              style={[textStyles.bodyB4, { color: '#707371', marginBottom: 16 }]}>
-              Use 6 or more characters
-            </Text>
-            <CustomButton
-              text="Register"
-              txtcolor="#FFFFFF"
-              bgcolor="#0C447D"
-              borderColor="#0C447D"
-              role="iButton"
-              onPress={() => {
-                handleAddManager();
-                setMenu(0);
-                handleNavigation();
-              }}
-              disabled={!allFieldsFilled1}
-            />
-          </>
-        ) : (
-          <></>
-        )} */}
         </View>
+        </KeyboardAvoidingView>
+
       </Layout>
     </View>
   );
@@ -947,7 +868,7 @@ const styles = StyleSheet.create({
     borderWidth: 0.5,
     borderRadius: 8,
     shadowColor: '#000',
-    shadowOffset: { width: 5, height: 2 },
+    shadowOffset: {width: 5, height: 2},
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 5,
@@ -963,7 +884,7 @@ const styles = StyleSheet.create({
     borderWidth: 0.5,
     borderRadius: 8,
     shadowColor: '#000',
-    shadowOffset: { width: 5, height: 2 },
+    shadowOffset: {width: 5, height: 2},
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 5,

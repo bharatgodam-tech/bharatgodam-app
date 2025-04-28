@@ -1,18 +1,17 @@
-import React, {useRef, useState} from 'react';
-import {
-  View,
-  TextInput,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  KeyboardTypeOptions,
-  TextInputProps,
-} from 'react-native';
-import textStyles from './textStyles';
-import CustomText from './Customtext';
+import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import {
+  KeyboardTypeOptions,
+  StyleSheet,
+  TextInput,
+  TextInputProps,
+  TouchableOpacity,
+  View
+} from 'react-native';
+import CustomText from './Customtext';
+import textStyles from './textStyles';
 
-interface PhoneInputProps extends TextInputProps{
+interface PhoneInputProps extends TextInputProps {
   onTextChange?: (text: string) => void;
   PlaceHolder?: string;
   color?: string;
@@ -20,8 +19,8 @@ interface PhoneInputProps extends TextInputProps{
   component?: React.FC;
   keyboard?: KeyboardTypeOptions;
   metric?: string;
-  triggerClear?:boolean;
-  readonly ?:boolean;
+  triggerClear?: boolean;
+  readonly?: boolean;
 }
 
 const CustomInputText: React.FC<PhoneInputProps> = ({
@@ -41,9 +40,8 @@ const CustomInputText: React.FC<PhoneInputProps> = ({
   const [isFocus, setIsFocused] = useState(false);
   const inputRef = useRef<TextInput>(null);
   if (triggerClear) {
-    console.log(1)
-    setText('')
-    
+    console.log(1);
+    setText('');
   }
   const handleTextChange = (input: string) => {
     setText(input);
@@ -63,26 +61,30 @@ const CustomInputText: React.FC<PhoneInputProps> = ({
       {Component && <Component />}
       <View style={styles.inputContainer}>
         {text !== '' && (
-          <CustomText translationKey={PlaceHolder||""} style={[textStyles.bodyB4, styles.text]}/>
+          <CustomText
+            translationKey={PlaceHolder || ''}
+            style={[textStyles.bodyB4, styles.text]}
+          />
         )}
         <TextInput
-        
-        readOnly={readonly}
+          readOnly={readonly}
           ref={inputRef}
           style={[
             text === '' ? textStyles.bodyB3 : textStyles.headingH8,
-            {color: "black"},
+            {color: 'black'},
           ]}
-          placeholder={t(PlaceHolder||"")}
+          placeholder={t(PlaceHolder || '')}
           onFocus={() => setIsFocused(true)}
           keyboardType={keyboard}
           placeholderTextColor="gray"
           onChangeText={handleTextChange}
-          value={t(text) || t(txt||"")}
+          value={t(text) || t(txt || '')}
           {...props}
         />
       </View>
-      {metrics && text !== '' && <CustomText translationKey={metrics} style={styles.metrics}/>}
+      {metrics && text !== '' && (
+        <CustomText translationKey={metrics} style={styles.metrics} />
+      )}
     </TouchableOpacity>
   );
 };
@@ -101,7 +103,7 @@ const styles = StyleSheet.create({
   },
   text: {
     fontSize: 12,
-    color:"#696969",
+    color: '#696969',
     lineHeight: 33,
     padding: 0,
     margin: 0,

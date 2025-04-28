@@ -1,19 +1,15 @@
-import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import React from 'react';
-import textStyles from '../textStyles';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Next from '../../assets/Next';
+import textStyles from '../textStyles';
 
 const DetectedErrors = () => {
   return (
     <View style={styles.container}>
-      <Text style={[textStyles.headingH7, styles.title]}>
-        Errors detected
-      </Text>
+      <Text style={[textStyles.headingH7, styles.title]}>Errors detected</Text>
       <View style={styles.errorContainer}>
         <View>
-          <Text style={[textStyles.headingH7, styles.errorText]}>
-            4 errors
-          </Text>
+          <Text style={[textStyles.headingH7, styles.errorText]}>4 errors</Text>
           <Text style={[textStyles.bodyB3, styles.subtitle]}>
             during counting
           </Text>
@@ -24,9 +20,7 @@ const DetectedErrors = () => {
       </View>
       <View style={styles.errorContainer}>
         <View>
-          <Text style={[textStyles.headingH7, styles.errorText]}>
-            4 errors
-          </Text>
+          <Text style={[textStyles.headingH7, styles.errorText]}>4 errors</Text>
           <Text style={[textStyles.bodyB3, styles.subtitle]}>
             during counting
           </Text>
@@ -64,8 +58,8 @@ const styles = StyleSheet.create({
   errorText: {
     color: '#1C1C1C',
     paddingVertical: 2,
-    fontWeight:'500',
-    fontSize:16
+    fontWeight: '500',
+    fontSize: 16,
   },
   subtitle: {
     color: '#1C1C1C',

@@ -389,7 +389,12 @@ const warehouseApi = {
     const url = `/api/warehouse`;
     return api.post<ApiResponse>(url, data);
   },
+  deleteWarehouse: async (id: string): Promise<AxiosResponse<ApiResponse>> => {
+    console.log("data in add warehouse : ", id);
 
+    const url = `/api/warehouse/${id}`;
+    return api.delete<ApiResponse>(url);
+  },
   addWarehouseManager: async (data: any): Promise<AxiosResponse<ApiResponse>> => {
 
     const url = `/api/warehouse/add-manager`;
@@ -665,6 +670,7 @@ const warehouseApi = {
     return api.get<ApiResponse>(url);
   },
 };
+
 
 // Shipping API
 const shippingApi = {
@@ -1671,6 +1677,16 @@ const getAllBanks = async (): Promise<AxiosResponse<ApiResponse>> => {
   const url = `/api/admin/get-all-banks`;
   return api.get<ApiResponse>(url);
 }
+const updateBankById =async(id:string,userData:any): Promise<AxiosResponse<ApiResponse>>=>{
+  const url=`/api/admin/update-bank-details/${id}`;
+  try {
+    const response = await api.put<ApiRes<User>>(url, userData);
+    return response;
+  } catch (error: any) {
+    console.log(error.response.data.error);
+    throw error;
+  }
+}
 
 const getallBankUsers = async () => {
   const url = '/api/admin/all-bank-users'
@@ -1797,6 +1813,7 @@ export {
   verifyKYC,
   addPledge,
   getAllBanks,
+  updateBankById,
   addWarehousebyAdmin,
   addBankbyAdmin,
   getliveWarehouse,
