@@ -252,5 +252,7 @@
   "Email_id": "Email Id",
   "Post_harvest_loan": "Post harvest loan",
   "Pledges": "Pledges",
-  "Total Farmer/FPO/Trader": "Total Farmer/FPO/Trader"
+  "Total Farmer/FPO/Trader": "Total Farmer/FPO/Trader",
+  "complete_info_text":"Completing your profile with warehouse information helps users\nfind and book with you",
+  "complete_kyc_info":"Complete your \n KYC verification to add warehouses"
 }

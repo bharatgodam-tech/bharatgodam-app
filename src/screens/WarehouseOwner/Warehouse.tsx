@@ -112,8 +112,7 @@ const Warehouse = ({route}) => {
               }}>
               <Text
                 style={[textStyles.bodyB4, {width: 243, textAlign: 'center'}]}>
-                Completing your profile with warehouse information helps users
-                find and book with you.
+                {t("complete_info_text")}
               </Text>
               <View style={{width: 194, height: 48}}>
                 <ButtonWithAutoWidth
@@ -397,8 +396,7 @@ const Warehouse = ({route}) => {
             <View style={styles.optionPosition}>
               <View style={styles.modalTitle}>
                 <Text style={[textStyles.headingH7, styles.modalText]}>
-                  Complete your{'\n'}
-                  KYC verification to add warehouses
+                  {t("complete_kyc_info")}
                 </Text>
                 <View style={styles.buttonRow}>
                   <View style={styles.buttonHalf}>
