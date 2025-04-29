@@ -65,9 +65,10 @@ const LoansSummary = () => {
       <HeaderComponent title={t("your Loans")} />
       <View style={styles.container}>
         <Text style={[textStyles.headingH7, {color: '#1C1C1C'}]}>
-          {loans.length
-            ? `Currently you are holding ${loans.length} loans`
-            : "You don't have any loan"}
+        {loans.length
+            ? `${t("Currently_holding")} ${loans.length} ${t("loans")}`
+            : t("No_loans")
+          }
         </Text>
       </View>
       <FlatList

@@ -313,5 +313,13 @@
   "Track_your_loan":"Track your loan",
   "No_Warehouse_found": "No Warehouse found in your Area", 
   "IDs_scheduled": "These IDs are scheduled for withdrawal",
-  "Invoices_Bills": "Invoices and Bills"
+  "Invoices_Bills": "Invoices and Bills",
+  "KYC_verification" : "KYC verification",
+  "Select_pledge" : "Select pledge",
+  "Currently_holding" : "Currently you are holding",  
+  "loans" : "loans",
+  "No_loans":"You don't have any loan",
+  "Loans_Status": "Your all Loans Status",
+
+  "Select_Commodity": "Select Commodity"
 }
