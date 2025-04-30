@@ -31,6 +31,7 @@ import {applyLoan, Booking, Withdrawalapi} from '../../../service/api';
 import {FarmerBooking, User} from '../../../types/entities';
 import {getToken} from '../../../utils/auth';
 import {convertDate} from '../../../utils/date';
+import {useTranslation} from 'react-i18next';
 
 const {width, height} = Dimensions.get('window');
 
@@ -48,6 +49,7 @@ const banks = [
 ];
 
 const ApplyLoan = () => {
+  const {t} = useTranslation();
   const navigation = useNavigation();
   const [isClickedBookingId, setIsClickedBookingId] = useState<
     boolean | undefined
@@ -156,7 +158,7 @@ const ApplyLoan = () => {
   };
   return (
     <SafeAreaView style={styles.safeArea}>
-      <HeaderComponent title="Apply loan" />
+      <HeaderComponent title={t("Apply_loan")} />
       <ScrollView
         contentContainerStyle={{
           flexGrow: 1,
@@ -167,60 +169,60 @@ const ApplyLoan = () => {
           items={bookings.map(item => item.bookingId!)}
           selectedValue={SelectedBookingId}
           setSelectedValue={setSelectedBookingId}
-          label="BookingId"
-          placeholder="BookingId"
+          label={t("booking_id")}
+          placeholder={t("booking_id")}
         />
         {SelectedBooking && (
           <>
             <View style={styles.selectedBookingContainer}>
               <View style={styles.requestTextContainer}>
-                <Text style={styles.desc}>Warehouse name</Text>
+                <Text style={styles.desc}>{t("warehouse_name")}</Text>
                 <Text style={styles.value}>
                   {SelectedBooking.warehouse.warehouse_name}
                 </Text>
               </View>
               <View style={styles.requestTextContainer}>
-                <Text style={styles.desc}>Warehouse ID</Text>
+                <Text style={styles.desc}>{t("Warehouse_ID")}</Text>
                 <Text style={styles.value}>
                   {SelectedBooking.warehouse.warehouse_id}
                 </Text>
               </View>
               <View style={styles.requestTextContainer}>
-                <Text style={styles.desc}>Commodity</Text>
+                <Text style={styles.desc}>{t("Commodity")}</Text>
                 <Text style={styles.value}>
                   {SelectedBooking.Commodity[0].name}
                 </Text>
               </View>
               <View style={styles.requestTextContainer}>
-                <Text style={styles.desc}>Start date</Text>
+                <Text style={styles.desc}>{t("Start Date")}</Text>
                 <Text style={styles.value}>
                   {convertDate(SelectedBooking.fromDate)}
                 </Text>
               </View>
               <View style={styles.requestTextContainer}>
-                <Text style={styles.desc}>End date</Text>
+                <Text style={styles.desc}>{t("End Date")}</Text>
                 <Text style={styles.value}>
                   {convertDate(SelectedBooking.toDate)}
                 </Text>
               </View>
               <View style={styles.requestTextContainer}>
-                <Text style={styles.desc}>Total weight</Text>
+                <Text style={styles.desc}>{t("Total weight")}</Text>
                 <Text style={styles.value}>{SelectedBooking.totalWeight}</Text>
               </View>
               <View style={styles.requestTextContainer}>
-                <Text style={styles.desc}>Total actual weight</Text>
+                <Text style={styles.desc}>{t("Total actual weight")}</Text>
                 <Text style={styles.value}>{SelectedBooking.totalWeight}</Text>
               </View>
               <View style={styles.requestTextContainer}>
-                <Text style={styles.desc}>Total no of bags</Text>
+                <Text style={styles.desc}>{t("Total no of bags")}</Text>
                 <Text style={styles.value}>{SelectedBooking.noOfBags}</Text>
               </View>
               <View style={styles.requestTextContainer}>
-                <Text style={styles.desc}>Bag size</Text>
+                <Text style={styles.desc}>{t("Bag size")}</Text>
                 <Text style={styles.value}>{SelectedBooking.bagSize}</Text>
               </View>
               <View style={styles.requestTextContainer}>
-                <Text style={styles.desc}>KYC verification</Text>
+                <Text style={styles.desc}>{t("KYC_verification")}</Text>
                 <Text style={styles.value}>{true ? 'Yes' : 'No'}</Text>
               </View>
             </View>
@@ -230,7 +232,7 @@ const ApplyLoan = () => {
                 textStyles.headingH7,
                 {color: '#1C1C1C', zIndex: -5, marginVertical: 20},
               ]}>
-              Select pledge
+              {t("Select_pledge")}
             </Text>
             <View style={styles.container}>
               <ScrollView>
@@ -285,7 +287,7 @@ const ApplyLoan = () => {
         <View>
           <CustomButton
             role="iButton"
-            text="Send request"
+            text={t("send Request")}
             txtcolor="#FFFFFF"
             bgcolor="#0C447D"
             borderColor="#0C447D"
@@ -312,10 +314,10 @@ const ApplyLoan = () => {
               <Cross />
             </TouchableOpacity>
             <Text style={[styles.selectedText, {textAlign: 'center'}]}>
-              Verify OTP
+             {t("verify_otp")}
             </Text>
             <Text style={styles.otpPrompt}>
-              Enter the 4 digit code sent to farmer/trader/FPOs in sms
+             {t("enter_otp")}
             </Text>
             <CodeField
               ref={ref}
@@ -364,14 +366,14 @@ const ApplyLoan = () => {
                       });
                     }
                   }}>
-                  Verify OTP
+                  {t("verify_otp")}
                 </Text>
               </TouchableOpacity>
             ) : (
               <TouchableOpacity
                 style={[styles.OTPButton, {backgroundColor: '#989E9A'}]}>
                 <Text style={[styles.rejectText, {color: 'black'}]} disabled>
-                  Verify OTP
+                {t("verify_otp")}
                 </Text>
               </TouchableOpacity>
             )}
@@ -399,6 +401,7 @@ const styles = StyleSheet.create({
     zIndex: -10,
   },
   container: {
+    zIndex: -5,
     gap: 24,
     paddingHorizontal: 16,
   },
@@ -436,10 +439,7 @@ const styles = StyleSheet.create({
   downArrow: {
     marginRight: 6,
   },
-  container: {
-    paddingHorizontal: 12,
-    zIndex: -5,
-  },
+
   bankContainer: {
     flexDirection: 'row',
     alignItems: 'center',

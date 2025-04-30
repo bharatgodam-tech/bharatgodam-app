@@ -330,5 +330,18 @@
   "Track_your_loan": "તમારી લોન ટ્રેક કરો",
   "No_Warehouse_found": "તમારા વિસ્તારમાં કોઈ ગોડાઉન મળ્યું નથી",
   "IDs_scheduled": "આ આઈડીઓ ઉપાડ માટે નિર્ધારિત છે",
-  "Invoices_Bills": "ઇન્વૉઇસ અને બિલ"
+  "Invoices_Bills": "ઇન્વૉઇસ અને બિલ",
+  "KYC_verification": "કેવાયસી ચકાસણી",
+  "Select_pledge": "પ્રતિજ્ઞા પસંદ કરો",
+  "Currently_holding": "તમે હાલમાં રાખી રહ્યા છો",
+  "loans": "લોન",
+  "No_loans": "તમારી પાસે કોઈ લોન નથી",
+  "Loans_Status": "તમારા તમામ લોનની સ્થિતિ",
+  "Bajra": "બાજરી",
+  "Wheat": "ગહું",
+  "Ajwain": "અજમો",
+  "Rice": "ચોખા",
+  "Jowar": "જવાર",
+  "Potato": "બટાકા",
+  "Select_Commodity": "વસ્તુ પસંદ કરો"
 }

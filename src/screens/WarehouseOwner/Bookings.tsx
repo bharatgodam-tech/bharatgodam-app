@@ -46,24 +46,24 @@ const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
   const [loading, setLoading] = useState(true);
   const SortcontainerHeight = variant === 'accepted' ? '650%' : '850%';
   const rangeOptions = [
-    'Start date',
-    'End date',
-    'commodity type',
-    'Customer name : A to Z',
-    'Customer name : Z to A',
-    'Total weight : Low to high',
-    'Total weight : High to low',
+    t('Start Date'),
+    t('End Date'),
+    t('commodity_type'),
+    t('Customer name : A to Z'),
+    t('Customer_nameZ_A'),
+    t('Totalweight_Lowhigh'),
+    t('Totalweight_Highlow'),
     ...(variant !== 'accepted' ? ['Accepted', 'Rejected'] : []),
   ];
   let heading = [
-    'Warehouse',
-    'Customer name',
-    'Commodity',
-    'Start date',
-    'End date',
-    'Total weight',
-    'Total amount',
-    'Action',
+    t('Warehouse'),
+    t('customer_name'),
+    t('commodity'),
+    t('Start Date'),
+    t('End Date'),
+    t('Total weight'),
+    t('Total amount'),
+    t('action'),
   ];
   if (variant === 'accepted') {
     heading.pop();
@@ -263,10 +263,10 @@ const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
         const fromDate = convertDate(String(item.fromDate));
         const toDate = convertDate(String(item.toDate));
         const action = item.isRejected
-          ? 'Rejected'
+          ? t('Rejected')
           : item.isAccepted
-          ? 'Accepted'
-          : 'Action';
+          ? t('Accepted')
+          : t('Action');
 
         let price = item.total_price ? Math.round(item.total_price) : 0;
         // const user = await getUsername(item.user)

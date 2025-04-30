@@ -250,7 +250,7 @@ const SearchResult: React.FC<SearchScreenProps> = ({ route, navigation }) => {
             onPress={() => {
               settogglesort(!togglesort);
             }}>
-            <Text style={[textStyles.uiText, { lineHeight: 20 }]}>Sort by</Text>
+            <Text style={[textStyles.uiText, { lineHeight: 20 }]}>{t("SortBy")}</Text>
             <View>
               <ArrowSwap />
             </View>
@@ -263,7 +263,7 @@ const SearchResult: React.FC<SearchScreenProps> = ({ route, navigation }) => {
           <TouchableOpacity
             onPress={() => navigation.navigate('Filter')}
             style={styles.filters}>
-            <Text style={[textStyles.uiText, { lineHeight: 20 }]}>Filters</Text>
+            <Text style={[textStyles.uiText, { lineHeight: 20 }]}>{t("Filters")}</Text>
             <View>
               <Filter />
             </View>
@@ -274,7 +274,7 @@ const SearchResult: React.FC<SearchScreenProps> = ({ route, navigation }) => {
               setRating(!Rating);
             }}
             style={styles.ratings}>
-            <Text style={[textStyles.uiText, { lineHeight: 20 }]}>Ratings</Text>
+            <Text style={[textStyles.uiText, { lineHeight: 20 }]}>{t("Ratings")}</Text>
             <View>
               <Dropdown />
             </View>
@@ -287,7 +287,7 @@ const SearchResult: React.FC<SearchScreenProps> = ({ route, navigation }) => {
         </View>
         <View style={styles.resultListTitle}>
           <Text style={[textStyles.headingH6, { color: 'black' }]}>
-            Showing warehouses in {addr?.split(',')[0]}
+          {t("Showing warehouses in .....")} {addr?.split(',')[0]}
           </Text>
         </View>
         <View style={{ padding: 16, height: '76.5%', zIndex: -10 }}>
@@ -333,11 +333,6 @@ const SearchResult: React.FC<SearchScreenProps> = ({ route, navigation }) => {
                           {item.warehouse_name}
                         </Text>
                         <View style={styles.ratingContainer}>
-                          {/* <Image
-                              source={require('../../assets/images/yellowStar.png')}
-                              width={16}
-                              height={16}
-                            /> */}
                           <Star height={16} width={16} />
                           <Text>{item.avgRating || 3.5}</Text>
                         </View>
