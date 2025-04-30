@@ -22,7 +22,7 @@
   "withdrawal_date": "ਨਿਕਾਸੀ ਮਿਤੀ",
   "total_amount": "ਕੁੱਲ ਰਕਮ",
   "pending_amount": "ਬਕਾਇਆ ਰਕਮ",
-  "action": "ਕਾਰਵਾਈ",
+  "Action": "ਕਾਰਵਾਈ",
   "pending": "ਬਕਾਇਆ",
   "paid": "ਭੁਗਤਾਨ ਕੀਤਾ",
   "withdrawal_data": "ਨਿਕਾਸੀ ਡੇਟਾ",
@@ -275,5 +275,9 @@
   "Rice": "ਚੌਲ",
   "Jowar": "ਜੌ",
   "Potato": "ਆਲੂ",
-  "Select_Commodity": "ਵਸਤੂ ਚੁਣੋ"
+  "Select_Commodity": "ਵਸਤੂ ਚੁਣੋ",
+  "Accepted bookings": "ਸਵੀਕਾਰ ਕੀਤੀਆਂ ਬੁਕਿੰਗਾਂ",
+  "Total weight": "ਕੁੱਲ ਭਾਰ",
+  "Total amount": "ਕੁੱਲ ਰਕਮ",
+  "SortBy": "ਕ੍ਰਮਵਾਰ ਕਰੋ"
 }

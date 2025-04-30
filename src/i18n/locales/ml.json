@@ -22,7 +22,7 @@
   "withdrawal_date": "പിന്‍വലിക്കൽ തീയതി",
   "total_amount": "മൊത്തം തുക",
   "pending_amount": "ബാക്കിയായ തുക",
-  "action": "നടപടി",
+  "Action": "നടപടി",
   "paid": "പേയ്‌ഡ്",
   "withdrawal_data": "പിന്‍വലിക്കൽ ഡാറ്റ",
   "deposit_id": "ഡെപ്പോസിറ്റ് ഐഡി",
@@ -279,5 +279,10 @@
   "Rice": "അരി",
   "Jowar": "ചോളം",
   "Potato": "ഉരുളക്കിഴങ്ങ്",
-  "Select_Commodity": "സാധനം തിരഞ്ഞെടുക്കുക"
+  "Select_Commodity": "സാധനം തിരഞ്ഞെടുക്കുക",
+  "booking Requests": "ബുക്കിംഗ് അഭ്യർത്ഥനകൾ",
+  "Accepted bookings": "അംഗീകരിച്ച ബുക്കിംഗുകൾ",
+  "Total weight": "മൊത്തം ഭാരം",
+  "Total amount": "മൊത്തം തുക",
+  "SortBy": "ക്രമീകരിക്കുക"
 }

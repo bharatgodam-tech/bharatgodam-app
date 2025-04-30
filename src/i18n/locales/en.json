@@ -320,6 +320,14 @@
   "loans" : "loans",
   "No_loans":"You don't have any loan",
   "Loans_Status": "Your all Loans Status",
+  "Select_Commodity": "Select Commodity",
 
-  "Select_Commodity": "Select Commodity"
+  "Filters": "Filters",
+  "Ratings": "Ratings",
+  "commodity_type": "Commodity Type",
+  "Customer_nameA_Z": "Customer name : A to Z",
+  "Customer_nameZ_A": "Customer name : Z to A",
+  "Totalweight_Lowhigh": "Total weight : Low to high",
+  "Totalweight_Highlow": "Total weight : High to low",
+  "User_details": "User details"
 }
