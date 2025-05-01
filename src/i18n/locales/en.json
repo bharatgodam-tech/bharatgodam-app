@@ -222,9 +222,6 @@
   "Logistics": "Logistics",
   "Climate_control": "Climate control",
   "Fire_safety": "Fire safety",
-  "save_countinue": "Save and continue",
-  "Mobile_number": "Mobile number",
-  "Warehouse_ID": "Warehouse ID",
   "Bag Size": "Bag Size",
   "New_weighbridge_data": "New weighbridge data",
   "Weighbridge_details": "Weighbridge details",
@@ -321,7 +318,6 @@
   "No_loans":"You don't have any loan",
   "Loans_Status": "Your all Loans Status",
   "Select_Commodity": "Select Commodity",
-
   "Filters": "Filters",
   "Ratings": "Ratings",
   "commodity_type": "Commodity Type",
@@ -329,5 +325,27 @@
   "Customer_nameZ_A": "Customer name : Z to A",
   "Totalweight_Lowhigh": "Total weight : Low to high",
   "Totalweight_Highlow": "Total weight : High to low",
-  "User_details": "User details"
+  "User_details": "User details",
+  "Warehouse_ID": "Warehouse ID",
+  "Success":"Success!",
+  "Warehouse_added":"Warehouse added successfully",
+  "Mobile_number": "Mobile number",
+  "save_countinue": "Save and continue",
+
+  "File_size": "File size should not exceed 10MB",
+  "Select_documents": "Select documents",
+  "agree1": "1. I hereby declare that the details furnished above are true and correct to the best of my knowledge and belief and I undertake to inform you of any changes therein, immediately. In case any of the above information is found to be false or untrue or misleading or misrepresenting, I am aware that I may be held liable for it.",
+  "agree2": "2. I hereby declare that I will not be using this application for the purpose of contravention of any Act, Rules, Regulations or any statute of legislation or any notifications/directions issued by any governmental or statutory authority from time to time.",
+  "agree3": "3. I hereby consent to receiving information from Central KYC Registry through SMS/Email on the above-registered number/email address and to download the information from CKYCR.",
+  "agree4": "4. I am providing the consent to UIDAI/MORTH/NIC registered intermediary to share this KYC data / applicable Aadhaar XML data with BharatGodam Solutions LLP and share the data with other participating intermediaries as mandated by government rules and guidelines.",
+  "file_format" : "File format : Pdf",
+  "GST": "Goods and Service task (GST)",
+
+  "Foreign\nmatters in %": "Foreign\nmatters in %",
+  "Other food\ngrains in %": "Other food\ngrains in %",
+  "Other\nWheat in %": "Other\nWheat in %",
+  "Damaged\ngrains in %": "Damaged\ngrains in %",
+  "Immature and\nshrivelled grains in %": "Immature and\nshrivelled grains in %",
+  "Weevilled\ngrains in %": "Weevilled\ngrains in %",
+  "Grade":"Grade"
 }

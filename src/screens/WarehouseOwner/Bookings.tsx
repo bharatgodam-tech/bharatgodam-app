@@ -49,11 +49,11 @@ const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
     t('Start Date'),
     t('End Date'),
     t('commodity_type'),
-    t('Customer name : A to Z'),
+    t('Customer_nameA_Z'),
     t('Customer_nameZ_A'),
     t('Totalweight_Lowhigh'),
     t('Totalweight_Highlow'),
-    ...(variant !== 'accepted' ? ['Accepted', 'Rejected'] : []),
+    ...(variant !== 'accepted' ? [t('Accepted'), t('Rejected')] : []),
   ];
   let heading = [
     t('Warehouse'),
@@ -444,14 +444,6 @@ const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
             </View>
           )}
         </View>
-        {/* <Table
-          height={height}
-          heading={heading}
-          data={data}
-          commodity={variant === 'accepted' ? 3 : 2}
-          weight={variant === 'accepted' ? 6 : 5}
-          action={variant === 'accepted' ? false : true}
-        /> */}
         <CustomModal isVisible={loading} setIsVisible={setLoading} />
         <Table
           height={height}

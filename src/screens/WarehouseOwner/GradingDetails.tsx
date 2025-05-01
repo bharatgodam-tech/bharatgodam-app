@@ -31,6 +31,7 @@ const height = Dimensions.get('window').height;
 // convert date should be placed in utils
 
 const GradingDetails: React.FC<GradingDetailsProps> = ({navigation}) => {
+  const {t} = useTranslation();
   const [search, setSearch] = useState('');
   const [toggleSort, setToggleSort] = useState(false);
   const [back, setBack] = useState(false);
@@ -40,30 +41,30 @@ const GradingDetails: React.FC<GradingDetailsProps> = ({navigation}) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const rangeOptions = [
-    'Start date',
-    'End date',
-    'commodity type',
-    'Customer name : A to Z',
-    'Customer name : Z to A',
-    'Total weight : Low to high',
-    'Total weight : High to low',
-    'Accepted',
-    'Rejected',
+    t('Accepted'),
+    t('Rejected'),
+    t('Start Date'),
+    t('End Date'),
+    t('commodity_type'),
+    t('Customer_nameA_Z'),
+    t('Customer_nameZ_A'),
+    t('Totalweight_Lowhigh'),
+    t('Totalweight_Highlow'),
   ];
   const heading = [
-    'deposit_id',
-    'Commodity',
-    'Deposit date',
-    'Slot no.',
-    'Revalidation date',
-    'Expiry date',
-    'Foreign\nmatters in %',
-    'Other food\ngrains in %',
-    'Other\nWheat in %',
-    'Damaged\ngrains in %',
-    'Immature and\nshrivelled grains in %',
-    'Weevilled\ngrains in %',
-    'Grade',
+    t('deposit_id'),
+    t('Commodity'),
+    t('Deposit date'),
+    t('Slot number'),
+    t('Revalidation date'),
+    t('Expiry date'),
+    t('Foreign\nmatters in %'),
+    t('Other food\ngrains in %'),
+    t('Other\nWheat in %'),
+    t('Damaged\ngrains in %'),
+    t('Immature and\nshrivelled grains in %'),
+    t('Weevilled\ngrains in %'),
+    t('Grade'),
   ];
   const [Staticdata, setStaticData] = useState<string[][]>([]);
   const [data, setData] = useState<string[][]>([]);
@@ -211,7 +212,6 @@ const GradingDetails: React.FC<GradingDetailsProps> = ({navigation}) => {
     };
     getData();
   }, []);
-    const {t} = useTranslation();
   return (
     <View style={styles.container}>
       <ScrollView
