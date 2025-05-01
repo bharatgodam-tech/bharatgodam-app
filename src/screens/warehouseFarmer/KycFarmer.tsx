@@ -1,5 +1,5 @@
+import React, {useEffect, useState} from 'react';
 import {
-  Image,
   Modal,
   ScrollView,
   StyleSheet,
@@ -7,34 +7,29 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, {useEffect, useState} from 'react';
-import HeaderComponent from '../../components/Header';
-import KycPersonalDetail from '../../components/KycPersonalDetail';
-import CustomButton from '../../components/CustomButton';
-import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth';
+import DocumentPicker from 'react-native-document-picker';
+import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
+import Toast from 'react-native-toast-message';
+import {useSelector} from 'react-redux';
+import Aadhar from '../../assets/Aadhar';
 import ArrowUpload from '../../assets/ArrowUpload';
 import Dissmiss from '../../assets/Dissmiss';
-import CheckBox from '../../components/CheckBox';
-import {NavigationProp, useNavigation} from '@react-navigation/native';
-import CustomInputText from '../../components/CustomInputText';
-import EmailInput from '../../components/EmailInput';
-import PhoneInput from '../../components/PhoneInput';
-import statesOfIndia from '../../components/State';
-import textStyles from '../../components/textStyles';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import DocumentPicker from 'react-native-document-picker';
-import {useSelector} from 'react-redux';
-import {IUpdateUserRequest} from '../../types/entities';
-import {authApi} from '../../service/api';
-import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
-import {RootStackParamList} from '../../types/navigationTypes';
-import {UploadKycFiles} from '../../service/fileupload';
-import {getToken} from '../../utils/auth';
-import Layout from '../../layouts/layout';
-import Aadhar from '../../assets/Aadhar';
-import PAN from '../../assets/PAN';
-import GST from '../../assets/GST';
 import Dropdown from '../../assets/Dropdown';
+import GST from '../../assets/GST';
+import PAN from '../../assets/PAN';
+import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth';
+import CheckBox from '../../components/CheckBox';
+import CustomInputText from '../../components/CustomInputText';
+import HeaderComponent from '../../components/Header';
+import useTranslatedStates from '../../components/State';
+import textStyles from '../../components/textStyles';
+import Layout from '../../layouts/layout';
+import {RootState} from '../../redux/store';
+import {authApi} from '../../service/api';
+import {UploadKycFiles} from '../../service/fileupload';
+import {IUpdateUserRequest} from '../../types/entities';
+import {RootStackParamList} from '../../types/navigationTypes';
+import { useTranslation } from 'react-i18next';
 import {
   validateEmail,
   validateFirstName,
@@ -42,8 +37,6 @@ import {
   validatePhone,
   validatePinCode,
 } from '../../utils/ValidateFunctions';
-import Toast from 'react-native-toast-message';
-import { RootState } from '../../redux/store';
 
 interface Document {
   fileCopyUri: string | null;
@@ -65,7 +58,10 @@ interface Errors {
   pinError: string;
 }
 
+
 const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
+  const {t} = useTranslation();
+  const statesOfIndia = useTranslatedStates(); // Get translated states
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isClickedContinue, setIsClickedContinue] = useState<
     boolean | undefined
@@ -103,8 +99,6 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
     email: '',
   });
 
-  
-
   const selectDoc = async (
     setDoc: React.Dispatch<React.SetStateAction<Document | null>>,
   ) => {
@@ -135,7 +129,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
       field: keyof IUpdateUserRequest,
       nestedField?: keyof IUpdateUserRequest['Address'],
     ) =>
-    (text: string|number) => {
+    (text: string | number) => {
       if (field === 'phone') {
         text = Number('91' + text);
       }
@@ -149,7 +143,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
           : text,
       }));
     };
-
+  
   const handleUpdate = async () => {
     const fnError = validateFirstName(userData.firstName);
     const lsError = validateLastName(userData.lastName);
@@ -173,13 +167,13 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
       const updatedUser = await authApi.updateUser(userData);
       console.log('Updated user:', updatedUser);
       setIsClickedContinue(true);
-    } catch (error : any) {
+    } catch (error: any) {
       console.error('Error in kyc: ', error.response.data.error);
       Toast.show({
         type: 'error',
         text1: 'Error!',
-        text2: error?.response?.data.error||'An error occurred',
-      })
+        text2: error?.response?.data.error || 'An error occurred',
+      });
     }
   };
 
@@ -260,7 +254,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                   color: '#1C1C1C',
                   fontFamily: 'Poppins-SemiBold',
                 }}>
-                Personal details and address
+                {t("Personal_details")}
               </Text>
             </View>
             <View style={{marginHorizontal: '5%'}}>
@@ -272,7 +266,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                   fontWeight: '400',
                   fontFamily: 'Noto Serif',
                 }}>
-                Your address must match your Aadhaar card for verification.
+                {t("Your_address_must_match")}
               </Text>
             </View>
             <ScrollView
@@ -288,7 +282,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                     borderRadius: 7,
                   }}>
                   <CustomInputText
-                    PlaceHolder="First Name"
+                    PlaceHolder={t("First_Name")}
                     onTextChange={handleTextChange('firstName')}
                     txt={userData.firstName}
                   />
@@ -296,7 +290,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                   <View style={{borderTopWidth: 1, width: '100%'}} />
 
                   <CustomInputText
-                    PlaceHolder="Last Name"
+                    PlaceHolder={t("Last_Name")}
                     onTextChange={handleTextChange('lastName')}
                     txt={userData.lastName}
                   />
@@ -315,7 +309,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                     borderRadius: 7,
                   }}>
                   <CustomInputText
-                    PlaceHolder="Email"
+                    PlaceHolder={t("Email")}
                     onTextChange={handleTextChange('email')}
                     txt={userData.email}
                   />
@@ -331,7 +325,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                     borderRadius: 7,
                   }}>
                   <CustomInputText
-                    PlaceHolder="Mobile"
+                    PlaceHolder={t("Mobile")}
                     onTextChange={handleTextChange('phone')}
                     txt={userData.phone}
                   />
@@ -347,7 +341,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                     borderRadius: 7,
                   }}>
                   <CustomInputText
-                    PlaceHolder="Flat no / Building name"
+                    PlaceHolder={t("Flat_no")} 
                     onTextChange={handleTextChange('Address', 'buildingName')}
                     txt={userData.Address.buildingName}
                   />
@@ -360,7 +354,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                     borderRadius: 7,
                   }}>
                   <CustomInputText
-                    PlaceHolder="Locality / Area / Street "
+                    PlaceHolder={t("Locality")}
                     onTextChange={handleTextChange('Address', 'street')}
                     txt={userData.Address.street}
                   />
@@ -373,7 +367,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                     borderRadius: 7,
                   }}>
                   <CustomInputText
-                    PlaceHolder="Landmark (optional)"
+                    PlaceHolder={t("Landmark")}
                     onTextChange={handleTextChange('Address', 'landmark')}
                     txt={userData.Address.landmark}
                   />
@@ -387,7 +381,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                     zIndex: -1,
                   }}>
                   <CustomInputText
-                    PlaceHolder="Pin code"
+                    PlaceHolder={t("Pin_code")}
                     onTextChange={handleTextChange('Address', 'pincode')}
                     txt={userData.Address.pincode}
                     keyboard="numeric"
@@ -405,7 +399,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                     borderRadius: 7,
                   }}>
                   <CustomInputText
-                    PlaceHolder="City"
+                    PlaceHolder={t("City")}
                     onTextChange={handleTextChange('Address', 'city')}
                     txt={userData.Address.city}
                   />
@@ -428,9 +422,9 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                             setSelectedItem(item);
                             setUserData(prevUserData => ({
                               ...prevUserData,
-                              ['Address']: {
+                              Address: {
                                 ...prevUserData.Address,
-                                ['state']: String(mappingFunction(item)),
+                                state: item.name, 
                               },
                             }));
                             setIsClicked(false);
@@ -441,7 +435,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                               paddingLeft: 20,
                               color: '#696969',
                             }}>
-                            {mappingFunction(item)}
+                            {t(item.name)}
                           </Text>
                         </TouchableOpacity>
                       ))}
@@ -472,7 +466,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                     }}>
                     <View>
                       {selectedItem == null ? null : (
-                        <Text style={textStyles.bodyB4}>State</Text>
+                        <Text style={textStyles.bodyB4}>{t("State")}</Text>
                       )}
                       <Text
                         style={
@@ -481,7 +475,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                             : [textStyles.headingH8, {color: 'black'}]
                         }>
                         {selectedItem == null
-                          ? 'State'
+                          ? t('State')
                           : mappingFunction(selectedItem)}
                       </Text>
                     </View>
@@ -556,7 +550,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                   color: '#1C1C1C',
                   fontFamily: 'Poppins-SemiBold',
                 }}>
-                Upload documents
+                {t("Upload_documents")}
               </Text>
             </View>
             <ScrollView style={{height: '70%', width: '100%', marginTop: 16}}>
@@ -583,7 +577,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                         lineHeight: 19.2,
                         fontFamily: 'Poppins-SemiBold',
                       }}>
-                      Aadhar card
+                      {t("Aadhar_card")}
                     </Text>
                     <Text
                       style={{
@@ -593,11 +587,11 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                         lineHeight: 21,
                         fontFamily: 'Noto Serif',
                       }}>
-                      File format : Pdf
+                      {t("file_format")}
                     </Text>
                     <View style={{width: '42%'}}>
                       <ButtonWithAutoWidth
-                        text="  Upload"
+                        text={t("upload")}
                         role="iButton"
                         component={() => <ArrowUpload />}
                         txtcolor="#FFFFFF"
@@ -622,7 +616,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                       }}>
                       {errorMessage
                         ? errorMessage
-                        : 'File size should not exceed 10MB'}
+                        : t("File_size")}
                     </Text>
                   </View>
                 </View>
@@ -650,7 +644,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                           fontSize: 16,
                           lineHeight: 19.2,
                         }}>
-                        Aadhar card
+                        {t("aadhar")}
                       </Text>
                       <Text style={[textStyles.bodyB3, {color: '#545554'}]}>
                         {(doc1.size / 1000 / 1000).toFixed(2)}MB
@@ -704,7 +698,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                         lineHeight: 21,
                         fontFamily: 'Noto Serif',
                       }}>
-                      File format : Pdf
+                      {t("file_format")}
                     </Text>
                     <View style={{width: '42%'}}>
                       <ButtonWithAutoWidth
@@ -805,7 +799,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                         lineHeight: 19.2,
                         fontFamily: 'Poppins-SemiBold',
                       }}>
-                      {'Goods and Service task (GST)'}
+                      {t("GST")}
                     </Text>
                     <Text
                       style={{
@@ -815,7 +809,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                         lineHeight: 21,
                         fontFamily: 'Noto Serif',
                       }}>
-                      File format : Pdf
+                      {t("file_format")}
                     </Text>
                     <View style={{width: '42%'}}>
                       <ButtonWithAutoWidth
@@ -872,7 +866,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                           fontSize: 16,
                           lineHeight: 19.2,
                         }}>
-                        Goods and Service task (GST)
+                        {t("GST")}
                       </Text>
                       <Text style={[textStyles.bodyB3, {color: '#545554'}]}>
                         {(doc3.size / 1000 / 1000).toFixed(2)}MB
@@ -902,32 +896,16 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                 <CheckBox />
                 <View style={{marginLeft: '2%'}}>
                   <Text style={styles.terms}>
-                    1. I hereby declare that the details furnished above are
-                    true and correct to the best of my knowledge and belief and
-                    I undertake to inform you of any changes therein,
-                    immediately. In case any of the above information is found
-                    to be false or untrue or misleading or misrepresenting, I am
-                    aware that I may be held liable for it.
+                  {t("agree1")}
                   </Text>
                   <Text style={styles.terms}>
-                    2. I hereby declare that I will not be using this
-                    application for the purpose of contravention of any Act,
-                    Rules, Regulations or any statute of legislation or any
-                    notifications/directions issued by any governmental or
-                    statutory authority from time to time
+                  {t("agree2")}
                   </Text>
                   <Text style={styles.terms}>
-                    3. I hereby consent to receiving information from Central
-                    KYC Registry through SMS/Email on the above-registered
-                    number/email address and to download the information from
-                    CKYCR
+                  {t("agree3")}
                   </Text>
                   <Text style={styles.terms}>
-                    4. I am providing the consent to UIDAI/MORTH/NIC registered
-                    intermediary to share this KYC data / applicable Aadhaar
-                    XMLdata with BharatGodam Solutions LLP and share the data
-                    with other participating intermediaries as mandated by
-                    government rules and guidelines.
+                  {t("agree4")}
                   </Text>
                 </View>
               </View>
@@ -943,7 +921,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                 <View style={{width: '48%'}}>
                   <ButtonWithAutoWidth
                     role="iButton"
-                    text="Cancel"
+                    text={t("Cancel")}
                     borderColor="#07294B"
                     txtcolor="#07294B"
                     onPress={() => setIsClickedContinue(false)}
@@ -986,7 +964,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                   alignItems: 'center',
                   color: '#1C1C1C',
                 }}>
-                Select documents
+                {t("Select_documents")}
               </Text>
             </View>
             <TouchableOpacity

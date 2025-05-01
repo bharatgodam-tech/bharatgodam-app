@@ -38,6 +38,7 @@ import {authApi} from '../service/api';
 import {User as UserValue} from '../types/entities';
 import {RootStackParamList} from '../types/navigationTypes';
 import CustomText from './Customtext';
+import { useTranslation } from 'react-i18next';
 
 interface HomeMenuProps {
   exitCallBack: () => void;
@@ -64,6 +65,7 @@ export default function HomeMenu(props: HomeMenuProps) {
   const name = useSelector((state: RootState) => state.user.name);
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const [userData, setUserData] = useState<Partial<UserValue>>({});
+  const {t} = useTranslation();
 
   const fetchUser = async () => {
     try {
@@ -90,7 +92,7 @@ export default function HomeMenu(props: HomeMenuProps) {
       return;
     }
     if (route === 'Withdrawal' && variant !== 'user') {
-      navigation.navigate('WithdrawalData', {});
+      navigation.navigate('WithdrawalData',{});
       return;
     }
     if (route === 'My Bookings') {
@@ -99,10 +101,13 @@ export default function HomeMenu(props: HomeMenuProps) {
     }
 
     if (route === 'Invoices' && variant === 'user') {
-      navigation.navigate('InvoiceFarmer', {});
+      navigation.navigate('InvoiceFarmer', {variant: variant});
       return;
     }
-
+    if (route === 'Documents') {
+      navigation.navigate('KycOwner');
+      return;
+    }
     if (route === 'Add warehouse') {
       navigation.navigate('AddWarehouse');
       return;
@@ -117,7 +122,7 @@ export default function HomeMenu(props: HomeMenuProps) {
   };
 
   const MenuOptions: MenuOption[] = [
-    ['My Bookings', <MyBookings />, styles.shift1],
+    [t('My Bookings'), <MyBookings />, styles.shift1],
     ['Loan', <Loan />, styles.shift1],
     ['Wishlist', <WishList />, styles.shift1],
     ['Withdrawal', <Withdrawal />, styles.shift1],
@@ -186,7 +191,7 @@ export default function HomeMenu(props: HomeMenuProps) {
       {},
       {fontFamily: '', color: ''},
       true,
-      ['New weighbridge data', 'Weighbridge details'],
+      [t('New weighbridge data'), t('Weighbridge details')]
     ],
     [
       'Deposit',
@@ -194,7 +199,11 @@ export default function HomeMenu(props: HomeMenuProps) {
       styles.shift2,
       {fontFamily: '', color: ''},
       true,
-      ['New deposit', 'Pending transactions', 'Grading and expiry details'],
+      [
+        t('New_deposit'),
+        t('Pending_transactions'),
+        t('Grading_and_expiry_details'),
+      ],
     ],
     ['Owner Dashboard', <DashBoard />, styles.shift1],
     //['Weight Verification',<WeightVerification/>,styles.shift1],

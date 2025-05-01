@@ -1,7 +1,7 @@
-import React, {useState} from 'react';
-import {Image, ScrollView, StyleSheet, Text, View} from 'react-native';
-import {TouchableOpacity} from 'react-native-gesture-handler';
-import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
+import React, { useEffect, useState } from 'react';
+import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { TouchableOpacity } from 'react-native-gesture-handler';
+import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types';
 import ArrowSwap from '../../assets/ArrowSwap';
 import Back from '../../assets/Back';
 import Dropdown from '../../assets/Dropdown';
@@ -10,12 +10,14 @@ import Filter from '../../assets/Filter';
 import Location from '../../assets/Location';
 import textStyles from '../../components/textStyles';
 import Layout from '../../layouts/layout';
-import {Warehouse} from '../../types/entities';
-import {RootStackParamList} from '../../types/navigationTypes';
-import {NavigationData} from './SearchWarehouse';
+import { Warehouse } from '../../types/entities';
+import { RootStackParamList } from '../../types/navigationTypes';
+import { NavigationData } from './SearchWarehouse';
 //   import HeartIcon from '../../assets/add-fav';
 import HeartIcon from '../../assets/add-fav';
 import Star from '../../assets/Star';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {useTranslation} from 'react-i18next';
 
 type SearchScreenProps = NativeStackScreenProps<
   RootStackParamList,
@@ -67,8 +69,8 @@ const filterWarehousesByBagSize = (
   );
 };
 
-const SearchResult: React.FC<SearchScreenProps> = ({route, navigation}) => {
-  const {warehouses, addr, Bookingdata} = route?.params;
+const SearchResult: React.FC<SearchScreenProps> = ({ route, navigation }) => {
+  const { warehouses, addr, Bookingdata } = route?.params;
   console.log(Bookingdata);
 
   const handleRating = (option: string) => {
@@ -121,8 +123,8 @@ const SearchResult: React.FC<SearchScreenProps> = ({route, navigation}) => {
 
   function formatDate(date: Date): string {
     const day = date.getDate();
-    const month = date.toLocaleString('en-US', {month: 'short'});
-    const weekDay = date.toLocaleString('en-US', {weekday: 'short'});
+    const month = date.toLocaleString('en-US', { month: 'short' });
+    const weekDay = date.toLocaleString('en-US', { weekday: 'short' });
 
     return `${day} ${month}, ${weekDay}`;
   }
@@ -133,7 +135,7 @@ const SearchResult: React.FC<SearchScreenProps> = ({route, navigation}) => {
     Bookingdata?.SelectedCommodity!,
     Bookingdata?.SelectedBagsize!,
   );
-
+  const {t} = useTranslation();
   const [sortedWarehouses, setSortedWarehouses] = useState(filteredWarehouses);
   const [togglesort, settogglesort] = useState(false);
   const [Rating, setRating] = useState(false);
@@ -162,25 +164,81 @@ const SearchResult: React.FC<SearchScreenProps> = ({route, navigation}) => {
     setSortedWarehouses(sortedData!);
     settogglesort(false); // Close dropdown after sorting
   };
+
+  const [favorites, setFavorites] = useState([]); // Store favorite warehouses
+
+  useEffect(() => {
+    getFavorites(); // Fetch favorites when component mounts
+  }, []);
+
+  const handleToggleFavorite = async ( warehouse, Bookingdata, simmilarWarehouses) => {
+    try {
+      const warehouseData = { warehouse, Bookingdata, simmilarWarehouses };
+      
+      // Fetch stored favorites from AsyncStorage
+      const storedFavorites = await AsyncStorage.getItem('favorites');
+      let favorites = storedFavorites ? JSON.parse(storedFavorites) : [];
+  
+      // Check if warehouse is already in favorites
+      const isFavorite = favorites.some(item => item.warehouse._id === warehouse._id);
+     
+      // console.log(isLiked, isFavorite);
+
+      if (isFavorite) {
+        // Remove the warehouse if it's already in favorites
+        
+        favorites = favorites.filter(item => item.warehouse._id !== warehouse._id);
+      } else {
+        console.log('pushedx')
+        // Add the warehouse if it's not already in favorites
+        favorites.push(warehouseData);
+      }
+  
+      // Save the updated list back to AsyncStorage
+      await AsyncStorage.setItem('favorites', JSON.stringify(favorites));
+  
+      // await AsyncStorage.setItem('favorites', JSON.stringify([]));
+      // Refresh the list of favorites
+      getFavorites();
+
+    } catch (error) {
+      console.error('Error toggling favorite:', error);
+    }
+  };
+  
+  const getFavorites = async () => {
+    try {
+      // Fetch existing favorites from AsyncStorage
+      const storedFavorites = await AsyncStorage.getItem('favorites');
+      console.log('storedFavorites', storedFavorites)
+      if (storedFavorites) {
+        setFavorites(JSON.parse(storedFavorites)); // Update state with fetched favorites
+      }
+    } catch (error) {
+      console.error('Error fetching favorites:', error);
+    }
+  };
+  
+
   return (
     <Layout>
       <View style={styles.container}>
         <View style={styles.headerContainer}>
-          <View style={{flexDirection: 'row', alignItems: 'center'}}>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <TouchableOpacity
-              style={{marginLeft: 20, marginRight: 8}}
+              style={{ marginLeft: 20, marginRight: 8 }}
               onPress={() => navigation.goBack()}>
               <Back />
             </TouchableOpacity>
             <View>
-              <Text style={[textStyles.headingH8, {color: 'black'}]}>
+              <Text style={[textStyles.headingH8, { color: 'black' }]}>
                 {addr}
               </Text>
               <Text style={textStyles.bodyB4}>{formatDate(today)}</Text>
             </View>
           </View>
           <TouchableOpacity
-            style={{marginRight: 8}}
+            style={{ marginRight: 8 }}
             onPress={() => navigation.goBack()}>
             <Edit />
             <Text style={textStyles.bodyB4}>Edit</Text>
@@ -192,7 +250,7 @@ const SearchResult: React.FC<SearchScreenProps> = ({route, navigation}) => {
             onPress={() => {
               settogglesort(!togglesort);
             }}>
-            <Text style={[textStyles.uiText, {lineHeight: 20}]}>Sort by</Text>
+            <Text style={[textStyles.uiText, { lineHeight: 20 }]}>{t("SortBy")}</Text>
             <View>
               <ArrowSwap />
             </View>
@@ -205,7 +263,7 @@ const SearchResult: React.FC<SearchScreenProps> = ({route, navigation}) => {
           <TouchableOpacity
             onPress={() => navigation.navigate('Filter')}
             style={styles.filters}>
-            <Text style={[textStyles.uiText, {lineHeight: 20}]}>Filters</Text>
+            <Text style={[textStyles.uiText, { lineHeight: 20 }]}>{t("Filters")}</Text>
             <View>
               <Filter />
             </View>
@@ -216,7 +274,7 @@ const SearchResult: React.FC<SearchScreenProps> = ({route, navigation}) => {
               setRating(!Rating);
             }}
             style={styles.ratings}>
-            <Text style={[textStyles.uiText, {lineHeight: 20}]}>Ratings</Text>
+            <Text style={[textStyles.uiText, { lineHeight: 20 }]}>{t("Ratings")}</Text>
             <View>
               <Dropdown />
             </View>
@@ -228,15 +286,21 @@ const SearchResult: React.FC<SearchScreenProps> = ({route, navigation}) => {
           )}
         </View>
         <View style={styles.resultListTitle}>
-          <Text style={[textStyles.headingH6, {color: 'black'}]}>
-            Showing warehouses in {addr?.split(',')[0]}
+          <Text style={[textStyles.headingH6, { color: 'black' }]}>
+          {t("Showing warehouses in .....")} {addr?.split(',')[0]}
           </Text>
         </View>
-        <View style={{padding: 16, height: '76.5%', zIndex: -10}}>
+        <View style={{ padding: 16, height: '76.5%', zIndex: -10 }}>
           <ScrollView>
             {warehouses && filteredWarehouses.length > 0 ? (
               sortedWarehouses.map((item, index) => {
                 // console.log('Warehouses :', warehouses);
+                const isFavorite = favorites.some(fav => {
+                  const isMatch = fav.warehouse._id === item._id;
+                  // console.log(fav.warehouse._id === item._id);
+                  return isMatch;
+                });
+                
                 const firstCommodity = item.Commodity[0];
                 return (
                   <View key={index} style={styles.warehouseCard}>
@@ -246,7 +310,9 @@ const SearchResult: React.FC<SearchScreenProps> = ({route, navigation}) => {
                         style={styles.warehouseImage}
                       />
                       <View style={styles.addToFavIcon}>
-                        <TouchableOpacity>
+                        <TouchableOpacity style={{backgroundColor: isFavorite ? 'red' : 'black'}} onPress={() => {handleToggleFavorite( 
+                          item, Bookingdata, filteredWarehouses,
+                        )}}>
                           <HeartIcon />
                         </TouchableOpacity>
                       </View>
@@ -267,11 +333,6 @@ const SearchResult: React.FC<SearchScreenProps> = ({route, navigation}) => {
                           {item.warehouse_name}
                         </Text>
                         <View style={styles.ratingContainer}>
-                          {/* <Image
-                              source={require('../../assets/images/yellowStar.png')}
-                              width={16}
-                              height={16}
-                            /> */}
                           <Star height={16} width={16} />
                           <Text>{item.avgRating || 3.5}</Text>
                         </View>
@@ -310,19 +371,19 @@ const SearchResult: React.FC<SearchScreenProps> = ({route, navigation}) => {
                       </View>
                     </TouchableOpacity>
                   </View>
-                );
+        );
               })
-            ) : (
-              <View>
-                <Text style={styles.noWarehouse}>
-                  No Warehouse found in your Area
-                </Text>
-              </View>
-            )}
-          </ScrollView>
+        ) : (
+        <View>
+          <Text style={styles.noWarehouse}>
+          {t("No_Warehouse_found")}
+          </Text>
         </View>
-      </View>
-    </Layout>
+            )}
+      </ScrollView>
+    </View>
+      </View >
+    </Layout >
   );
 };
 
@@ -424,9 +485,9 @@ const styles = StyleSheet.create({
   noWarehouse: {
     textAlign: 'center',
   },
-  addToFavIcon: {position: 'absolute', right: 15, top: 15},
-  ratingContainer: {marginLeft: 6, flexDirection: 'row'},
-  titleContainer: {flexDirection: 'row'},
+  addToFavIcon: { position: 'absolute', right: 15, top: 15 },
+  ratingContainer: { marginLeft: 6, flexDirection: 'row' },
+  titleContainer: { flexDirection: 'row' },
   locationContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -457,7 +518,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 8,
     shadowColor: '#000',
-    shadowOffset: {width: 5, height: 2},
+    shadowOffset: { width: 5, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 5,
@@ -478,7 +539,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 8,
     shadowColor: '#000',
-    shadowOffset: {width: 5, height: 2},
+    shadowOffset: { width: 5, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 5,

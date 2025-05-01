@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { View, StyleSheet } from 'react-native';
-import MapView, { Marker, Region } from 'react-native-maps';
-import getAddressFromLocation, { fetchGeocodeData } from '../utils/Location';
+import React, {useEffect, useRef, useState} from 'react';
+import {StyleSheet, View} from 'react-native';
+import MapView, {Marker, Region} from 'react-native-maps';
+import getAddressFromLocation, {fetchGeocodeData} from '../utils/Location';
 
 export type Address = {
   locality_area: string;
@@ -20,7 +20,7 @@ interface MapComponentProps {
   onAddressSelected: (address: Address | undefined) => void;
 }
 
-const MapComponent: React.FC<MapComponentProps> = ({ onAddressSelected }) => {
+const MapComponent: React.FC<MapComponentProps> = ({onAddressSelected}) => {
   const mapRef = useRef<MapView | null>(null); // Reference for MapView
 
   const [region, setRegion] = useState<Region>({
@@ -63,10 +63,10 @@ const MapComponent: React.FC<MapComponentProps> = ({ onAddressSelected }) => {
   }, []);
 
   const handleDragEnd = async (e: any) => {
-    const { latitude, longitude } = e.nativeEvent.coordinate;
+    const {latitude, longitude} = e.nativeEvent.coordinate;
     console.log('Marker dragged to:', latitude, longitude);
 
-    setMarkerPosition({ latitude, longitude });
+    setMarkerPosition({latitude, longitude});
 
     const address = await fetchGeocodeData(latitude, longitude);
     if (address) {
@@ -93,8 +93,7 @@ const MapComponent: React.FC<MapComponentProps> = ({ onAddressSelected }) => {
       <MapView
         ref={mapRef} // Assigning reference to MapView
         style={styles.map}
-        initialRegion={region}
-      >
+        initialRegion={region}>
         <Marker
           coordinate={markerPosition}
           draggable

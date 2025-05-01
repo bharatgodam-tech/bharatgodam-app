@@ -1,11 +1,12 @@
-import {SectionList, StyleSheet, Text, View} from 'react-native';
 import React from 'react';
+import {SectionList, StyleSheet, Text, View} from 'react-native';
+import {ScrollView} from 'react-native-gesture-handler';
 import {usersData} from '../../utils/dummyData.js';
-import { ScrollView } from 'react-native-gesture-handler';
 import textStyles from '../textStyles.js';
+import { useTranslation } from 'react-i18next';
 
-const groupByState = data => {
-  const groupedData = data.reduce((acc, item) => {
+const groupByState = (data: any[]) => {
+  const groupedData = data.reduce((acc: { [x: string]: any[]; }, item: { [x: string]: any; state: any; }) => {
     const {state, ...rest} = item;
     if (!acc[state]) {
       acc[state] = [];
@@ -22,8 +23,8 @@ const groupByState = data => {
 
 const TotalFarmerFPOTraders = () => {
   const sections = groupByState(usersData);
-
-  const renderItem = ({ item }) => (
+  const {t} = useTranslation();
+  const renderItem = ({item}:any) => (
     <View style={styles.row}>
       <Text style={styles.cell}>{item.city}</Text>
       <Text style={styles.cell}>{item.totalfarmers}</Text>
@@ -32,7 +33,7 @@ const TotalFarmerFPOTraders = () => {
     </View>
   );
 
-  const renderSectionHeader = ({ section: { title } }) => (
+  const renderSectionHeader = ({section: {title}}) => (
     <View style={styles.headerContainer}>
       <Text style={styles.headerText}>{title}</Text>
     </View>
@@ -41,7 +42,7 @@ const TotalFarmerFPOTraders = () => {
   return (
     <ScrollView style={styles.container}>
       <Text style={[textStyles.headingH6_5, styles.subtitle]}>
-        Total Farmer/FPO/Trader
+        {t("Total Farmer/FPO/Trader")}
       </Text>
       <SectionList
         sections={sections}
@@ -65,7 +66,7 @@ export default TotalFarmerFPOTraders;
 
 const styles = StyleSheet.create({
   container: {
-    height:428,
+    height: 428,
     padding: 16,
     backgroundColor: '#fff',
   },

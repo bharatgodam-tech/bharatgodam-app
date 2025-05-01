@@ -1,29 +1,29 @@
+import React, {useEffect, useState} from 'react';
 import {
+  Dimensions,
+  Modal,
   StyleSheet,
   Text,
-  View,
-  TouchableOpacity,
-  Modal,
   TextInput,
-  Dimensions,
+  TouchableOpacity,
+  View,
 } from 'react-native';
-import React, {useEffect, useState, useCallback} from 'react';
-import Table from '../../components/Table';
-import HomeMenu from '../../components/HomeMenu';
-import HomeNotification from '../../components/HomeNotification';
-import Sort from '../../assets/Sort';
-import Searching from '../../assets/Searching';
 import {ScrollView} from 'react-native-gesture-handler';
+import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
 import Next from '../../assets/Next';
 import Prev from '../../assets/Prev';
-import Back from '../../assets/Back';
-import {warehouseApi, Weighbridge} from '../../service/api';
-import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
-import {RootStackParamList} from '../../types/navigationTypes';
-import CustomModal from '../../components/LoadingModal';
-import { convertDate, convertToReadableTime } from '../../utils/date';
-import { Warehouse } from '../../types/entities';
+import Searching from '../../assets/Searching';
+import Sort from '../../assets/Sort';
 import HeaderComponent from '../../components/Header';
+import HomeMenu from '../../components/HomeMenu';
+import HomeNotification from '../../components/HomeNotification';
+import CustomModal from '../../components/LoadingModal';
+import Table from '../../components/Table';
+import {warehouseApi, Weighbridge} from '../../service/api';
+import {Warehouse} from '../../types/entities';
+import {RootStackParamList} from '../../types/navigationTypes';
+import {convertDate} from '../../utils/date';
+import { useTranslation } from 'react-i18next';
 
 type WeighbridgeDetailsProps = NativeStackScreenProps<
   RootStackParamList,
@@ -47,7 +47,7 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
   const [max, setMax] = useState(10);
   const [reload, setReload] = useState(true);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string| null>(null);
+  const [error, setError] = useState<string | null>(null);
   const rangeOptions = [
     'Start date',
     'End date',
@@ -68,12 +68,12 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
     'Gross\nweight',
     'Tare\nweight',
     'Net weight',
-    
   ];
   const [Staticdata, setStaticData] = useState<
     (string | boolean | undefined)[][]
   >([]);
   const [data, setData] = useState<(string | boolean | undefined)[][]>([]);
+  const {t} = useTranslation();
   const handleMenu = () => {
     setMenu(!menu);
   };
@@ -82,19 +82,19 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
   };
   // handle search logic here
   const handleSearch = () => {
-    if (!search||search==='') {
+    if (!search || search === '') {
       setData(Staticdata.slice(min, max));
       return;
     }
     const filteredData = Staticdata.filter(item =>
       item.some(val =>
-        String(val).toLowerCase().includes(search.toLowerCase())
-      )
+        String(val).toLowerCase().includes(search.toLowerCase()),
+      ),
     );
     setData(filteredData.slice(min, max));
   };
   // handle sort logic here
- 
+
   const handleSort = (option: string) => {
     let sortedData = [...Staticdata];
 
@@ -109,22 +109,28 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
 
       case 'Total weight : Low to high':
         sortedData.sort(
-          (a, b) => parseFloat(String(a[7])) - parseFloat(String(b[7]))
+          (a, b) => parseFloat(String(a[7])) - parseFloat(String(b[7])),
         );
         break;
 
       case 'Total weight : High to low':
         sortedData.sort(
-          (a, b) => parseFloat(String(b[7])) - parseFloat(String(a[7]))
+          (a, b) => parseFloat(String(b[7])) - parseFloat(String(a[7])),
         );
         break;
 
       case 'Start date':
-        sortedData.sort((a, b) => new Date(String(b[3])).getTime() - new Date(String(a[3])).getTime());
+        sortedData.sort(
+          (a, b) =>
+            new Date(String(b[3])).getTime() - new Date(String(a[3])).getTime(),
+        );
         break;
 
       case 'End date':
-        sortedData.sort((a, b) => new Date(String(a[3])).getTime() - new Date(String(b[3])).getTime());
+        sortedData.sort(
+          (a, b) =>
+            new Date(String(a[3])).getTime() - new Date(String(b[3])).getTime(),
+        );
         break;
 
       case 'commodity type':
@@ -146,9 +152,8 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
     // Update the data state with the sorted data
     setData(sortedData);
     setToggleSort(false);
-};
+  };
 
-  
   const handleToggleSort = () => {
     setToggleSort(!toggleSort);
   };
@@ -206,20 +211,19 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
     });
   };
 
-  const fetchWarehouse = async(WarehouseId : string) =>{
+  const fetchWarehouse = async (WarehouseId: string) => {
     console.log(WarehouseId);
-    
-    let warehouse;
-        try {
-          warehouse = await warehouseApi.getWarehouseById(WarehouseId);
-          
-        } catch (WarehouseError :any) {
-          //console.error(`Error `, WarehouseError?.response?.data.error);
-          warehouse = { warehouse_name: 'Not Found' }; // Default value for missing warehouse
-        }
 
-        return warehouse;
-  }
+    let warehouse;
+    try {
+      warehouse = await warehouseApi.getWarehouseById(WarehouseId);
+    } catch (WarehouseError: any) {
+      //console.error(`Error `, WarehouseError?.response?.data.error);
+      warehouse = {warehouse_name: 'Not Found'}; // Default value for missing warehouse
+    }
+
+    return warehouse;
+  };
   const renderDropdownOptions = (option: string) => {
     return (
       <TouchableOpacity
@@ -233,65 +237,62 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
     setLoading(true);
     setError(null);
     try {
-        let temp = await Weighbridge.get_all_details();
-        console.log('Initial data:', temp);
+      let temp = await Weighbridge.get_all_details();
+      console.log('Initial data:', temp);
 
-        temp = temp.filter(item => item && item.booking_id);
-        //console.log('After filtering null and missing booking IDs:', temp);
+      temp = temp.filter(item => item && item.booking_id);
+      //console.log('After filtering null and missing booking IDs:', temp);
 
-        if (variant === 'inbound') { 
-            temp = temp.filter(item => item.booking_id.isItemInWarehouse);
-        } else {
-            temp = temp.filter(item => !item.booking_id.isItemInWarehouse);
-        }
-        //console.log('After filtering based on variant:', temp[0]);
+      if (variant === 'inbound') {
+        temp = temp.filter(item => item.booking_id.isItemInWarehouse);
+      } else {
+        temp = temp.filter(item => !item.booking_id.isItemInWarehouse);
+      }
+      //console.log('After filtering based on variant:', temp[0]);
 
-        
-        const warehousePromises = temp.map(async item => {
-            const warehouse = await fetchWarehouse(item.booking_id.warehouse);
-            return {
-                item,
-                warehouse: (warehouse as Partial<Warehouse>).warehouse_name,
-            };
-        });
+      const warehousePromises = temp.map(async item => {
+        const warehouse = await fetchWarehouse(item.booking_id.warehouse);
+        return {
+          item,
+          warehouse: (warehouse as Partial<Warehouse>).warehouse_name,
+        };
+      });
 
-        
-        const results = await Promise.all(warehousePromises);
+      const results = await Promise.all(warehousePromises);
 
-        const tempy = results.map(({ item, warehouse }) => {
-            return [
-                item.booking_id.bookingId,
-                warehouse,
-                item.booking_id.Commodity[0].name,
-                convertDate(item.booking_id.fromDate),
-                item.time,
-                //convertToReadableTime(parseInt(item.booking_id.fromTime)),
-                item.gross_weight,
-                item.tore_weight,
-                parseInt(item.gross_weight) - parseInt(item.tore_weight),
-                
-                '',
-            ];
-        });
-        console.log('Mapped data (tempy):', tempy);
+      const tempy = results.map(({item, warehouse}) => {
+        return [
+          item.booking_id.bookingId,
+          warehouse,
+          item.booking_id.Commodity[0].name,
+          convertDate(item.booking_id.fromDate),
+          item.time,
+          //convertToReadableTime(parseInt(item.booking_id.fromTime)),
+          item.gross_weight,
+          item.tore_weight,
+          parseInt(item.gross_weight) - parseInt(item.tore_weight),
 
-        const max = tempy.length >= 10 ? 10 : tempy.length;
-        const condition = tempy.length >= 10;
+          '',
+        ];
+      });
+      console.log('Mapped data (tempy):', tempy);
 
-        setFront(condition);
-        setMax(max);
-        setStaticData(tempy);
-        setData(tempy.slice(min, max));
+      const max = tempy.length >= 10 ? 10 : tempy.length;
+      const condition = tempy.length >= 10;
+
+      setFront(condition);
+      setMax(max);
+      setStaticData(tempy);
+      setData(tempy.slice(min, max));
     } catch (error) {
-        console.error(error);
-        setError('Failed to fetch data');
+      console.error(error);
+      setError('Failed to fetch data');
     } finally {
-        setLoading(false);
-        setReload(false);
-        console.log(reload, 1);
+      setLoading(false);
+      setReload(false);
+      console.log(reload, 1);
     }
-};
-
+  };
 
   useEffect(() => {
     getData();
@@ -300,11 +301,10 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
 
   return (
     <View style={styles.container}>
-      <HeaderComponent title={'Weighbridge data\ndetails'}/>
+      <HeaderComponent title={'Weighbridge data\ndetails'} />
       <ScrollView
         style={styles.container}
         contentContainerStyle={{alignItems: 'center'}}>
-        
         <View style={styles.navigationButtonContainer}>
           <TouchableOpacity
             style={
@@ -318,7 +318,7 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
                   ? styles.buttonText
                   : styles.buttonTextIdle
               }>
-              Delivery inbound
+              {t("Delivery inbound")}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -333,7 +333,7 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
                   ? styles.buttonText
                   : styles.buttonTextIdle
               }>
-              Delivery outbound
+              {t("Delivery outbound")}
             </Text>
           </TouchableOpacity>
         </View>
@@ -342,7 +342,7 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
             <Searching />
             <TextInput
               style={styles.search}
-              placeholder="Search"
+              placeholder={t("Search")}
               placeholderTextColor={'#707371'}
               onChangeText={text => setSearch(text)}
               onSubmitEditing={handleSearch}
@@ -350,7 +350,7 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
           </View>
 
           <TouchableOpacity style={styles.sortby} onPress={handleToggleSort}>
-            <Text style={styles.sortText}>Sort by</Text>
+            <Text style={styles.sortText}>{t("SortBy")}</Text>
             <Sort />
           </TouchableOpacity>
           {toggleSort && (
@@ -360,10 +360,9 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
           )}
         </View>
         <Text style={styles.desc}>
-          Here's the weighbridge data for commodities{'\n'}entering the
-          warehouse.
+          {t("weighbridge_commodities")}
         </Text>
-        <CustomModal isVisible={loading} setIsVisible={setLoading}/>
+        <CustomModal isVisible={loading} setIsVisible={setLoading} />
         <Table
           height={height}
           heading={heading}
@@ -385,7 +384,7 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
             <Prev color={back && 'white'} />
           </TouchableOpacity>
           <Text style={styles.navText}>
-            Showing {min + 1} to {max} of {Staticdata.length}
+            {t("Showing")} {min + 1} {t("to")} {max} {t("of")} {Staticdata.length}
           </Text>
           <TouchableOpacity
             style={[
@@ -400,11 +399,7 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
           </TouchableOpacity>
         </View>
         <Modal visible={menu} transparent={true}>
-          <HomeMenu
-           
-            exitCallBack={handleMenu}
-            
-          />
+          <HomeMenu exitCallBack={handleMenu} />
         </Modal>
         <Modal visible={notification} transparent={true}>
           <HomeNotification
@@ -538,7 +533,7 @@ const styles = StyleSheet.create({
     color: '#707371',
   },
   sortby: {
-    width: '30%',
+    width: '35%',
     height: '100%',
     borderWidth: 1,
     borderRadius: 8,

@@ -1,24 +1,24 @@
-import { StyleSheet, View } from "react-native";
-import { Text } from "react-native";
+import { StyleSheet, View, Text } from "react-native";
+import { useState } from "react";
 import CustomInputText from "../../components/CustomInputText";
 import CustomButton from "../../components/CustomButton";
-import { useState } from "react";
-import { addBankbyAdmin } from "../../service/api";
 import HeaderComponent from "../../components/Header";
 import DropdownInput from "../../components/customDropdown";
+import { addBankbyAdmin } from "../../service/api";
 
-const Status = ["Active", "Inactive"];
-const Bank_type = ["Commercial", "Cooperative", "Central"];
+const Status = ['Active', 'Inactive'];
+const Bank_type = ['Commercial', 'Cooperative', 'Central'];
 
 const AddBank: React.FC<AddBankScreenProps> = ({ navigation }) => {
   const [type, setType] = useState("");
   const [status, setStatus] = useState("");
   const [name, setName] = useState("");
   const [ifsc, setIfsc] = useState("");
-
   const [errors, setErrors] = useState({
     nameError: "",
     ifscError: "",
+    typeError: "",
+    statusError: "",
   });
 
   // Validate inputs
@@ -27,20 +27,40 @@ const AddBank: React.FC<AddBankScreenProps> = ({ navigation }) => {
     let tempErrors = {
       nameError: "",
       ifscError: "",
+      typeError: "",
+      statusError: "",
     };
 
     // Validate Bank Name
-    if (name.trim() === "") {
-      tempErrors.nameError = "Bank name is required";
+    if (name.trim() === '') {
+      tempErrors.nameError = 'Bank name is required';
+      isValid = false;
+    } else if (name.length < 3) {
+      tempErrors.nameError = "Bank name should be at least 3 characters";
+      isValid = false;
+    } else if (/[^A-Za-z0-9\s\-]/.test(name)) {
+      tempErrors.nameError = "Bank name should only contain letters, numbers, and hyphens";
       isValid = false;
     }
 
     // Validate IFSC Code
-    if (ifsc.trim() === "") {
-      tempErrors.ifscError = "IFSC code is required";
+    if (ifsc.trim() === '') {
+      tempErrors.ifscError = 'IFSC code is required';
       isValid = false;
     } else if (!/^[A-Za-z]{4}\d{7}$/.test(ifsc)) {
-      tempErrors.ifscError = "Invalid IFSC code format";
+      tempErrors.ifscError = "Invalid IFSC code format (4 letters followed by 7 digits)";
+      isValid = false;
+    }
+
+    // Validate Bank Type
+    if (type.trim() === "") {
+      tempErrors.typeError = "Bank type is required";
+      isValid = false;
+    }
+
+    // Validate Status
+    if (status.trim() === "") {
+      tempErrors.statusError = "Status is required";
       isValid = false;
     }
 
@@ -54,37 +74,36 @@ const AddBank: React.FC<AddBankScreenProps> = ({ navigation }) => {
     }
 
     try {
-      const response = await addBankbyAdmin(name, status);
-      if (response.data) {
-        console.log("Bank data : ", response.data);
-        // navigation.goBack();
-      }
+      console.log(name, status, type, ifsc)
+      const response = await addBankbyAdmin(name, status, type, ifsc);
+      // if (response.data) {
+      //   console.log("Bank data : ", response.data);
+        navigation.goBack();
+      // }
     } catch (error: any) {
       console.error('Add Bank error:', error.response.data.error);
     }
   };
 
   return (
-    <View style={{ marginHorizontal: 16, flex: 1 }}>
+    <View style={{marginHorizontal: 16, flex: 1}}>
       <HeaderComponent title={'Add Bank'} />
 
-      <View style={{ marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
-        <CustomInputText
-          PlaceHolder="Bank name"
-          onTextChange={setName}
-        />
-        {errors.nameError && <Text style={styles.errorText}>{errors.nameError}</Text>}
+      <View style={{marginVertical: '2%', borderWidth: 1, borderRadius: 7}}>
+        <CustomInputText PlaceHolder="Bank name" onTextChange={setName} />
+        {errors.nameError && (
+          <Text style={styles.errorText}>{errors.nameError}</Text>
+        )}
       </View>
 
-      <View style={{ marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
-        <CustomInputText
-          PlaceHolder="IFSC code"
-          onTextChange={setIfsc}
-        />
-        {errors.ifscError && <Text style={styles.errorText}>{errors.ifscError}</Text>}
+      <View style={{marginVertical: '2%', borderWidth: 1, borderRadius: 7}}>
+        <CustomInputText PlaceHolder="IFSC code" onTextChange={setIfsc} />
+        {errors.ifscError && (
+          <Text style={styles.errorText}>{errors.ifscError}</Text>
+        )}
       </View>
 
-      <View style={{ marginVertical: '2%', borderRadius: 7 }}>
+      <View style={{marginVertical: '2%', borderRadius: 7}}>
         <DropdownInput
           label="Bank Type"
           placeholder="Select Bank Type"
@@ -92,9 +111,10 @@ const AddBank: React.FC<AddBankScreenProps> = ({ navigation }) => {
           selectedValue={type}
           setSelectedValue={setType}
         />
+        {errors.typeError && <Text style={styles.errorText}>{errors.typeError}</Text>}
       </View>
 
-      <View style={{ marginVertical: '2%', borderRadius: 7 }}>
+      <View style={{marginVertical: '2%', borderRadius: 7}}>
         <DropdownInput
           label="Status"
           placeholder="Select Status"
@@ -102,6 +122,7 @@ const AddBank: React.FC<AddBankScreenProps> = ({ navigation }) => {
           selectedValue={status}
           setSelectedValue={setStatus}
         />
+        {errors.statusError && <Text style={styles.errorText}>{errors.statusError}</Text>}
       </View>
 
       <CustomButton

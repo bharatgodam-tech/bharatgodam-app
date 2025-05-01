@@ -1,0 +1,1687 @@
+[33mcommit 06d4e18691b2108d19aa95608480804f032675ac[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mAlfin[m[33m)[m
+Author: Alfin-Joji <alfin.joji.joseph@gmail.com>
+Date:   Wed Apr 23 20:48:29 2025 +0530
+
+    Added multi language for farmer site new
+
+[33mcommit 98698976bee1abfb4797cdfe5c084535f0c69ec8[m
+Author: Alfin-Joji <alfin.joji.joseph@gmail.com>
+Date:   Tue Apr 22 20:29:17 2025 +0530
+
+    Added multi language of farmer site.
+
+[33mcommit 8d316da6ab1ba01fcace4259e677b48039273b69[m[33m ([m[1;32mbugFixex[m[33m)[m
+Merge: 0ee319f dcbff99
+Author: Shubham Jagtap <137143384+ShubhhJ@users.noreply.github.com>
+Date:   Sun Apr 20 00:43:08 2025 +0530
+
+    Merge pull request #51 from banao-tech/shubham
+    
+    Shubham
+
+[33mcommit dcbff9936a4161ff0ee45b13a9cd2836e7ffcf88[m
+Author: shubham jagtap <shubham100jagtap@gmail.com>
+Date:   Sun Apr 20 00:34:22 2025 +0530
+
+    added delete warehouse feature and integrated api for it
+
+[33mcommit b862a324f2d31334dcb925fce40fbb7c6667835f[m
+Author: shubham jagtap <shubham100jagtap@gmail.com>
+Date:   Fri Apr 18 02:11:15 2025 +0530
+
+    added Edit bank Ui and completed functionality for that
+
+[33mcommit 49d8db5da90562bed899eb26a6b69f9fcffba8b2[m
+Author: shubham jagtap <shubham100jagtap@gmail.com>
+Date:   Thu Apr 17 23:59:17 2025 +0530
+
+    fixed: generate billing bugs for crashing and comtinue without adding partial booking cost
+
+[33mcommit 0ee319fd735da33927a4add66adfb41b85760f3c[m
+Merge: 37bdffb 0a5e46d
+Author: Ashish Prasad <77892788+Ashish558@users.noreply.github.com>
+Date:   Tue Apr 15 10:51:31 2025 +0530
+
+    Merge pull request #50 from banao-tech/ash/bug-fixes
+    
+    Ash/bug fixes
+
+[33mcommit 0a5e46db366cc8bbc07a04529dbe4167f8253378[m
+Merge: 512e853 37bdffb
+Author: Ashish558 <ashishprasad2001ap@gmail.com>
+Date:   Tue Apr 15 10:51:04 2025 +0530
+
+    fix merge conflicts
+
+[33mcommit 37bdffb4c57481b5179b69b0d25ea73e4b5e9742[m
+Merge: 9f73b5c 0e94c5e
+Author: Shubham Jagtap <137143384+ShubhhJ@users.noreply.github.com>
+Date:   Tue Apr 15 09:51:24 2025 +0530
+
+    Merge pull request #49 from banao-tech/shubham
+    
+    Fixex: 82,83,84,85,86,62,64 also fixed admin side bug from warehouse …
+
+[33mcommit 0e94c5e4131df828775b2c8c3951e560f2bb9afa[m
+Author: shubham jagtap <shubham100jagtap@gmail.com>
+Date:   Tue Apr 15 09:50:43 2025 +0530
+
+    Fixex: 82,83,84,85,86,62,64 also fixed admin side bug from warehouse owner
+
+[33mcommit 9f73b5cc6e1f480b9387c576cd73e8db84dbcdc1[m
+Merge: 5a99df0 0207040
+Author: Shubham Jagtap <137143384+ShubhhJ@users.noreply.github.com>
+Date:   Mon Apr 14 23:54:49 2025 +0530
+
+    Merge pull request #48 from banao-tech/bugFixees_vsp
+    
+    VSP Bug solved: 1  2  5  7  21  31  32  34  36  37  42  46  48  50  51  52  53  55  56  57  58  59  60  71  72  73  75  76
+
+[33mcommit 020704052a2ffb1bb7964af59f80f5703adcd8fa[m[33m ([m[1;31morigin/bugFixees_vsp[m[33m)[m
+Author: VipulSP2108 <>
+Date:   Mon Apr 14 23:39:02 2025 +0530
+
+    bug solved
+
+[33mcommit 0747b61fbcfb468f27f3282d925ba083614e71aa[m
+Author: VipulSP2108 <>
+Date:   Mon Apr 14 22:27:10 2025 +0530
+
+    bugs
+
+[33mcommit 512e853bde6ce4334248e2028ef277ddb721d3e6[m
+Author: Ashish558 <ashishprasad2001ap@gmail.com>
+Date:   Mon Apr 14 20:36:43 2025 +0530
+
+    fix weight verification ui bug, fix bookings sort bug
+
+[33mcommit e2e11090ed06778e1f4d5f10ad1d5b9b1a3ca7e2[m
+Author: VipulSP2108 <>
+Date:   Mon Apr 14 10:46:50 2025 +0530
+
+    bug
+
+[33mcommit 5a99df00f3d1a4c1ac4fe18db2658dde29b096bc[m
+Author: shubham jagtap <shubham100jagtap@gmail.com>
+Date:   Sat Apr 12 18:35:09 2025 +0530
+
+    fixed: 83,85,9,20
+
+[33mcommit 2c61b54385bdf08c0bc4761e434b8aca35857dae[m
+Author: shubham jagtap <shubham100jagtap@gmail.com>
+Date:   Sat Apr 12 13:21:21 2025 +0530
+
+    Fixed owner booking and withdrawal otp bugs
+
+[33mcommit e9c52b5f4fdcaed9af242dc82f98e9eda9389927[m
+Author: VipulSP2108 <vipul.patil@iitgn.ac.in>
+Date:   Thu Apr 10 20:53:37 2025 +0530
+
+    WishList Added
+
+[33mcommit 1aaf621bc8236c38c6fb6f7477dbf092a2d4b9c6[m
+Merge: 744b5b3 01542da
+Author: Shubham Jagtap <137143384+ShubhhJ@users.noreply.github.com>
+Date:   Thu Apr 10 01:09:02 2025 +0530
+
+    Merge pull request #47 from banao-tech/shubham
+    
+    Shubham
+
+[33mcommit 01542daa13f50be5dc12e08dfe8aca6f12143532[m
+Author: shubham jagtap <shubham100jagtap@gmail.com>
+Date:   Thu Apr 10 01:01:33 2025 +0530
+
+    fixe [24,26,54] bugs
+
+[33mcommit 4e6ed59b3cd4e50b12531b11898e43f47746cedf[m
+Author: VipulSP2108 <vipul.patil@iitgn.ac.in>
+Date:   Wed Apr 9 13:48:33 2025 +0530
+
+    bug fixes
+
+[33mcommit e35f13999547475f014e8c147c6ff7494244ca81[m
+Author: shubham jagtap <shubham100jagtap@gmail.com>
+Date:   Wed Apr 9 00:16:47 2025 +0530
+
+    fixed bugs [30,33,45,77,78,84]
+
+[33mcommit 744b5b354f8a3e39ba005e2785c2c8381a2a6143[m
+Merge: b53c75e 27f5a56
+Author: Shubham Jagtap <137143384+ShubhhJ@users.noreply.github.com>
+Date:   Fri Apr 4 01:25:41 2025 +0530
+
+    Merge pull request #45 from banao-tech/shubham
+    
+    Shubham
+
+[33mcommit 27f5a5613dd59ae7f7d4e69f2916d19073bbfaf6[m
+Author: shubham jagtap <shubham100jagtap@gmail.com>
+Date:   Fri Apr 4 01:24:44 2025 +0530
+
+    Fixex for owner dashboard Filter and delete images
+
+[33mcommit 226923d716fe3cadf100184a17b4ed49bc95fc5d[m
+Author: shubham jagtap <shubham100jagtap@gmail.com>
+Date:   Fri Apr 4 01:05:32 2025 +0530
+
+    Fixex for owner dashboard Filter and app crashing issue
+
+[33mcommit f0d263afcfa22f3ab1cf887394ffbccc85b4d6f7[m
+Author: shubham jagtap <shubham100jagtap@gmail.com>
+Date:   Thu Apr 3 23:46:35 2025 +0530
+
+    for the Owner dashboard bug fixex
+
+[33mcommit b53c75ed28e03ab5d5018d54d697172edf4ea1b4[m
+Merge: f963492 d122890
+Author: Shubham Jagtap <137143384+ShubhhJ@users.noreply.github.com>
+Date:   Mon Mar 31 20:15:11 2025 +0530
+
+    Merge pull request #44 from banao-tech/shubham
+    
+    manage Ui for delete images
+
+[33mcommit d1228907dff2ef30412185b75b60f8104273504f[m
+Author: shubham jagtap <shubham100jagtap@gmail.com>
+Date:   Mon Mar 31 20:10:24 2025 +0530
+
+    manage Ui for delete images
+
+[33mcommit f963492e57997714e60874abed8f5334d3933531[m
+Author: shubham jagtap <shubham100jagtap@gmail.com>
+Date:   Sat Mar 29 17:07:16 2025 +0530
+
+    Fixed for upload and delete photo also fixed for show error for same warehouse id at the time of warehouse adding
+
+[33mcommit c10d84878f7f2df8505c896a9cb642c0711cb455[m
+Merge: b32b470 4f4eced
+Author: Shubham Jagtap <137143384+ShubhhJ@users.noreply.github.com>
+Date:   Fri Mar 28 02:14:39 2025 +0530
+
+    Merge pull request #43 from banao-tech/shubham
+    
+    Shubham
+
+[33mcommit 4f4eced56b60a775f72e59518acf9549031d35fe[m
+Author: shubham jagtap <shubham100jagtap@gmail.com>
+Date:   Fri Mar 28 02:11:26 2025 +0530
+
+    bug solved for upload imgage and add logo only
+
+[33mcommit 9d48431236d8c4755bb57ae15816b8ebab7ecde2[m
+Merge: cf2ce2e b32b470
+Author: shubham jagtap <shubham100jagtap@gmail.com>
+Date:   Thu Mar 27 22:34:01 2025 +0530
+
+    Merge branch 'bugFixex' of https://github.com/banao-tech/BharatGodam_App into shubham
+
+[33mcommit cf2ce2e537a6d434ad371f5ada5bcd0f0fcada20[m
+Author: shubham jagtap <shubham100jagtap@gmail.com>
+Date:   Wed Mar 26 23:19:33 2025 +0530
+
+    added Upload image code for api handling
+
+[33mcommit b32b4708ea0f54db7e8c78898c4150d4a948810a[m
+Author: shubham jagtap <shubham100jagtap@gmail.com>
+Date:   Tue Mar 25 09:42:59 2025 +0530
+
+    intall  Google Signin for android lib
+
+[33mcommit 13e0f4588891995386d89081def295ff806f86c0[m
+Merge: c0d139e dccae84
+Author: shubham jagtap <shubham100jagtap@gmail.com>
+Date:   Fri Mar 21 23:29:04 2025 +0530
+
+    resolving owner dashboard changes
+
+[33mcommit c0d139e6ad149c4348797986358308f035b62a34[m
+Author: shubham jagtap <shubham100jagtap@gmail.com>
+Date:   Fri Mar 21 23:25:49 2025 +0530
+
+    resolved for uploading image
+
+[33mcommit dccae8426bf6aba5b52e1ef14653ed95d1873750[m
+Author: Kevalkj <jobanputrakeval9898@gmail.com>
+Date:   Fri Mar 21 23:08:19 2025 +0530
+
+    CHanges in file as per the BUG sheet
+
+[33mcommit 04199855b9c81aee1534e0e28a3b2118ef353b74[m
+Merge: ce24f3c df40a32
+Author: Shubham Jagtap <137143384+ShubhhJ@users.noreply.github.com>
+Date:   Thu Mar 20 09:23:44 2025 +0530
+
+    Merge pull request #40 from banao-tech/shubham
+    
+    fix bugs for owner warehouse
+
+[33mcommit df40a32dde0bb7218f43a4da81cfbaec703b6116[m
+Author: shubham jagtap <shubham100jagtap@gmail.com>
+Date:   Thu Mar 20 09:20:34 2025 +0530
+
+    fix bugs for owner warehouse
+
+[33mcommit ce24f3c00ba24eeaa88c94050736772864f29c5d[m
+Merge: 0d0f24a 4afe8c2
+Author: Shubham Jagtap <137143384+ShubhhJ@users.noreply.github.com>
+Date:   Sat Mar 15 22:49:00 2025 +0530
+
+    Merge pull request #39 from banao-tech/vsp
+    
+    Vsp
+
+[33mcommit 4afe8c2c758cf6ef0bc5233d1fa9e6e7d4860a0c[m
+Author: VipulSP2108 <vipul.patil@iitgn.ac.in>
+Date:   Sat Mar 15 09:46:24 2025 +0530
+
+    Reapply "bug solve Android"
+    
+    This reverts commit b50bcd7e212c4e3f4d5b390aab2e29dc6e5da7be.
+
+[33mcommit b50bcd7e212c4e3f4d5b390aab2e29dc6e5da7be[m
+Author: VipulSP2108 <vipul.patil@iitgn.ac.in>
+Date:   Sat Mar 15 09:45:17 2025 +0530
+
+    Revert "bug solve Android"
+    
+    This reverts commit 03547bb68b9e5af66f4674d6926496a21135f57b.
+
+[33mcommit 03547bb68b9e5af66f4674d6926496a21135f57b[m
+Author: VipulSP2108 <vipul.patil@iitgn.ac.in>
+Date:   Sat Mar 15 09:27:48 2025 +0530
+
+    bug solve Android
+
+[33mcommit 0d0f24a06cbacad37a2ed21bec19506aa841e9f9[m
+Author: shubham jagtap <shubham100jagtap@gmail.com>
+Date:   Thu Mar 13 00:47:56 2025 +0530
+
+    Fixex: code for owner side
+
+[33mcommit 108cf7567f694b82726484bf44896dfc50c7c7bd[m
+Author: VipulSP2108 <vipul.patil@iitgn.ac.in>
+Date:   Wed Mar 12 07:53:10 2025 +0530
+
+    Solve Bugs
+
+[33mcommit bac23a867aa62df086775d022572edc23991231c[m
+Merge: cf6ecb8 d10ff66
+Author: Shubham Jagtap <137143384+ShubhhJ@users.noreply.github.com>
+Date:   Tue Mar 11 22:20:19 2025 +0530
+
+    Merge pull request #36 from banao-tech/shubham
+    
+    added translation code for all the languages  for owner side
+
+[33mcommit d10ff66e023951b624183d7ae7f4003cef852329[m
+Author: shubham jagtap <shubham100jagtap@gmail.com>
+Date:   Tue Mar 11 22:18:46 2025 +0530
+
+    added translation code for all the languages  for owner side
+
+[33mcommit cf6ecb87608d5f034c2a727c9ba0ec802b551261[m
+Merge: ad5a791 e2b28bc
+Author: Shubham Jagtap <137143384+ShubhhJ@users.noreply.github.com>
+Date:   Tue Mar 11 00:42:42 2025 +0530
+
+    Merge pull request #35 from banao-tech/shubham
+    
+    Shubham
+
+[33mcommit e2b28bcb7e77b7e9d77f86d0e305d2429a9b275b[m
+Author: shubham jagtap <shubham100jagtap@gmail.com>
+Date:   Tue Mar 11 00:39:46 2025 +0530
+
+    added 4 new languages for the multilanguage
+
+[33mcommit ad5a79137cda2785be82c3612b40e131dcadd441[m
+Merge: d5cafb1 56eb551
+Author: kevalkj <141511892+kevalkj@users.noreply.github.com>
+Date:   Mon Mar 10 23:35:18 2025 +0530
+
+    Merge pull request #34 from banao-tech/kj
+    
+    Kj
+
+[33mcommit 56eb55128ec660dc49407f7f807ca26c9e13fdf8[m
+Merge: d14ec69 d5cafb1
+Author: Kevalkj <jobanputrakeval9898@gmail.com>
+Date:   Mon Mar 10 23:33:33 2025 +0530
+
+    Changes in code as per the bug sheet
+
+[33mcommit 2de1b8e906b3078684f9ff2ebb183e12bce0c84c[m
+Author: shubham jagtap <shubham100jagtap@gmail.com>
+Date:   Sun Mar 9 00:56:10 2025 +0530
+
+    added json files for multilanguage feature
+
+[33mcommit d5cafb1b10d4a83dca1cb42d7ef11a61a360a469[m
+Merge: 7d0c53b 992e79a
+Author: Shubham Jagtap <137143384+ShubhhJ@users.noreply.github.com>
+Date:   Sun Mar 9 00:11:58 2025 +0530
+
+    Merge pull request #32 from banao-tech/vsp
+    
+    Vsp
+
+[33mcommit 992e79a54a7a14c623b2629505fdd1e75b4acac1[m
+Author: VipulSP2108 <vipul.patil@iitgn.ac.in>
+Date:   Sat Mar 8 22:18:02 2025 +0530
+
+    Bug Android
+
+[33mcommit 7d0c53b2a3911bcd956f5b213713919e5b7193f0[m[33m ([m[1;31morigin/keval[m[33m)[m
+Merge: cf9f4e3 af34783
+Author: Shubham Jagtap <137143384+ShubhhJ@users.noreply.github.com>
+Date:   Thu Mar 6 09:52:33 2025 +0530
+
+    Merge pull request #31 from banao-tech/shubham
+    
+    bugfix: for owner warehouse booking
+
+[33mcommit af347831ba7b8a3dbde3d7ce0ab9b5877e00c52c[m
+Author: shubham jagtap <shubham100jagtap@gmail.com>
+Date:   Thu Mar 6 09:50:14 2025 +0530
+
+    bugfix: for owner warehouse booking
+
+[33mcommit cf9f4e30b2a046ba4c347a532f3d528168a34e36[m
+Author: shubham jagtap <shubham100jagtap@gmail.com>
+Date:   Tue Mar 4 23:46:57 2025 +0530
+
+    fixex for ownerside and admin  issues
+
+[33mcommit 6a5007ab9378eceadc900482a66989f8088687e0[m
+Author: shubham jagtap <shubham100jagtap@gmail.com>
+Date:   Tue Mar 4 23:39:23 2025 +0530
+
+    fixex for ownerside issues
+
+[33mcommit 9cf1e0ab4312dba1f9e9f7459fc4cda0c5bb7f1b[m
+Author: VipulSP2108 <vipul.patil@iitgn.ac.in>
+Date:   Tue Mar 4 23:31:44 2025 +0530
+
+    admin side kyc page bug solve
+
+[33mcommit c2cc05d81e8a8b6c2eddcfe0226b692da999f9ac[m
+Author: shubham jagtap <shubham100jagtap@gmail.com>
+Date:   Tue Mar 4 21:31:31 2025 +0530
+
+    Updated Branch with Latest Code
+
+[33mcommit 75e4dca7af24e20519aaeaecc64549d83bbe30fd[m
+Author: shubham jagtap <shubham100jagtap@gmail.com>
+Date:   Sun Mar 2 22:18:27 2025 +0530
+
+    fix bugs for owner logo
+
+[33mcommit 896aad5ceb6d67f947746b7958fd823d5eb68eb0[m
+Author: shubham jagtap <shubham100jagtap@gmail.com>
+Date:   Sun Mar 2 20:41:20 2025 +0530
+
+    fix bugs
+
+[33mcommit f00d0b3a97e9a76c0210c03148eac4a92ff65b98[m
+Merge: d76b916 ca0741a
+Author: shubham jagtap <shubham100jagtap@gmail.com>
+Date:   Sat Mar 1 10:44:38 2025 +0530
+
+    Updated Brach with latest code
+
+[33mcommit ca0741a5c7ad3109b901c7f6b0aea3889ae0f85e[m[33m ([m[1;31morigin/harshit[m[33m)[m
+Author: Harshit <harshitnag12@gmail.com>
+Date:   Tue Feb 25 18:05:59 2025 +0530
+
+    fixied commodities and invioces screen
+
+[33mcommit 5cc3c1cf1134fd40e372504cad86b20bb2cbc876[m
+Author: Harshit <harshitnag12@gmail.com>
+Date:   Mon Feb 24 18:41:35 2025 +0530
+
+    fixed the lang issues of mentioned screens
+
+[33mcommit 371e33e2dddffbf4b4573a09825f499ba6f40600[m
+Author: Harshit <harshitnag12@gmail.com>
+Date:   Wed Feb 19 19:16:21 2025 +0530
+
+    fixed upload data in user kyc details , language issue on dashboard screen
+
+[33mcommit 21df830f5b51779032b5085b0917cb566607d3e2[m
+Author: Harshit <harshitnag12@gmail.com>
+Date:   Tue Feb 18 14:13:52 2025 +0530
+
+    fixed sort by , auto adding of phone no. in withdrawl id ,download button in transition details
+
+[33mcommit 4c2b700cfae44a86d0a49dacb56e361bb1e647d3[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Tue Feb 4 20:53:40 2025 +0530
+
+    Fixed Client SIde bugs
+
+[33mcommit 29e9f17b4fa59f4fca894855b3fcce85aa2b39ff[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Tue Jan 7 18:41:59 2025 +0530
+
+    Resolved Client bugs
+
+[33mcommit d4279592fcb6bc82d7270365f3fc37789f96d1b2[m
+Merge: 3609094 4fd4fe4
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Sat Dec 21 13:14:21 2024 +0530
+
+    Fixed invoice issues
+
+[33mcommit 3609094a514bef3919756307a0c6620df408ced2[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Sat Dec 21 13:11:58 2024 +0530
+
+    Fixed invoice issues
+
+[33mcommit 4fd4fe4d2d38d767a407b6bf88dd795462b9a066[m
+Author: shubham jagtap <shubham100jagtap@gmail.com>
+Date:   Sat Dec 21 10:45:27 2024 +0530
+
+    Added Alert Success and error while adding manager
+
+[33mcommit ecbda822b4e5141685c8049fea5cca5d30accc49[m
+Author: shubham jagtap <shubham100jagtap@gmail.com>
+Date:   Fri Dec 20 08:21:03 2024 +0530
+
+    resolving bugs given by client
+
+[33mcommit dff229dc3fb48f843723e9e995a6ae42cbff7f36[m[33m ([m[1;31morigin/raunak[m[33m)[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Fri Dec 13 19:47:33 2024 +0530
+
+    Bugs fixed in android sheet
+
+[33mcommit 9521b8fa8ecd1750cab4a3d16d88534f7a1dc626[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Tue Nov 19 08:42:06 2024 +0530
+
+    Fixed client bugs in kyc
+
+[33mcommit aad4d8df9918ef303807c4548ac1f187b8b4c170[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Mon Nov 4 20:34:34 2024 +0530
+
+    fixed functionality bugs in id8 and admin side
+
+[33mcommit d708b1c3eecc1faccb001766b255973961bb2fa6[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Sat Nov 2 09:43:23 2024 +0530
+
+    fixed functionality bugs in id5 and id8
+
+[33mcommit 57e93b2b01e836fc3d1b6ea837eb9baeaed20a2f[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Mon Oct 28 18:44:53 2024 +0530
+
+    Added Warehouse Dashboard
+
+[33mcommit d76b91609bdbda6d727f2cdfe39a1d6e569e7ac0[m
+Author: shubham jagtap <shubham100jagtap@gmail.com>
+Date:   Tue Oct 22 15:51:57 2024 +0530
+
+    I changed some configurations to release the new iOS build
+
+[33mcommit 20fb5676e018195d04bf12e64fe96af8e40ee1a3[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Fri Oct 18 19:57:45 2024 +0530
+
+    Bug Fixes in id5 and id8 and added admin panel screens
+
+[33mcommit 438b276b567c4a0af75a3a8378ea8f1ab360d9d4[m
+Author: shubham jagtap <shubham100jagtap@gmail.com>
+Date:   Fri Oct 18 18:44:48 2024 +0530
+
+    added logo icon for ios app
+
+[33mcommit 64224f3b536c399653d4e3d5a6a43eb6015235d8[m
+Author: shubham jagtap <shubham100jagtap@gmail.com>
+Date:   Wed Oct 16 18:26:34 2024 +0530
+
+    update code
+
+[33mcommit b40ef981e5d4c7255c9b7b90838b93b0896a6093[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Mon Oct 14 20:35:55 2024 +0530
+
+    id8 bug fixes
+
+[33mcommit 51265a24a546e767dbd3b7300c257d5ee6f5505d[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Mon Oct 14 20:15:00 2024 +0530
+
+    Added admin Panel screens
+
+[33mcommit fddc7105bc5225e398f4e8e849250f8b79a6a544[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Thu Sep 26 22:20:48 2024 +0530
+
+    Integrated invoice APIS
+
+[33mcommit 5cea6cf2fb4472a7ccf3b4475f2f929a3713db7c[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Thu Sep 26 11:15:04 2024 +0530
+
+    Added newly designed components in warehouseDetail owner and ui bug fixes
+
+[33mcommit 402338075a0334f250fdec8627982cc60be792fa[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Tue Sep 17 20:50:25 2024 +0530
+
+    Added accept withdrawal
+
+[33mcommit eb1864bfb677d2416d886e76a7b918c9fe9a205a[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Fri Sep 13 16:41:40 2024 +0530
+
+    Added delete and select photos modal in edit warehouse and changed ui for add  weighbridge
+
+[33mcommit c1a110f136deb34b4388c30795820732b37e060d[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Mon Sep 9 20:01:08 2024 +0530
+
+    integrated api with commodities screen
+
+[33mcommit 2498eab2c0269fd697696717485ccbd584b3fcdd[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Thu Sep 5 18:02:09 2024 +0530
+
+    Added invoice table and invoice Apis
+
+[33mcommit b0ff1b72b9528dd9f7b7ee6e0802f57cf0e91c6f[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Thu Aug 29 17:39:24 2024 +0530
+
+    Fixed main tr ui/func bugs
+
+[33mcommit 08d2f7fe80d1f11003982c877b0451a805f64be4[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Wed Aug 14 17:12:40 2024 +0530
+
+    Fixed client side bugs
+
+[33mcommit 7524fe7c2958c7d662032ad26685f32476d1cee5[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Thu Aug 8 12:54:38 2024 +0530
+
+    Fixed client bugs
+
+[33mcommit 861ae67e1cb1aceab16f6ff8faa4282fdc9f9c20[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Thu Jul 25 19:32:13 2024 +0530
+
+    fixed file upload issue
+
+[33mcommit d5b845f9fc9250c85ca3e17d31e8d1e598c8c167[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Thu Jul 25 19:30:50 2024 +0530
+
+    fixed file upload and withdrawal issue
+
+[33mcommit ec5eac433362e8d735398b4f2a96bcd4bbc39df4[m
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Mon Jul 22 22:25:12 2024 +0530
+
+    Fixed bugs
+
+[33mcommit 315ec2f35e3056c413f7f8d1b0633c592d7765c5[m
+Merge: 1f4d50b e1cdf43
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Wed Jul 17 17:18:08 2024 +0530
+
+    updated my branch with origin/kalaiselvan
+
+[33mcommit 1f4d50bd85b16ccb8d8b990609689fe0309b6440[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Wed Jul 17 17:16:25 2024 +0530
+
+    fixed client issues in book warehouse
+
+[33mcommit e1cdf43b16bb2ba527989e0bcd25e332b521deda[m
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Wed Jul 17 16:43:57 2024 +0530
+
+    Fixed calendar in new deposit screen
+
+[33mcommit 507b1e634326be2586e8e63cc8481220e08ee865[m
+Merge: f7f7044 b72bb30
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Wed Jul 17 07:36:18 2024 +0530
+
+    updatted my branch with origin/kalaiselvan
+
+[33mcommit f7f7044614eeae3ed03d22a2e26ac5b5ad895333[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Wed Jul 17 07:35:17 2024 +0530
+
+    fixed font issues and client issues in warehouseDetaillsOwner
+
+[33mcommit b72bb305b70c9ebc92ed0062ef234bf75e748609[m
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Tue Jul 16 21:37:46 2024 +0530
+
+    Fixed bugs given by the client
+
+[33mcommit a29582d4bbd21e264481b1c4cb23d7df25438033[m
+Merge: 52c79be 95f287f
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Tue Jul 16 07:52:34 2024 +0530
+
+    updatted my branch with origin/kalaiselvan
+
+[33mcommit 52c79be664d5e3cb35121fd9cf572cc4add8c1fa[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Mon Jul 15 21:26:36 2024 +0530
+
+    fixed client issues in warehouseDetailsOwner
+
+[33mcommit 95f287f19d2b8d63126ac45d595689ea0d91498c[m
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Sun Jul 14 11:20:06 2024 +0530
+
+    Fixed bugs and made changes in the menu component
+
+[33mcommit 94c63775e568211b0b19d18f8044949f02b58c3c[m
+Merge: 208daab 5246859
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Sat Jul 13 19:53:18 2024 +0530
+
+    Merge branch 'raunak' of https://github.com/banao-tech/BharatGodam_App into kalaiselvan
+
+[33mcommit 208daab877ba9e60c012d31566269fae462e49f1[m
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Sat Jul 13 19:53:13 2024 +0530
+
+    temp
+
+[33mcommit 5246859d14703c74eec1682f8b2d50daaa797f71[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Sat Jul 13 10:19:10 2024 +0530
+
+    added transition screen
+
+[33mcommit 2fb568ab775a90974b5b7b8d8e3fe32a18918c23[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Fri Jul 12 21:03:14 2024 +0530
+
+    updated manager flow
+
+[33mcommit 6db2dbe887681ce8a4e5c53c74afc0627c68cc1f[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Tue Jul 9 09:31:54 2024 +0530
+
+    added manager list screen
+
+[33mcommit 584adf867124d273bc2fde76de483d1cb8394e07[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Sun Jul 7 17:45:54 2024 +0530
+
+    added book warehouse by owner part
+
+[33mcommit 88c300e975f77a1c00f8c4305608d99b4be33394[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Sat Jul 6 17:04:52 2024 +0530
+
+    fixed manager part
+
+[33mcommit 4a448ebde9598d936cfd5415192248d47f28f453[m
+Merge: 0045c34 d0ce2ca
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Thu Jul 4 21:11:40 2024 +0530
+
+    fixed bugs
+
+[33mcommit d0ce2ca2d8f421cbbea43a613fa3734092664cd1[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Wed Jul 3 17:18:32 2024 +0530
+
+    Updated edit details for addding multiple weight and price in  warehouse
+
+[33mcommit 0045c34a3b7037f0ba8d994ed77a67e809cf434d[m
+Merge: e762ba1 7a03c5e
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Tue Jul 2 19:06:34 2024 +0530
+
+    Fixed bugs
+
+[33mcommit e762ba14b74514cbf33a6e046d331faca212d4fd[m
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Tue Jul 2 14:59:59 2024 +0530
+
+    temp
+
+[33mcommit 7a03c5ec4917d9c3da03b2420baa45fd7a494cc5[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Mon Jul 1 16:45:14 2024 +0530
+
+    Updated edit details for warehouse
+
+[33mcommit 23946495483ceb6cb447c6d46edb7e193c107822[m
+Merge: 04912d4 afec83c
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Mon Jul 1 16:37:04 2024 +0530
+
+    Updated my branch with origin/dev
+
+[33mcommit 04912d40676ac3d10bcb2265976b568dccae6a2e[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Mon Jul 1 16:34:21 2024 +0530
+
+    Updated warehouse details owner
+
+[33mcommit afec83c1341a67ebeb3a88eb2d240c2072596a64[m
+Merge: ceb05f8 64cb669
+Author: Ashish558 <ashishprasad2001ap@gmail.com>
+Date:   Mon Jul 1 16:30:03 2024 +0530
+
+    merge conflicts resolve
+
+[33mcommit ceb05f855bb9dfdbabd2798f0d6d9e1d0a4d4381[m
+Author: Ashish558 <ashishprasad2001ap@gmail.com>
+Date:   Mon Jul 1 16:15:02 2024 +0530
+
+    update lock files
+
+[33mcommit b47b85d1621da214cc83a0ec23cca8e86aa1c328[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Sat Jun 29 11:14:20 2024 +0530
+
+    Fixed bugs in search results for farmer
+
+[33mcommit 0061ca46c6857877be2155bd01cedc578274769f[m
+Merge: 2a92bc0 d5f80f6
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Wed Jun 26 22:23:17 2024 +0530
+
+    temp
+
+[33mcommit 2a92bc0c560a922d424aeeae6f77cd86eb81d103[m
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Wed Jun 26 22:20:04 2024 +0530
+
+    temp
+
+[33mcommit d7abe7559ce9e77a8e2abfc4aa26024bf4fa77f7[m
+Merge: bf3df7c d2783af
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Wed Jun 26 22:19:36 2024 +0530
+
+    fixed bugs
+
+[33mcommit d5f80f6b31f15529318492a9aee18746d9959f72[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Wed Jun 26 21:28:22 2024 +0530
+
+    Added image upload and bug fixes
+
+[33mcommit bf3df7c81080c01200f69e84273e94dad87a2f8b[m
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Tue Jun 25 23:27:14 2024 +0530
+
+    temp
+
+[33mcommit d2783afe22a378a19fb45bf7c810f4236a320a93[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Tue Jun 25 13:14:57 2024 +0530
+
+    Added edit and get manager apis for warehouse owner
+
+[33mcommit 4c4b61387dec30869359a731a87771a988d80b1b[m
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Mon Jun 24 23:38:15 2024 +0530
+
+    fixed withdrawal page
+
+[33mcommit e8e310a1261bdfc4bdb8694189c94d9616175a9e[m
+Merge: 8f0c059 64cb669
+Author: SHOOTDEAD <117431495+SHOOTDEAD@users.noreply.github.com>
+Date:   Mon Jun 24 22:54:42 2024 +0530
+
+    Merge pull request #27 from banao-tech/dev
+    
+    Dev
+
+[33mcommit 64cb669da2632a2ac2d6fb10b47369f70b835a1b[m
+Merge: fab8ca3 7ab0bc4
+Author: Ashish Prasad <77892788+Ashish558@users.noreply.github.com>
+Date:   Mon Jun 24 22:53:09 2024 +0530
+
+    Merge pull request #26 from banao-tech/ashish
+    
+    merge
+
+[33mcommit 7ab0bc4c2c78c28b9934c651733c400eb57a0c69[m
+Author: Ashish558 <ashishprasad2001ap@gmail.com>
+Date:   Mon Jun 24 22:51:55 2024 +0530
+
+    merge
+
+[33mcommit fab8ca32f2064169e9fc09c03304e7dd8e9e98ab[m
+Merge: 9ffdbb2 8f0c059
+Author: Ashish Prasad <77892788+Ashish558@users.noreply.github.com>
+Date:   Mon Jun 24 10:56:29 2024 +0530
+
+    Merge pull request #24 from banao-tech/kalaiselvan
+    
+    Kalaiselvan
+
+[33mcommit a4366e98dce8478f021a6515c162a5f33b4bdf4c[m
+Merge: 0b23083 8f0c059
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Mon Jun 24 09:56:24 2024 +0530
+
+    updated my branch with origin/kalaiselvan
+
+[33mcommit 0b230834ea29501c43115c22a5f9cba7688a21d2[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Mon Jun 24 09:42:53 2024 +0530
+
+    fixed Pricing and popup issues in add warehouse and booking flow
+
+[33mcommit 8f0c059ccb5a163393372726c69b2ccf3c347015[m
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Fri Jun 21 23:04:59 2024 +0530
+
+    Fixed kyc problem
+
+[33mcommit 97d5011aa7430c089f9ee70f59c475b463679c0b[m
+Merge: e4a7d91 278f9f4
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Thu Jun 20 22:30:46 2024 +0530
+
+    Merge branch 'raunak' of https://github.com/banao-tech/BharatGodam_App into kalaiselvan
+
+[33mcommit e4a7d91c04d0567a0db74e0b8a301003e8e6c066[m
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Thu Jun 20 22:30:40 2024 +0530
+
+    dashboard intergrated and kyc fixed
+
+[33mcommit 278f9f4fe8058a363cf94bf906505715fb54864f[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Thu Jun 20 20:45:34 2024 +0530
+
+    fixed client issues in add warehouse and booking flow
+
+[33mcommit ae79b75bf6794523850a63ef5dcc973d4badc3f8[m
+Merge: ae460af d55d7c8
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Wed Jun 19 22:12:48 2024 +0530
+
+    Merge branch 'raunak' of https://github.com/banao-tech/BharatGodam_App into kalaiselvan
+
+[33mcommit ae460afbc7ac17797314a0047ebfc401dc44c96a[m
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Wed Jun 19 22:12:44 2024 +0530
+
+    temo
+
+[33mcommit d55d7c84f232f7c3de3a65895cba4d0eaca723f6[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Wed Jun 19 21:11:47 2024 +0530
+
+    fixed client issues in add warehouse and booking flow
+
+[33mcommit b35cf7802c873bc819360149a33f8e2f2e437a52[m
+Merge: fbc6b7b 243640d
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Mon Jun 17 22:47:08 2024 +0530
+
+    Merge branch 'raunak' of https://github.com/banao-tech/BharatGodam_App into kalaiselvan
+
+[33mcommit fbc6b7bf1ed5d3df971a3a872c050a4ab168a2d4[m
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Mon Jun 17 22:46:21 2024 +0530
+
+    profile api intergrated
+
+[33mcommit 243640d1e40c3e2951f858fff7942d71f0cf7651[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Mon Jun 17 22:20:56 2024 +0530
+
+    fixed client issues in search and commodity
+
+[33mcommit 2878d4e2ac15656999e8b7f57bc3e8980ed3a5e2[m
+Merge: ea2b023 9c5c1fe
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Mon Jun 17 21:21:30 2024 +0530
+
+    updated my branch with origin/kalaiselvan
+
+[33mcommit ea2b0235add88ca61c4765506248c30612aa4e02[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Mon Jun 17 21:12:03 2024 +0530
+
+    removed kyc part from warehouse booking
+
+[33mcommit 9c5c1fee27d351834c9d29f5ca5851357aaae353[m
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Mon Jun 17 18:43:31 2024 +0530
+
+    calendar modal component is added
+
+[33mcommit 83c5fefc56e36f0971a8e6f774ed91464d684501[m
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Mon Jun 17 12:53:53 2024 +0530
+
+    toast is added
+
+[33mcommit 987ce380e31debc131c790b3667d4437e1bd2c11[m
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Mon Jun 17 12:39:47 2024 +0530
+
+    bugs in sign up flow is fixed
+
+[33mcommit f30fac2befabf00d689c330c5ff72bcafe068736[m
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Mon Jun 17 11:00:04 2024 +0530
+
+    remove a file in utils
+
+[33mcommit 1a26ed4615d19c7f1ae342d6decd3e1683705e68[m
+Merge: 1372eb9 680746d
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Sun Jun 16 18:37:10 2024 +0530
+
+    Merge branch 'kalaiselvan' of https://github.com/banao-tech/BharatGodam_App into kalaiselvan
+
+[33mcommit 1372eb9a1cec761a9442ce36bf46a9cdd8f9c269[m
+Merge: 4349a2c c1e1183
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Sun Jun 16 18:36:26 2024 +0530
+
+    created a utils file for date conversion and made changes in api.ts file
+
+[33mcommit 680746dc7f627ff416c52e4a2fb9aa33eb1df2b8[m
+Author: unknown <khushisingh74003@gmail.com>
+Date:   Sun Jun 16 14:57:35 2024 +0530
+
+    Merged file 'src/screen/weightVerification/screen.tsx' from khushi branch
+
+[33mcommit 4349a2c45694b98bf386fe6acd00bb825f07a1a5[m
+Merge: a972527 21d5f42
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Fri Jun 14 17:52:43 2024 +0530
+
+    temp
+
+[33mcommit a97252728b0bcb3158e7b44f49b0232520cf6975[m
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Fri Jun 14 17:51:24 2024 +0530
+
+    temp
+
+[33mcommit 1f228b51e9936734200e28fe11430630a875b182[m
+Merge: 2a8b7eb 6b3f3f9
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Fri Jun 14 17:51:08 2024 +0530
+
+    temp
+
+[33mcommit 21d5f429dc4e1ad986b743099ac8fcf914a4d219[m
+Author: Aashish Gautam Prasad <ashish@Aashishs-MacBook-Pro.local>
+Date:   Fri Jun 14 17:19:36 2024 +0530
+
+    fetch user in ware house bookings table
+
+[33mcommit 7e4bcc89e6ea32acc193a057bffccacb2c8b7e60[m
+Author: Aashish Gautam Prasad <ashish@Aashishs-MacBook-Pro.local>
+Date:   Fri Jun 14 17:00:51 2024 +0530
+
+    change route to get warehouse bookings
+
+[33mcommit c1e1183046117c43f3ba2f673d96e3faa3a858d9[m
+Merge: f736ed9 2a8b7eb
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Fri Jun 14 15:49:16 2024 +0530
+
+    Updated my branch with origin/kalaiselvan
+
+[33mcommit f736ed904a750522511bf35ad47454b303811153[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Fri Jun 14 15:39:47 2024 +0530
+
+    Added location based search and bug fixes
+
+[33mcommit 6b3f3f9072ec40e83f80a3afa3389b0b6b653e08[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Thu Jun 13 22:47:37 2024 +0530
+
+    Added add warehouse flow for warehouse owner
+
+[33mcommit 2a8b7eb99535cf51aa740ddaff3fc3f1647c18b5[m
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Thu Jun 13 21:19:18 2024 +0530
+
+    Id 4 intergration completed
+
+[33mcommit 643e16bc76d8c092002ed23455bfa0457956d993[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Thu Jun 13 10:35:36 2024 +0530
+
+    Fixed issues in search warehouse and bookings
+
+[33mcommit 9cc44db70d233649c12d9867549c51f65c77a490[m
+Merge: 8a1a536 410e4ca
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Wed Jun 12 21:16:02 2024 +0530
+
+    withdrawal part of owner completed
+
+[33mcommit 8a1a536d800b340a94d2d8af884f23016cccff7d[m
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Tue Jun 11 22:07:59 2024 +0530
+
+    Withdrawal intergration
+
+[33mcommit 410e4ca80f9412f65f6daf89d72ff0f10aaffd30[m
+Merge: ab27168 d48fd9c
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Tue Jun 11 21:47:09 2024 +0530
+
+    Added bookings api in farmer
+
+[33mcommit ab27168a0dfef3fa22fd914b137041ce40cc4c0f[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Tue Jun 11 13:38:22 2024 +0530
+
+    Added user Apis and Booking Apis for farmer in api.ts
+
+[33mcommit d48fd9c07a1946ed1d3236cfad68b4459d33f68b[m
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Mon Jun 10 14:58:02 2024 +0530
+
+    intergrated id2-warehouse booking system of farmer and id3 and changed flow of farmer
+
+[33mcommit 0c18e0d4a195113c746873d4e2c66555bd461f37[m
+Merge: 1a54ed2 9ffdbb2
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Wed Jun 5 13:40:21 2024 +0530
+
+    fixed add warehouse
+
+[33mcommit 9ffdbb2f5f994a9b6097c4316de24d784a855d51[m
+Merge: 6cc2d25 1a177b9
+Author: Ashish Prasad <77892788+Ashish558@users.noreply.github.com>
+Date:   Wed Jun 5 11:54:44 2024 +0530
+
+    Merge pull request #21 from banao-tech/raunak
+    
+    Raunak
+
+[33mcommit 1a54ed269b399914806d4633724fea97bf57b5a1[m
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Wed Jun 5 11:51:48 2024 +0530
+
+    temp
+
+[33mcommit aa5da5dfb8419d03fbb8bcbfff0101b79dbd486a[m
+Merge: 22914ff cf538c6
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Tue Jun 4 23:51:51 2024 +0530
+
+    temp
+
+[33mcommit 22914ff2b0d82ffdc170d41b23ace50fd6ccd3f2[m
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Tue Jun 4 23:48:27 2024 +0530
+
+    temp
+
+[33mcommit 1a177b9b55e5154fe8af7cffd2f310f54d8f8a22[m
+Merge: cf538c6 294ab9f
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Tue Jun 4 22:58:31 2024 +0530
+
+    added search in warehouse farmer and fixed add warehouse
+
+[33mcommit cf538c68ed0cca9b502ff067b285f0c8ca9cca88[m
+Author: DEVKOSHTI <devkoshti0119@gmail.com>
+Date:   Tue Jun 4 09:29:16 2024 +0530
+
+    intergated warehouse screen api and made weightBridgeData Screeen
+
+[33mcommit 294ab9f132a07db3fe704b597aeb1f56ef3c5589[m
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Mon Jun 3 22:42:55 2024 +0530
+
+    Navigations issues fixed and grading details screen and withrawal flow build
+
+[33mcommit 0e03546b233fd571fa18d3524f52a8798a9b21de[m
+Author: DEVKOSHTI <devkoshti0119@gmail.com>
+Date:   Mon Jun 3 13:22:46 2024 +0530
+
+    fixed Kyc For adding warehouse
+
+[33mcommit acb4b0dea350b0c01d28e2aeacecd21395f25a71[m
+Merge: c3aceb8 57ef46d
+Author: SHOOTDEAD <117431495+SHOOTDEAD@users.noreply.github.com>
+Date:   Sun Jun 2 12:12:39 2024 +0530
+
+    Merge pull request #18 from banao-tech/Dev_k
+    
+    Dev k
+
+[33mcommit 57ef46d26790ac57ddaef718ed70a5893002b800[m
+Author: DEVKOSHTI <devkoshti0119@gmail.com>
+Date:   Sat Jun 1 21:43:53 2024 +0530
+
+    integrated 'grading and deposit' in newdeposit,pendingTransition,Grading screens
+
+[33mcommit d14ec6985980eb2643420a1ca7657b773f3594f4[m[33m ([m[1;31morigin/sanyam[m[33m, [m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mmain[m[33m)[m
+Merge: da74b2e 02005c8
+Author: AKSHAT PATEL <91657693+Infinity04@users.noreply.github.com>
+Date:   Sat Jun 1 13:40:01 2024 +0530
+
+    Merge pull request #17 from banao-tech/khushi
+    
+    weight verification screen
+
+[33mcommit bff879d8d9351971c6e05690666a0be4817998d1[m
+Author: DEVKOSHTI <devkoshti0119@gmail.com>
+Date:   Fri May 31 19:00:29 2024 +0530
+
+    integrated role part in signup for farmer,created id 4 screens.
+
+[33mcommit 02005c8ded3e1bb655c3d4f6e8267878b1c53b71[m
+Author: unknown <khushisingh74003@gmail.com>
+Date:   Fri May 31 18:33:02 2024 +0530
+
+    weight verification screen
+
+[33mcommit 2b5f42483a8822c85f44194dd264da07eaa4129e[m
+Author: DEVKOSHTI <devkoshti0119@gmail.com>
+Date:   Wed May 29 18:38:11 2024 +0530
+
+    added different navigation for different stack for auth and userstack
+
+[33mcommit 3b6d3690c5f87e207d02eff7cbe765bdbd765674[m
+Author: DEVKOSHTI <devkoshti0119@gmail.com>
+Date:   Wed May 29 15:49:04 2024 +0530
+
+    integrated signup login
+
+[33mcommit f449a2f303a081c287d29af0fa6829b36cc703eb[m
+Merge: 9c9942d c3aceb8
+Author: DEVKOSHTI <devkoshti0119@gmail.com>
+Date:   Mon May 27 18:33:03 2024 +0530
+
+    Merge branch 'kalaiselvan' of https://github.com/banao-tech/BharatGodam_App into Dev_k
+    
+    and integrated signup with mob and email part
+
+[33mcommit 6cc2d253db25a612c3b709ec469084aaf803b616[m
+Merge: 62cf10b c3aceb8
+Author: SHOOTDEAD <117431495+SHOOTDEAD@users.noreply.github.com>
+Date:   Mon May 27 16:19:04 2024 +0530
+
+    Merge pull request #16 from banao-tech/kalaiselvan
+    
+    built booking requests page and accepted bookings page and action flow
+
+[33mcommit c3aceb8f3c980cc82fc417af43af13542fc11652[m
+Merge: 19672ad 62cf10b
+Author: SHOOTDEAD <117431495+SHOOTDEAD@users.noreply.github.com>
+Date:   Mon May 27 14:42:09 2024 +0530
+
+    Merge branch 'dev' into kalaiselvan
+
+[33mcommit 19672ada1fe7cc4e00dc97039db8de34ce83cd66[m
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Mon May 27 14:37:29 2024 +0530
+
+    Revert "fix"
+    
+    This reverts commit db435cdb69e858a40b27f24832f96b30db77eedb.
+
+[33mcommit db435cdb69e858a40b27f24832f96b30db77eedb[m
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Mon May 27 14:22:24 2024 +0530
+
+    fix
+
+[33mcommit 9c9942d7f2a20918b8c9c1b59bfbd4df4267143b[m
+Merge: 7b8d99b e1e9d74
+Author: DEVKOSHTI <devkoshti0119@gmail.com>
+Date:   Mon May 27 13:14:18 2024 +0530
+
+    Merge branch 'kalaiselvan' of https://github.com/banao-tech/BharatGodam_App into Dev_k
+
+[33mcommit e1e9d741042be5b11108d9dcfda5abe844efe26e[m
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Mon May 27 11:28:55 2024 +0530
+
+    Completed setting up redux store and added base_url to .env file added directory for utils and services and create utils to store and retrive tokens from async storage and created a user slice in redux store and a api files to define api calls
+
+[33mcommit 0288be78136fc4bff83286524c16ebe1bc692281[m
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Sun May 26 14:38:00 2024 +0530
+
+    built booking requests page and accepted bookings page and action flow pages in warehouse owner side and modified few components to fit the needs and made dashboard component scrollable and created a table component
+
+[33mcommit 7b8d99b109cfd03f6abb28e36b5aa07dd95724bb[m
+Merge: 5d36afe 62cf10b
+Author: DEVKOSHTI <devkoshti0119@gmail.com>
+Date:   Sun May 26 12:19:20 2024 +0530
+
+    Merge branch 'dev' of https://github.com/banao-tech/BharatGodam_App into Dev_k
+
+[33mcommit 5d36afe63aa6bafcb74db69f5a769d1ed604df00[m
+Author: DEVKOSHTI <devkoshti0119@gmail.com>
+Date:   Sun May 26 12:12:15 2024 +0530
+
+    merged dev
+
+[33mcommit 62cf10b72d80471e86769cc05a30e500d32c96b3[m
+Merge: 9f305df 2264944
+Author: Ashish Prasad <77892788+Ashish558@users.noreply.github.com>
+Date:   Sat May 25 16:26:57 2024 +0530
+
+    Merge pull request #15 from banao-tech/ashish-ios
+    
+    add layout
+
+[33mcommit 2264944c4674bed929a2f13284e8c214ac599acf[m
+Author: Aashish Gautam Prasad <ashish@Aashishs-MacBook-Pro.local>
+Date:   Sat May 25 16:26:46 2024 +0530
+
+    add scrolllayout
+
+[33mcommit c1da6c6b8a9351953565883b4d4d0f61a7354187[m
+Author: Aashish Gautam Prasad <ashish@Aashishs-MacBook-Pro.local>
+Date:   Sat May 25 16:25:19 2024 +0530
+
+    add layout
+
+[33mcommit 76acb8116951b587b0bf48c4d524db1f26ae4205[m
+Merge: 05195a9 9f305df
+Author: DEVKOSHTI <devkoshti0119@gmail.com>
+Date:   Sat May 25 14:11:21 2024 +0530
+
+    Merge branch 'dev' of https://github.com/banao-tech/BharatGodam_App into Dev_k
+
+[33mcommit 05195a9437e27c8cce3eedea80f26d71e322e700[m
+Merge: d8d6937 4ee9174
+Author: DEVKOSHTI <devkoshti0119@gmail.com>
+Date:   Sat May 25 14:10:55 2024 +0530
+
+    Merge branch 'kalaiselvan' of https://github.com/banao-tech/BharatGodam_App into Dev_k
+
+[33mcommit 9f305df2b0d4e3b2ddaac15139fd18092d253f60[m
+Merge: a1a6b52 4ee9174
+Author: AKSHAT PATEL <91657693+Infinity04@users.noreply.github.com>
+Date:   Sat May 25 12:42:33 2024 +0530
+
+    Merge pull request #14 from banao-tech/kalaiselvan
+    
+    Kalaiselvan
+
+[33mcommit d8d69374ab41d625ae20957a8d6f601ee90f7f93[m
+Author: DEVKOSHTI <devkoshti0119@gmail.com>
+Date:   Sat May 25 12:02:49 2024 +0530
+
+    added pdf upload function in kycfarmer and in add warehouse
+
+[33mcommit ff50fcd0a729a33916cf6e8ea4f5832b95863fe6[m
+Author: DEVKOSHTI <devkoshti0119@gmail.com>
+Date:   Fri May 24 23:37:18 2024 +0530
+
+    fixed all function in signUP/login screen
+
+[33mcommit 4ee917448beaa570b01f8a53217e654e43f16502[m
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Fri May 24 22:39:32 2024 +0530
+
+    Fix
+
+[33mcommit 60270e119740036427caa84ec14a71ec9d75f70c[m
+Merge: feb1a0a a1a6b52
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Fri May 24 22:26:53 2024 +0530
+
+    added warehouse mock functionality is added and booking analytics screen is build for ownerand client
+
+[33mcommit a31d865dfe3690aa17aa7877d099ba10e6510de6[m
+Author: DEVKOSHTI <devkoshti0119@gmail.com>
+Date:   Fri May 24 04:32:29 2024 +0530
+
+    created cancel booking,booking accepted,booking rejected screen
+
+[33mcommit feb1a0ac86e89b68466970a2afe9bdad9084604f[m
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Thu May 23 21:33:54 2024 +0530
+
+    temp
+
+[33mcommit a1a6b5217e7d2f5bf4c93e2776350a76c76f5cf2[m
+Merge: 34e2e6b 7b9dfd1
+Author: AKSHAT PATEL <91657693+Infinity04@users.noreply.github.com>
+Date:   Thu May 23 21:01:12 2024 +0530
+
+    Merge pull request #13 from banao-tech/Dev_k
+    
+    add viewDetails,Bookwarehouse for owner
+
+[33mcommit 7b9dfd1c63f2478bdb6e51819a7bae851deae997[m
+Author: DEVKOSHTI <devkoshti0119@gmail.com>
+Date:   Thu May 23 20:50:10 2024 +0530
+
+    #
+
+[33mcommit 027dd6ec4c2681b33745cff47e31cc93cc2a8249[m
+Author: DEVKOSHTI <devkoshti0119@gmail.com>
+Date:   Thu May 23 20:49:47 2024 +0530
+
+    add viewDetails,Bookwarehouse for owner
+
+[33mcommit 34e2e6b3796a100fec37e3ae27eadff59b1d4172[m
+Merge: cd5a981 9d5eff4
+Author: AKSHAT PATEL <91657693+Infinity04@users.noreply.github.com>
+Date:   Thu May 23 15:59:14 2024 +0530
+
+    Merge pull request #12 from banao-tech/Dev_k
+    
+    created addwarehouse,kycOwner,Warehouse,WarehouseDetailsOwner
+
+[33mcommit 9d5eff42eb2653cbc7177f4e88c93ba0326c29a0[m
+Author: DEVKOSHTI <devkoshti0119@gmail.com>
+Date:   Thu May 23 04:01:50 2024 +0530
+
+    created addwarehouse,kycOwner,Warehouse,WarehouseDetailsOwner
+
+[33mcommit cd5a981d07f959812c47b2f9d54ba6e55da466b4[m
+Merge: e4ba4fd 6cd8b57
+Author: AKSHAT PATEL <91657693+Infinity04@users.noreply.github.com>
+Date:   Tue May 21 22:46:33 2024 +0530
+
+    Merge pull request #11 from banao-tech/Dev_k
+    
+    added bookwarehouse,mybooking and css changes
+
+[33mcommit 6cd8b575542a99adb13e65781dfe16093a04b49d[m
+Merge: f0ac6cf e4ba4fd
+Author: DEVKOSHTI <devkoshti0119@gmail.com>
+Date:   Tue May 21 22:42:16 2024 +0530
+
+    Merge branch 'dev' of https://github.com/banao-tech/BharatGodam_App into Dev_k
+
+[33mcommit e4ba4fd79ca2a0dde5f724c7d5fc7ed161c95dfd[m
+Merge: b2ed100 a651d4c
+Author: AKSHAT PATEL <91657693+Infinity04@users.noreply.github.com>
+Date:   Tue May 21 22:36:44 2024 +0530
+
+    Merge pull request #9 from banao-tech/kalaiselvan
+    
+    Profile screen created
+
+[33mcommit f0ac6cfa51527a0d9c9ee9352214c1b932881cff[m
+Author: DEVKOSHTI <devkoshti0119@gmail.com>
+Date:   Tue May 21 22:16:07 2024 +0530
+
+    added bookwarehouse,mybooking and css changes
+
+[33mcommit a651d4cc3970fabb6db5508348e2ea5058b4f24d[m
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Tue May 21 16:43:54 2024 +0530
+
+    check box and terms added in kyc page
+
+[33mcommit ec4123b8b55842edc4aedc281503cd9fd71fa8e6[m
+Author: DEVKOSHTI <devkoshti0119@gmail.com>
+Date:   Mon May 20 16:22:32 2024 +0530
+
+    change name
+
+[33mcommit 6148d750da0d8324cc87325cb656b35a5e124af7[m
+Merge: e00e143 8c5dc0d
+Author: DEVKOSHTI <devkoshti0119@gmail.com>
+Date:   Mon May 20 16:15:48 2024 +0530
+
+    Merge branch 'kalaiselvan' of https://github.com/banao-tech/BharatGodam_App into Dev_k
+
+[33mcommit e00e1435690e7668b6cfc6d44e6887fa013e7295[m
+Author: DEVKOSHTI <devkoshti0119@gmail.com>
+Date:   Mon May 20 16:06:20 2024 +0530
+
+    fixed
+
+[33mcommit c734716d25818e65723b5424c332e40e8aab42f3[m
+Merge: 32b3df8 1bd5cdb
+Author: DEVKOSHTI <devkoshti0119@gmail.com>
+Date:   Mon May 20 15:57:53 2024 +0530
+
+    Merge branch 'Dev_k' of https://github.com/banao-tech/BharatGodam_App into Dev_k
+
+[33mcommit 32b3df83aedebe90b4ec25867ff14a9f88f18e64[m
+Author: DEVKOSHTI <devkoshti0119@gmail.com>
+Date:   Mon May 20 15:49:30 2024 +0530
+
+    icon and text style added
+
+[33mcommit 8c5dc0df568f928167a0d31b1a0a4ac4478d3344[m
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Fri May 17 19:04:09 2024 +0530
+
+    Profile screen created
+
+[33mcommit b2ed100108a7a085fca689cda6ae822b5b0a90a7[m
+Merge: c711390 b32fe0c
+Author: AKSHAT PATEL <91657693+Infinity04@users.noreply.github.com>
+Date:   Fri May 17 13:14:10 2024 +0530
+
+    Merge pull request #7 from banao-tech/kalaiselvan
+    
+    Kalaiselvan
+
+[33mcommit b32fe0c80d650ee43107041174ec617c0f713141[m
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Fri May 17 00:22:58 2024 +0530
+
+    fix
+
+[33mcommit 2f2bad15e002533df39fdb6190ea8578bd806389[m
+Merge: e15ef7e 1bd5cdb
+Author: SHOOTDEAD <117431495+SHOOTDEAD@users.noreply.github.com>
+Date:   Fri May 17 00:19:24 2024 +0530
+
+    Merge pull request #8 from banao-tech/Dev_k
+    
+    Dev k
+
+[33mcommit 1bd5cdbe0dc900783591dadb4640badb64b780c1[m
+Merge: af221c7 e15ef7e
+Author: SHOOTDEAD <117431495+SHOOTDEAD@users.noreply.github.com>
+Date:   Fri May 17 00:19:16 2024 +0530
+
+    Merge branch 'kalaiselvan' into Dev_k
+
+[33mcommit e15ef7e3479e8ae2581602e1183627b155b54f05[m
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Thu May 16 23:06:12 2024 +0530
+
+    navbar build for client and user side,build menu variant for client side, changed navigation logic in menu component,made some data handling changes in notification component
+
+[33mcommit 54f360dffd3297b3b3261ee3e11eb616de13661b[m
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Wed May 15 21:42:40 2024 +0530
+
+    Fix
+
+[33mcommit d1052f01c659b51ca21d4bed55eb5dda81cd02f1[m
+Merge: 854c09a c711390
+Author: SHOOTDEAD <117431495+SHOOTDEAD@users.noreply.github.com>
+Date:   Wed May 15 21:25:25 2024 +0530
+
+    Merge pull request #5 from banao-tech/dev
+    
+    Merge pull request #3 from banao-tech/kalaiselvan
+
+[33mcommit 854c09acc8e6379c0c322ca0c58e5840b9f7bd07[m
+Merge: cf01556 6cd7ae1
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Wed May 15 21:19:22 2024 +0530
+
+    filter screen is created with full functionality
+
+[33mcommit cf01556d7b6e316694e83533936a1b0bc7ab4bcc[m
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Wed May 15 21:13:54 2024 +0530
+
+    filter screen is created with full functionality
+
+[33mcommit c711390a6a102fc530c22baccdc94ed6ffe359ac[m
+Merge: beaae5c 6cd7ae1
+Author: AKSHAT PATEL <91657693+Infinity04@users.noreply.github.com>
+Date:   Wed May 15 14:15:58 2024 +0530
+
+    Merge pull request #3 from banao-tech/kalaiselvan
+    
+    Kalaiselvan
+
+[33mcommit af221c74202d5a85c89f6b0cc2ed12efe3105e95[m
+Author: DEVKOSHTI <devkoshti0119@gmail.com>
+Date:   Tue May 14 22:27:12 2024 +0530
+
+    conflict fixed
+
+[33mcommit d9ebaf129554cc55f5a37d2086bb55332e30281b[m
+Merge: b67814b 6cd7ae1
+Author: DEVKOSHTI <devkoshti0119@gmail.com>
+Date:   Tue May 14 22:26:54 2024 +0530
+
+    Merge branch 'kalaiselvan' of https://github.com/banao-tech/BharatGodam_App into Dev_k
+
+[33mcommit b67814b9ecacfc17e7232b10ff6c4866e323b7fd[m
+Author: DEVKOSHTI <devkoshti0119@gmail.com>
+Date:   Tue May 14 22:19:50 2024 +0530
+
+    WareHouseDetail ,Home,search result screen component created
+
+[33mcommit 6cd7ae17c4bcdc29ba342e8668cca84d648f7d0e[m
+Author: SHOOTDEAD <kalaiselvan574dg@gmail.com>
+Date:   Tue May 14 19:08:29 2024 +0530
+
+    Added modal for notifications and menu in home page
+
+[33mcommit 7cca5cda86e1b8d920276477d57dd302214c3aa5[m
+Merge: da74b2e beaae5c
+Author: SHOOTDEAD <117431495+SHOOTDEAD@users.noreply.github.com>
+Date:   Tue May 14 10:18:54 2024 +0530
+
+    Merge pull request #2 from banao-tech/dev
+    
+    Dev
+
+[33mcommit beaae5c4c61d3726c2202fb97b7e2f1cd60d81de[m
+Merge: da74b2e f941b8d
+Author: AKSHAT PATEL <91657693+Infinity04@users.noreply.github.com>
+Date:   Sat May 11 21:13:52 2024 +0530
+
+    Merge pull request #1 from banao-tech/Dev_k
+    
+    ID 1 All screen are build.
+
+[33mcommit f941b8d5b22edd97e589084ca522c1faf9bb5f4d[m
+Author: DEVKOSHTI <devkoshti0119@gmail.com>
+Date:   Fri May 10 19:07:15 2024 +0530
+
+    Added farmerKyc screen
+
+[33mcommit e2a657d32cdb6611490dc6736007fd9da7ada169[m
+Author: DEVKOSHTI <devkoshti0119@gmail.com>
+Date:   Fri May 10 02:59:47 2024 +0530
+
+    added warehouseDetail and filter screen
+
+[33mcommit e6f4db2f494e13dcf52cc50923493aba52129d6f[m
+Author: DEVKOSHTI <devkoshti0119@gmail.com>
+Date:   Fri May 10 02:26:31 2024 +0530
+
+    SeachResult and farmer homescreen added
+
+[33mcommit 974944b9970fb2c893922ed7d575bd609a608e5a[m
+Merge: 9311c93 9e314e6
+Author: DEVKOSHTI <devkoshti0119@gmail.com>
+Date:   Tue May 7 19:12:58 2024 +0530
+
+    Merge branch 'Dev_k' of https://github.com/banao-tech/BharatGodam_App into Dev_k
+
+[33mcommit 9311c9337f439c15711c12befdd9599233671b3d[m
+Author: DEVKOSHTI <devkoshti0119@gmail.com>
+Date:   Tue May 7 19:12:41 2024 +0530
+
+    home page structucture
+
+[33mcommit 9e314e6687790178a9064ba738a280b7cf4826ba[m
+Merge: 9c0360f da74b2e
+Author: Dev koshti <90347876+DEVKOSHTI@users.noreply.github.com>
+Date:   Tue Apr 30 16:49:30 2024 +0530
+
+    Merge branch 'dev' into Dev_k
+
+[33mcommit 9c0360ff86b0370335c5ed3199703a8b3aa6c25d[m
+Author: DEVKOSHTI <devkoshti0119@gmail.com>
+Date:   Mon Apr 29 22:43:37 2024 +0530
+
+    ID 1 All screen are build
+
+[33mcommit 20352c4e1b2dfec210d7237568f8cffe86a25b78[m
+Author: raunakkumar2005 <raunakmar2005@gmail.com>
+Date:   Mon Apr 29 07:32:36 2024 +0530
+
+    Added Signup with Mobile Flow
+
+[33mcommit 3b8750c42bfaf918c25ff9ccd8170ea03753c097[m
+Author: DEVKOSHTI <devkoshti0119@gmail.com>
+Date:   Tue Apr 23 17:50:42 2024 +0530
+
+    SignUpMobScreen added
+
+[33mcommit beaec3fcd06937e7a12835194331cc70d31d029f[m
+Author: DEVKOSHTI <devkoshti0119@gmail.com>
+Date:   Thu Apr 18 23:51:47 2024 +0530
+
+    created welcomeBG screen and model popup
+
+[33mcommit 5f85348af0e03754f6facdc95e8b389109bbceff[m
+Author: DEVKOSHTI <devkoshti0119@gmail.com>
+Date:   Wed Apr 10 17:47:19 2024 +0530
+
+    modal added of 'login with mobile or email' in login as screen
+
+[33mcommit 824553fffd026933806163822f8c2d9a6079b1fa[m
+Author: DEVKOSHTI <devkoshti0119@gmail.com>
+Date:   Fri Apr 5 21:26:21 2024 +0530
+
+    navigation prop added to component
+
+[33mcommit d2714c2cd8d87872173f9b8140e30b5226432b17[m
+Author: DEVKOSHTI <devkoshti0119@gmail.com>
+Date:   Fri Apr 5 20:04:07 2024 +0530
+
+    img location
+
+[33mcommit da74b2eb054ad21f9452aed873cc7b66f0b561d0[m
+Author: DEVKOSHTI <devkoshti0119@gmail.com>
+Date:   Thu Apr 4 16:17:43 2024 +0530
+
+    fix
+
+[33mcommit 832b4081f6e6a7e5e0dfe8860eb62fda53cc1dc1[m
+Author: DEVKOSHTI <devkoshti0119@gmail.com>
+Date:   Thu Apr 4 15:49:21 2024 +0530
+
+    initialized the BharatGodam project
+
+[33mcommit 9ac2352dfc20cacf31b7dbc0abc8323b10a05d01[m
+Author: DEVKOSHTI <devkoshti0119@gmail.com>
+Date:   Sun Mar 31 12:07:46 2024 +0530
+
+    Initial commit
+    
+    Generated by react-native@0.73.6

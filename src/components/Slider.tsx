@@ -1,6 +1,6 @@
-import {StyleSheet, Text, View, TextInput, Dimensions} from 'react-native';
-import React, {useState} from 'react';
 import MultiSlider from '@ptomasroos/react-native-multi-slider';
+import React, {useState} from 'react';
+import {Dimensions, StyleSheet, Text, TextInput, View} from 'react-native';
 
 interface filterNumericData {
   'Distance from rake point (km)': number[];

@@ -33,7 +33,7 @@ export const UploadKycFiles = async (files: { [key: string]: FileType | null }) 
   }
   const formData = new FormData();
   // Append each file with the corresponding key
-  const fields = ["aadharcard","pancard"]
+  const fields = ["aadharcard","pancard","gst"]
 
   Object.keys(files).forEach(key => {
     console.log(fields[key])
@@ -49,7 +49,7 @@ export const UploadKycFiles = async (files: { [key: string]: FileType | null }) 
 
   try {
     const response = await api.post('/api/auth/upload/kyc', formData); 
-    console.log('Upload Success', response.data);
+    console.log('Upload Success', response);
   } catch (error) {
     console.error('Upload Error', error);
     Toast.show({

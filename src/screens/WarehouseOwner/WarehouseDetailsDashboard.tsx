@@ -1,3 +1,4 @@
+import React, {useState} from 'react';
 import {
   Dimensions,
   Modal,
@@ -8,37 +9,38 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, {useState} from 'react';
+import Dropdown from '../../assets/Dropdown';
+import HeaderComponent from '../../components/Header';
 import HomeMenu from '../../components/HomeMenu';
 import HomeNotification from '../../components/HomeNotification';
-import Dropdown from '../../assets/Dropdown';
-import { CapacityChart } from '../../components/OwnerDahboard/ProgressChart';
 import DashboardCommodities from '../../components/OwnerDahboard/DashboardCommodities';
-import PostHarvestLoan from '../../components/OwnerDahboard/PostHarvestLoan';
-import ExpiredQuantity from '../../components/OwnerDahboard/ExpiredQuantity';
-import FutureBookings from '../../components/OwnerDahboard/FutureBookings';
 import DepositAndWithdrawal from '../../components/OwnerDahboard/DepositAndWithdrawal';
 import DetectedErrors from '../../components/OwnerDahboard/DetectedErrors';
-import TotalFarmerFPOTraders from '../../components/OwnerDahboard/TotalFarmerFPOTraders';
-import HeaderComponent from '../../components/Header';
-import textStyles from '../../components/textStyles';
-import { getliveWarehouse } from '../../service/api';
+import ExpiredQuantity from '../../components/OwnerDahboard/ExpiredQuantity';
+import FutureBookings from '../../components/OwnerDahboard/FutureBookings';
 import VideoStreamModal from '../../components/OwnerDahboard/LiveStreamModal';
+import PostHarvestLoan from '../../components/OwnerDahboard/PostHarvestLoan';
+import {CapacityChart} from '../../components/OwnerDahboard/ProgressChart';
+import TotalFarmerFPOTraders from '../../components/OwnerDahboard/TotalFarmerFPOTraders';
+import textStyles from '../../components/textStyles';
+import {getliveWarehouse} from '../../service/api';
+import {useTranslation} from 'react-i18next';
 
 const height = Dimensions.get('window').height;
 
 const WarehouseDetailsDashboard = () => {
+  const {t} = useTranslation();
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
-  const [range, setRange] = useState('Last 3 months');
+  const [range, setRange] = useState(t('Last 3 months'));
   const [toggleRange, setToggleRange] = useState(false);
   const rangeOptions = [
-    'Today',
-    'This week',
-    'This month',
-    'Last 3 months',
-    'Last 6 months',
-    'Last 1 year',
+    t('today'),
+    t('This week'),
+    t('This month'),
+    t('Last 3 months'),
+    t('Last 6 months'),
+    t('last_year'),
   ];
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedStreamUrl, setSelectedStreamUrl] = useState(null);
@@ -66,7 +68,7 @@ const WarehouseDetailsDashboard = () => {
       setLoading(true);
       const data = await getliveWarehouse();
       console.log(data);
-      
+
       setSelectedStreamUrl(data.video_url);
       setModalVisible(true);
     } catch (error) {
@@ -90,15 +92,15 @@ const WarehouseDetailsDashboard = () => {
     <SafeAreaView style={styles.safeArea}>
       <HeaderComponent title="Phoenix mall kurla - 12345678" />
       <TouchableOpacity
-      onPress={fetchStreamUrl}
+        onPress={fetchStreamUrl}
         style={{
           backgroundColor: '#0C447D',
           alignSelf: 'center',
           paddingHorizontal: 20,
           borderRadius: 5,
           padding: 10,
-          marginTop:-10,
-          marginBottom:10
+          marginTop: -10,
+          marginBottom: 10,
         }}>
         <Text style={{color: '#FFF', fontSize: 16, textAlign: 'center'}}>
           View live
@@ -114,7 +116,9 @@ const WarehouseDetailsDashboard = () => {
             <Text style={styles.dropDownText}>{range}</Text>
             <Dropdown />
           </TouchableOpacity>
-          <TouchableOpacity><Text style={textStyles.buttonTextUnderline}>Download</Text></TouchableOpacity>
+          <TouchableOpacity>
+            <Text style={textStyles.buttonTextUnderline}>Download</Text>
+          </TouchableOpacity>
           {toggleRange && (
             <View style={styles.dropDownOptionsContainer}>
               {rangeOptions.map(option => renderDropdownOptions(option))}
@@ -125,7 +129,7 @@ const WarehouseDetailsDashboard = () => {
           <CapacityChart />
           <DetectedErrors />
           <DashboardCommodities />
-          <PostHarvestLoan/>
+          <PostHarvestLoan />
           <TotalFarmerFPOTraders />
           <ExpiredQuantity />
           <FutureBookings />

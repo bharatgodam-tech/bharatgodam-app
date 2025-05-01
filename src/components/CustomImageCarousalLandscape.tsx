@@ -1,30 +1,31 @@
 import React from 'react';
-import { StyleSheet, View, Image, useWindowDimensions, Text } from 'react-native';
+import {StyleSheet, Text, useWindowDimensions, View} from 'react-native';
 import Animated, {
-    useSharedValue,
-    useAnimatedScrollHandler,
-    interpolate,
+  interpolate,
+  useAnimatedScrollHandler,
+  useSharedValue,
 } from 'react-native-reanimated';
-import Pagination from './Pagination';
 import MovingTruck from '../assets/MovingTruck';
+import Pagination from './Pagination';
 import textStyles from './textStyles';
+import {useTranslation} from 'react-i18next';
 
 interface ImageData {
-    key: string;
-    id?: any; // Adjust the type according to your image data type
-    color?: any; // Adjust the type according to your image data type
+  key: string;
+  id?: any; // Adjust the type according to your image data type
+  color?: any; // Adjust the type according to your image data type
 }
 
 interface CustomImageCarousalProps {
-    data: any[];
-    autoPlay: boolean;
-    pagination: boolean;
+  data: any[];
+  autoPlay: boolean;
+  pagination: boolean;
 }
 
 const CustomImageCarousal: React.FC<CustomImageCarousalProps> = ({
-    data,
-    autoPlay,
-    pagination,
+  data,
+  autoPlay,
+  pagination,
 }) => {
     const scrollViewRef = React.useRef<Animated.ScrollView>(null);
     const interval = React.useRef<NodeJS.Timeout | null>(null);
@@ -38,33 +39,35 @@ const CustomImageCarousal: React.FC<CustomImageCarousalProps> = ({
     const SIZE = width * 0.6;
     const SPACER = (width - SIZE) / 8;
     const x = useSharedValue(0);
+    const {t} = useTranslation();
 
-    const onScroll = useAnimatedScrollHandler({
-        onScroll: (event) => {
-            x.value = event.contentOffset.x;
-        },
-    });
 
-    React.useEffect(() => {
-        if (isAutoPlay === true) {
-            let _offSet = x.value;
-            interval.current = setInterval(() => {
-                if (_offSet >= Math.floor(SIZE * (data.length - 1) - 10)) {
-                    _offSet = 0;
-                } else {
-                    _offSet = Math.floor(_offSet + SIZE);
-                }
-                if (scrollViewRef.current) {
-                    scrollViewRef.current.scrollTo({ x: _offSet, y: 0, animated: true });
-                }
-            }, 2000);
+  const onScroll = useAnimatedScrollHandler({
+    onScroll: event => {
+      x.value = event.contentOffset.x;
+    },
+  });
+
+  React.useEffect(() => {
+    if (isAutoPlay === true) {
+      let _offSet = x.value;
+      interval.current = setInterval(() => {
+        if (_offSet >= Math.floor(SIZE * (data.length - 1) - 10)) {
+          _offSet = 0;
         } else {
-            if (interval.current) clearInterval(interval.current);
+          _offSet = Math.floor(_offSet + SIZE);
         }
-        return () => {
-            if (interval.current) clearInterval(interval.current);
-        };
-    }, [SIZE, isAutoPlay, data.length, x]);
+        if (scrollViewRef.current) {
+          scrollViewRef.current.scrollTo({x: _offSet, y: 0, animated: true});
+        }
+      }, 2000);
+    } else {
+      if (interval.current) clearInterval(interval.current);
+    }
+    return () => {
+      if (interval.current) clearInterval(interval.current);
+    };
+  }, [SIZE, isAutoPlay, data.length, x]);
 
     return (
         <View>
@@ -90,8 +93,8 @@ const CustomImageCarousal: React.FC<CustomImageCarousalProps> = ({
                                 <View style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}>
                                     <MovingTruck />
                                 </View>
-                                <Text style={[textStyles.headingH7, { color: '#151515' }]}>Logistics tracking</Text>
-                                <Text style={[textStyles.bodyTable, { color: '#151515' }]}> Follow your shipment from anywhere.</Text>
+                                <Text style={[textStyles.headingH7, { color: '#151515' }]}>{t("Logistics_tracking")}</Text>
+                                <Text style={[textStyles.bodyTable, { color: '#151515' }]}>{t("Follow_your_shipment")}</Text>
                             </Animated.View>
                         </View>
                     );
@@ -100,26 +103,27 @@ const CustomImageCarousal: React.FC<CustomImageCarousalProps> = ({
             {pagination && <Pagination data={data} x={x} size={SIZE + 20} />}
         </View>
     );
+
 };
 
 export default CustomImageCarousal;
 
 const styles = StyleSheet.create({
-    imageContainer: {
-        borderRadius: 16,
-        height: '100%',
-        borderWidth: 1,
-        borderColor: '#C1C4C2',
-        gap: 8,
-        paddingHorizontal: 8,
-        paddingVertical: 12,
-        alignItems: 'center'
-        // marginRight: 16,
-        // backgroundColor: 'pink',
-    },
-    image: {
-        width: '100%',
-        height: undefined,
-        aspectRatio: 16 / 9,
-    },
+  imageContainer: {
+    borderRadius: 16,
+    height: '100%',
+    borderWidth: 1,
+    borderColor: '#C1C4C2',
+    gap: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 12,
+    alignItems: 'center',
+    // marginRight: 16,
+    // backgroundColor: 'pink',
+  },
+  image: {
+    width: '100%',
+    height: undefined,
+    aspectRatio: 16 / 9,
+  },
 });
