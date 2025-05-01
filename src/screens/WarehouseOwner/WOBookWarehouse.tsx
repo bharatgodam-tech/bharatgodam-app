@@ -1,10 +1,12 @@
 import {
   Image,
+  Keyboard,
   Modal,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
+  TouchableWithoutFeedback,
   View,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
@@ -33,6 +35,7 @@ import BookingTick from '../../assets/BookingTick';
 import CustomInput from '../../components/CustomInputText';
 import {Dimensions} from 'react-native';
 import {useTranslation} from 'react-i18next';
+import { useTouchOutside } from '../../context/TouchContext';
 
 interface DateObject {
   dateString: string;
@@ -79,6 +82,8 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({navigation, route}) => {
   const handleNotification = () => {
     setNotification(!notification);
   };
+  const { notifyTouch } = useTouchOutside();
+
   const GetNoOfBags = (bagsize: string, weight: string) => {
     const Bag = parseInt(bagsize);
     const Weight = parseInt(weight);
@@ -271,11 +276,23 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({navigation, route}) => {
     endDate,
     weight,
   ]);
+
+  const handlePressOutside = () => {
+    Keyboard.dismiss();
+    notifyTouch();
+  }
   return (
     <SafeAreaView style={{backgroundColor: '#FFFFFF', flex: 1}}>
       <HeaderComponent title={'Book warehouse'} />
+
       <ScrollView>
 
+      <TouchableWithoutFeedback
+      onPress={handlePressOutside}
+      style={{flex: 1}}
+      // accessible={false}
+    >
+      <View pointerEvents='box-none'>
       <View style={{alignItems: 'center', justifyContent: 'space-between'}}>
         <View>
           <Text style={[textStyles.headingH6_5, {color: 'black'}]}>
@@ -581,6 +598,9 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({navigation, route}) => {
           />
         </View>
       </View>
+
+      </View>
+      </TouchableWithoutFeedback>
       </ScrollView>
 
       <Modal
@@ -726,5 +746,10 @@ const styles = StyleSheet.create({
   modalText: {
     color: '#1C1C1C',
     textAlign: 'center',
+  },
+  overlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: '#000',
+    zIndex: 9999,
   },
 });

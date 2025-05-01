@@ -16,6 +16,7 @@ import i18n from './src/i18n/i18n';
 import { initializeI18n } from './src/i18n/i18n';
 import AdminStack from './src/screens/navigation/AdminStack';
 import { navigationRef } from './src/utils/navigation';
+import { TouchProvider } from './src/context/TouchContext';
 
 const AppContent: React.FC = () => {
   const dispatch = useDispatch();
@@ -75,6 +76,7 @@ const AppContent: React.FC = () => {
     <SafeAreaProvider>
       <I18nextProvider i18n={i18n}>
         <NavigationContainer ref={navigationRef}>
+        <TouchProvider>
           {loggedIn ? (
             role === 'Admin' ? (
               <AdminStack />
@@ -84,6 +86,7 @@ const AppContent: React.FC = () => {
           ) : (
             <AuthStack />
           )}
+          </TouchProvider>
         </NavigationContainer>
         <Toast />
       </I18nextProvider>

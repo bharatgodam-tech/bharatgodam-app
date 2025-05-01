@@ -1,9 +1,10 @@
-import React, {ReactNode, useState} from 'react';
+import React, {ReactNode, useEffect, useState} from 'react';
 import {
   ScrollView,
   StyleProp,
   TextStyle,
   TouchableOpacity,
+  TouchableWithoutFeedback,
   View,
   ViewStyle,
 } from 'react-native';
@@ -11,6 +12,7 @@ import Dropdown from '../assets/Dropdown';
 import CustomCheckBox from './customCheckBox';
 import CustomText from './Customtext';
 import textStyles from './textStyles';
+import { useTouchOutside } from '../context/TouchContext';
 
 const sharedScrollViewStyle: ViewStyle = {
   backgroundColor: 'white',
@@ -57,6 +59,7 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
   checkbox = false,
 }) => {
   const [isClicked, setIsClicked] = useState(false);
+  const { register } = useTouchOutside();
 
   const selectedValues = Array.isArray(selectedValue)
     ? selectedValue
@@ -69,6 +72,17 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
       setSelectedValue([...selectedValues, item]); // Add to selected values
     }
   };
+
+  useEffect(() => {
+    const unsubscribe = register(() => {
+      if (isClicked) {
+        setIsClicked(false);
+      }
+    });
+    return unsubscribe;
+  }, [isClicked]);
+
+  const handleClose = () => setIsClicked(false)
 
   return (
     <>
