@@ -10,6 +10,7 @@ import HeaderComponent from '../../components/Header';
 import {authApi, Booking, SendMlmessage} from '../../service/api';
 import {FarmerBooking} from '../../types/entities';
 import {convertDate} from '../../utils/date';
+import { t } from 'i18next';
 
 const weight_verification = () => {
   const navigation = useNavigation();
@@ -108,14 +109,14 @@ const weight_verification = () => {
 
     return (
         <View style = {{flex:1}}>
-            <HeaderComponent title='Weight verification' />
+            <HeaderComponent title={t('Weight Verification')} />
             <View style={{
                 width:'90%',
                 justifyContent: 'center',
                 alignItems: 'center',
                 marginLeft:15
             }}>
-            <DropdownInput label='BookingId' placeholder='BookingID' items={booking} selectedValue={selectedBooking} setSelectedValue={handleSelected} />
+            <DropdownInput label='BookingId' placeholder={t('booking_id')} items={booking} selectedValue={selectedBooking} setSelectedValue={handleSelected} />
             </View>
 
         <View style={styles.content}>
@@ -127,7 +128,7 @@ const weight_verification = () => {
             <View
                 style={styles.inputContainer}>
                 <CustomInputText
-                    placeholder='Lot number'
+                    placeholder={t("Lot_number")}
                     onTextChange={setLot}
                 />
             </View>
@@ -137,7 +138,7 @@ const weight_verification = () => {
             <CustomButton
               role="iButton"
               disabled={selectedBooking===''}
-              text="Verify and send message"
+              text="Verify_send"
               txtcolor="#FFFFFF"
               bgcolor="#0C447D"
               borderColor="#0C447D"
