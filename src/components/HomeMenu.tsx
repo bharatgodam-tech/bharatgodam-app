@@ -160,7 +160,7 @@ export default function HomeMenu(props: HomeMenuProps) {
       {},
       {fontFamily: '', color: ''},
       true,
-      ['New weighbridge data', 'Weighbridge details'],
+      ['New_weighbridge_data', 'Weighbridge_details'],
     ],
     [
       'Deposit',
