@@ -29,6 +29,7 @@ type DashboardProps = NativeStackScreenProps<RootStackParamList, 'Dashboard'>;
 
 // Bar should be config based on api response
 const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
+  const {t, i18n} = useTranslation();
   const variant = useSelector((state: RootState) => state.user.role);
   const width = Dimensions.get('window').width;
   const [data, setData] = useState([]);
@@ -39,19 +40,18 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
   ]);
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
-  const [range, setRange] = useState('Last 3 months');
+  const [range, setRange] = useState(t('Last 3 months'));
   const [toggleRange, setToggleRange] = useState(false);
   const [bookings, setbookings] = useState<Partial<FarmerBooking[]>>([]);
   const [XAxisLabels, setXAxisLabels] = useState([]);
-  const {t, i18n} = useTranslation();
   const [, forceUpdate] = useState(0);
 
   const rangeOptions = [
     t('today'),
-    'This week',
-    'This month',
-    'Last 3 months',
-    'Last 6 months',
+    t('This week'),
+    t('This month'),
+    t('Last 3 months'),
+    t('Last 6 months'),
     t('last_year'),
   ];
   const dashboardOptions = [

@@ -223,8 +223,8 @@
   "Climate_control": "Climate control",
   "Fire_safety": "Fire safety",
   "Bag Size": "Bag Size",
-  "New_weighbridge_data": "New weighbridge data",
-  "Weighbridge_details": "Weighbridge details",
+  "New weighbridge data": "New weighbridge data",
+  "Weighbridge details": "Weighbridge details",
   "New_deposit": "New deposit",
   "Pending_transactions": "Pending transactions",
   "Grading_and_expiry_details": "Grading and expiry details",
@@ -340,12 +340,14 @@
   "agree4": "4. I am providing the consent to UIDAI/MORTH/NIC registered intermediary to share this KYC data / applicable Aadhaar XML data with BharatGodam Solutions LLP and share the data with other participating intermediaries as mandated by government rules and guidelines.",
   "file_format" : "File format : Pdf",
   "GST": "Goods and Service task (GST)",
-
   "Foreign\nmatters in %": "Foreign\nmatters in %",
   "Other food\ngrains in %": "Other food\ngrains in %",
   "Other\nWheat in %": "Other\nWheat in %",
   "Damaged\ngrains in %": "Damaged\ngrains in %",
   "Immature and\nshrivelled grains in %": "Immature and\nshrivelled grains in %",
   "Weevilled\ngrains in %": "Weevilled\ngrains in %",
-  "Grade":"Grade"
+  "Grade":"Grade",
+
+  "Lot_number": "Lot number",
+  "Verifysend": "Verify and send message"
 }
