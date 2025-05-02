@@ -347,5 +347,7 @@
   "Damaged\ngrains in %": "ক্ষতিগ্রস্ত\nশস্য % এ",
   "Immature and\nshrivelled grains in %": "অপরিণত এবং\nসঙ্কুচিত শস্য % এ",
   "Weevilled\ngrains in %": "পোকাযুক্ত\nশস্য % এ",
-  "Grade": "গ্রেড"
+  "Grade": "গ্রেড",
+  "Lot_number": "লট নম্বর",
+  "Verifysend": "যাচাই করুন এবং বার্তা পাঠান"
 }

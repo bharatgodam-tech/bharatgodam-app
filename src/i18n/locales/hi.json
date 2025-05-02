@@ -228,7 +228,6 @@
   "Take_a_Photo": "फोटो लें",
   "confirmDeletePhoto": "क्या आप वाकई फोटो हटाना चाहते हैं?",
   "Add_more_photos": "अधिक फोटो जोड़ें",
-
   "State": "राज्य",
   "WDRA_facilities": "WDRA और वेयरहाउस सुविधाएं",
   "WDRA_registered": "क्या आप WDRA पंजीकृत हैं?",
@@ -371,5 +370,7 @@
   "Damaged\ngrains in %": "क्षतिग्रस्त\nअनाज % में",
   "Immature and\nshrivelled grains in %": "अपरिपक्व और\nसिकुड़े हुए अनाज % में",
   "Weevilled\ngrains in %": "कीड़ों वाले\nअनाज % में",
-  "Grade": "ग्रेड"
+  "Grade": "ग्रेड",
+  "Lot_number": "लॉट नंबर",
+  "Verifysend": "सत्यापित करें और संदेश भेजें"
 }
