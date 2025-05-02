@@ -30,7 +30,6 @@ const weight_verification = () => {
       temp = temp.filter(item => item.isAccepted);
       temp = temp.filter(item => !item.isBookingDeposited);
       temp = temp.filter(item => item.bookingId);
-      console.log(temp[0], 103);
       setBooking(temp.map(item => item.bookingId));
       setStaticData(temp);
     };
@@ -51,11 +50,8 @@ const weight_verification = () => {
   ];
 
   const handleSelected = async (item: string) => {
-    console.log('Triggerered');
-
     setselectedBooking(item);
     const temp = StaticData[booking.indexOf(item)];
-    console.log(temp, 990);
     const user_id = temp.user;
     const userDetails = await authApi.getUser(user_id);
     setBookingDetails([
@@ -70,7 +66,6 @@ const weight_verification = () => {
       temp.noOfBags,
       temp.bagSize,
     ]);
-    console.log(1);
     setIsClickedCommodity(!isClickedCommodity);
   };
 

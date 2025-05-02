@@ -72,7 +72,6 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
     invoice: Invoice,
     user: User,
   ) => {
-    console.log('jh: Download PDF');
     try {
       setDownloadingInvoice(invoiceId);
       const htmlContent = generateHTMLContent(invoice, user);
@@ -97,11 +96,6 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
   };
 
   const renderIcon = (invoiceId: string) => {
-    console.log(completedInvoice.includes(invoiceId));
-    console.log('render');
-
-    console.log(invoiceId, downloadingInvoice);
-
     if (downloadingInvoice === invoiceId) {
       return <ActivityIndicator size="small" color="#000" />;
     } else if (completedInvoice.includes(invoiceId)) {
@@ -139,10 +133,8 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
         break;
       case 'Download Invoice':
         //navigation.navigate('printInvoice',{"invoice" : temp_data.at(-1)})
-        console.log(selectedOption);
         break;
       default:
-        console.log('Unknown invoice action selected');
     }
   };
 
@@ -154,7 +146,6 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
   const handleNotification = () => {
     setNotification(!notification);
   };
-  // handle search logic here
   const handleSearch = () => {
     if (!search || search === '') {
       setData(Staticdata.slice(min, max));
@@ -224,16 +215,10 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
   const getData = async (variant: string) => {
     try {
       setLoading(true);
-
       let temp = await InvoiceApi.get_all_invoice();
-      console.log(temp[3]);
-
       let temp1 = await Booking.get_all_bookings();
-
       temp1 = temp1.filter(item => item.isBookingDeposited);
-
       let dataSource = [];
-
       if (variant === 'accepted') {
         for (const item of temp) {
           let user;
@@ -279,16 +264,12 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
           dataSource.push(data);
         }
       } else {
-        // Use 'for...of' loop for temp1 (bookings)
-        // console.log(temp1[0]);
-        // console.log(temp1[93]);
-
         for (const booking of temp1) {
           const action = 'Action';
           const username = booking.user.firstName;
           const data = [
             booking.bookingId || booking._id,
-            '', // No invoice number in bookings
+            '',
             username,
             booking.Commodity[0].name,
             booking.warehouse?.warehouse_name || '',
