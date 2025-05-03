@@ -312,5 +312,7 @@
   "Damaged\ngrains in %": "നശിച്ച\nധാന്യങ്ങൾ % ൽ",
   "Immature and\nshrivelled grains in %": "അപക്വവും\nചുരുങ്ങിയ ധാന്യങ്ങൾ % ൽ",
   "Weevilled\ngrains in %": "കീടം പിടിച്ച\nധാന്യങ്ങൾ % ൽ",
-  "Grade": "ഗ്രേഡ്"
+  "Grade": "ഗ്രേഡ്",
+  "Lot_number": "ലോട്ട് നമ്പർ",
+  "Verifysend": "സാധൂകരിക്കുക, സന്ദേശം അയയ്ക്കുക"
 }
