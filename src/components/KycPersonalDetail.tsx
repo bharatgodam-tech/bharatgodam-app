@@ -11,12 +11,16 @@ import EmailInput from './EmailInput';
 import PhoneInput from './PhoneInput';
 import statesOfIndia from './State';
 import textStyles from './textStyles';
+import { useTranslation } from 'react-i18next';
 
 const KycPersonalDetail = () => {
   const [isClicked, setIsClicked] = useState<boolean | undefined>(false);
   const [selectedItem, setSelectedItem] = useState<any>(null);
 
   const mappingFunction = (item: {name: any; id: any}) => `${item.name}`;
+
+  const {t} = useTranslation(); 
+
 
   return (
     <View>
@@ -132,7 +136,7 @@ const KycPersonalDetail = () => {
             position: 'absolute',
           }}>
           {selectedItem == null ? null : (
-            <Text style={textStyles.bodyB4}>State</Text>
+            <Text style={textStyles.bodyB4}>{t('State')}</Text>
           )}
           <Text
             style={

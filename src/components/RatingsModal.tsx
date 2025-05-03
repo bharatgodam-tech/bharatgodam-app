@@ -60,6 +60,8 @@ const RatingModal: React.FC<RatingModalProps> = ({
     setIsVisible(false);
   };
 
+  const {t} = useTranslation(); 
+
   return (
     <Modal
       animationType="fade"
@@ -81,10 +83,10 @@ const RatingModal: React.FC<RatingModalProps> = ({
           style={styles.DissmissBotton}>
           <Dissmiss />
         </TouchableOpacity>
-        <Text style={[styles.modalText, {top: 25}]}>Rate Our Services</Text>
+        <Text style={[styles.modalText, {top: 25}]}>{t('Rate Our Services')}</Text>
         <View style={styles.optionPosition}>
           <View style={styles.modalTitle}>
-            <Text style={textStyles.bodyB3}>Rating({rating}/5)</Text>
+            <Text style={textStyles.bodyB3}>{t('Rating')}({rating}/5)</Text>
             <View
               style={{
                 flexDirection: 'row',

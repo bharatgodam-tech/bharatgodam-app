@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import Or from '../assets/Or';
 import CustomButton from './CustomButton';
+import { useTranslation } from 'react-i18next';
 
 const {width, height} = Dimensions.get('window');
 
@@ -33,6 +34,8 @@ const LoginBtn: React.FC<CustomComponentProps> = ({visibility}) => {
   };
 
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
+
+  const {t} = useTranslation(); 
 
   return (
     <>
@@ -59,7 +62,7 @@ const LoginBtn: React.FC<CustomComponentProps> = ({visibility}) => {
           }}
           onPress={() => setIsVisible(false)}></TouchableOpacity>
         <View style={[styles.modalContainer]}>
-          <Text style={styles.textmodal}>Choose a log in method</Text>
+          <Text style={styles.textmodal}>{t('Choose a log in method')}</Text>
           <View>
             <CustomButton
               text="Sign up with phone number"
