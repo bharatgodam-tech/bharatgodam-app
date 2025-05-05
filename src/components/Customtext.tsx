@@ -14,7 +14,7 @@ const CustomText: React.FC<CustomTextProps> = ({
 }) => {
   const {t} = useTranslation();
 
-  return <Text {...props} style={{padding:3}}>{t(translationKey, dynamicValues)}</Text>;
+  return <Text {...props}>{t(translationKey, dynamicValues)}</Text>;
 };
 
 export default CustomText;
