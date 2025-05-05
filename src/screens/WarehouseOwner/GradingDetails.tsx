@@ -20,6 +20,7 @@ import Table from '../../components/Table';
 import {Booking, GradeAndDeposit} from '../../service/api';
 import {RootStackParamList} from '../../types/navigationTypes';
 import {convertDate} from '../../utils/date';
+import { useTranslation } from 'react-i18next';
 
 type GradingDetailsProps = NativeStackScreenProps<
   RootStackParamList,
@@ -30,6 +31,7 @@ const height = Dimensions.get('window').height;
 // convert date should be placed in utils
 
 const GradingDetails: React.FC<GradingDetailsProps> = ({navigation}) => {
+  const {t} = useTranslation();
   const [search, setSearch] = useState('');
   const [toggleSort, setToggleSort] = useState(false);
   const [back, setBack] = useState(false);
@@ -39,30 +41,30 @@ const GradingDetails: React.FC<GradingDetailsProps> = ({navigation}) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const rangeOptions = [
-    'Start date',
-    'End date',
-    'commodity type',
-    'Customer name : A to Z',
-    'Customer name : Z to A',
-    'Total weight : Low to high',
-    'Total weight : High to low',
-    'Accepted',
-    'Rejected',
+    t('Accepted'),
+    t('Rejected'),
+    t('Start Date'),
+    t('End Date'),
+    t('commodity_type'),
+    t('Customer_nameA_Z'),
+    t('Customer_nameZ_A'),
+    t('Totalweight_Lowhigh'),
+    t('Totalweight_Highlow'),
   ];
   const heading = [
-    'Deposit ID',
-    'Commodity',
-    'Deposit date',
-    'Slot no.',
-    'Revalidation date',
-    'Expiry date',
-    'Foreign\nmatters in %',
-    'Other food\ngrains in %',
-    'Other\nWheat in %',
-    'Damaged\ngrains in %',
-    'Immature and\nshrivelled grains in %',
-    'Weevilled\ngrains in %',
-    'Grade',
+    t('deposit_id'),
+    t('Commodity'),
+    t('Deposit date'),
+    t('Slot number'),
+    t('Revalidation date'),
+    t('Expiry date'),
+    t('Foreign\nmatters in %'),
+    t('Other food\ngrains in %'),
+    t('Other\nWheat in %'),
+    t('Damaged\ngrains in %'),
+    t('Immature and\nshrivelled grains in %'),
+    t('Weevilled\ngrains in %'),
+    t('Grade'),
   ];
   const [Staticdata, setStaticData] = useState<string[][]>([]);
   const [data, setData] = useState<string[][]>([]);
@@ -229,7 +231,7 @@ const GradingDetails: React.FC<GradingDetailsProps> = ({navigation}) => {
             <Searching />
             <TextInput
               style={styles.search}
-              placeholder="Search"
+              placeholder={t("Search")}
               placeholderTextColor={'#707371'}
               onChangeText={text => setSearch(text)}
               onSubmitEditing={handleSearch}
@@ -237,7 +239,7 @@ const GradingDetails: React.FC<GradingDetailsProps> = ({navigation}) => {
           </View>
 
           <TouchableOpacity style={styles.sortby} onPress={handleToggleSort}>
-            <Text style={styles.sortText}>Sort by</Text>
+            <Text style={styles.sortText}>{t("SortBy")}</Text>
             <Sort />
           </TouchableOpacity>
           {toggleSort && (
@@ -267,7 +269,7 @@ const GradingDetails: React.FC<GradingDetailsProps> = ({navigation}) => {
             <Prev color={back && 'white'} />
           </TouchableOpacity>
           <Text style={styles.navText}>
-            Showing {min + 1} to {max} of {Staticdata.length}
+            {t("Showing")} {min + 1} {t("to")} {max} {t("of")} {Staticdata.length}
           </Text>
           <TouchableOpacity
             style={[
@@ -368,7 +370,7 @@ const styles = StyleSheet.create({
     color: '#707371',
   },
   sortby: {
-    width: '30%',
+    width: '35%',
     height: '100%',
     borderWidth: 1,
     borderRadius: 8,

@@ -65,34 +65,34 @@ const Loan = () => {
     getTotal();
   }, [loans]);
 
+  const {t} = useTranslation();
+
   const tabsData = [
     {
-      title: 'Apply loan',
-      desc: 'Fast and easy loan application',
+      title: t("Apply_loan"),
+      desc: t("Fast_loan"),
       icon: <ApplyLoan />,
       image: '',
       bgColor: '#E1EEFF',
       navigateTo: 'ApplyLoan',
     },
     {
-      title: 'Loan summary',
-      desc: 'Loan installment details',
+      title: t('Loan_summary'),
+      desc: t('Loan_installment_details'),
       icon: <ApplyLoan />,
       image: '',
       bgColor: '#FFF4BF',
       navigateTo: 'LoansSummary',
     },
     {
-      title: 'Loan status',
-      desc: 'Track your loan',
+      title: 'Loan_status',
+      desc: 'Track_your_loan',
       icon: <ApplyLoan />,
       image: '',
       bgColor: '#E3CAFF',
       navigateTo: 'AllLoansStatus',
     },
   ];
-
-  const {t} = useTranslation();
 
   return (
     <View style={styles.container}>
@@ -112,15 +112,15 @@ const Loan = () => {
                 <View style={{alignItems: 'center'}}>
                   <Text style={styles.bodyBoldB2}>
                     {
-                      '"Apply for an agricultural \nloan with a low interest \nrate."'
+                      t("Apply_for_loan")
                     }
                   </Text>
                   <TouchableOpacity
                     style={styles.applyLoanButton}
                     onPress={() => {
-                      navigation.navigate('ApplyLoan');
+                      navigation.navigate('Apply_loan');
                     }}>
-                    <Text style={styles.buttonText}>Apply loan</Text>
+                    <Text style={styles.buttonText}>{t("Apply_loan")}</Text>
                   </TouchableOpacity>
                 </View>
                 <Image source={require('../../../assets/images/loan1.png')} />

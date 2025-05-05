@@ -173,8 +173,8 @@ const AddWarehouse = ({route}: {route: any}) => {
       const response = await warehouseApi.addWarehouse(filteredInputs);
       if (response.data) {
         Toast.show({
-          text1: 'Success!',
-          text2: 'Warehouse added successfully',
+          text1: t('Success'),
+          text2: t('Warehouse_added'),
         });
         setWarehouseId((response.data.data as Warehouse)._id);
         setMenu(1);
@@ -212,7 +212,7 @@ const AddWarehouse = ({route}: {route: any}) => {
   return (
     <View style={{flex: 1, backgroundColor: '#ffffff'}}>
       <Layout>
-        <HeaderComponent title={'Add warehouse'} />
+        <HeaderComponent title={t('Add warehouse')} />
         <KeyboardAvoidingView style={{flex: 1}} behavior={Platform.OS === 'ios'  ? 'padding' : 'padding'}>
 
         <View style={{marginHorizontal: 16, flex: 1}}>
@@ -236,13 +236,6 @@ const AddWarehouse = ({route}: {route: any}) => {
                     backgroundColor: '#CEDAE5',
                   }}
                 />
-                {/* <View
-                style={{
-                  width: 100,
-                  height: 6,
-                  borderRadius: 4,
-                  backgroundColor: '#CEDAE5',
-                }}></View> */}
               </View>
               <Text
                 style={[
@@ -260,7 +253,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                       borderRadius: 7,
                     }}>
                     <CustomInputText
-                      PlaceHolder="Warehouse name"
+                      PlaceHolder={t("warehouse_name")}
                       onTextChange={handleTextChange('warehouse_name')}
                     />
                   </View>
@@ -301,7 +294,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                       borderRadius: 7,
                     }}>
                     <CustomInputText
-                      PlaceHolder="Locality / Area / Street "
+                      PlaceHolder={t("Locality")}
                       txt={Address?.locality_area || ''}
                       onTextChange={handleTextChange('locality_area')}
                     />
@@ -313,7 +306,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                       borderRadius: 7,
                     }}>
                     <CustomInputText
-                      PlaceHolder="Landmark (optional)"
+                      PlaceHolder={t("Landmark")}
                       onTextChange={handleTextChange('landmark')}
                     />
                   </View>
@@ -325,9 +318,9 @@ const AddWarehouse = ({route}: {route: any}) => {
                       zIndex: -1,
                     }}>
                     <CustomInputText
-                      PlaceHolder="Pin code"
+                      PlaceHolder={t("Pin_code")}
                       txt={Address?.pincode || ''}
-                      onTextChange={handleTextChange('pincode')}
+                      onTextChange={handleTextChange("Pin_code")}
                       keyboard="numeric"
                     />
                   </View>
@@ -341,7 +334,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                       borderRadius: 7,
                     }}>
                     <CustomInputText
-                      PlaceHolder="City"
+                      PlaceHolder={t("City")}
                       txt={Address?.city || ''}
                       onTextChange={handleTextChange('city')}
                     />
@@ -451,7 +444,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                     <View
                       style={{width: '60%', borderWidth: 1, borderRadius: 7}}>
                       <CustomInputText
-                        PlaceHolder="Total capacity"
+                        PlaceHolder={t("Total capacity")}
                         onTextChange={handleTextChange('total_capacity', true)}
                         keyboard="numeric"
                         onSubmitEditing={() => Keyboard.dismiss()}
@@ -482,7 +475,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                                 ? textStyles.bodyB3
                                 : [textStyles.headingH8, {color: 'black'}]
                             }>
-                            {SelectedUnit == '' ? 'Unit' : SelectedUnit}
+                            {SelectedUnit == '' ? t('Unit') : SelectedUnit}
                           </Text>
                         </View>
                         <View style={{marginRight: 12}}>
@@ -500,7 +493,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                     <View
                       style={{width: '60%', borderWidth: 1, borderRadius: 7}}>
                       <CustomInputText
-                        PlaceHolder="Filled capacity"
+                        PlaceHolder={t("Filled capacity")}
                         onTextChange={handleTextChange('filled_capacity', true)}
                         keyboard="numeric"
                         onSubmitEditing={() => Keyboard.dismiss()}
@@ -531,7 +524,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                                 ? textStyles.bodyB3
                                 : [textStyles.headingH8, {color: 'black'}]
                             }>
-                            {SelectedUnit == '' ? 'Unit' : SelectedUnit}
+                            {SelectedUnit == '' ? t('Unit') : SelectedUnit}
                           </Text>
                         </View>
                         <View style={{marginRight: 12}}>
@@ -609,13 +602,6 @@ const AddWarehouse = ({route}: {route: any}) => {
                     backgroundColor: '#0038FF',
                   }}
                 />
-                {/* <View
-                style={{
-                  width: 100,
-                  height: 6,
-                  borderRadius: 4,
-                  backgroundColor: '#CEDAE5',
-                }}></View> */}
               </View>
               <Text
                 style={[
@@ -701,11 +687,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                       gap: 12,
                       alignItems: 'center',
                     }}>
-                    {/* <Image
-                      source={require('../../assets/images/wdra.png')}
-                      style={{width: 72, height: 72, borderRadius: 8}}
-                      resizeMode="contain"
-                    /> */}
+                    
                     <WDRA height={72} width={72} />
                     <View style={{gap: 8}}>
                       <Text

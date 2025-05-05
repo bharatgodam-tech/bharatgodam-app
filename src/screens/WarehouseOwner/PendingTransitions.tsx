@@ -6,6 +6,7 @@ import HeaderComponent from '../../components/Header';
 import textStyles from '../../components/textStyles';
 import {GradeAndDeposit} from '../../service/api';
 import {GradingDetails} from '../../types/entities';
+import { useTranslation } from 'react-i18next';
 
 const PendingTransitions = () => {
   // wrong type used should change
@@ -46,13 +47,13 @@ const PendingTransitions = () => {
     const year = date.getUTCFullYear();
     return `${day} ${month} ${year}`;
   };
-
+  const {t} = useTranslation();
   return (
     <View style={styles.container}>
       <HeaderComponent title={'Pending transitions'} />
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.instructionText}>
-          The deposit is complete, proceed with the grading process.
+        {t("deposit_complete")}
         </Text>
         {pendingTransition.map((item, index) => (
           <View key={index} style={styles.transitionCard}>
@@ -60,7 +61,7 @@ const PendingTransitions = () => {
               {/* {Object.entries(item).map(([key, value]) => ( */}
               <View style={styles.row}>
                 <View style={styles.labelContainer}>
-                  <Text style={styles.labelText}>{'Deposit id'}</Text>
+                  <Text style={styles.labelText}>{t('deposit_id')}</Text>
                 </View>
                 <View style={styles.valueContainer}>
                   <Text style={[styles.valueText, {fontSize: 9.25}]}>
@@ -70,7 +71,7 @@ const PendingTransitions = () => {
               </View>
               <View style={styles.row}>
                 <View style={styles.labelContainer}>
-                  <Text style={styles.labelText}>{'Deposit date'}</Text>
+                  <Text style={styles.labelText}>{t('Deposit date')}</Text>
                 </View>
                 <View style={styles.valueContainer}>
                   <Text style={styles.valueText}>
@@ -80,7 +81,7 @@ const PendingTransitions = () => {
               </View>
               <View style={styles.row}>
                 <View style={styles.labelContainer}>
-                  <Text style={styles.labelText}>{'Warehouse name'}</Text>
+                  <Text style={styles.labelText}>{t('warehouse_name')}</Text>
                 </View>
                 <View style={styles.valueContainer}>
                   <Text style={styles.valueText}>{item.warehouseName}</Text>
@@ -88,7 +89,7 @@ const PendingTransitions = () => {
               </View>
               <View style={styles.row}>
                 <View style={styles.labelContainer}>
-                  <Text style={styles.labelText}>{'Commodity'}</Text>
+                  <Text style={styles.labelText}>{t('Commodity')}</Text>
                 </View>
                 <View style={styles.valueContainer}>
                   <Text style={styles.valueText}>
@@ -98,7 +99,7 @@ const PendingTransitions = () => {
               </View>
               <View style={styles.row}>
                 <View style={styles.labelContainer}>
-                  <Text style={styles.labelText}>{'Total weight'}</Text>
+                  <Text style={styles.labelText}>{t('Total weight')}</Text>
                 </View>
                 <View style={styles.valueContainer}>
                   <Text style={styles.valueText}>{item.totalWeight}</Text>
@@ -106,7 +107,7 @@ const PendingTransitions = () => {
               </View>
               <View style={styles.row}>
                 <View style={styles.labelContainer}>
-                  <Text style={styles.labelText}>{'Total amount'}</Text>
+                  <Text style={styles.labelText}>{t('Total amount')}</Text>
                 </View>
                 <View style={styles.valueContainer}>
                   <Text style={styles.valueText}>
@@ -168,17 +169,18 @@ const styles = StyleSheet.create({
   labelContainer: {
     width: 128,
     height: 24,
-    paddingVertical: 4,
+    // paddingVertical: 4,
   },
   labelText: {
     ...textStyles.bodyTable,
     color: '#1C1C1C',
     textAlign: 'left',
+    // padding:-3
   },
   valueContainer: {
     width: 128,
     height: 24,
-    paddingVertical: 4,
+    // paddingVertical: 4,
   },
   valueText: {
     ...textStyles.headingH8,

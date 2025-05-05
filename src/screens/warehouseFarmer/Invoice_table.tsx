@@ -114,15 +114,15 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
   };
 
   let heading = [
-    'Booking ID',
-    'Invoice no.',
-    'Customer name',
-    'Commodity',
-    'Warehouse',
-    'Withdrawal date',
-    'Total amount',
-    'Pending amount',
-    'Action',
+    t('booking_id'),
+    t('invoice_no'),
+    t('customer_name'),
+    t('Commodity'),
+    t('warehouse'),
+    t('withdrawal_date'),
+    t('total_amount'),
+    t('pending_amount'),
+    t('action'),
   ];
 
   if (variant === 'accepted') {
@@ -330,7 +330,7 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
 
   return (
     <View style={styles.container}>
-      <HeaderComponent title="Invoices and Bills" />
+      <HeaderComponent title={t("Invoices_Bills")} />
       <ScrollView
         style={styles.container}
         contentContainerStyle={{alignItems: 'center'}}>
@@ -339,7 +339,7 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
             <Searching />
             <TextInput
               style={styles.search}
-              placeholder="Search"
+              placeholder={t("Search")}
               placeholderTextColor={'#707371'}
               onChangeText={text => setSearch(text)}
               onSubmitEditing={handleSearch}
@@ -363,7 +363,7 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
                   ? styles.buttonTextIdle
                   : [styles.buttonText]
               }>
-              {t('pending')}
+              {t('Pending')}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity

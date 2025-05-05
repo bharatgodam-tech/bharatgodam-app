@@ -78,16 +78,16 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
   const {t, i18n} = useTranslation();
   const [condition, setCondition] = useState(false);
   const heading = [
-    'Name',
-    'Email id',
-    'Warehouse name',
-    'Commodity',
-    'Start date',
-    'End date',
-    'Total weight',
-    'Total actual weight',
-    'Total no of bags',
-    'Bag size',
+    t('Name'),
+    t('Email_id'),
+    t('warehouse_name'),
+    t('Commodity'),
+    t('Start date'),
+    t('End date'),
+    t('Total weight'),
+    t('Total actual weight'),
+    t('Total no of bags'),
+    t('Bag size'),
   ];
   const [code, setCode] = useState('');
   const ref = useBlurOnFulfill({value: code, cellCount: 4});
@@ -392,7 +392,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
         {withdrawal === 'Partial withdrawal' && data.length > 0 && (
           <View style={[styles.sortby, {marginTop: 16}]}>
             <CustomInputText
-              PlaceHolder={t('Weight to be withdrawn')}
+              PlaceHolder={t('weight_to_be_withdrawn')}
               onTextChange={handleValue}
               keyboard="numeric"
               metric={
@@ -412,7 +412,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
                 width: '100%',
               }}>
               <Text style={styles.sortText1}>
-                {t('Weight to be withdrawn')}
+                {t('weight_to_be_withdrawn')}
               </Text>
               <Text style={styles.selectedText}>
                 {variant === 'user' ? data[4] : data[7]}

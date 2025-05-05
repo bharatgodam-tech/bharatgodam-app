@@ -9,7 +9,7 @@ const LoanStatus = ({route}) => {
   console.log('status', status);
 
   const steps = [
-    {label: 'Apply loan', statusKey: 'isLoanApplied'},
+    {label: 'Apply_loan', statusKey: 'isLoanApplied'},
     {label: 'Loan request', statusKey: 'isLoanRequested'},
     {label: 'Loan approved', statusKey: 'isLoanApproved'},
     {label: 'Loan disbursal', statusKey: 'isLoanDisbursed'},

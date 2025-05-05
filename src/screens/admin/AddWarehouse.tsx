@@ -32,6 +32,7 @@ import {
   validatePinCode,
   validateWarehouseName,
 } from '../../utils/ValidateFunctions';
+import { t } from 'i18next';
 import { useTranslation } from 'react-i18next';
 
 const {width, height} = Dimensions.get('window');
@@ -247,7 +248,7 @@ const AddWarehouse = ({route}) => {
                   textStyles.headingH6_5,
                   {color: '#1c1c1c', marginTop: 24, marginBottom: 6},
                 ]}>
-                {t('User details')}
+                {t("User_details")}
               </Text>
               <View
                 style={{
@@ -277,7 +278,7 @@ const AddWarehouse = ({route}) => {
                       borderRadius: 7,
                     }}>
                     <CustomInputText
-                      PlaceHolder="Warehouse name"
+                      PlaceHolder={t("warehouse_name")}
                       onTextChange={handleTextChange('warehouse_name')}
                     />
                   </View>
@@ -291,7 +292,7 @@ const AddWarehouse = ({route}) => {
                       borderRadius: 7,
                     }}>
                     <CustomInputText
-                      PlaceHolder="Warehouse ID"
+                      PlaceHolder={t("Warehouse_ID")}
                       onTextChange={handleTextChange('warehouse_id')}
                     />
                   </View>
@@ -319,7 +320,7 @@ const AddWarehouse = ({route}) => {
                       borderRadius: 7,
                     }}>
                     <CustomInputText
-                      PlaceHolder="Locality / Area / Street "
+                      PlaceHolder={t("Locality")}
                       txt={Address?.locality_area || ''}
                       onTextChange={handleTextChange('locality_area')}
                     />
@@ -330,7 +331,7 @@ const AddWarehouse = ({route}) => {
                       borderWidth: 1,
                       borderRadius: 7,
                     }}>
-                    <CustomInputText PlaceHolder="Landmark (optional)" />
+                    <CustomInputText PlaceHolder={t("Landmark")} />
                   </View>
                   <View
                     style={{
@@ -340,7 +341,7 @@ const AddWarehouse = ({route}) => {
                       zIndex: -1,
                     }}>
                     <CustomInputText
-                      PlaceHolder="Pin code"
+                      PlaceHolder={t("Pin_code")}
                       txt={Address?.pincode || ''}
                       onTextChange={handleTextChange('pincode')}
                       keyboard="numeric"
@@ -453,9 +454,6 @@ const AddWarehouse = ({route}) => {
                   {errors.mobileError && (
                     <Text style={styles.errorText}>{errors.mobileError}</Text>
                   )}
-                  {/* <View style={{ marginVertical: '2%', }}>
-                                      <PhoneInput />
-                                  </View> */}
                   <View
                     style={{
                       marginVertical: '2%',
@@ -487,7 +485,7 @@ const AddWarehouse = ({route}) => {
                         }}>
                         <View>
                           {SelectedUnit == '' ? null : (
-                            <Text style={textStyles.bodyB4}>{t('Unit')}</Text>
+                            <Text style={textStyles.bodyB4}>{t("Unit")}</Text>
                           )}
                           <Text
                             style={
@@ -536,6 +534,7 @@ const AddWarehouse = ({route}) => {
                         <View>
                           {SelectedUnit == '' ? null : (
                             <Text style={textStyles.bodyB4}>{t('Unit')}</Text>
+                            <Text style={textStyles.bodyB4}>{t("Unit")}</Text>
                           )}
                           <Text
                             style={
@@ -587,7 +586,7 @@ const AddWarehouse = ({route}) => {
                 </View>
 
                 <CustomButton
-                  text="Save and continue"
+                  text={t("save_countinue")}
                   txtcolor="#FFFFFF"
                   bgcolor="#0C447D"
                   borderColor="#0C447D"
@@ -633,7 +632,7 @@ const AddWarehouse = ({route}) => {
                   textStyles.headingH6_5,
                   {color: '#1c1c1c', marginTop: 24, marginBottom: 16},
                 ]}>
-                {t('WDRA and warehouse facilities')}
+                {t("WDRA_facilities")}
               </Text>
               <View
                 style={{
@@ -643,7 +642,7 @@ const AddWarehouse = ({route}) => {
                   alignItems: 'center',
                 }}>
                 <Text style={[textStyles.headingH7, {color: '#1c1c1c'}]}>
-                  {t('Are you WDRA registered?')}
+                {t("WDRA_registered")}
                 </Text>
                 <Switch
                   value={WDRARegister}
@@ -673,7 +672,7 @@ const AddWarehouse = ({route}) => {
                         color: 'black',
                       },
                     ]}>
-                    {('WDRA certificate')}
+                    {t("WDRA_certificate")}
                   </Text>
                   <Text
                     style={[
@@ -726,7 +725,7 @@ const AddWarehouse = ({route}) => {
                           fontSize: 16,
                           lineHeight: 19.2,
                         }}>
-                        {('WDRA certificate')}
+                        {t("WDRA_certificate")}
                       </Text>
                       {/* <Text style={[textStyles.bodyB3, {color: '#545554'}]}>
                           {(selectedDoc.size / 1000 / 1000).toFixed(2)}MB
@@ -749,10 +748,10 @@ const AddWarehouse = ({route}) => {
               )}
               <View style={{gap: 8, marginVertical: 16}}>
                 <Text style={[textStyles.headingH7, {color: '#1c1c1c'}]}>
-                  {t('Facilities')}
+                  {t("Facilities")}
                 </Text>
                 <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
-                  {t('Add the facilities that your warehouse has')}
+                {t("Add_facilities")}
                 </Text>
                 <View style={{gap: 10}}>
                   <View
@@ -774,7 +773,7 @@ const AddWarehouse = ({route}) => {
                     }}>
                     <CheckBox />
                     <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
-                      {t('Cold storage')}
+                     {t("Cold_storage")}
                     </Text>
                   </View>
                   <View
@@ -785,7 +784,7 @@ const AddWarehouse = ({route}) => {
                     }}>
                     <CheckBox />
                     <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
-                      {t('Dry storage')}
+                    {t("Dry_storage")}
                     </Text>
                   </View>
                   <View
@@ -796,7 +795,7 @@ const AddWarehouse = ({route}) => {
                     }}>
                     <CheckBox />
                     <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
-                      {t('Bank loan')}
+                    {("Bank_loan")}
                     </Text>
                   </View>
                   <View
@@ -818,7 +817,7 @@ const AddWarehouse = ({route}) => {
                     }}>
                     <CheckBox />
                     <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
-                      {t('Logistics')}
+                      {t("Logistics")}
                     </Text>
                   </View>
                   <View
@@ -829,7 +828,7 @@ const AddWarehouse = ({route}) => {
                     }}>
                     <CheckBox />
                     <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
-                      {t('Climate control')}
+                    {t("Climate_control")}
                     </Text>
                   </View>
                   <View
@@ -840,13 +839,13 @@ const AddWarehouse = ({route}) => {
                     }}>
                     <CheckBox />
                     <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
-                      {t('Fire safety')}
+                    {t("Fire_safety")}
                     </Text>
                   </View>
                 </View>
               </View>
               <CustomButton
-                text="Save and continue"
+                text={t("save_countinue")}
                 txtcolor="#FFFFFF"
                 bgcolor="#0C447D"
                 borderColor="#0C447D"
@@ -860,80 +859,6 @@ const AddWarehouse = ({route}) => {
           ) : (
             <></>
           )}
-          {/* {menu == 2 ? (
-            <>
-              <View
-                style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                <View
-                  style={{
-                    width: 100,
-                    height: 6,
-                    borderRadius: 4,
-                    backgroundColor: '#CEDAE5',
-                  }}></View>
-                <View
-                  style={{
-                    width: 100,
-                    height: 6,
-                    borderRadius: 4,
-                    backgroundColor: '#CEDAE5',
-                  }}></View>
-                <View
-                  style={{
-                    width: 100,
-                    height: 6,
-                    borderRadius: 4,
-                    backgroundColor: '#0038FF',
-                  }}></View>
-              </View>
-              <Text
-                style={[
-                  textStyles.headingH6_5,
-                  { color: '#1c1c1c', marginTop: 24, marginBottom: 14 },
-                ]}>
-                Manager details
-              </Text>
-              <View
-                style={{ marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
-                <CustomInputText
-                  PlaceHolder="Manager name"
-                  onTextChange={handleTextChange1('managerName')}
-                />
-              </View>
-              <View
-                style={{ marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
-                <CustomInputText
-                  PlaceHolder="Manager email id"
-                  onTextChange={handleTextChange1('email')}
-                />
-              </View>
-              <View style={{ marginVertical: '2%', borderRadius: 7 }}>
-                <PasswordInput
-                  onTextChange={handleTextChange1('password')}
-                  PlaceHolder="Create password"
-                />
-              </View>
-              <Text
-                style={[textStyles.bodyB4, { color: '#707371', marginBottom: 16 }]}>
-                Use 6 or more characters
-              </Text>
-              <CustomButton
-                text="Register"
-                txtcolor="#FFFFFF"
-                bgcolor="#0C447D"
-                borderColor="#0C447D"
-                role="iButton"
-                onPress={() => {
-                  handleAddManager();
-                  setMenu(0);
-                  handleNavigation();
-                }}
-                disabled={!allFieldsFilled1}
-              />
-            </>
-          ) : (
-            <></>
-          )} */}
         </View>
       </Layout>
     </View>

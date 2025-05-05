@@ -118,7 +118,7 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
                     textStyles.headingH6_5,
                     {color: 'black', fontWeight: '900'},
                   ]}>
-                  {warehouse?.warehouse_name}
+                  {`${warehouse?.warehouse_name}`}
                 </Text>
               </View>
               <View>

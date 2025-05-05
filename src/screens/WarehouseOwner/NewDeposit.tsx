@@ -491,7 +491,6 @@ const NewDeposit = () => {
                   {ExpiryDate == '' ? null : (
                     <Text style={textStyles.bodyB4}>{t('Expiry date')}</Text>
                   )}
-                  {/* <Text style={textStyles.bodyB4}>End date</Text> */}
                   <Text
                     style={
                       ExpiryDate == ''
@@ -549,7 +548,7 @@ const NewDeposit = () => {
                   status={tobeGraded === true ? 'checked' : 'unchecked'}
                   onPress={() => settobeGraded(true)}
                 />
-                <Text style={styles.radioButtonText}>Yes</Text>
+                <Text style={styles.radioButtonText}>{t("Yes")}</Text>
               </View>
               <View style={styles.radioButton}>
                 <RadioButton
@@ -557,12 +556,12 @@ const NewDeposit = () => {
                   status={tobeGraded === false ? 'checked' : 'unchecked'}
                   onPress={() => settobeGraded(false)}
                 />
-                <Text style={styles.radioButtonText}>No</Text>
+                <Text style={styles.radioButtonText}>{t("No")}</Text>
               </View>
             </View>
 
             <CustomButton
-              text="Save deposit"
+              text="save_deposit"
               txtcolor="#FFFFFF"
               bgcolor="#0C447D"
               borderColor="#0C447D"
