@@ -228,7 +228,6 @@ const AddWarehouse = ({route}: {route: any}) => {
                     backgroundColor: '#CEDAE5',
                   }}
                 />
-              
               </View>
               <Text
                 style={[
