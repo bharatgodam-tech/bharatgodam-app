@@ -1,7 +1,6 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
-import { usersData } from '../../utils/dummyData.js';
 import textStyles from '../textStyles.js';
 import { useTranslation } from 'react-i18next';
 
@@ -23,19 +22,38 @@ const groupByState = (data) => {
 
 const getRandomLightColor = () => {
   const randomColor = Math.floor(Math.random() * 16777215).toString(16);
-  return { backgroundColor: `#${randomColor}33` }; 
+  return { backgroundColor: `#${randomColor}33` };
 };
 
 const getStateColor = (state) => {
   switch (state) {
     default:
-      return getRandomLightColor(); 
+      return getRandomLightColor();
   }
 };
 
 const TotalFarmerFPOTraders = () => {
-  const sections = groupByState(usersData);
+  const [sections, setSections] = useState([]);
   const { t } = useTranslation();
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const response = await fetch('https://backend.bharatgodam.com/api/admin/get-Userlist', {
+          method: 'GET',
+          headers: {
+            Authorization: 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJkYXRhIjp7Il9pZCI6IjY3NTE3NDEwYzJlNTg3OGNlYWNhZmM3OCIsImVtYWlsIjoiYWRtaW5AZ21haWwuY29tIiwicm9sZSI6ImFkbWluIiwiZmlyc3ROYW1lIjoiQWRpdHlhIiwibGFzdE5hbWUiOiJUZXN0ZXIifSwiaWF0IjoxNzQ2MjM2MTIwLCJleHAiOjE3NDYzMjI1MjB9.i0oAr3SxmjL8Lt83IONYc0eZCQoRhnh3ftPduSUH-Ac',
+          },
+        });
+        const data = await response.json();
+        setSections(groupByState(data));
+      } catch (error) {
+        console.error('Error fetching data:', error);
+      }
+    };
+
+    fetchData();
+  }, []);
 
   return (
     <ScrollView
