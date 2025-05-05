@@ -371,5 +371,7 @@
   "Damaged\ngrains in %": "નુકસાન થયેલ\nઅનાજ % માં",
   "Immature and\nshrivelled grains in %": "અપરિપક્વ અને\nસુકાયેલા અનાજ % માં",
   "Weevilled\ngrains in %": "કીડાઓવાળા\nઅનાજ % માં",
-  "Grade": "ગ્રેડ"
+  "Grade": "ગ્રેડ",
+  "Lot_number": "લોટ નંબર",
+  "Verifysend": "ચકાસો અને સંદેશ મોકલો"
 }

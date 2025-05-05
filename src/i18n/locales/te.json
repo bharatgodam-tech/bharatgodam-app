@@ -369,5 +369,7 @@
   "Damaged\ngrains in %": "నష్టపోయిన\nధాన్యాలు % లో",
   "Immature and\nshrivelled grains in %": "పక్వం లేని మరియు\nకుదించిన ధాన్యాలు % లో",
   "Weevilled\ngrains in %": "పురుగు పట్టిన\nధాన్యాలు % లో",
-  "Grade": "గ్రేడ్"
+  "Grade": "గ్రేడ్",
+  "Lot_number": "లాట్ నంబర్",
+  "Verifysend": "ధృవీకరించి సందేశం పంపండి"
 }

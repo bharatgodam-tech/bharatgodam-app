@@ -369,5 +369,7 @@
   "Damaged\ngrains in %": "ಹಾನಿಗೊಳಗಾದ\nಧಾನ್ಯಗಳು % ನಲ್ಲಿ",
   "Immature and\nshrivelled grains in %": "ಅಪಕ್ವ ಮತ್ತು\nಕುಗ್ಗಿದ ಧಾನ್ಯಗಳು % ನಲ್ಲಿ",
   "Weevilled\ngrains in %": "ಹುಳು ಹಿಡಿದ\nಧಾನ್ಯಗಳು % ನಲ್ಲಿ",
-  "Grade": "ಗ್ರೇಡ್"
+  "Grade": "ಗ್ರೇಡ್",
+  "Lot_number": "ಲಾಟ್ ಸಂಖ್ಯೆ",
+  "Verifysend": "ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಸಂದೇಶ ಕಳುಹಿಸಿ"
 }

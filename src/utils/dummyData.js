@@ -340,6 +340,20 @@ export const usersData = [
     totalTraders: 5,
   },
   {
+    state: 'Kerala',
+    city: 'Kottayam',
+    totalfarmers: 5,
+    totalFPO: 6,
+    totalTraders: 7,
+  },
+    {
+    state: 'Kerala',
+    city: 'Ernakulam',
+    totalfarmers: 5,
+    totalFPO: 6,
+    totalTraders: 7,
+  },
+  {
     state: 'Tamil Nadu',
     city: 'Coimbtore',
     totalfarmers: 2,

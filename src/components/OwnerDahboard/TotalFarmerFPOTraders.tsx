@@ -1,13 +1,12 @@
-import React from 'react';
-import {SectionList, StyleSheet, Text, View} from 'react-native';
-import {ScrollView} from 'react-native-gesture-handler';
-import {usersData} from '../../utils/dummyData.js';
+import React, { useEffect, useState } from 'react';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { ScrollView } from 'react-native-gesture-handler';
 import textStyles from '../textStyles.js';
 import { useTranslation } from 'react-i18next';
 
-const groupByState = (data: any[]) => {
-  const groupedData = data.reduce((acc: { [x: string]: any[]; }, item: { [x: string]: any; state: any; }) => {
-    const {state, ...rest} = item;
+const groupByState = (data) => {
+  const groupedData = data.reduce((acc, item) => {
+    const { state, ...rest } = item;
     if (!acc[state]) {
       acc[state] = [];
     }
@@ -15,49 +14,84 @@ const groupByState = (data: any[]) => {
     return acc;
   }, {});
 
-  return Object.keys(groupedData).map(state => ({
+  return Object.keys(groupedData).map((state) => ({
     title: state,
     data: groupedData[state],
   }));
 };
 
-const TotalFarmerFPOTraders = () => {
-  const sections = groupByState(usersData);
-  const {t} = useTranslation();
-  const renderItem = ({item}:any) => (
-    <View style={styles.row}>
-      <Text style={styles.cell}>{item.city}</Text>
-      <Text style={styles.cell}>{item.totalfarmers}</Text>
-      <Text style={styles.cell}>{item.totalFPO}</Text>
-      <Text style={styles.cell}>{item.totalTraders}</Text>
-    </View>
-  );
+const getRandomLightColor = () => {
+  const randomColor = Math.floor(Math.random() * 16777215).toString(16);
+  return { backgroundColor: `#${randomColor}33` };
+};
 
-  const renderSectionHeader = ({section: {title}}) => (
-    <View style={styles.headerContainer}>
-      <Text style={styles.headerText}>{title}</Text>
-    </View>
-  );
+const getStateColor = (state) => {
+  switch (state) {
+    default:
+      return getRandomLightColor();
+  }
+};
+
+const TotalFarmerFPOTraders = () => {
+  const [sections, setSections] = useState([]);
+  const { t } = useTranslation();
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const response = await fetch('https://backend.bharatgodam.com/api/admin/get-Userlist', {
+          method: 'GET',
+          headers: {
+            Authorization: 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJkYXRhIjp7Il9pZCI6IjY3NTE3NDEwYzJlNTg3OGNlYWNhZmM3OCIsImVtYWlsIjoiYWRtaW5AZ21haWwuY29tIiwicm9sZSI6ImFkbWluIiwiZmlyc3ROYW1lIjoiQWRpdHlhIiwibGFzdE5hbWUiOiJUZXN0ZXIifSwiaWF0IjoxNzQ2MjM2MTIwLCJleHAiOjE3NDYzMjI1MjB9.i0oAr3SxmjL8Lt83IONYc0eZCQoRhnh3ftPduSUH-Ac',
+          },
+        });
+        const data = await response.json();
+        setSections(groupByState(data));
+      } catch (error) {
+        console.error('Error fetching data:', error);
+      }
+    };
+
+    fetchData();
+  }, []);
 
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView
+      style={[styles.container, { flex: 1 }]}
+      contentContainerStyle={{ flexGrow: 1 }}
+      horizontal={false}
+      keyboardShouldPersistTaps="handled"
+    >
       <Text style={[textStyles.headingH6_5, styles.subtitle]}>
-        {t("Total Farmer/FPO/Trader")}
+        <Text>Total Farmers</Text>/FPOs/Traders
       </Text>
-      <SectionList
-        sections={sections}
-        keyExtractor={(item, index) => item.city + index}
-        renderItem={renderItem}
-        renderSectionHeader={renderSectionHeader}
-        ListHeaderComponent={
-          <View style={styles.tableHeader}>
-            <Text style={[styles.cell, styles.header]}>District</Text>
-            <Text style={[styles.cell, styles.header]}>Total Farmers</Text>
-            <Text style={[styles.cell, styles.header]}>Total FPOs</Text>
-            <Text style={[styles.cell, styles.header]}>Total Traders</Text>
+
+      <View style={styles.tableHeader}>
+        <Text style={[styles.headerCell]}>State</Text>
+        <Text style={[styles.headerCell]}>District</Text>
+        <Text style={[styles.headerCell]}>Total{'\n'}farmers</Text>
+        <Text style={[styles.headerCell]}>Total FPOs</Text>
+        <Text style={[styles.headerCell]}>Total traders</Text>
+      </View>
+
+      {sections.map((section) => (
+        <View key={section.title} style={styles.sectionContainer}>
+          <View style={[styles.stateColumn, getStateColor(section.title)]}>
+            <Text style={styles.stateText}>{section.title}</Text>
           </View>
-        }
-      />
+
+          <View style={{ flex: 1 }}>
+            {section.data.map((item, index) => (
+              <View key={index} style={styles.row}>
+                <Text style={styles.cell}>{item.city}</Text>
+                <Text style={styles.cell}>{item.totalfarmers}</Text>
+                <Text style={styles.cell}>{item.totalFPO}</Text>
+                <Text style={styles.cell}>{item.totalTraders}</Text>
+              </View>
+            ))}
+          </View>
+        </View>
+      ))}
     </ScrollView>
   );
 };
@@ -66,9 +100,11 @@ export default TotalFarmerFPOTraders;
 
 const styles = StyleSheet.create({
   container: {
-    height: 428,
+    flex: 1,
     padding: 16,
     backgroundColor: '#fff',
+    margin: 9,
+    elevation: 4,
   },
   tableHeader: {
     flexDirection: 'row',
@@ -76,29 +112,38 @@ const styles = StyleSheet.create({
     borderBottomColor: '#ccc',
     marginBottom: 8,
   },
+  headerCell: {
+    flex: 1,
+    textAlign: 'center',
+    fontWeight: 'bold',
+    fontSize: 14,
+  },
+  sectionContainer: {
+    flexDirection: 'row',
+  },
+  stateColumn: {
+    width: 60,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 5,
+  },
+  stateText: {
+    fontWeight: 'bold',
+    fontSize: 14,
+    writingDirection: 'ltr',
+    transform: [{ rotate: '-90deg' }],
+  },
   row: {
     flexDirection: 'row',
     paddingVertical: 10,
     borderBottomWidth: 1,
     borderBottomColor: '#eee',
   },
-  headerContainer: {
-    backgroundColor: '#f1f1f1',
-    paddingVertical: 8,
-    paddingHorizontal: 10,
-    marginTop: 16,
-  },
-  headerText: {
-    fontWeight: 'bold',
-    fontSize: 16,
-  },
   cell: {
     flex: 1,
     textAlign: 'center',
     fontSize: 14,
-  },
-  header: {
-    fontWeight: 'bold',
+    padding: 1,
   },
   subtitle: {
     color: '#1C1C1C',

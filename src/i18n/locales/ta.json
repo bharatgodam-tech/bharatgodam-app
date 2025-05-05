@@ -370,5 +370,7 @@
   "Damaged\ngrains in %": "சேதமடைந்த\nதானியங்கள் % இல்",
   "Immature and\nshrivelled grains in %": "முதிராத மற்றும்\nசுருங்கிய தானியங்கள் % இல்",
   "Weevilled\ngrains in %": "வண்டு பிடித்த\nதானியங்கள் % இல்",
-  "Grade": "தரம்"
+  "Grade": "தரம்",
+  "Lot_number": "தொகுதி எண்",
+  "Verifysend": "சரிபார்த்து செய்தி அனுப்பவும்"
 }

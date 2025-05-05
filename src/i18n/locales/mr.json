@@ -370,5 +370,7 @@
   "Damaged\ngrains in %": "हानीग्रस्त\nधान्य % मध्ये",
   "Immature and\nshrivelled grains in %": "अपरिपक्व आणि\nसुकलेले धान्य % मध्ये",
   "Weevilled\ngrains in %": "किडे लागलेले\nधान्य % मध्ये",
-  "Grade": "ग्रेड"
+  "Grade": "ग्रेड",
+  "Lot_number": "लॉट क्रमांक",
+  "Verifysend": "सत्यापित करा आणि संदेश पाठवा"
 }
