@@ -11,6 +11,7 @@ import {authApi, Booking, SendMlmessage} from '../../service/api';
 import {FarmerBooking} from '../../types/entities';
 import {convertDate} from '../../utils/date';
 import { t } from 'i18next';
+import { SafeAreaView } from 'react-native';
 
 const weight_verification = () => {
   const navigation = useNavigation();
