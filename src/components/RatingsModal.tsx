@@ -7,6 +7,7 @@ import StarFiled from '../assets/StarFilled';
 import {Booking, warehouseApi} from '../service/api';
 import ButtonWithAutoWidth from './ButtonWithAutoWidth';
 import textStyles from './textStyles';
+import { useTranslation } from 'react-i18next';
 
 type RatingModalProps = {
   isVisible: boolean;

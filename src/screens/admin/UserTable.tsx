@@ -28,6 +28,7 @@ import CustomModal from '../../components/LoadingModal';
 import textStyles from '../../components/textStyles';
 import { FileType, UploadUserData } from '../../service/fileupload';
 import { useTranslation } from 'react-i18next';
+import { getallusers, updateUserStatus } from '../../service/api';
 
 const height = Dimensions.get('window').height;
 

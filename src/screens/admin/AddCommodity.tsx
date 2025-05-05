@@ -16,8 +16,10 @@ import CustomInputText from '../../components/CustomInputText';
 import HeaderComponent from '../../components/Header';
 import textStyles from '../../components/textStyles';
 import {AddCommodityAdmin} from '../../service/api';
+import { useTranslation } from 'react-i18next';
 
 const AddCommodity = () => {
+  const {t} = useTranslation(); 
   const [commodities, setCommodities] = useState([
     {name: '', selectedWeights: [] as string[], newWeights: [] as string[]},
   ]);
@@ -143,7 +145,7 @@ const AddCommodity = () => {
                   textStyles.headingH7,
                   {textAlign: 'center', color: 'black'},
                 ]}>
-                Available Options
+                {t('Available Options')}
               </Text>
               {weights.map(weight => (
                 <View
@@ -199,7 +201,7 @@ const AddCommodity = () => {
                   <Plus props={undefined} color={'#0C447D'} />
                 </TouchableOpacity>
                 <Text style={[textStyles.buttonTextUnderline]}>
-                  Add new bag Size
+                  {t('Add new bag Size')}
                 </Text>
               </View>
             </View>
@@ -227,7 +229,7 @@ const AddCommodity = () => {
           <Plus props={undefined} color={'#fff'} />
         </TouchableOpacity>
         <Text style={[textStyles.headingH6_5, {color: 'black'}]}>
-          Add another commodity
+          {t('Add another commodity')}
         </Text>
       </View>
       <View
