@@ -3,7 +3,8 @@ import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import textStyles from '../textStyles.js';
 import { useTranslation } from 'react-i18next';
-
+import {getAllWarehousesForManager, warehouseApi} from '../../service/api'
+import AsyncStorage from '@react-native-async-storage/async-storage';
 const groupByState = (data) => {
   const groupedData = data.reduce((acc, item) => {
     const { state, ...rest } = item;
@@ -37,23 +38,16 @@ const TotalFarmerFPOTraders = () => {
   const { t } = useTranslation();
 
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const response = await fetch('https://backend.bharatgodam.com/api/admin/get-Userlist', {
-          method: 'GET',
-          headers: {
-            Authorization: 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJkYXRhIjp7Il9pZCI6IjY3NTE3NDEwYzJlNTg3OGNlYWNhZmM3OCIsImVtYWlsIjoiYWRtaW5AZ21haWwuY29tIiwicm9sZSI6ImFkbWluIiwiZmlyc3ROYW1lIjoiQWRpdHlhIiwibGFzdE5hbWUiOiJUZXN0ZXIifSwiaWF0IjoxNzQ2MjM2MTIwLCJleHAiOjE3NDYzMjI1MjB9.i0oAr3SxmjL8Lt83IONYc0eZCQoRhnh3ftPduSUH-Ac',
-          },
-        });
-        const data = await response.json();
-        setSections(groupByState(data));
-      } catch (error) {
-        console.error('Error fetching data:', error);
-      }
+    const getData = async () => {
+      
+      const temp= await warehouseApi.getUsers()
+      console.log('13==',temp);
+      
+      setSections(groupByState(temp));
+      
     };
-
-    fetchData();
-  }, []);
+    getData();
+  },[]);
 
   return (
     <ScrollView
