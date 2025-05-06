@@ -534,7 +534,7 @@ const AddWarehouse = ({route}) => {
                         <View>
                           {SelectedUnit == '' ? null : (
                             <Text style={textStyles.bodyB4}>{t('Unit')}</Text>
-                            <Text style={textStyles.bodyB4}>{t("Unit")}</Text>
+                            // <Text style={textStyles.bodyB4}>{t("Unit")}</Text>
                           )}
                           <Text
                             style={
