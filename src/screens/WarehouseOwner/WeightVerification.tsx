@@ -142,7 +142,7 @@ export default function WeightVerification() {
               styles.buttonText,
               {color: Button ? '#ffffff' : '#000000'},
             ]}>
-            Verify and send message
+            {("Verify_send")}
           </Text>
         </Pressable>
       </ScrollView>

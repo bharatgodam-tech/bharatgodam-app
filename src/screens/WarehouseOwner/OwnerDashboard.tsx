@@ -40,6 +40,7 @@ import moment from 'moment';
 const height = Dimensions.get('window').height;
 
 const OwnerDashboard = () => {
+  const {t} = useTranslation();
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
   const [warehouseNumber, setWarehouseNumber] = useState('');
   const [menu, setMenu] = useState<boolean>(false);
@@ -48,22 +49,22 @@ const OwnerDashboard = () => {
   const [bookings, setBookings] = useState<FarmerBooking[] | []>([]);
   const [Expiredbookings, setExpiredBookings] = useState<FarmerBooking[] | []>([]);
   const [Futurebookings, setFutureBookings] = useState<FarmerBooking[] | []>([]);
-  const [range, setRange] = useState('Last 3 months');
+  const [range, setRange] = useState(t('Last 3 months'));
   const [toggleRange, setToggleRange] = useState(false);
 
+
   const rangeOptions = [
-    'Today',
-    'This week',
-    'This month',
-    'Last 3 months',
-    'Last 6 months',
-    'Last 1 year',
+    t('today'),
+    t('This week'),
+    t('This month'),
+    t('Last 3 months'),
+    t('Last 6 months'),
+    t('last_year'),
   ];
 
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedStreamUrl, setSelectedStreamUrl] = useState(null);
   const [loading, setLoading] = useState(false);
- const { t } = useTranslation();
   const fetchStreamUrl = async () => {
     try {
       setLoading(true);

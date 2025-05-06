@@ -51,7 +51,7 @@ const CommodityDetails: React.FC<WeighbridgeDetailsProps> = ({
 
   type Tempy = TempEntry[];
 
-  let heading = ['Commodity', 'Bags', 'Added by', 'Archived', 'Active'];
+  let heading = ['Commodity', 'Bags', 'Added By', 'Archived', 'Active'];
   const [Staticdata, setStaticData] = useState<
     (string | boolean | undefined)[][]
   >([]);
@@ -173,12 +173,11 @@ const CommodityDetails: React.FC<WeighbridgeDetailsProps> = ({
 
   useEffect(() => {
     getData();
-    //setTimeout(getData, 500);
   }, [route.params]);
 
   return (
     <SafeAreaView style={styles.container}>
-      <HeaderComponent title="Commodities" />
+      <HeaderComponent title={t("Commodities")} />
       <ScrollView
         style={styles.container}
         contentContainerStyle={{alignItems: 'center'}}>
@@ -200,8 +199,6 @@ const CommodityDetails: React.FC<WeighbridgeDetailsProps> = ({
           heading={heading}
           data={data}
           commodity={4}
-          //weight={7}
-          //action={false}
         />
         <View style={styles.navigationContainer}>
           <TouchableOpacity

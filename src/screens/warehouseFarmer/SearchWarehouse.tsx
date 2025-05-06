@@ -134,6 +134,12 @@ const SearchWarehouse = () => {
     {commodity: 'Jowar', code: 'JW1', iso: 'JWF1'},
     {commodity: 'Potato', code: 'PT1', iso: 'PT1'},
   ];
+
+  const TranslatedCommodities = Commodities.map(c => ({
+    ...c,
+    commodity: t(c.commodity), // Dynamically translate the commodity name
+  }));
+
   const Unit = [{unit: 'MT'}, {unit: 'QT'}];
   const BagSize = [
     {BagSize: '25 kg bag'},
@@ -362,14 +368,16 @@ const SearchWarehouse = () => {
             ) : (
               <></>
             )}
-            <DropdownInput
-              selectedValue={SelectedCommodity}
-              setSelectedValue={setSelectedCommodity}
-              items={Commodities.map(c => c.commodity)}
-              label="Commodity"
-              placeholder="Commodity"
-              icon={<Commodity />}
-            />
+            <View style={{ flex: 1, overflow: 'visible' }}>
+              <DropdownInput
+                selectedValue={SelectedCommodity}
+                setSelectedValue={setSelectedCommodity}
+                items={TranslatedCommodities.map(c => c.commodity)}
+                label={t('Commodity')}
+                placeholder={t('Select_Commodity')}
+                icon={<Commodity />}
+              />
+            </View>
             <View
               style={{
                 width: '100%',

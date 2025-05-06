@@ -19,26 +19,32 @@ const HeaderComponent: React.FC<HeaderComponentProps> = ({
 
   return (
     <View style={styles.container}>
-      <TouchableOpacity
-        style={styles.backButton}
-        onPress={() => {
-          if (onPressBack) {
-            onPressBack();
-          } else {
-            navigation.goBack();
-          }
-        }}>
-        <Back />
-      </TouchableOpacity>
+      <View style={styles.sideContainer}>
+        <TouchableOpacity
+          style={styles.backButton}
+          onPress={() => {
+            if (onPressBack) {
+              onPressBack();
+            } else {
+              navigation.goBack();
+            }
+          }}>
+          <Back />
+        </TouchableOpacity>
+      </View>
 
-      <Image
-        source={require('../assets/bharatGodam.png')}
-        style={styles.centerImage}
-      />
+      <View style={styles.centerContainer}>
+        <Image
+          source={require('../assets/bharatGodam.png')}
+          style={styles.centerImage}
+        />
+      </View>
 
-      <CustomText translationKey={title} style={styles.title} />
-
-      {Component && <Component />}
+      <View style={styles.sideContainerRight}>
+        {Component ? <Component /> : (
+          <CustomText translationKey={title} style={styles.title} />
+        )}
+      </View>
     </View>
   );
 };
@@ -47,11 +53,15 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderBottomColor: 'lightgray',
-    borderBottomWidth: 1,
+    height: 60,
+    width: '100%',
+    paddingHorizontal: 4,
+    // backgroundColor: '#fff',
+  },
+  sideContainer: {
+    width: '25%',
+    alignItems: 'flex-start',
+    justifyContent: 'center',
   },
   backButton: {
     height: 40,
@@ -59,25 +69,27 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  backIcon: {
-    width: 24,
-    height: 24,
-    tintColor: '#000',
+  centerContainer: {
+    width: '50%',
+    alignItems: 'center',
+    // justifyContent: 'center',
   },
   centerImage: {
     width: 100,
     height: 100,
     resizeMode: 'contain',
-    position: 'absolute',
-    left: '30%',
+    
+  },
+  sideContainerRight: {
+    width: '25%',
+    alignItems: 'flex-end',
+    justifyContent: 'center',
   },
   title: {
-    fontSize: 20,
+    fontSize: 16,
     color: '#1C1C1C',
     fontWeight: 'bold',
-    lineHeight: 24,
-    letterSpacing: -1,
-    padding:3
+    textAlign: 'right',
   },
 });
 

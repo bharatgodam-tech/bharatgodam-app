@@ -46,24 +46,24 @@ const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
   const [loading, setLoading] = useState(true);
   const SortcontainerHeight = variant === 'accepted' ? '650%' : '850%';
   const rangeOptions = [
-    'Start date',
-    'End date',
-    'commodity type',
-    'Customer name : A to Z',
-    'Customer name : Z to A',
-    'Total weight : Low to high',
-    'Total weight : High to low',
-    ...(variant !== 'accepted' ? ['Accepted', 'Rejected'] : []),
+    t('Start Date'),
+    t('End Date'),
+    t('commodity_type'),
+    t('Customer_nameA_Z'),
+    t('Customer_nameZ_A'),
+    t('Totalweight_Lowhigh'),
+    t('Totalweight_Highlow'),
+    ...(variant !== 'accepted' ? [t('Accepted'), t('Rejected')] : []),
   ];
   let heading = [
-    'Warehouse',
-    'Customer name',
-    'Commodity',
-    'Start date',
-    'End date',
-    'Total weight',
-    'Total amount',
-    'Action',
+    t('Warehouse'),
+    t('customer_name'),
+    t('commodity'),
+    t('Start Date'),
+    t('End Date'),
+    t('Total weight'),
+    t('Total amount'),
+    t('action'),
   ];
   if (variant === 'accepted') {
     heading.pop();
@@ -263,10 +263,10 @@ const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
         const fromDate = convertDate(String(item.fromDate));
         const toDate = convertDate(String(item.toDate));
         const action = item.isRejected
-          ? 'Rejected'
+          ? t('Rejected')
           : item.isAccepted
-          ? 'Accepted'
-          : 'Action';
+          ? t('Accepted')
+          : t('Action');
 
         let price = item.total_price ? Math.round(item.total_price) : 0;
         // const user = await getUsername(item.user)
@@ -444,14 +444,6 @@ const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
             </View>
           )}
         </View>
-        {/* <Table
-          height={height}
-          heading={heading}
-          data={data}
-          commodity={variant === 'accepted' ? 3 : 2}
-          weight={variant === 'accepted' ? 6 : 5}
-          action={variant === 'accepted' ? false : true}
-        /> */}
         <CustomModal isVisible={loading} setIsVisible={setLoading} />
         <Table
           height={height}

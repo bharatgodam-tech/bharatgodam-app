@@ -349,11 +349,10 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
 
       if (commodities.length < 1) {
         Toast.show({
-          type: 'success',
-          text1: 'Success',
-          text2: 'Commodities added successfully',
+          type: 'info',
+          text1: 'No commodities were selected to save.',
         });
-        navigation.goBack();
+        // navigation.goBack();
       }
     } catch (error: any) {
       console.error(error);

@@ -11,10 +11,12 @@ import {
 import HeaderComponent from '../../../components/Header';
 import textStyles from '../../../components/textStyles';
 import {getLoansStatus} from '../../../service/api';
+import {useTranslation} from 'react-i18next'
 
 const AllLoansStatus = () => {
   const navigation = useNavigation();
   const [loans, setLoans] = useState([]);
+  const {t} = useTranslation();
 
   const fetchLoansStatus = async () => {
     try {
@@ -41,12 +43,13 @@ const AllLoansStatus = () => {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <HeaderComponent title="Your all Loans Status" />
+      <HeaderComponent title="Loans_Status" />
       <View style={styles.container}>
         <Text style={[textStyles.headingH7, {color: '#1C1C1C'}]}>
-          {loans?.length
-            ? `Currently you are holding ${loans?.length} loans`
-            : "You don't have any loan"}
+          {loans.length
+            ? `${t("Currently_holding")} ${loans.length} ${t("loans")}`
+            : t("No_loans")
+          }
         </Text>
       </View>
       <FlatList
