@@ -9,32 +9,32 @@ import {
   TouchableWithoutFeedback,
   View,
 } from 'react-native';
-import React, {useEffect, useState} from 'react';
+import React, { useEffect, useState } from 'react';
 import HeaderComponent from '../../components/Header';
 import textStyles from '../../components/textStyles';
 import Location from '../../assets/Location';
-import {NavigationProp, useNavigation} from '@react-navigation/native';
-import {Calendar} from 'react-native-calendars';
+import { NavigationProp, useNavigation } from '@react-navigation/native';
+import { Calendar } from 'react-native-calendars';
 import Bag from '../../assets/Bag';
 import Calender from '../../assets/Calender';
 import Commodity from '../../assets/Commodity';
 import Weight from '../../assets/Weight';
-import {black} from 'react-native-paper/lib/typescript/styles/themes/v2/colors';
+import { black } from 'react-native-paper/lib/typescript/styles/themes/v2/colors';
 import CustomButton from '../../components/CustomButton';
 import Dissmiss from '../../assets/Dissmiss';
-import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
-import {RootStackParamList} from '../../types/navigationTypes';
+import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types';
+import { RootStackParamList } from '../../types/navigationTypes';
 import Toast from 'react-native-toast-message';
-import {Booking} from '../../service/api';
-import {Warehouse} from '../../types/entities';
-import {NavigationData} from '../warehouseFarmer/SearchWarehouse';
-import {SafeAreaView} from 'react-native-safe-area-context';
-import {formatDate} from '../../utils/date';
+import { Booking } from '../../service/api';
+import { Warehouse } from '../../types/entities';
+import { NavigationData } from '../warehouseFarmer/SearchWarehouse';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { formatDate } from '../../utils/date';
 import DropdownInput from '../../components/customDropdown';
 import BookingTick from '../../assets/BookingTick';
 import CustomInput from '../../components/CustomInputText';
-import {Dimensions} from 'react-native';
-import {useTranslation} from 'react-i18next';
+import { Dimensions } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useTouchOutside } from '../../context/TouchContext';
 
 interface DateObject {
@@ -49,10 +49,10 @@ type DetailsScreenProps = NativeStackScreenProps<
   RootStackParamList,
   'WOBookWarehouse'
 >;
-const {width, height} = Dimensions.get('window');
+const { width, height } = Dimensions.get('window');
 
-const WOBookWarehouse: React.FC<DetailsScreenProps> = ({navigation, route}) => {
-  const {t} = useTranslation();
+const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) => {
+  const { t } = useTranslation();
 
   const [isClickedCommodity, setIsClickedCommodity] = useState<
     boolean | undefined
@@ -170,7 +170,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({navigation, route}) => {
     const differenceInDays = differenceInTime / (1000 * 3600 * 24);
     return Math.abs(differenceInDays);
   }
-  const {warehouse} = route.params;
+  const { warehouse } = route.params;
   const [loading, setLoading] = useState(false)
 
   const handleBooking = async () => {
@@ -210,17 +210,17 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({navigation, route}) => {
   };
 
   const explore = [
-    {id: 1, color: '#C8FFF5'},
-    {id: 2, color: '#FFE4F2'},
-    {id: 3, color: '#C8FFF5'},
+    { id: 1, color: '#C8FFF5' },
+    { id: 2, color: '#FFE4F2' },
+    { id: 3, color: '#C8FFF5' },
   ];
 
-  const Unit = [{unit: 'MT'}, {unit: 'QT'}];
+  const Unit = [{ unit: 'MT' }, { unit: 'QT' }];
   const BagSize = [
-    {BagSize: '25 kg bag'},
-    {BagSize: '50 kg bag'},
-    {BagSize: '75 kg bag'},
-    {BagSize: '100 kg bag'},
+    { BagSize: '25 kg bag' },
+    { BagSize: '50 kg bag' },
+    { BagSize: '75 kg bag' },
+    { BagSize: '100 kg bag' },
   ];
 
   const handleChangeDate = (date: DateObject) => {
@@ -262,11 +262,11 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({navigation, route}) => {
   useEffect(() => {
     setAllFieldsFilled(
       SelectedCommodity !== '' &&
-        SelectedUnit !== '' &&
-        SelectedBagsize !== '' &&
-        startDate !== null &&
-        endDate !== null &&
-        weight !== '',
+      SelectedUnit !== '' &&
+      SelectedBagsize !== '' &&
+      startDate !== null &&
+      endDate !== null &&
+      weight !== '',
     );
   }, [
     SelectedCommodity,
@@ -282,325 +282,322 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({navigation, route}) => {
     notifyTouch();
   }
   return (
-    <SafeAreaView style={{backgroundColor: '#FFFFFF', flex: 1}}>
+    <SafeAreaView style={{ backgroundColor: '#FFFFFF', flex: 1 }}>
       <HeaderComponent title={'Book warehouse'} />
 
       <ScrollView>
 
-      <TouchableWithoutFeedback
-      onPress={handlePressOutside}
-      style={{flex: 1}}
-      // accessible={false}
-    >
-      <View pointerEvents='box-none'>
-      <View style={{alignItems: 'center', justifyContent: 'space-between'}}>
-        <View>
-          <Text style={[textStyles.headingH6_5, {color: 'black'}]}>
-            {warehouse?.warehouse_name}
-          </Text>
-        </View>
-        <View style={{flexDirection: 'row', alignItems: 'center'}}>
-          <View style={{padding: 5}}>
-            <Location />
-          </View>
-          <View style={{flexDirection: 'column'}}>
-            <Text
-              style={[textStyles.bodyB3, {width: 'auto', color: 'black'}]}>{`${
-              warehouse?.city
-            } ${warehouse?.State || warehouse?.locality_area}`}</Text>
-          </View>
-        </View>
-        <View style={styles.SearchContainer}>
-          <View
-            style={{
-              width: '100%',
-              height: '20%',
-              justifyContent: 'space-between',
-              flexDirection: 'row',
-            }}>
-            <TouchableOpacity
-              onPress={handlePressedStartDate}
-              style={{
-                width: '48%',
-                borderWidth: 0.5,
-                height: '100%',
-                borderRadius: 8,
-                flexDirection: 'row',
-                alignItems: 'center',
-              }}>
-              <View
-                style={{
-                  justifyContent: 'center',
-                  marginLeft: 14,
-                  marginRight: 7.5,
-                }}>
-                <Calender />
-              </View>
+        <TouchableWithoutFeedback
+          onPress={handlePressOutside}
+        // accessible={false}
+        >
+          <View style={{ backgroundColor: 'black', flex: 1}} >
+            <View style={{ alignItems: 'center', justifyContent: 'space-between' }}>
               <View>
-                {startDate == null ? null : (
-                  <Text style={textStyles.bodyB4}>{t('Start Date')}</Text>
+                <Text style={[textStyles.headingH6_5, { color: 'black' }]}>
+                  {warehouse?.warehouse_name}
+                </Text>
+              </View>
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <View style={{ padding: 5 }}>
+                  <Location />
+                </View>
+                <View style={{ flexDirection: 'column' }}>
+                  <Text
+                    style={[textStyles.bodyB3, { width: 'auto', color: 'black' }]}>{`${warehouse?.city
+                      } ${warehouse?.State || warehouse?.locality_area}`}</Text>
+                </View>
+              </View>
+              <View style={styles.SearchContainer}>
+                <View
+                  style={{
+                    width: '100%',
+                    height: '20%',
+                    justifyContent: 'space-between',
+                    flexDirection: 'row',
+                  }}>
+                  <TouchableOpacity
+                    onPress={handlePressedStartDate}
+                    style={{
+                      width: '48%',
+                      borderWidth: 0.5,
+                      height: '100%',
+                      borderRadius: 8,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                    }}>
+                    <View
+                      style={{
+                        justifyContent: 'center',
+                        marginLeft: 14,
+                        marginRight: 7.5,
+                      }}>
+                      <Calender />
+                    </View>
+                    <View>
+                      {startDate == null ? null : (
+                        <Text style={textStyles.bodyB4}>{t('Start Date')}</Text>
+                      )}
+                      <Text
+                        style={
+                          startDate == null
+                            ? textStyles.bodyB3
+                            : [textStyles.headingH8, { color: 'black' }]
+                        }>
+                        {startDate == null
+                          ? `${t('Start Date')}`
+                          : startDate.dateString}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={handlePressedEndDate}
+                    style={{
+                      width: '48%',
+                      borderWidth: 0.5,
+                      height: '100%',
+                      borderRadius: 8,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                    }}>
+                    <View
+                      style={{
+                        justifyContent: 'center',
+                        marginLeft: 14,
+                        marginRight: 7.5,
+                      }}>
+                      <Calender />
+                    </View>
+                    <View>
+                      {endDate == null ? null : (
+                        <Text style={textStyles.bodyB4}>{t('End Date')}</Text>
+                      )}
+                      <Text
+                        style={
+                          endDate == null
+                            ? textStyles.bodyB3
+                            : [textStyles.headingH8, { color: 'black' }]
+                        }>
+                        {endDate == null ? `${t('End Date')}` : endDate.dateString}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                </View>
+                {showCalender ? (
+                  <View style={styles.calender}>
+                    <Calendar
+                      hideArrows={false}
+                      minDate={minDate}
+                      style={{ borderRadius: 8, elevation: 4 }}
+                      onDayPress={handleChangeDate}
+                      markedDates={{
+                        [ModalType === 'START_DATE'
+                          ? startDate?.dateString || today
+                          : endDate?.dateString || 'defaultEndDate']: {
+                          selected: true,
+                        },
+                      }}
+                      theme={{
+                        todayTextColor: '#00adf5',
+                        arrowColor: 'blue',
+                        disabledArrowColor: '#d9e1e8',
+                      }}
+                      hideExtraDays={true}
+                    />
+                  </View>
+                ) : (
+                  <></>
                 )}
-                <Text
-                  style={
-                    startDate == null
-                      ? textStyles.bodyB3
-                      : [textStyles.headingH8, {color: 'black'}]
-                  }>
-                  {startDate == null
-                    ? `${t('Start Date')}`
-                    : startDate.dateString}
-                </Text>
+                <View style={{ zIndex: 9000 }}>
+                  <DropdownInput
+                    selectedValue={SelectedCommodity}
+                    setSelectedValue={setSelectedCommodity}
+                    items={warehouse?.Commodity?.map(c => c.name)}
+                    label="Commodity"
+                    placeholder="Commodity"
+                    icon={<Commodity />}
+                  />
+                </View>
+                <View
+                  style={{
+                    width: '100%',
+                    height: '20%',
+                    justifyContent: 'space-between',
+                    flexDirection: 'row',
+                    zIndex: 8000,
+                  }}>
+                  <View
+                    style={{
+                      width: '60%',
+                      height: '100%',
+                      borderWidth: 0.5,
+                      borderRadius: 8,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                    }}>
+                    <View style={{ justifyContent: 'center', marginLeft: 14 }}>
+                      <Weight />
+                    </View>
+                    <CustomInput
+                      PlaceHolder="Weight"
+                      onTextChange={setweight}
+                      keyboardType="numeric"
+                      txt={weight}
+                    />
+                  </View>
+                  <DropdownInput
+                    selectedValue={SelectedUnit}
+                    setSelectedValue={setSelectedUnit}
+                    items={Unit.map(u => u.unit)}
+                    label="Unit"
+                    placeholder="Unit"
+                    height="100%"
+                    width="35%"
+                  />
+                </View>
+                <View
+                  style={{
+                    width: '100%',
+                    height: '20%',
+                    justifyContent: 'space-between',
+                    flexDirection: 'row',
+                  }}>
+                  <View
+                    style={{
+                      width: '60%',
+                      height: '100%',
+                      borderWidth: 0.5,
+                      borderRadius: 8,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                    }}>
+                    <View style={{ justifyContent: 'center', marginLeft: 14 }}>
+                      <Bag />
+                    </View>
+                    <CustomInput
+                      PlaceHolder="No. of bags"
+                      txt={
+                        weight && SelectedUnit && SelectedBagsize
+                          ? GetNoOfBags(SelectedBagsize, weight)
+                          : ''
+                      }
+                      onTextChange={value => setNoOfBags(value)}
+                      keyboard="numeric"
+                    />
+                  </View>
+                  <DropdownInput
+                    selectedValue={SelectedBagsize}
+                    setSelectedValue={setSelectedBagsize}
+                    items={BagSize.map(b => b.BagSize)}
+                    label={t('Bag Size')}
+                    placeholder={t('Bag Size')}
+                    height="100%"
+                    width="35%"
+                  />
+                </View>
               </View>
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={handlePressedEndDate}
-              style={{
-                width: '48%',
-                borderWidth: 0.5,
-                height: '100%',
-                borderRadius: 8,
-                flexDirection: 'row',
-                alignItems: 'center',
-              }}>
-              <View
-                style={{
-                  justifyContent: 'center',
-                  marginLeft: 14,
-                  marginRight: 7.5,
-                }}>
-                <Calender />
-              </View>
-              <View>
-                {endDate == null ? null : (
-                  <Text style={textStyles.bodyB4}>{t('End Date')}</Text>
+              <View style={{ marginTop: 16, paddingHorizontal: 20, zIndex: 1 }}>
+                {allFieldsFilled && (
+                  <View style={{ width: 328 }}>
+                    <Text
+                      style={[
+                        textStyles.headingH6_5,
+                        { marginTop: 24, color: 'black' },
+                      ]}>
+                      Booking payment details
+                    </Text>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        justifyContent: 'space-between',
+                        marginTop: 16,
+                      }}>
+                      <Text
+                        style={[
+                          textStyles.bodyB3,
+                          { width: 206, color: 'black' },
+                        ]}>{`${calculateDaysBetweenDates(
+                          Bookingdata?.startDate?.dateString,
+                          Bookingdata?.endDate?.dateString,
+                        )} days ${formatDate(
+                          Bookingdata?.startDate?.dateString || '',
+                        )} - ${formatDate(
+                          Bookingdata?.endDate?.dateString || '',
+                        )} for \n ${Bookingdata?.weight} ${Bookingdata?.SelectedUnit
+                          }  / ${Bookingdata.numberOfBags} (${Bookingdata.SelectedBagsize
+                          })`}</Text>
+                      <Text style={[textStyles.bodyB2, { color: 'black' }]}>
+                        ₹{' '}
+                        {(
+                          calculateCostPerBagPerDay(warehouse, Bookingdata) *
+                          calculateDaysBetweenDates(
+                            Bookingdata?.startDate?.dateString,
+                            Bookingdata?.endDate?.dateString,
+                          ) *
+                          Bookingdata?.numberOfBags
+                        ).toFixed(2)}
+                      </Text>
+                    </View>
+                    {/* <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 14 }}><Text style={[textStyles.bodyB3, { width: 206, color: 'black' }]}>{'Transport charge for 20 km'}</Text><Text style={[textStyles.bodyB2, { color: 'black' }]}>+ ₹ 100</Text></View> */}
+                    <View
+                      style={{
+                        borderTopWidth: 1,
+                        borderColor: '#E0E1E1',
+                        marginVertical: 8,
+                      }}></View>
+                    <View
+                      style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                      <Text
+                        style={[
+                          textStyles.headingH6_5,
+                          { width: 206, color: 'black' },
+                        ]}>
+                        {'Total'}
+                      </Text>
+                      <Text style={[textStyles.headingH6_5, { color: 'black' }]}>
+                        ₹{' '}
+                        {(
+                          calculateCostPerBagPerDay(warehouse, Bookingdata) *
+                          calculateDaysBetweenDates(
+                            Bookingdata?.startDate?.dateString,
+                            Bookingdata?.endDate?.dateString,
+                          ) *
+                          Bookingdata?.numberOfBags
+                        ).toFixed(2)}
+                      </Text>
+                    </View>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        justifyContent: 'space-between',
+                        marginTop: 24,
+                        marginBottom: 16,
+                      }}>
+                      <Text style={[textStyles.bodyB3, { color: '#545554' }]}>
+                        {
+                          'Request will be accepted or rejected within 24 hours by the warehouse owner'
+                        }
+                      </Text>
+                    </View>
+                  </View>
                 )}
-                <Text
-                  style={
-                    endDate == null
-                      ? textStyles.bodyB3
-                      : [textStyles.headingH8, {color: 'black'}]
-                  }>
-                  {endDate == null ? `${t('End Date')}` : endDate.dateString}
-                </Text>
-              </View>
-            </TouchableOpacity>
-          </View>
-          {showCalender ? (
-            <View style={styles.calender}>
-              <Calendar
-                hideArrows={false}
-                minDate={minDate}
-                style={{borderRadius: 8, elevation: 4}}
-                onDayPress={handleChangeDate}
-                markedDates={{
-                  [ModalType === 'START_DATE'
-                    ? startDate?.dateString || today
-                    : endDate?.dateString || 'defaultEndDate']: {
-                    selected: true,
-                  },
-                }}
-                theme={{
-                  todayTextColor: '#00adf5',
-                  arrowColor: 'blue',
-                  disabledArrowColor: '#d9e1e8',
-                }}
-                hideExtraDays={true}
-              />
-            </View>
-          ) : (
-            <></>
-          )}
-          <View style={{zIndex: 9000}}>
-            <DropdownInput
-              selectedValue={SelectedCommodity}
-              setSelectedValue={setSelectedCommodity}
-              items={warehouse?.Commodity?.map(c => c.name)}
-              label="Commodity"
-              placeholder="Commodity"
-              icon={<Commodity />}
-            />
-          </View>
-          <View
-            style={{
-              width: '100%',
-              height: '20%',
-              justifyContent: 'space-between',
-              flexDirection: 'row',
-              zIndex: 8000,
-            }}>
-            <View
-              style={{
-                width: '60%',
-                height: '100%',
-                borderWidth: 0.5,
-                borderRadius: 8,
-                flexDirection: 'row',
-                alignItems: 'center',
-              }}>
-              <View style={{justifyContent: 'center', marginLeft: 14}}>
-                <Weight />
-              </View>
-              <CustomInput
-                PlaceHolder="Weight"
-                onTextChange={setweight}
-                keyboardType="numeric"
-                txt={weight}
-              />
-            </View>
-            <DropdownInput
-              selectedValue={SelectedUnit}
-              setSelectedValue={setSelectedUnit}
-              items={Unit.map(u => u.unit)}
-              label="Unit"
-              placeholder="Unit"
-              height="100%"
-              width="35%"
-            />
-          </View>
-          <View
-            style={{
-              width: '100%',
-              height: '20%',
-              justifyContent: 'space-between',
-              flexDirection: 'row',
-            }}>
-            <View
-              style={{
-                width: '60%',
-                height: '100%',
-                borderWidth: 0.5,
-                borderRadius: 8,
-                flexDirection: 'row',
-                alignItems: 'center',
-              }}>
-              <View style={{justifyContent: 'center', marginLeft: 14}}>
-                <Bag />
-              </View>
-              <CustomInput
-                PlaceHolder="No. of bags"
-                txt={
-                  weight && SelectedUnit && SelectedBagsize
-                    ? GetNoOfBags(SelectedBagsize, weight)
-                    : ''
-                }
-                onTextChange={value => setNoOfBags(value)}
-                keyboard="numeric"
-              />
-            </View>
-            <DropdownInput
-              selectedValue={SelectedBagsize}
-              setSelectedValue={setSelectedBagsize}
-              items={BagSize.map(b => b.BagSize)}
-              label={t('Bag Size')}
-              placeholder={t('Bag Size')}
-              height="100%"
-              width="35%"
-            />
-          </View>
-        </View>
-        <View style={{marginTop: 16, paddingHorizontal: 20, zIndex: 1}}>
-          {allFieldsFilled && (
-            <View style={{width: 328}}>
-              <Text
-                style={[
-                  textStyles.headingH6_5,
-                  {marginTop: 24, color: 'black'},
-                ]}>
-                Booking payment details
-              </Text>
-              <View
-                style={{
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                  marginTop: 16,
-                }}>
-                <Text
-                  style={[
-                    textStyles.bodyB3,
-                    {width: 206, color: 'black'},
-                  ]}>{`${calculateDaysBetweenDates(
-                  Bookingdata?.startDate?.dateString,
-                  Bookingdata?.endDate?.dateString,
-                )} days ${formatDate(
-                  Bookingdata?.startDate?.dateString || '',
-                )} - ${formatDate(
-                  Bookingdata?.endDate?.dateString || '',
-                )} for \n ${Bookingdata?.weight} ${
-                  Bookingdata?.SelectedUnit
-                }  / ${Bookingdata.numberOfBags} (${
-                  Bookingdata.SelectedBagsize
-                })`}</Text>
-                <Text style={[textStyles.bodyB2, {color: 'black'}]}>
-                  ₹{' '}
-                  {(
-                    calculateCostPerBagPerDay(warehouse, Bookingdata) *
-                    calculateDaysBetweenDates(
-                      Bookingdata?.startDate?.dateString,
-                      Bookingdata?.endDate?.dateString,
-                    ) *
-                    Bookingdata?.numberOfBags
-                  ).toFixed(2)}
-                </Text>
-              </View>
-              {/* <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 14 }}><Text style={[textStyles.bodyB3, { width: 206, color: 'black' }]}>{'Transport charge for 20 km'}</Text><Text style={[textStyles.bodyB2, { color: 'black' }]}>+ ₹ 100</Text></View> */}
-              <View
-                style={{
-                  borderTopWidth: 1,
-                  borderColor: '#E0E1E1',
-                  marginVertical: 8,
-                }}></View>
-              <View
-                style={{flexDirection: 'row', justifyContent: 'space-between'}}>
-                <Text
-                  style={[
-                    textStyles.headingH6_5,
-                    {width: 206, color: 'black'},
-                  ]}>
-                  {'Total'}
-                </Text>
-                <Text style={[textStyles.headingH6_5, {color: 'black'}]}>
-                  ₹{' '}
-                  {(
-                    calculateCostPerBagPerDay(warehouse, Bookingdata) *
-                    calculateDaysBetweenDates(
-                      Bookingdata?.startDate?.dateString,
-                      Bookingdata?.endDate?.dateString,
-                    ) *
-                    Bookingdata?.numberOfBags
-                  ).toFixed(2)}
-                </Text>
-              </View>
-              <View
-                style={{
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                  marginTop: 24,
-                  marginBottom: 16,
-                }}>
-                <Text style={[textStyles.bodyB3, {color: '#545554'}]}>
-                  {
-                    'Request will be accepted or rejected within 24 hours by the warehouse owner'
-                  }
-                </Text>
+                {/* <View style={{marginBottom: 10}}/> */}
+                <CustomButton
+                  disabled={!allFieldsFilled}
+                  role="iButton"
+                  text="Book warehouse"
+                  txtcolor="#FFFFFF"
+                  bgcolor="#0C447D"
+                  borderColor="#0C447D"
+                  marginB={24}
+                  onPress={handleBooking}
+                  loading={loading}
+                />
               </View>
             </View>
-          )}
-          <CustomButton
-            disabled={!allFieldsFilled}
-            role="iButton"
-            text="Book warehouse"
-            txtcolor="#FFFFFF"
-            bgcolor="#0C447D"
-            borderColor="#0C447D"
-            marginB={24}
-            onPress={handleBooking}
-            loading={loading}
-          />
-        </View>
-      </View>
 
-      </View>
-      </TouchableWithoutFeedback>
+          </View>
+        </TouchableWithoutFeedback>
       </ScrollView>
 
       <Modal
@@ -628,6 +625,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({navigation, route}) => {
           </View>
         </View>
       </Modal>
+
     </SafeAreaView>
   );
 };
@@ -640,7 +638,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     width: 328,
-    height: 260,
+    height: 260, 
     zIndex: 20
   },
   calender: {
@@ -652,11 +650,11 @@ const styles = StyleSheet.create({
     borderWidth: 0.5,
     borderRadius: 8,
     shadowColor: '#000',
-    shadowOffset: {width: 5, height: 2},
+    shadowOffset: { width: 5, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 5,
-    
+
   },
   commodityScrollView: {
     backgroundColor: 'white',
@@ -667,7 +665,7 @@ const styles = StyleSheet.create({
     borderWidth: 0.5,
     borderRadius: 8,
     shadowColor: '#000',
-    shadowOffset: {width: 5, height: 2},
+    shadowOffset: { width: 5, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 5,
@@ -683,7 +681,7 @@ const styles = StyleSheet.create({
     borderWidth: 0.5,
     borderRadius: 8,
     shadowColor: '#000',
-    shadowOffset: {width: 5, height: 2},
+    shadowOffset: { width: 5, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 5,
@@ -699,7 +697,7 @@ const styles = StyleSheet.create({
     borderWidth: 0.5,
     borderRadius: 8,
     shadowColor: '#000',
-    shadowOffset: {width: 5, height: 2},
+    shadowOffset: { width: 5, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 5,

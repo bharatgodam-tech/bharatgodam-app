@@ -65,43 +65,19 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
   };
   //const navigation = useNavigation<NavigationProp<Record<string, object>>>();
 
-  useEffect(() => {
-    const backAction = () => {
-      // Alert.alert('Hold on!', 'Are you sure you want to exit?', [
-      //   {
-      //     text: 'Cancel',
-      //     onPress: () => null,
-      //     style: 'cancel',
-      //   },
-      //   {
-      //     text: 'YES',
-      //     onPress: () => BackHandler.exitApp(),
-      //   },
-      // ]);
-      return true; // Prevent default back action
-    };
-
-    const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
-
-    return () => {
-      BackHandler.remove();
-    };
-  }, []);
-
-
   useFocusEffect(
     React.useCallback(() => {
       const onBackPress = () => {
-        // Custom behavior when the back button is pressed
-        navigation.goBack();
-        return true; // Indicates we've handled the back action
+        navigation.goBack(); // Go back to the previous screen
+        return true; // Indicate we've handled the back action
       };
-
-      const unsubscribe = navigation.addListener('beforeRemove', onBackPress);
-
-      return () => {
-        unsubscribe();
-      };
+  
+      const backHandler = BackHandler.addEventListener(
+        'hardwareBackPress',
+        onBackPress,
+      );
+  
+      return () => backHandler.remove(); // Proper cleanup
     }, [navigation])
   );
 
