@@ -13,6 +13,7 @@ import {
   Image
 } from "react-native";
 import axios from "axios";
+import { t } from "i18next";
 
 interface DataType {
   Commodity: any;
@@ -238,7 +239,7 @@ export default function WeightVerification() {
               { color: Button ? "#ffffff" : "#000000" },
             ]}
           >
-            Verify and send message
+            {t("Verify_send")}
           </Text>
         </Pressable>
       </ScrollView>

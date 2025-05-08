@@ -1,8 +1,8 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import Back from '../assets/Back';
-import { NavigationProp, useNavigation } from '@react-navigation/native';
+import {View, Text, TouchableOpacity, StyleSheet, Image} from 'react-native';
+import {NavigationProp, useNavigation} from '@react-navigation/native';
 import CustomText from './Customtext';
+import Back from '../assets/Back';
 
 interface HeaderComponentProps {
   component?: React.FC;
@@ -10,22 +10,41 @@ interface HeaderComponentProps {
   onPressBack?: () => void;
 }
 
-const HeaderComponent: React.FC<HeaderComponentProps> = ({ title, onPressBack, component: Component }) => {
+const HeaderComponent: React.FC<HeaderComponentProps> = ({
+  title,
+  onPressBack,
+  component: Component,
+}) => {
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
+
   return (
     <View style={styles.container}>
-      <TouchableOpacity style={styles.backButton} onPress={() => {
-        if(onPressBack){
-          onPressBack();
-        }else{
-        navigation.goBack();
-        }
-      }}>
-        <Back />
-      </TouchableOpacity>
-      <CustomText translationKey={title} style={styles.title}/>
-      {Component && <Component />}
-      {/* Add any additional header content here */}
+      <View style={styles.sideContainer}>
+        <TouchableOpacity
+          style={styles.backButton}
+          onPress={() => {
+            if (onPressBack) {
+              onPressBack();
+            } else {
+              navigation.goBack();
+            }
+          }}>
+          <Back />
+        </TouchableOpacity>
+      </View>
+
+      <View style={styles.centerContainer}>
+        <Image
+          source={require('../assets/bharatGodam.png')}
+          style={styles.centerImage}
+        />
+      </View>
+
+      <View style={styles.sideContainerRight}>
+        {Component ? <Component /> : (
+          <CustomText translationKey={title} style={styles.title} />
+        )}
+      </View>
     </View>
   );
 };
@@ -33,25 +52,44 @@ const HeaderComponent: React.FC<HeaderComponentProps> = ({ title, onPressBack, c
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
-    marginVertical: 15,
     alignItems: 'center',
+    height: 60,
+    width: '100%',
+    paddingHorizontal: 4,
+    // backgroundColor: '#fff',
+  },
+  sideContainer: {
+    width: '25%',
+    alignItems: 'flex-start',
     justifyContent: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderBottomColor: 'lightgray',
   },
   backButton: {
-    position: 'absolute',
-    left: 16,
-    top: '100%',
-    transform: [{ translateY: -12 }], // Center vertically
+    height: 40,
+    width: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  centerContainer: {
+    width: '50%',
+    alignItems: 'center',
+    // justifyContent: 'center',
+  },
+  centerImage: {
+    width: 100,
+    height: 100,
+    resizeMode: 'contain',
+    
+  },
+  sideContainerRight: {
+    width: '25%',
+    alignItems: 'flex-end',
+    justifyContent: 'center',
   },
   title: {
-    fontSize: 20,
+    fontSize: 16,
     color: '#1C1C1C',
     fontWeight: 'bold',
-    lineHeight: 24,
-    letterSpacing: -1
+    textAlign: 'right',
   },
 });
 

@@ -1,21 +1,20 @@
+import React, {useState} from 'react';
 import {
+  Dimensions,
+  Modal,
   StyleSheet,
   Text,
-  Modal,
   TouchableOpacity,
-  Dimensions,
 } from 'react-native';
-import React, {useState} from 'react';
 import {Calendar} from 'react-native-calendars';
 import ChevronLeft from '../assets/ChevronLeft';
 import ChevronRight from '../assets/ChevronRight';
 
 const {height, width} = Dimensions.get('window');
-// refer WithdrawalData.tsx for example of implementation
 interface CalendarModalProps {
-  toggleCalendar: boolean; // visibility of the modal
-  handleToggleCalendar: () => void; // handle the variable which controls the visibility of the modal
-  setDate: React.Dispatch<React.SetStateAction<string>>; // updating the selected data
+  toggleCalendar: boolean; 
+  handleToggleCalendar: () => void; 
+  setDate: React.Dispatch<React.SetStateAction<string>>;
 }
 
 export default function CalendarModal({
@@ -50,7 +49,7 @@ export default function CalendarModal({
             return <ChevronRight />;
           }}
           onDayPress={days => {
-            const cday = new Date().getDate();
+            const cday = new Date().getDate()-1;            
             const cmonth = new Date().getMonth();
             if (days.month < cmonth + 1) {
               setError(true);

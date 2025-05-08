@@ -1,3 +1,4 @@
+import React, {FC, useEffect, useState} from 'react';
 import {
   Dimensions,
   Image,
@@ -7,15 +8,14 @@ import {
   Text,
   View,
 } from 'react-native';
-import React, { FC, useEffect, useState } from 'react';
-import HeaderComponent from '../../components/Header';
-import CustomButton from '../../components/CustomButton';
-import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types';
-import { RootStackParamList } from '../../types/navigationTypes';
-import { convertDate, formatDate, ReadDate } from '../../utils/date';
-import { InvoiceApi, warehouseApi } from '../../service/api';
 import RNPrint from 'react-native-print';
-const { width, height } = Dimensions.get('window');
+import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
+import CustomButton from '../../components/CustomButton';
+import HeaderComponent from '../../components/Header';
+import {InvoiceApi, warehouseApi} from '../../service/api';
+import {RootStackParamList} from '../../types/navigationTypes';
+import {formatDate} from '../../utils/date';
+const {width, height} = Dimensions.get('window');
 
 interface BookingPaymentDetail {
   name: string;
@@ -23,46 +23,51 @@ interface BookingPaymentDetail {
 }
 type InvoiceProps = NativeStackScreenProps<RootStackParamList, 'printInvoice'>;
 
-const Invoice: FC<InvoiceProps> = ({ navigation, route }) => {
-  const { invoice } = route.params
-  console.log("Invoice : ",invoice);
-  const [invoiceData,setInvoice] = useState(null)
-  const [warehouse,setWarehouse] = useState(null)
+const Invoice: FC<InvoiceProps> = ({navigation, route}) => {
+  const {invoice} = route.params;
+  console.log('Invoice : ', invoice);
+  const [invoiceData, setInvoice] = useState(null);
+  const [warehouse, setWarehouse] = useState(null);
 
-  
-  useEffect(()=>{
-    const getdata = async()=>{
-      const response =await  InvoiceApi.get_invoice_by_invoice_id(invoice||'')
-      const warehouse = await warehouseApi.getWarehouseById(response[0]?.bookingId?.warehouse)
+  useEffect(() => {
+    const getdata = async () => {
+      const response = await InvoiceApi.get_invoice_by_invoice_id(
+        invoice || '',
+      );
+      const warehouse = await warehouseApi.getWarehouseById(
+        response[0]?.bookingId?.warehouse,
+      );
       console.log(warehouse, 99);
-      setInvoice(response[0])
-      setWarehouse(warehouse)
-    }
-    getdata()
-  },[route.params])
+      setInvoice(response[0]);
+      setWarehouse(warehouse);
+    };
+    getdata();
+  }, [route.params]);
 
-  const bookingPaymentDetails: BookingPaymentDetail[] = invoiceData?[
-    {
-      name: `Storage cost : 30 days (April 21 - May 21) for ${invoiceData?.bookingId.requestcapacity} MT / ${invoiceData?.bookingId.noOfbags} (${invoiceData?.bookingId.bagSize})`,
-      price: (invoiceData?.bookingId.total_price.toString()),
-    },
-    // {
-    //   name: 'Transportation charge for 30 km',
-    //   price: '₹ ' + invoiceData?.transportation_charge,
-    // },
-    {
-      name: 'Service cost',
-      price: '₹' + invoiceData?.service_cost,
-    },
-    {
-      name: 'Fumigation/grading charges',
-      price: '₹ ' + invoiceData?.grading_charge,
-    },
-    {
-      name: 'Expiry date monitoring changes',
-      price: '₹ '+invoiceData?.expirydate_charge,
-    },
-  ]:[];
+  const bookingPaymentDetails: BookingPaymentDetail[] = invoiceData
+    ? [
+        {
+          name: `Storage cost : 30 days (April 21 - May 21) for ${invoiceData?.bookingId.requestcapacity} MT / ${invoiceData?.bookingId.noOfbags} (${invoiceData?.bookingId.bagSize})`,
+          price: invoiceData?.bookingId.total_price.toString(),
+        },
+        // {
+        //   name: 'Transportation charge for 30 km',
+        //   price: '₹ ' + invoiceData?.transportation_charge,
+        // },
+        {
+          name: 'Service cost',
+          price: '₹' + invoiceData?.service_cost,
+        },
+        {
+          name: 'Fumigation/grading charges',
+          price: '₹ ' + invoiceData?.grading_charge,
+        },
+        {
+          name: 'Expiry date monitoring changes',
+          price: '₹ ' + invoiceData?.expirydate_charge,
+        },
+      ]
+    : [];
 
   const handlePrintInvoice = async (): Promise<void> => {
     const html = `
@@ -135,7 +140,9 @@ const Invoice: FC<InvoiceProps> = ({ navigation, route }) => {
           <div class="container">
             <div class="invoice-header">
               <h1>Invoice #${invoiceData?.invoice_no}</h1>
-              <p><strong>Date:</strong> ${formatDate(invoiceData?.updatedAt)}</p>
+              <p><strong>Date:</strong> ${formatDate(
+                invoiceData?.updatedAt,
+              )}</p>
               <p><strong>From:</strong> Raunak, Gujarat-388001, India</p>
               <p><strong>Bill to:</strong> Preshika Kumar</p>
             </div>
@@ -152,12 +159,12 @@ const Invoice: FC<InvoiceProps> = ({ navigation, route }) => {
                 <tbody>
                   ${bookingPaymentDetails
                     .map(
-                      (booking) => `
+                      booking => `
                       <tr>
                         <td>${booking.name}</td>
                         <td>${booking.price}</td>
                       </tr>
-                    `
+                    `,
                     )
                     .join('')}
                 </tbody>
@@ -165,7 +172,9 @@ const Invoice: FC<InvoiceProps> = ({ navigation, route }) => {
             </div>
             
             <div class="payment-summary">
-              <p class="total"><strong>Total Paid:</strong> ₹${invoiceData?.bookingId.total_price || 0}</p>
+              <p class="total"><strong>Total Paid:</strong> ₹${
+                invoiceData?.bookingId.total_price || 0
+              }</p>
              
             </div>
             
@@ -174,90 +183,93 @@ const Invoice: FC<InvoiceProps> = ({ navigation, route }) => {
         </body>
       </html>
     `;
-  
+
     try {
-      await RNPrint.print({ html });
+      await RNPrint.print({html});
     } catch (error) {
       console.error('Error while printing the invoice:', error);
     }
   };
-  
-  
 
   return (
     <SafeAreaView style={styles.safeArea}>
       <HeaderComponent title="Invoice" />
-      {invoiceData&&<ScrollView>
-        <View style={styles.container}>
-          <View style={styles.invoiceContainer}>
-            <View style={styles.rowSpaceBetween}>
-              <View>
-                <Text style={styles.sectionTitle}>INVOICE {invoiceData?.invoice_no}</Text>
+      {invoiceData && (
+        <ScrollView>
+          <View style={styles.container}>
+            <View style={styles.invoiceContainer}>
+              <View style={styles.rowSpaceBetween}>
+                <View>
+                  <Text style={styles.sectionTitle}>
+                    INVOICE {invoiceData?.invoice_no}
+                  </Text>
+                  <Text style={styles.regularText}>
+                    Invoice date: {formatDate(invoiceData?.updatedAt)}
+                  </Text>
+                </View>
+                <Image source={{uri: warehouse?.logo}} style={styles.image} />
+              </View>
+              <View style={styles.addressContainer}>
+                <Text style={styles.header5}>From</Text>
                 <Text style={styles.regularText}>
-                  Invoice date: {formatDate(invoiceData?.updatedAt)}
+                  {`Raunak, Gujarat-388001 \nIndia \n+91 9082994158 \nbharatgodam.techsolutions@gmail.com`}
                 </Text>
               </View>
-              <Image
-                source={{uri : warehouse?.logo}}
-                style={styles.image}
-              />
-            </View>
-            <View style={styles.addressContainer}>
-              <Text style={styles.header5}>From</Text>
-              <Text style={styles.regularText}>
-                {
-                  `Raunak, Gujarat-388001 \nIndia \n+91 9082994158 \nbharatgodam.techsolutions@gmail.com`
-                }
-              </Text>
-            </View>
-            <View style={styles.addressContainer}>
-              <Text style={styles.header5}>Bill to</Text>
-              <Text style={styles.regularText}>
-                {'Preshika Kumar \nresho1767@gmail.com \n+91 866379999'}
-              </Text>
-            </View>
-            <View style={styles.bookingDetailsHeader}>
-              <Text style={styles.header3}>Booking payment details</Text>
-            </View>
-            <View style={styles.paymentDetailsContainer}>
-              {bookingPaymentDetails.map((booking, index) => (
-                <View key={index} style={styles.paymentDetailRow}>
-                  <View style={styles.paymentDetailName}>
-                    <Text style={styles.paymentDetailText}>{booking.name}</Text>
+              <View style={styles.addressContainer}>
+                <Text style={styles.header5}>Bill to</Text>
+                <Text style={styles.regularText}>
+                  {'Preshika Kumar \nresho1767@gmail.com \n+91 866379999'}
+                </Text>
+              </View>
+              <View style={styles.bookingDetailsHeader}>
+                <Text style={styles.header3}>Booking payment details</Text>
+              </View>
+              <View style={styles.paymentDetailsContainer}>
+                {bookingPaymentDetails.map((booking, index) => (
+                  <View key={index} style={styles.paymentDetailRow}>
+                    <View style={styles.paymentDetailName}>
+                      <Text style={styles.paymentDetailText}>
+                        {booking.name}
+                      </Text>
+                    </View>
+                    <View>
+                      <Text style={styles.paymentDetailPrice}>
+                        {booking.price}
+                      </Text>
+                    </View>
                   </View>
-                  <View>
-                    <Text style={styles.paymentDetailPrice}>
-                      {booking.price}
-                    </Text>
-                  </View>
+                ))}
+              </View>
+              <View style={styles.separatorLine} />
+              <View style={styles.totalPaidContainer}>
+                <View style={styles.twoColRow}>
+                  <Text style={styles.header3}>Total paid</Text>
+                  <Text style={styles.header3}>
+                    {' '}
+                    ₹ {invoiceData?.bookingId.total_price || 0 + 400}{' '}
+                  </Text>
                 </View>
-              ))}
-            </View>
-            <View style={styles.separatorLine} />
-            <View style={styles.totalPaidContainer}>
-              <View style={styles.twoColRow}>
-                <Text style={styles.header3}>Total paid</Text>
-                <Text style={styles.header3}> ₹ {invoiceData?.bookingId.total_price||0 + 400} </Text>
+              </View>
+              <View style={styles.additionalInfoContainer}>
+                <View style={styles.twoColRow}>
+                  <Text style={styles.additionalInfoLabel}>Tracking ID</Text>
+                  <Text style={styles.additionalInfoValue}>
+                    {invoiceData?.trackingid}
+                  </Text>
+                </View>
               </View>
             </View>
-            <View style={styles.additionalInfoContainer}>
-              
-              <View style={styles.twoColRow}>
-                <Text style={styles.additionalInfoLabel}>Tracking ID</Text>
-                <Text style={styles.additionalInfoValue}>{invoiceData?.trackingid}</Text>
-              </View>
-            </View>
+            <CustomButton
+              role="iButton"
+              text="Print invoice"
+              txtcolor="#FFFFFF"
+              bgcolor="#0C447D"
+              borderColor="#0C447D"
+              onPress={handlePrintInvoice}
+            />
           </View>
-          <CustomButton
-            role="iButton"
-            text="Print invoice"
-            txtcolor="#FFFFFF"
-            bgcolor="#0C447D"
-            borderColor="#0C447D"
-            onPress={handlePrintInvoice}
-          />
-        </View>
-      </ScrollView>}
+        </ScrollView>
+      )}
     </SafeAreaView>
   );
 };

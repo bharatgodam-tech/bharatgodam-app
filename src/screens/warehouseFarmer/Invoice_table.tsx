@@ -1,51 +1,44 @@
+import React, {useEffect, useState} from 'react';
 import {
+  Dimensions,
+  Modal,
   StyleSheet,
   Text,
-  View,
-  TouchableOpacity,
-  Modal,
   TextInput,
-  Dimensions,
-  Platform,
-  PermissionsAndroid,
-  Alert,
+  TouchableOpacity,
+  View,
 } from 'react-native';
+import {ScrollView} from 'react-native-gesture-handler';
+import RNHTMLtoPDF from 'react-native-html-to-pdf';
+import {ActivityIndicator} from 'react-native-paper';
+import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
 import Share from 'react-native-share';
-import React, { useEffect, useState, useCallback } from 'react';
-import Table from '../../components/Admin_Table';
-import HomeHeader from '../../components/HomeHeader';
-import HomeMenu from '../../components/HomeMenu';
-import HomeNotification from '../../components/HomeNotification';
-import Sort from '../../assets/Sort';
-import Searching from '../../assets/Searching';
-import { ScrollView } from 'react-native-gesture-handler';
-import NavBar from '../../components/NavBar';
+import Download from '../../assets/Download';
 import Next from '../../assets/Next';
 import Prev from '../../assets/Prev';
-import { convertDate } from '../../utils/date';
-import { Booking, InvoiceApi, authApi, warehouseApi } from '../../service/api';
-import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types';
-import { RootStackParamList } from '../../types/navigationTypes';
-import { ActivityIndicator } from 'react-native-paper';
-import CustomModal from '../../components/LoadingModal';
-import HeaderComponent from '../../components/Header';
-import textStyles from '../../components/textStyles';
-import Upload from '../../assets/Upload';
-import InvoiceDropdown from '../../components/InvoiceDropdown';
-import { Invoice, User } from '../../types/entities';
-import Tick from '../../assets/Tick';
-import RNHTMLtoPDF from 'react-native-html-to-pdf';
-import RNFS from 'react-native-fs';
-import Download from '../../assets/Download';
+import Searching from '../../assets/Searching';
 import Tick_green from '../../assets/Tick_green';
+import Table from '../../components/Admin_Table';
+import HeaderComponent from '../../components/Header';
+import HomeMenu from '../../components/HomeMenu';
+import HomeNotification from '../../components/HomeNotification';
+import CustomModal from '../../components/LoadingModal';
+import textStyles from '../../components/textStyles';
+import {InvoiceApi, authApi, warehouseApi} from '../../service/api';
+import {Invoice, User} from '../../types/entities';
+import {RootStackParamList} from '../../types/navigationTypes';
+import {convertDate} from '../../utils/date';
 import { useTranslation } from 'react-i18next';
 
-type BookingsProps = NativeStackScreenProps<RootStackParamList, 'InvoiceFarmer'>;
+type BookingsProps = NativeStackScreenProps<
+  RootStackParamList,
+  'InvoiceFarmer'
+>;
 
 const height = Dimensions.get('window').height;
 
-const FarmerInvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => {
-  const { variant } = route.params;
+const FarmerInvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
+  const {variant} = route.params;
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
   const [search, setSearch] = useState('');
@@ -60,8 +53,6 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => 
   const [downloadingInvoice, setDownloadingInvoice] = useState('');
   const [completedInvoice, setCompletedInvoice] = useState<string[]>([]);
   const { t, i18n } = useTranslation();
-
-
 
   const generateHTMLContent = (invoice: Invoice, user: User) => `
 <!DOCTYPE html>
@@ -79,7 +70,11 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => 
 </html>
 `;
 
-  const handleDownloadPDF = async (invoiceId: string, invoice: Invoice, user: User) => {
+  const handleDownloadPDF = async (
+    invoiceId: string,
+    invoice: Invoice,
+    user: User,
+  ) => {
     console.log('jh: Download PDF');
     try {
       setDownloadingInvoice(invoiceId);
@@ -92,12 +87,15 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => 
 
       const file = await RNHTMLtoPDF.convert(options);
       completedInvoice.push(invoiceId);
-      await Share.open({ url: `file://${file.filePath}`, type: 'application/pdf' });
+      await Share.open({
+        url: `file://${file.filePath}`,
+        type: 'application/pdf',
+      });
     } catch (error) {
       console.error('Error generating PDF:', error);
     } finally {
       setDownloadingInvoice('');
-      getData(variant)
+      getData(variant);
     }
   };
 
@@ -108,8 +106,7 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => 
 
     if (downloadingInvoice === invoiceId) {
       return <ActivityIndicator size="small" color="#000" />;
-    }
-    else if (completedInvoice.includes(invoiceId)) {
+    } else if (completedInvoice.includes(invoiceId)) {
       return <Tick_green />;
     } else {
       return <Download />;
@@ -117,21 +114,20 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => 
   };
 
   let heading = [
-    'Booking ID',
-    'Invoice no.',
-    'Customer name',
-    'Commodity',
-    'Warehouse',
-    'Withdrawal date',
-    'Total amount',
-    'Pending amount',
-    'Action',
+    t('booking_id'),
+    t('invoice_no'),
+    t('customer_name'),
+    t('Commodity'),
+    t('warehouse'),
+    t('withdrawal_date'),
+    t('total_amount'),
+    t('pending_amount'),
+    t('action'),
   ];
 
   if (variant === 'accepted') {
     heading = [...heading, ''];
   }
-
 
   const [Staticdata, setStaticData] = useState<(string | boolean)[][]>([]);
   const [data, setData] = useState<(string | boolean)[][]>([]);
@@ -149,8 +145,8 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => 
     }
     const filteredData = Staticdata.filter(item =>
       item.some(val =>
-        String(val).toLowerCase().includes(search.toLowerCase())
-      )
+        String(val).toLowerCase().includes(search.toLowerCase()),
+      ),
     );
     setData(filteredData.slice(min, max));
   };
@@ -182,8 +178,6 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => 
     setData(Staticdata.slice(max, max + 10));
   };
   const handlePrev = () => {
-
-
     if (max % 10 > 1) {
       setMax(max - (max % 10));
       setMin(min - 10);
@@ -232,19 +226,23 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => 
       let dataSource = [];
 
       if (variant === 'accepted') {
-
         for (const item of temp) {
           let user;
           try {
             user = await authApi.getUser(item.User);
-            if (user.role === "manager") {
-              user.firstName = user.name
+            if (user.role === 'manager') {
+              user.firstName = user.name;
             }
           } catch (userError: any) {
-            console.error(`Error fetching user: ${item.User}`, userError.response.data.error);
-            user = { firstName: 'Unknown User' }; // Default value for missing user
+            console.error(
+              `Error fetching user: ${item.User}`,
+              userError.response.data.error,
+            );
+            user = {firstName: 'Unknown User'}; // Default value for missing user
           }
-          const warehouse = await warehouseApi.getWarehouseById(item.bookingId.warehouse)
+          const warehouse = await warehouseApi.getWarehouseById(
+            item.bookingId.warehouse,
+          );
           const data = [
             item.bookingId.bookingId,
             item.invoice_no,
@@ -259,7 +257,8 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => 
                 {t('View')}
               </Text>
             </TouchableOpacity>,
-            <TouchableOpacity onPress={() => handleDownloadPDF(item._id, item, user)}>
+            <TouchableOpacity
+              onPress={() => handleDownloadPDF(item._id, item, user)}>
               {renderIcon(item._id)}
             </TouchableOpacity>,
             item._id,
@@ -272,14 +271,19 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => 
           let user;
           try {
             user = await authApi.getUser(item.User._id);
-            if (user.role === "manager") {
-              user.firstName = user.name
+            if (user.role === 'manager') {
+              user.firstName = user.name;
             }
           } catch (userError: any) {
-            console.error(`Error fetching user: ${item.User}`, userError.response.data.error);
-            user = { firstName: 'Unknown User' }; // Default value for missing user
+            console.error(
+              `Error fetching user: ${item.User}`,
+              userError.response.data.error,
+            );
+            user = {firstName: 'Unknown User'}; // Default value for missing user
           }
-          const warehouse = await warehouseApi.getWarehouseById(item.bookingId.warehouse)
+          const warehouse = await warehouseApi.getWarehouseById(
+            item.bookingId.warehouse,
+          );
           const data = [
             item.bookingId.bookingId,
             item.bookingId._id,
@@ -295,7 +299,8 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => 
                 {t('View')}
               </Text>
             </TouchableOpacity>,
-            <TouchableOpacity onPress={() => navigation.navigate('printBill', { "Bill": item })}>
+            <TouchableOpacity
+              onPress={() => navigation.navigate('printBill', {Bill: item})}>
               <Download />
             </TouchableOpacity>,
             item._id,
@@ -312,7 +317,6 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => 
       setStaticData(dataSource);
       setData(dataSource.slice(0, max));
       setReload(false);
-
     } catch (error) {
       console.error(error);
     } finally {
@@ -320,24 +324,22 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => 
     }
   };
 
-
   useEffect(() => {
     getData(variant);
   }, [route.params, invoicesType]);
 
   return (
     <View style={styles.container}>
-      <HeaderComponent title='Invoices and Bills' />
+      <HeaderComponent title={t("Invoices_Bills")} />
       <ScrollView
         style={styles.container}
-        contentContainerStyle={{ alignItems: 'center' }}>
-
+        contentContainerStyle={{alignItems: 'center'}}>
         <View style={styles.filterContainer}>
           <View style={styles.searchContainer}>
             <Searching />
             <TextInput
               style={styles.search}
-              placeholder="Search"
+              placeholder={t("Search")}
               placeholderTextColor={'#707371'}
               onChangeText={text => setSearch(text)}
               onSubmitEditing={handleSearch}
@@ -361,7 +363,7 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => 
                   ? styles.buttonTextIdle
                   : [styles.buttonText]
               }>
-              {t('pending')}
+              {t('Pending')}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -435,9 +437,7 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({ route, navigation }) => 
           <HomeMenu exitCallBack={handleMenu} />
         </Modal>
         <Modal visible={notification} transparent={true}>
-          <HomeNotification
-            exitCallBack={handleNotification}
-          />
+          <HomeNotification exitCallBack={handleNotification} />
         </Modal>
       </ScrollView>
     </View>
@@ -463,7 +463,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginVertical: 4,
-    marginBottom: 10
+    marginBottom: 10,
   },
   focusButton: {
     width: '47%',
@@ -496,7 +496,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     marginRight: 5,
   },
-  dropDownOptions: { height: '10%', width: '80%', justifyContent: 'center' },
+  dropDownOptions: {height: '10%', width: '80%', justifyContent: 'center'},
   dropDownText: {
     fontFamily: 'NotoSerif-Regular',
     color: 'black',
@@ -517,7 +517,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 8,
     shadowColor: '#000',
-    shadowOffset: { width: 5, height: 2 },
+    shadowOffset: {width: 5, height: 2},
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 5,

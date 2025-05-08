@@ -1,15 +1,15 @@
-import {SafeAreaView, StyleSheet, Text, View} from 'react-native';
 import React from 'react';
+import {SafeAreaView, StyleSheet, Text, View} from 'react-native';
+import CheckMark from '../../../assets/CheckMark';
 import HeaderComponent from '../../../components/Header';
 import textStyles from '../../../components/textStyles';
-import CheckMark from '../../../assets/CheckMark';
 
 const LoanStatus = ({route}) => {
   const status = route.params.status;
   console.log('status', status);
 
   const steps = [
-    {label: 'Apply loan', statusKey: 'isLoanApplied'},
+    {label: 'Apply_loan', statusKey: 'isLoanApplied'},
     {label: 'Loan request', statusKey: 'isLoanRequested'},
     {label: 'Loan approved', statusKey: 'isLoanApproved'},
     {label: 'Loan disbursal', statusKey: 'isLoanDisbursed'},

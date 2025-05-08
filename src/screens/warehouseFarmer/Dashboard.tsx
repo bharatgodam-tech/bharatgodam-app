@@ -1,35 +1,35 @@
+import React, {useEffect, useState} from 'react';
+import {useTranslation} from 'react-i18next';
 import {
+  Dimensions,
+  Modal,
+  ScrollView,
   StyleSheet,
   Text,
-  View,
-  Modal,
   TouchableOpacity,
-  Dimensions,
-  ScrollView,
+  View,
 } from 'react-native';
-import React, {useEffect, useState} from 'react';
-import HomeHeader from '../../components/HomeHeader';
-import NavBar from '../../components/NavBar';
-import HomeMenu from '../../components/HomeMenu';
-import HomeNotification from '../../components/HomeNotification';
-import Dropdown from '../../assets/Dropdown';
 import {BarChart} from 'react-native-gifted-charts';
 import LinearGradient from 'react-native-linear-gradient';
-import {useSelector} from 'react-redux';
-import {RootState} from '../../redux/store';
 import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
-import {RootStackParamList} from '../../types/navigationTypes';
-import {Booking, DashboardData} from '../../service/api';
-import Toast from 'react-native-toast-message';
+import {useSelector} from 'react-redux';
+import Dropdown from '../../assets/Dropdown';
 import CustomText from '../../components/Customtext';
-import {useTranslation} from 'react-i18next';
+import HomeHeader from '../../components/HomeHeader';
+import HomeMenu from '../../components/HomeMenu';
+import HomeNotification from '../../components/HomeNotification';
+import NavBar from '../../components/NavBar';
+import {RootState} from '../../redux/store';
+import {Booking, DashboardData} from '../../service/api';
 import {FarmerBooking} from '../../types/entities';
+import {RootStackParamList} from '../../types/navigationTypes';
 
 const height = Dimensions.get('window').height;
 type DashboardProps = NativeStackScreenProps<RootStackParamList, 'Dashboard'>;
 
 // Bar should be config based on api response
 const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
+  const {t, i18n} = useTranslation();
   const variant = useSelector((state: RootState) => state.user.role);
   const width = Dimensions.get('window').width;
   const [data, setData] = useState([]);
@@ -40,19 +40,18 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
   ]);
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
-  const [range, setRange] = useState('Last 3 months');
+  const [range, setRange] = useState(t('Last 3 months'));
   const [toggleRange, setToggleRange] = useState(false);
   const [bookings, setbookings] = useState<Partial<FarmerBooking[]>>([]);
   const [XAxisLabels, setXAxisLabels] = useState([]);
-  const {t, i18n} = useTranslation();
   const [, forceUpdate] = useState(0);
 
   const rangeOptions = [
     t('today'),
-    'This week',
-    'This month',
-    'Last 3 months',
-    'Last 6 months',
+    t('This week'),
+    t('This month'),
+    t('Last 3 months'),
+    t('Last 6 months'),
     t('last_year'),
   ];
   const dashboardOptions = [
@@ -133,10 +132,10 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
 
   useEffect(() => {
     const getData = async () => {
-      const temp = await DashboardData(range);     
+      const temp = await DashboardData(range);
       const bookings = await Booking.get_all_bookings_farmer();
       setbookings(bookings);
-      setData(temp);      
+      setData(temp);
     };
     getData();
   }, [range]);
@@ -145,42 +144,41 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
   }, []);
   return (
     <View style={styles.container}>
-        {variant === 'manager' && (
-          <View style={styles.managerHeadContainer}>
-            <HomeHeader
-              menuCallBack={handleMenu}
-              notificationCallBack={handleNotification}
-              occupy={true}
-            />
+      {variant === 'manager' && (
+        <View style={styles.managerHeadContainer}>
+          <HomeHeader
+            menuCallBack={handleMenu}
+            notificationCallBack={handleNotification}
+            occupy={true}
+          />
+        </View>
+      )}
+
+      {variant === 'owner' && (
+        <LinearGradient
+          colors={['rgba(226, 255, 212, 1)', 'rgba(255, 250, 210, 1)']}
+          style={styles.ownerHeadContainer}>
+          <HomeHeader
+            menuCallBack={handleMenu}
+            notificationCallBack={handleNotification}
+            occupy={true}
+          />
+          <View style={styles.addWarehouseContainer}>
+            <Text style={[{textAlign: 'center'}, styles.dropDownText]}>
+              {t('adding_warehouses')}
+            </Text>
+            <TouchableOpacity
+              style={styles.addWarehouseButton}
+              onPress={() => navigation.navigate('AddWarehouse')}>
+              <CustomText
+                translationKey="Add warehouse"
+                style={styles.buttonText}
+              />
+            </TouchableOpacity>
           </View>
-        )}
-
-        {variant === 'owner' && (
-          <LinearGradient
-            colors={['rgba(226, 255, 212, 1)', 'rgba(255, 250, 210, 1)']}
-            style={styles.ownerHeadContainer}>
-            <HomeHeader
-              menuCallBack={handleMenu}
-              notificationCallBack={handleNotification}
-              occupy={true}
-            />
-            <View style={styles.addWarehouseContainer}>
-              <Text style={[{textAlign: 'center'}, styles.dropDownText]}>
-                {t('adding_warehouses')}
-              </Text>
-              <TouchableOpacity
-                style={styles.addWarehouseButton}
-                onPress={() => navigation.navigate('AddWarehouse')}>
-                <CustomText
-                  translationKey="Add warehouse"
-                  style={styles.buttonText}
-                />
-              </TouchableOpacity>
-            </View>
-          </LinearGradient>
-        )}
+        </LinearGradient>
+      )}
       <ScrollView style={styles.container}>
-
         <View style={styles.dashboardContainer}>
           {variant === 'user' && (
             <>
