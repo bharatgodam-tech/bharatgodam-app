@@ -324,6 +324,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
                 label="Commodity"
                 placeholder="Commodity"
                 icon={<Commodity/>}
+                topp={"52%"}
               />
                     <View
                         style={{
@@ -554,5 +555,6 @@ const styles = StyleSheet.create({
     modalText: {
         color: '#1C1C1C',
         textAlign: 'center',
+        marginBottom:-10
     },
 })

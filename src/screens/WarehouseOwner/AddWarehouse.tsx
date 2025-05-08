@@ -23,7 +23,7 @@ import CustomButton from '../../components/CustomButton';
 import CustomInputText from '../../components/CustomInputText';
 import HeaderComponent from '../../components/Header';
 import MapComponent, {Address} from '../../components/MapComponent';
-import statesOfIndia from '../../components/State';
+import useTranslatedStates from '../../components/State';
 import textStyles from '../../components/textStyles';
 import Layout from '../../layouts/layout';
 import {warehouseApi} from '../../service/api';
@@ -49,6 +49,7 @@ interface Errors {
 }
 
 const AddWarehouse = ({route}: {route: any}) => {
+  const statesOfIndia = useTranslatedStates();
   const data = route.params ? route.params.data : [];
   const {t} = useTranslation();
   const [isClickedUnit, setIsClickedUnit] = useState<boolean | undefined>(
@@ -132,7 +133,7 @@ const AddWarehouse = ({route}: {route: any}) => {
     }));
   };
 
-  useEffect(() => {
+  useEffect(() => {    
     if (Address) {
       setInputs(prevInputs => ({
         ...prevInputs,
@@ -336,7 +337,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                       <ScrollView
                         showsVerticalScrollIndicator={false}
                         style={styles.ScrollView}>
-                        {statesOfIndia.map((item, index) => (
+                        {statesOfIndia?.map((item, index) => (
                           <TouchableOpacity
                             key={index}
                             style={{

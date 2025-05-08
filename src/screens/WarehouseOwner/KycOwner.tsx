@@ -256,7 +256,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                   color: '#1C1C1C',
                   fontFamily: 'Poppins-SemiBold',
                 }}>
-                Personal details and address
+                {t("Personal_details")}
               </Text>
             </View>
             <View style={{marginHorizontal: '5%'}}>

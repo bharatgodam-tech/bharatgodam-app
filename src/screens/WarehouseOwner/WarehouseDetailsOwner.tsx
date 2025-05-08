@@ -223,7 +223,12 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
   const getBanks = async () => {
     try {
       const res = await getAllBanks();
-      setBanks(res.data.data);
+      const uniqueBanks = res.data.data.filter((bank:any, index:any, self:any) => 
+        index === self.findIndex((b: { bankName: string; }) => b.bankName?.toLowerCase().trim() === bank.bankName?.toLowerCase().trim())
+      );
+      
+      setBanks(uniqueBanks);
+      
     } catch (error) {
       console.error(error);
     }
@@ -349,11 +354,10 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
 
       if (commodities.length < 1) {
         Toast.show({
-          type: 'success',
-          text1: 'Success',
-          text2: 'Commodities added successfully',
+          type: 'info',
+          text1: 'No commodities were selected to save.',
         });
-        navigation.goBack();
+        // navigation.goBack();
       }
     } catch (error: any) {
       console.error(error);
@@ -948,6 +952,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
                         color: '#000000',
                         width: 92,
                         height: 38,
+                        paddingVertical:2,
                         textAlign: 'center',
                       },
                     ]}>
