@@ -96,17 +96,16 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
     }
   };
 
-  const GetWeight = (bagsize: string, noofBags: number) => {
-    const Bag = parseInt(bagsize);
-
-    const Weight = Bag * noofBags;
-
-    if (SelectedUnit == 'MT') {
-      return Math.round(Weight / 1000).toString();
-    } else {
-      return Math.round(Weight / 100).toString();
-    }
-  };
+    const GetWeight = (bagsize: string, noofBags: number) => {
+        const Bag = parseInt(bagsize); 
+        const Weight = Bag * noofBags;
+      
+        if (SelectedUnit === 'MT') {
+          return (Weight / 1000).toFixed(2); 
+        } else {
+          return (Weight / 100).toFixed(2); 
+        }
+      }
 
   useEffect(() => {
     if (SelectedBagsize && noOfBags) {

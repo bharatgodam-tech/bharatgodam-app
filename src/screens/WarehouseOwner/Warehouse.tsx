@@ -234,15 +234,20 @@ const Warehouse = ({route}) => {
                       </Text>
                     </View>
 
-                    <View style={{flexDirection: 'row', gap: 4}}>
+                    <View style={{flexDirection: 'row', gap: 4,paddingLeft:10}}>
                       <TouchableOpacity
                         style={{
                           position: 'absolute',
                           left: '80%',
-                          bottom:20
+                          width:40,
+                          bottom:20,
+                          backgroundColor:'red',
+                          borderWidth :1,
+                          borderRadius:4,
+                          borderColor:'red'
                         }}
                         onPress={() => setSelectedToDelete(item)}>
-                        <Icons name="delete-circle" color="red" size={24} />
+                        <Icons name="delete" color="white" size={20} style={{alignSelf:'center'}} />
                       </TouchableOpacity>
                       <View>
                         <Location />

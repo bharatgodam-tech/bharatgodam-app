@@ -36,6 +36,7 @@ interface DropdownInputProps {
   setSelectedValue: (value: string) => void;
   items: string[];
   label: string;
+  topp?: number| string;
   placeholder: string;
   scrollViewStyle?: StyleProp<ViewStyle>;
   onpress?: () => void;
@@ -55,10 +56,27 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
   onpress,
   width = '100%', // Default width to 100%
   icon,
+  topp,
   height = 60,
   checkbox = false,
 }) => {
   const [isClicked, setIsClicked] = useState(false);
+  const sharedScrollViewStyle: ViewStyle = {
+    backgroundColor: 'white',
+    width: '100%',
+    zIndex: 100,
+    position: 'absolute',
+    top: topp?topp: '108%',
+    height: 'auto',
+    borderWidth: 0.5,
+    borderRadius: 8,
+    shadowColor: '#000',
+    shadowOffset: {width: 5, height: 2},
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
+    maxHeight: 450,
+  };
   const { register } = useTouchOutside();
 
   const selectedValues = Array.isArray(selectedValue)
@@ -171,7 +189,6 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
                   onPress={() => handleCheckboxPress(item)} // Handle toggle
                 />
               )}
-              {/* {console.log(item)} */}
               <CustomText translationKey={item} style={{ fontWeight: 'bold', paddingLeft: 8, color: "black" }} />
             </TouchableOpacity>
           ))}

@@ -56,7 +56,6 @@ const styles = StyleSheet.create({
     height: 60,
     width: '100%',
     paddingHorizontal: 4,
-    // backgroundColor: '#fff',
   },
   sideContainer: {
     width: '25%',
@@ -70,9 +69,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   centerContainer: {
-    width: '50%',
-    alignItems: 'center',
-    // justifyContent: 'center',
+    marginLeft:'12%'
   },
   centerImage: {
     width: 100,
@@ -81,15 +78,16 @@ const styles = StyleSheet.create({
     
   },
   sideContainerRight: {
-    width: '25%',
+    width: '36%',
     alignItems: 'flex-end',
-    justifyContent: 'center',
+
   },
   title: {
     fontSize: 16,
     color: '#1C1C1C',
     fontWeight: 'bold',
-    textAlign: 'right',
+    textAlign: 'left',  
+    flexWrap: 'wrap', 
   },
 });
 

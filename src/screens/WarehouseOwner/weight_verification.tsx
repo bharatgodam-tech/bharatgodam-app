@@ -134,7 +134,7 @@ const weight_verification = () => {
             <CustomButton
               role="iButton"
               disabled={selectedBooking===''}
-              text="Verify_send"
+              text="Verifysend"
               txtcolor="#FFFFFF"
               bgcolor="#0C447D"
               borderColor="#0C447D"
