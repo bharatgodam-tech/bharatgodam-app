@@ -1,4 +1,4 @@
-import { Image, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { Alert, Image, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import React, { useEffect, useState } from 'react'
 import HeaderComponent from '../../components/Header'
 import textStyles from '../../components/textStyles'
@@ -72,27 +72,26 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
     const handleNotification = () => {
         setNotification(!notification);
     };
-    const GetNoOfBags = (bagsize:string,weight:string)=>{
-        const Bag = parseInt(bagsize);
-        const Weight = parseInt(weight);
-        const Bags = Weight/Bag
-    
-        if(SelectedUnit=='MT'){
-          return Math.round(Bags*1000).toString();
-        }else{
-          return Math.round(Bags*100).toString();
+    const GetNoOfBags = (bagsize: string, weight: string) => {
+        const Bag = parseInt(bagsize); 
+        const Weight = parseFloat(weight); // Use parseFloat to handle floating-point numbers
+        const Bags = Weight / Bag;
+ 
+        if (SelectedUnit === 'MT') {
+            return Math.round(Bags * 1000).toString(); 
+        } else {
+            return Math.round(Bags * 100).toString(); 
         }
     }
 
     const GetWeight = (bagsize: string, noofBags: number) => {
-        const Bag = parseInt(bagsize);
-    
+        const Bag = parseInt(bagsize); 
         const Weight = Bag * noofBags;
-    
-        if (SelectedUnit == 'MT') {
-          return Math.round(Weight / 1000).toString();
+      
+        if (SelectedUnit === 'MT') {
+          return (Weight / 1000).toFixed(2); 
         } else {
-          return Math.round(Weight / 100).toString();
+          return (Weight / 100).toFixed(2); 
         }
       }
 
@@ -102,9 +101,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
             setweight(calculatedWeight);
           }
         }, [noOfBags, SelectedBagsize]);
-    
 
-    
     const Bookingdata= {
         SelectedBagsize,
         SelectedCommodity,
@@ -153,8 +150,18 @@ const WOBookWarehouse: React.FC<DetailsScreenProps>  = ({navigation,route}) => {
       const {warehouse} = route.params  
 
     const handleBooking = async () => {
-        const  totalDays = calculateDaysBetweenDates(Bookingdata?.startDate?.dateString,Bookingdata?.endDate?.dateString);
-      const totalCost = calculateCostPerBagPerDay(warehouse,Bookingdata)*totalDays*Bookingdata?.numberOfBags;
+        const totalDays = calculateDaysBetweenDates(Bookingdata?.startDate?.dateString,Bookingdata?.endDate?.dateString);
+      const costPerBagPerDay = calculateCostPerBagPerDay(warehouse, Bookingdata);
+      const totalCost = costPerBagPerDay !== null ? costPerBagPerDay * totalDays * Bookingdata?.numberOfBags : 0;
+      
+      // Check if the price is 0
+      if (!totalCost || totalCost === 0) {
+        Alert.alert(
+          'Booking Error',
+          'The price for the selected warehouse is 0. Booking cannot be completed.'
+        );
+        return; // Stop the booking process
+      }
         try {
            
             const booking = await Booking.create_booking(warehouse?._id||'', {
