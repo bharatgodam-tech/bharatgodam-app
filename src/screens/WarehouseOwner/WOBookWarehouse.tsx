@@ -281,16 +281,16 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
     notifyTouch();
   }
   return (
-    <SafeAreaView style={{ backgroundColor: '#FFFFFF', flex: 1 }}>
+    <SafeAreaView style={{ backgroundColor: '#FFFFFF' }}>
       <HeaderComponent title={'Book warehouse'} />
 
-      <ScrollView>
-
+      {/* <ScrollView style={{ backgroundColor: '#FFFFFF' }}> */}
         <TouchableWithoutFeedback
+          // style={{ flex: 1}}
           onPress={handlePressOutside}
         // accessible={false}
         >
-          <View style={{ backgroundColor: 'black', flex: 1}} >
+          <View style={{ backgroundColor: '#FFFFFF', flex: 1}} >
             <View style={{ alignItems: 'center', justifyContent: 'space-between' }}>
               <View>
                 <Text style={[textStyles.headingH6_5, { color: 'black' }]}>
@@ -597,7 +597,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
 
           </View>
         </TouchableWithoutFeedback>
-      </ScrollView>
+      {/* </ScrollView> */}
 
       <Modal
         animationType="fade"
