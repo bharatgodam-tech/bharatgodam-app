@@ -183,6 +183,12 @@ const Grading = ({route}) => {
     }
   };
 
+  const allFieldsFilled =
+    Object.values(inputs).every(input => input !== '') &&
+    ExpiryDate !== null &&
+    SelectedCommodity !== '' &&
+    isCheckBox == true;
+
   return (
     <View style={styles.container}>
       <HeaderComponent title={'Grading'} />
