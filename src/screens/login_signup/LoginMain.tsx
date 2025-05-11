@@ -7,10 +7,12 @@ import {
   View,
 } from 'react-native';
 import LoginBtn from '../../components/Modal';
+import { useTranslation } from 'react-i18next';
 
 const LoginMain: React.FC = () => {
   const [isModalVisible, setIsModalVisible] = useState(false);
 
+  const {t} = useTranslation();
   const handleLoginButtonClick = () => {
     setIsModalVisible(true);
   };

@@ -13,12 +13,15 @@ import PhoneInput from '../../components/PhoneInput';
 import textStyles from '../../components/textStyles';
 import Layout from '../../layouts/layout';
 import {authApi} from '../../service/api';
+import { useTranslation } from 'react-i18next';
 
 const Home = () => {
   const [countryCode, setcountryCode] = useState('+91');
   const [isVisible, setisVisible] = useState<boolean>(false);
   const [mobile, setMobile] = useState<string>('');
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
+
+  const {t} = useTranslation(); 
 
   const handleLogin = async () => {
     setisVisible(true);

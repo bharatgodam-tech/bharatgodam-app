@@ -103,7 +103,7 @@ const WelcomeBGScreen: React.FC = () => {
       </View>
       <View style={styles.buttonBox}>
         <CustomButton
-          text={'Sign up'}
+          text={t('Signup')}
           role="iButton"
           bgcolor={'#0C447D'}
           txtcolor={'#FFFFFF'}
@@ -114,7 +114,7 @@ const WelcomeBGScreen: React.FC = () => {
           }}
         />
         <CustomButton
-          text={'Log in'}
+          text={t('Login')}
           role="iButton"
           bgcolor={''}
           txtcolor={'#07294B'}

@@ -22,7 +22,7 @@ import CustomButton from '../../components/CustomButton';
 import CustomInputText from '../../components/CustomInputText';
 import HeaderComponent from '../../components/Header';
 import MapComponent, {Address} from '../../components/MapComponent';
-import statesOfIndia from '../../components/State';
+import useTranslatedStates from '../../components/State';
 import textStyles from '../../components/textStyles';
 import Layout from '../../layouts/layout';
 import {addWarehousebyAdmin} from '../../service/api';
@@ -52,6 +52,7 @@ interface Errors {
 }
 
 const AddWarehouse = ({route}) => {
+  const statesOfIndia = useTranslatedStates();
   const data = route.params ? route.params.data : [];
   // console.log(data, 44);
   const {t} = useTranslation(); 

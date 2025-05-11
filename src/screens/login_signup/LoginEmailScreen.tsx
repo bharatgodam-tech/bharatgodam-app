@@ -26,6 +26,7 @@ import {
 } from '../../redux/slices/user';
 import {authApi} from '../../service/api';
 import {storeName, storeRole, storeToken} from '../../utils/auth';
+import { useTranslation } from 'react-i18next';
 
 const Home = () => {
   const {width, height} = Dimensions.get('window');
@@ -35,7 +36,8 @@ const Home = () => {
   const [err, setErr] = useState<string | null>(null);
   const dispatch = useDispatch();
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
-
+  const {t} = useTranslation(); 
+  
   const isValidEmail = (email: string) => {
     const emailPattern = /^[a-zA-Z0-9._%+-]+@([a-zA-Z0-9.-]+\.)+com$/;
     return emailPattern.test(email);
