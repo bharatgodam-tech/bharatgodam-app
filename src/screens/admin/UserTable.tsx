@@ -2,6 +2,7 @@ import React, {useEffect, useState} from 'react';
 import {
   Dimensions,
   Image,
+  SafeAreaView,
   ImageBackground,
   Linking,
   Modal,
@@ -27,6 +28,7 @@ import CustomModal from '../../components/LoadingModal';
 import textStyles from '../../components/textStyles';
 import { FileType, UploadUserData } from '../../service/fileupload';
 import { useTranslation } from 'react-i18next';
+import { getallusers, updateUserStatus } from '../../service/api';
 
 const height = Dimensions.get('window').height;
 
@@ -51,7 +53,7 @@ const User_table = ({ route }) => {
   //const SortcontainerHeight = variant === 'accepted' ? '650%' : '850%';
 
   let heading = [
-    'Profile',
+    'Profilephoto',
     'Name',
     'Role',
     'Aadhaar',
@@ -101,6 +103,8 @@ const User_table = ({ route }) => {
   };
 
   const openFile = async (fileUrl) => {
+    console.log(fileUrl)
+
     try {
       // Open the file using the default browser or app
       await Linking.openURL(fileUrl);
@@ -396,7 +400,7 @@ const User_table = ({ route }) => {
   }, [route.params]);
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <ScrollView
         style={styles.container}
         contentContainerStyle={{alignItems: 'center'}}>
@@ -480,7 +484,7 @@ const User_table = ({ route }) => {
           />
         </Modal>
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 };
 

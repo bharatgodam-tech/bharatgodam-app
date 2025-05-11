@@ -4,6 +4,11 @@ import React, {useEffect, useState} from 'react';
 import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {SafeAreaProvider} from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
+import {
+    GoogleSignin,
+    GoogleSigninButton,
+    statusCodes,
+  } from '@react-native-google-signin/google-signin';
 import IEmail from '../../assets/Email';
 import Google from '../../assets/Google';
 import CustomButton from '../../components/CustomButton';
@@ -22,6 +27,10 @@ const Home = () => {
   useEffect(() => {
     console.log('Items list updated:', mobile);
   }, [mobile]);
+
+  useEffect(() => {
+    GoogleSignin.configure();
+}, []);
 
   const handleSignup = async () => {
     setisVisible(true);

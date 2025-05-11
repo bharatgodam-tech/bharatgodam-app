@@ -7,6 +7,7 @@ import StarFiled from '../assets/StarFilled';
 import {Booking, warehouseApi} from '../service/api';
 import ButtonWithAutoWidth from './ButtonWithAutoWidth';
 import textStyles from './textStyles';
+import { useTranslation } from 'react-i18next';
 
 type RatingModalProps = {
   isVisible: boolean;
@@ -36,9 +37,15 @@ const RatingModal: React.FC<RatingModalProps> = ({
         type: 'success',
         text1: 'Rating submitted successfully!',
         text2: 'Thank you for your feedback',
-      });
-      setIsVisible(false);
-      setRating(0);
+        style :{
+          zIndex: 9999999999,
+          elevation: 1000000,
+        }
+      })
+      setTimeout(() => {
+        setIsVisible(false);
+      }, 2000);
+      // setRating(0);
     } catch (error: any) {
       Toast.show({
         type: 'error',
@@ -53,6 +60,8 @@ const RatingModal: React.FC<RatingModalProps> = ({
     setRating(0);
     setIsVisible(false);
   };
+
+  const {t} = useTranslation(); 
 
   return (
     <Modal
@@ -75,10 +84,10 @@ const RatingModal: React.FC<RatingModalProps> = ({
           style={styles.DissmissBotton}>
           <Dissmiss />
         </TouchableOpacity>
-        <Text style={[styles.modalText, {top: 25}]}>Rate Our Services</Text>
+        <Text style={[styles.modalText, {top: 25}]}>{t('Rate Our Services')}</Text>
         <View style={styles.optionPosition}>
           <View style={styles.modalTitle}>
-            <Text style={textStyles.bodyB3}>Rating({rating}/5)</Text>
+            <Text style={textStyles.bodyB3}>{t('Rating')}({rating}/5)</Text>
             <View
               style={{
                 flexDirection: 'row',
@@ -107,6 +116,8 @@ const RatingModal: React.FC<RatingModalProps> = ({
           </View>
         </View>
       </View>
+      <Toast />
+
     </Modal>
   );
 };

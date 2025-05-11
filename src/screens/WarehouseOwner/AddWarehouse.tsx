@@ -4,6 +4,11 @@ import React, {useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {
   Dimensions,
+  FlatList,
+  Image,
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
   ScrollView,
   StyleSheet,
   Switch,
@@ -145,7 +150,8 @@ const AddWarehouse = ({route}: {route: any}) => {
       }));
     }
   }, [Address]);
-  const handleAddWarehouse = async () => {
+  
+  const handleAddWarehouse = async () => {    
     const wError = validateWarehouseName(inputs.warehouse_name);
     const mobError = validatePhone(inputs.mobile_number);
     const pError = validatePinCode(inputs.pincode.length);
@@ -159,11 +165,12 @@ const AddWarehouse = ({route}: {route: any}) => {
       return;
     }
 
+    console.log(inputs)
+
     try {
       const filteredInputs = Object.fromEntries(
         Object.entries(inputs).filter(([key, value]) => value !== ''),
       );
-
       const response = await warehouseApi.addWarehouse(filteredInputs);
       if (response.data) {
         Toast.show({
@@ -193,7 +200,6 @@ const AddWarehouse = ({route}: {route: any}) => {
     temp.push(inputs);
     navigation.navigate('Warehouse', {});
   };
-
   const allFieldsFilled =
     inputs.warehouse_name !== '' &&
     inputs.warehouse_id !== '' &&
@@ -208,6 +214,8 @@ const AddWarehouse = ({route}: {route: any}) => {
     <View style={{flex: 1, backgroundColor: '#ffffff'}}>
       <Layout>
         <HeaderComponent title={t('Add warehouse')} />
+        <KeyboardAvoidingView style={{flex: 1}} behavior={Platform.OS === 'ios'  ? 'padding' : 'padding'}>
+
         <View style={{marginHorizontal: 16, flex: 1}}>
           {menu == 0 ? (
             <>
@@ -440,6 +448,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                         PlaceHolder={t("Total capacity")}
                         onTextChange={handleTextChange('total_capacity', true)}
                         keyboard="numeric"
+                        onSubmitEditing={() => Keyboard.dismiss()}
                       />
                     </View>
                     <TouchableOpacity
@@ -488,6 +497,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                         PlaceHolder={t("Filled capacity")}
                         onTextChange={handleTextChange('filled_capacity', true)}
                         keyboard="numeric"
+                        onSubmitEditing={() => Keyboard.dismiss()}
                       />
                     </View>
                     <TouchableOpacity
@@ -558,6 +568,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                   )}
                 </View>
 
+
                 <CustomButton
                   text={`${t('save_countinue')}`}
                   txtcolor="#FFFFFF"
@@ -565,7 +576,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                   borderColor="#0C447D"
                   role="iButton"
                   onPress={() => handleAddWarehouse()}
-                  disabled={!allFieldsFilled}
+                  // disabled={!allFieldsFilled}
                 />
               </ScrollView>
             </>
@@ -819,6 +830,8 @@ const AddWarehouse = ({route}: {route: any}) => {
             <></>
           )}
         </View>
+        </KeyboardAvoidingView>
+
       </Layout>
     </View>
   );

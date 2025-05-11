@@ -11,6 +11,7 @@ import {authApi, Booking, SendMlmessage} from '../../service/api';
 import {FarmerBooking} from '../../types/entities';
 import {convertDate} from '../../utils/date';
 import { t } from 'i18next';
+import { SafeAreaView } from 'react-native';
 
 const weight_verification = () => {
   const navigation = useNavigation();
@@ -103,7 +104,7 @@ const weight_verification = () => {
   };
 
     return (
-        <View style = {{flex:1}}>
+        <SafeAreaView style={{ flex: 1 }}>
             <HeaderComponent title={t('Weight Verification')} />
             <View style={{
                 width:'90%',
@@ -141,7 +142,7 @@ const weight_verification = () => {
             />
             </View>
             
-        </View>
+        </SafeAreaView>
     )
 }
 

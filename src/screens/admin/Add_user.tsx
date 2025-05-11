@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {StyleSheet, Text, View} from 'react-native';
+import {StyleSheet, Text, View, SafeAreaView} from 'react-native';
 import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
 import Toast from 'react-native-toast-message';
 import CustomButton from '../../components/CustomButton';
@@ -92,10 +92,11 @@ const AddUser: React.FC<AddBankScreenProps> = ({navigation}) => {
 
 
   return (
-    <View style={{marginHorizontal: 16, flex: 1}}>
+    <SafeAreaView style={{ marginHorizontal: 16, flex: 1 }}>
       <HeaderComponent title={'Add Bank User'} />
       <View
         style={{ marginVertical: '2%', borderRadius: 7 }}>
+          {/* {  console.log(banks.map((bank) => bank))} */}
         <DropdownInput label="Bank name" placeholder="Bank Name" items={banks.map((bank)=>[bank?._id, `${bank.bankName} - ${bank?.ifscCode}`])} selectedValue={selectedbank[1]} setSelectedValue={setSelectedBank}/>
       </View>
       <View style={{marginVertical: '2%', borderWidth: 1, borderRadius: 7}}>
@@ -139,9 +140,9 @@ const AddUser: React.FC<AddBankScreenProps> = ({navigation}) => {
         }}
         disabled={!allFieldsFilled1}
       />
-    </View>
-  );
-};
+    </SafeAreaView>
+  )
+}
 
 export default AddUser;
 

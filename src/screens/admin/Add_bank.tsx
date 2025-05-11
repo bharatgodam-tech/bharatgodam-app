@@ -1,4 +1,4 @@
-import { StyleSheet, View, Text } from "react-native";
+import { SafeAreaView, StyleSheet, View, Text } from "react-native"
 import { useState } from "react";
 import CustomInputText from "../../components/CustomInputText";
 import CustomButton from "../../components/CustomButton";
@@ -34,6 +34,12 @@ const AddBank: React.FC<AddBankScreenProps> = ({ navigation }) => {
     // Validate Bank Name
     if (name.trim() === '') {
       tempErrors.nameError = 'Bank name is required';
+      isValid = false;
+    } else if (name.length < 3) {
+      tempErrors.nameError = "Bank name should be at least 3 characters";
+      isValid = false;
+    } else if (/[^A-Za-z0-9\s\-]/.test(name)) {
+      tempErrors.nameError = "Bank name should only contain letters, numbers, and hyphens";
       isValid = false;
     } else if (name.length < 3) {
       tempErrors.nameError = "Bank name should be at least 3 characters";
@@ -86,7 +92,7 @@ const AddBank: React.FC<AddBankScreenProps> = ({ navigation }) => {
   };
 
   return (
-    <View style={{marginHorizontal: 16, flex: 1}}>
+    <SafeAreaView style={{ marginHorizontal: 16, flex: 1 }}>
       <HeaderComponent title={'Add Bank'} />
 
       <View style={{marginVertical: '2%', borderWidth: 1, borderRadius: 7}}>
@@ -134,9 +140,9 @@ const AddBank: React.FC<AddBankScreenProps> = ({ navigation }) => {
         onPress={handleAddBank}
         disabled={!name || !ifsc || !type || !status}
       />
-    </View>
-  );
-};
+    </SafeAreaView>
+  )
+}
 
 export default AddBank;
 

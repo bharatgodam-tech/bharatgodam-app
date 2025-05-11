@@ -3,6 +3,7 @@ import {useTranslation} from 'react-i18next';
 import {
   Dimensions,
   Modal,
+  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
@@ -143,7 +144,7 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
     i18n.on('languageChanged', () => forceUpdate(prev => prev + 1));
   }, []);
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       {variant === 'manager' && (
         <View style={styles.managerHeadContainer}>
           <HomeHeader
@@ -268,14 +269,14 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
       <Modal visible={notification} transparent={true}>
         <HomeNotification exitCallBack={handleNotification} />
       </Modal>
-    </View>
+    </SafeAreaView>
   );
 };
 
 export default Dashboard;
 
 const styles = StyleSheet.create({
-  container: {backgroundColor: 'white', height: '100%'},
+  container: {backgroundColor: 'white', height: '100%', flex: 1},
   ownerHeadContainer: {
     width: '100%',
     height: height * 0.2,

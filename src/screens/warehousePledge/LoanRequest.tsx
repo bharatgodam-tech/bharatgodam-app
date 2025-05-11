@@ -1,6 +1,7 @@
 import {
   Dimensions,
   SafeAreaView,
+  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -21,6 +22,7 @@ const LoanRequest = () => {
 
   return (
     <SafeAreaView style={styles.safeArea}>
+      <ScrollView>
       <HeaderComponent title="Loan request" />
       <View style={styles.container}>
         <View style={styles.requestContainer}>
@@ -98,6 +100,7 @@ const LoanRequest = () => {
           </TouchableOpacity>
         </View>
       </View>
+      </ScrollView>
     </SafeAreaView>
   );
 };

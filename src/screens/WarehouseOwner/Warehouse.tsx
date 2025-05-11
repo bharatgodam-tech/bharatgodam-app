@@ -1,6 +1,5 @@
 import {NavigationProp, useNavigation} from '@react-navigation/native';
 import React, {useEffect, useState} from 'react';
-import {useTranslation} from 'react-i18next';
 import {FlatList} from 'react-native-gesture-handler';
 import {useSelector} from 'react-redux';
 import Dissmiss from '../../assets/Dissmiss';
@@ -19,6 +18,8 @@ import {RootState} from '../../redux/store';
 import {Booking, authApi, warehouseApi} from '../../service/api';
 import {  Warehouse as warehouse } from '../../types/entities';
 import CustomText from '../../components/Customtext';
+import { useTranslation } from 'react-i18next';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Icons from 'react-native-vector-icons/MaterialCommunityIcons';
 import Toast from 'react-native-toast-message';
 
@@ -93,7 +94,7 @@ const Warehouse = ({route}) => {
   };
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
   return (
-    <View style={{flex: 1, backgroundColor: '#FFFFFF'}}>
+    <SafeAreaView style={{flex: 1, backgroundColor: '#FFFFFF'}}>
       <Layout>
         <HomeHeader
           menuCallBack={handleMenu}
@@ -439,7 +440,7 @@ const Warehouse = ({route}) => {
         </Modal>
       </Layout>
       <NavBar current="Warehouse" />
-    </View>
+    </SafeAreaView>
   );
 };
 

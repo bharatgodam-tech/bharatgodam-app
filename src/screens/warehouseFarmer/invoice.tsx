@@ -6,6 +6,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TouchableOpacity,
   View,
 } from 'react-native';
 import RNPrint from 'react-native-print';
@@ -347,6 +348,21 @@ const styles = StyleSheet.create({
   paymentDetailName: {
     flex: 1,
     marginRight: 10,
+  },
+  header: {
+    height: '10%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: '3%',
+    marginBottom: 24,
+  },
+  heading: {
+    color: 'black',
+    fontFamily: 'Poppins-SemiBold',
+    fontSize: 20,
+    flexGrow: 1,
+    textAlign: 'center',
   },
   paymentDetailText: {
     color: '#1C1C1C',

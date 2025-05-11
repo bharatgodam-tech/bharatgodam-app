@@ -1,9 +1,10 @@
-import React, {ReactNode, useState} from 'react';
+import React, {ReactNode, useEffect, useState} from 'react';
 import {
   ScrollView,
   StyleProp,
   TextStyle,
   TouchableOpacity,
+  TouchableWithoutFeedback,
   View,
   ViewStyle,
 } from 'react-native';
@@ -11,8 +12,24 @@ import Dropdown from '../assets/Dropdown';
 import CustomCheckBox from './customCheckBox';
 import CustomText from './Customtext';
 import textStyles from './textStyles';
+import { useTouchOutside } from '../context/TouchContext';
 
-
+const sharedScrollViewStyle: ViewStyle = {
+  backgroundColor: 'white',
+  width: '100%',
+  zIndex: 100,
+  position: 'absolute',
+  top: '108%',
+  height: 'auto',
+  borderWidth: 0.5,
+  borderRadius: 8,
+  shadowColor: '#000',
+  shadowOffset: {width: 5, height: 2},
+  shadowOpacity: 0.25,
+  shadowRadius: 3.84,
+  elevation: 5,
+  maxHeight: 450,
+};
 
 interface DropdownInputProps {
   selectedValue: string;
@@ -60,6 +77,8 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
     elevation: 5,
     maxHeight: 450,
   };
+  const { register } = useTouchOutside();
+
   const selectedValues = Array.isArray(selectedValue)
     ? selectedValue
     : [selectedValue];
@@ -71,6 +90,17 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
       setSelectedValue([...selectedValues, item]); // Add to selected values
     }
   };
+
+  useEffect(() => {
+    const unsubscribe = register(() => {
+      if (isClicked) {
+        setIsClicked(false);
+      }
+    });
+    return unsubscribe;
+  }, [isClicked]);
+
+  const handleClose = () => setIsClicked(false)
 
   return (
     <>
@@ -86,6 +116,7 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
         position: 'relative',
         zIndex: isClicked ? 1 : 0
       }}>
+        
         <TouchableOpacity
           onPress={() => {
             setIsClicked(!isClicked)
@@ -135,6 +166,8 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
               style={{
                 width: '100%',
                 borderRadius: 8,
+                // backgroundColor: 'white',
+                zIndex: 10000,
                 height: 50,
                 justifyContent: 'flex-start',
                 flexDirection: 'row',

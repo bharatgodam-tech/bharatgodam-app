@@ -23,7 +23,7 @@ import textStyles from '../../components/textStyles';
 import {Booking} from '../../service/api';
 import {FarmerBooking} from '../../types/entities';
 
-const {width, height} = Dimensions.get('window');
+const { width, height } = Dimensions.get('window');
 
 function convertFormattedNumberToDateString(
   formattedDateNumber: number,
@@ -144,7 +144,7 @@ const MyBooking = () => {
               borderRadius: 8,
               backgroundColor: '#FFFFFF',
             }}>
-            <View style={{flexDirection: 'row'}}>
+            <View style={{ flexDirection: 'row' }}>
               <View
                 style={{
                   width: 72,
@@ -153,21 +153,21 @@ const MyBooking = () => {
                   borderRadius: 8,
                 }}>
                 <Image
-                  source={{uri: item.warehouse.main_photo[0]}}
-                  style={{width: '100%', height: '100%', borderRadius: 8}}
+                  source={{ uri: item.warehouse.main_photo[0] }}
+                  style={{ width: '100%', height: '100%', borderRadius: 8 }}
                 />
               </View>
-              <View style={{marginLeft: 8}}>
+              <View style={{ marginLeft: 8 }}>
                 <View>
-                  <Text style={[textStyles.headingH6_5, {color: 'black'}]}>
+                  <Text style={[textStyles.headingH6_5, { color: 'black' }]}>
                     {item.warehouse.warehouse_name}
                   </Text>
                 </View>
-                <View style={{flexDirection: 'row', alignItems: 'center'}}>
-                  <View style={{padding: 5}}>
+                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                  <View style={{ padding: 5 }}>
                     <Location />
                   </View>
-                  <Text style={[textStyles.bodyB3, {color: 'black'}]}>
+                  <Text style={[textStyles.bodyB3, { color: 'black' }]}>
                     {item.warehouse.city}, {item.warehouse.State}
                   </Text>
                 </View>
@@ -181,8 +181,8 @@ const MyBooking = () => {
                 alignItems: 'flex-start',
               }}>
               <View style={{}}>
-                <View style={{flexDirection: 'row', alignItems: 'center'}}>
-                  <View style={{padding: 5}}>
+                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                  <View style={{ padding: 5 }}>
                     <Calender />
                   </View>
                   <Text style={[textStyles.bodyB3, {color: 'black'}]}>
@@ -190,11 +190,11 @@ const MyBooking = () => {
                     {convertFormattedNumberToDateString(item.toDate)}
                   </Text>
                 </View>
-                <View style={{flexDirection: 'row', alignItems: 'center'}}>
-                  <View style={{padding: 5}}>
+                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                  <View style={{ padding: 5 }}>
                     <Weight />
                   </View>
-                  <Text style={[textStyles.bodyB3, {color: 'black'}]}>
+                  <Text style={[textStyles.bodyB3, { color: 'black' }]}>
                     {item.totalWeight} MT
                   </Text>
                 </View>
@@ -204,15 +204,15 @@ const MyBooking = () => {
                   <View style={{padding: 5}}>
                     <Logistic />
                   </View>
-                  <Text style={[textStyles.bodyB3, {color: 'black'}]}>
+                  <Text style={[textStyles.bodyB3, { color: 'black' }]}>
                     {`${item.warehouse.remainingCapacity}MT capacity truck`}
                   </Text>
                 </View>
-                <View style={{flexDirection: 'row', alignItems: 'center'}}>
-                  <View style={{padding: 5}}>
+                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                  <View style={{ padding: 5 }}>
                     <TimeTruck />
                   </View>
-                  <Text style={[textStyles.bodyB3, {color: 'black'}]}>
+                  <Text style={[textStyles.bodyB3, { color: 'black' }]}>
                     {formatDate(item.updatedAt.toString())}
                   </Text>
                 </View>
@@ -237,8 +237,8 @@ const MyBooking = () => {
               </Text>
             </View>
             <View
-              style={{flexDirection: 'row', justifyContent: 'space-between'}}>
-              <View style={{width: '48%'}}>
+              style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+              <View style={{ width: '48%' }}>
                 <ButtonWithAutoWidth
                   disabled={item.status === 'Cancelled'}
                   role="iButton"
@@ -253,7 +253,7 @@ const MyBooking = () => {
                   }
                 />
               </View>
-              <View style={{width: '48%'}}>
+              <View style={{ width: '48%' }}>
                 <ButtonWithAutoWidth
                   role="iButton"
                   disabled={item.status === 'Pending'}
@@ -320,7 +320,7 @@ const MyBooking = () => {
   };
 
   return (
-    <View style={{flex: 1, backgroundColor: '#FFFFFF'}}>
+    <View style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
       <HomeHeader
         menuCallBack={handleMenu}
         notificationCallBack={handleNotification}
@@ -431,7 +431,7 @@ const MyBooking = () => {
                 borderColor: '#C1C4C2',
                 marginVertical: 24,
               }}></View>
-            <View style={{marginBottom: '15%'}}>{renderContent()}</View>
+            <View style={{ marginBottom: '15%' }}>{renderContent()}</View>
           </>
         )}
       </View>

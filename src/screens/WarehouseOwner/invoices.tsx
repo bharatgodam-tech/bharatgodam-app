@@ -321,8 +321,8 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
   }, [route.params]);
 
   return (
-    <View style={styles.container}>
-      <HeaderComponent title="Invoices" />
+    <SafeAreaView style={styles.container}>
+      <HeaderComponent title='Bills & Invoices' />
       <ScrollView
         style={styles.container}
         contentContainerStyle={{alignItems: 'center'}}>
@@ -428,7 +428,7 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
           <HomeNotification exitCallBack={handleNotification} />
         </Modal>
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 };
 

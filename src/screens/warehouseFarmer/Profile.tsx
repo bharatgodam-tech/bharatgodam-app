@@ -11,6 +11,7 @@ import {
   Text,
   TouchableOpacity,
   View,
+  SafeAreaView
 } from 'react-native';
 import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
 import {useSelector} from 'react-redux';
@@ -113,7 +114,7 @@ export const Profile: React.FC<ProfileProps> = ({navigation}) => {
   );
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       {loading && (
         <View style={styles.loaderContainer}>
           <ActivityIndicator size="large" color="#007AFF" />
@@ -206,7 +207,7 @@ export const Profile: React.FC<ProfileProps> = ({navigation}) => {
       </ScrollView>
 
       {role !== 'Pledge' && <NavBar current="Profile" />}
-    </View>
+    </SafeAreaView>
   );
 };
 

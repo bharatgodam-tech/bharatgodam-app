@@ -9,6 +9,7 @@ import {
 import {Calendar} from 'react-native-calendars';
 import ChevronLeft from '../assets/ChevronLeft';
 import ChevronRight from '../assets/ChevronRight';
+import { useTranslation } from 'react-i18next';
 
 const {height, width} = Dimensions.get('window');
 interface CalendarModalProps {
@@ -22,6 +23,8 @@ export default function CalendarModal({
   handleToggleCalendar,
   setDate,
 }: CalendarModalProps) {
+  const {t} = useTranslation(); 
+
   const [error, setError] = useState(false);
   const theme = {
     todayBackgroundColor: '#0d69d7',
@@ -70,7 +73,7 @@ export default function CalendarModal({
             setError(false);
           }}
         />
-        {error && <Text style={styles.error}>Please select a valid date</Text>}
+        {error && <Text style={styles.error}>{t('Please select a valid date')}</Text>}
       </TouchableOpacity>
     </Modal>
   );

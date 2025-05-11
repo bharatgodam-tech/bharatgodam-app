@@ -1,5 +1,6 @@
 import MultiSlider from '@ptomasroos/react-native-multi-slider';
 import React, {useState} from 'react';
+import { useTranslation } from 'react-i18next';
 import {Dimensions, StyleSheet, Text, TextInput, View} from 'react-native';
 
 interface filterNumericData {
@@ -17,6 +18,8 @@ interface SliderProps {
   option: string;
 }
 export default function Slider(props: SliderProps) {
+  const {t} = useTranslation(); 
+
   const width = Dimensions.get('window').width;
   const [min, setMin] = useState<string>(props.min.toString());
   const [max, setMax] = useState<string>(props.max.toString());
@@ -78,7 +81,7 @@ export default function Slider(props: SliderProps) {
           style={{
             width: '35%',
           }}>
-          <Text style={styles.filterOptionSilderText}>Minimum</Text>
+          <Text style={styles.filterOptionSilderText}>{t('Minimum')}</Text>
           <TextInput
             style={styles.filterInput}
             cursorColor={'black'}
@@ -114,7 +117,7 @@ export default function Slider(props: SliderProps) {
           style={{
             width: '35%',
           }}>
-          <Text style={styles.filterOptionSilderText}>Maximum</Text>
+          <Text style={styles.filterOptionSilderText}>{t('Maximum')}</Text>
           <TextInput
             style={styles.filterInput}
             cursorColor={'black'}

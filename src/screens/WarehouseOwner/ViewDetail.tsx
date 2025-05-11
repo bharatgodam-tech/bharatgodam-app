@@ -1,9 +1,11 @@
 import React, {useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {
+  BackHandler,
   FlatList,
   Image,
   Modal,
+  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
@@ -18,6 +20,7 @@ import textStyles from '../../components/textStyles';
 import {warehouseApi} from '../../service/api';
 import {Manager} from '../../types/entities';
 import {RootStackParamList} from '../../types/navigationTypes';
+import { useFocusEffect } from '@react-navigation/native';
 
 type DetailsScreenProps = NativeStackScreenProps<
   RootStackParamList,
@@ -62,8 +65,24 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
   };
   //const navigation = useNavigation<NavigationProp<Record<string, object>>>();
 
+  useFocusEffect(
+    React.useCallback(() => {
+      const onBackPress = () => {
+        navigation.goBack(); // Go back to the previous screen
+        return true; // Indicate we've handled the back action
+      };
+  
+      const backHandler = BackHandler.addEventListener(
+        'hardwareBackPress',
+        onBackPress,
+      );
+  
+      return () => backHandler.remove(); // Proper cleanup
+    }, [navigation])
+  );
+
   return (
-    <View style={{flex: 1}}>
+    <SafeAreaView style={{flex: 1}}>
       <HeaderComponent title={'Warehouse details'} />
       <ScrollView scrollEnabled={!isClickedCommodity}>
         <View style={{marginHorizontal: 16, marginBottom: 97, flex: 1}}>
@@ -409,7 +428,7 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
           </View>
         </View>
       </Modal>
-    </View>
+    </SafeAreaView>
   );
 };
 
