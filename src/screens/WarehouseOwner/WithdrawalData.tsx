@@ -244,9 +244,25 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
       return;
     }
     setOtp(!otp);
-    await Withdrawalapi.sendOTP(phone);
   };
-
+  const handleverify = async () => {
+    try {
+      setVerifyOtp(!verifyOtp);
+      setOtp(!otp);
+      await Withdrawalapi.sendOTP(phone);
+      Toast.show({
+        type: 'success',
+        text1: 'OTP sent successfully',
+      });
+    } catch (error) {
+      console.error("Failed to send OTP:", error);
+      Toast.show({
+        type: 'error',
+        text1: 'Unable to send OTP. Please try again later.',
+      });
+    }
+  };
+  
   const handleverifyotp = async () => {
     try {
       const response = await Withdrawalapi.verifyOTP(code, phone);      
@@ -506,10 +522,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
                 <TouchableOpacity style={styles.accept}>
                   <Text
                     style={styles.acceptText}
-                    onPress={() => {
-                      setVerifyOtp(!verifyOtp);
-                      setOtp(!otp);
-                    }}>
+                    onPress={() => handleverify()}>
                     {t('verify_otp')}
                   </Text>
                 </TouchableOpacity>
@@ -623,6 +636,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     opacity: 1,
     marginBottom: 14,
+    
   },
   sortText1: {
     color: '#707371',

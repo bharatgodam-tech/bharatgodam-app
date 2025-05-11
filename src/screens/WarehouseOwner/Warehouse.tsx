@@ -234,26 +234,21 @@ const Warehouse = ({route}) => {
                     </View>
                   </Modal>
 
-                  <View style={{alignItems: 'center'}}>
+                  <View
+                    style={{alignItems: 'center', padding: screenWidth * 0.04}}>
                     <View>
-                    <Text style={[textStyles.headingH6_5, { color: 'black', marginBottom: screenHeight * 0.01 }]}>
-                    {item.warehouse_name}
+                      <Text
+                        style={[
+                          textStyles.headingH6_5,
+                          {color: 'black', marginBottom: screenHeight * 0.01},
+                        ]}>
+                        {item.warehouse_name}
                       </Text>
                     </View>
 
-                    <View
-                      style={{flexDirection: 'row', gap: 4, paddingLeft: 10}}>
+                    <View style={styles.locationContainer}>
                       <TouchableOpacity
-                        style={{
-                          position: 'absolute',
-                          left: screenWidth * 0.75,
-                          bottom: 20,
-                          backgroundColor: 'red',
-                          borderWidth: 1,
-                          borderRadius: 4,
-                          borderColor: 'red',
-                          paddingHorizontal: 4,
-                        }}
+                        style={styles.deleteButton}
                         onPress={() => setSelectedToDelete(item)}>
                         <Icons
                           name="delete"
@@ -262,15 +257,9 @@ const Warehouse = ({route}) => {
                           style={{alignSelf: 'center'}}
                         />
                       </TouchableOpacity>
-                      <View>
-                        <Location />
-                      </View>
-                      <Text
-                        style={[
-                          textStyles.bodyB3,
-                          {color: 'black', textAlign: 'center'},
-                        ]}>
-                        {`${item.locality_area}, ${item.city}, ${item.State}`}
+                        <Text style={[textStyles.bodyB3, styles.addressText]}>
+                      <Location />
+                        {`  ${item.locality_area}, ${item.city}, ${item.State}`}
                       </Text>
                     </View>
                   </View>
@@ -465,6 +454,31 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
+  locationContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    width: screenWidth * 0.9,
+    marginBottom: screenHeight * 0.015,
+    position: 'relative',
+  },
+  deleteButton: {
+    position: 'absolute',
+    right: 0,
+    bottom:screenHeight * 0.032,
+    backgroundColor: 'red',
+    borderWidth: 1,
+    borderRadius: 8,
+    borderColor: 'red',
+    padding: screenWidth * 0.005,
+    paddingHorizontal:screenWidth * 0.035,
+  },
+  addressText: {
+    color: 'black',
+    textAlign: 'center',
+    flex: 1,
+    paddingHorizontal: screenWidth * 0.02,
+  },
+
   modalContainer: {
     width: 330,
     height: 222,

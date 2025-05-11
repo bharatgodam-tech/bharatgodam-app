@@ -40,13 +40,12 @@ const CustomInputText: React.FC<PhoneInputProps> = ({
   const [isFocus, setIsFocused] = useState(false);
   const inputRef = useRef<TextInput>(null);
   if (triggerClear) {
-    console.log(1);
     setText('');
   }
   const handleTextChange = (input: string) => {
     setText(input);
     if (onTextChange) {
-      onTextChange(input); // Notify parent component of the text change
+      onTextChange(input); 
     }
   };
 
