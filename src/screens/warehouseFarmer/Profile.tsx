@@ -31,6 +31,7 @@ import {RootState} from '../../redux/store';
 import {authApi} from '../../service/api';
 import {User} from '../../types/entities';
 import {RootStackParamList} from '../../types/navigationTypes';
+import HeaderComponent from '../../components/Header';
 
 type ProfileProps = NativeStackScreenProps<RootStackParamList, 'Profile'>;
 
@@ -120,11 +121,7 @@ export const Profile: React.FC<ProfileProps> = ({navigation}) => {
           <ActivityIndicator size="large" color="#007AFF" />
         </View>
       )}
-
-      <View style={styles.header}>
-        <Text style={styles.headerText}>{t('Profile')}</Text>
-      </View>
-
+      <HeaderComponent title="Profile" />
       <ScrollView>
         <View style={styles.basicInfoContainer}>
           <View style={styles.photoContainer}>

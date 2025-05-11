@@ -345,6 +345,11 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
         for (const item of selectedBank) {
           await warehouseApi.AddBank(item, warehouse?._id!);
         }
+        Toast.show({
+          type: 'success',
+          text1: 'Success',
+          text2: 'Bank added successfully',
+        });
       }
       for (const wp of weightsAndPrices) {
         const payload = {
@@ -366,10 +371,6 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
       }
 
       if (commodities.length < 1) {
-        Toast.show({
-          type: 'info',
-          text1: 'No commodities were selected to save.',
-        });
         navigation.goBack();
       }
     } catch (error: any) {

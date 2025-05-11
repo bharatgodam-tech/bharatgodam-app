@@ -40,6 +40,7 @@ import {
 } from '../../types/entities';
 import {RootStackParamList} from '../../types/navigationTypes';
 import {convertDate} from '../../utils/date';
+import HeaderComponent from '../../components/Header';
 
 type WithdrawalDataProps = NativeStackScreenProps<
   RootStackParamList,
@@ -292,7 +293,6 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
           text1: response.message,
         });
       } else {
-        console.log('Invalid OTP:', response.error);
         Toast.show({
           type: 'error',
           text1: response.error,
@@ -350,12 +350,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
         // style={styles.container}
         scrollEnabled={!toggleDeposite}
         contentContainerStyle={{alignItems: 'center'}}>
-        <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation.goBack()}>
-            <Back />
-          </TouchableOpacity>
-          <Text style={styles.heading}>{t('Withdrawal data')}</Text>
-        </View>
+        <HeaderComponent title="Withdrawal data" />
         {variant !== 'user' && (
           <TouchableOpacity
             style={styles.sortby}
