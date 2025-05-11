@@ -63,9 +63,8 @@ export default function HomeNotification(props: HomeMenuProps) {
       try {
         const response = await Mark_as_read(notification._id);
         await fetchNotifications();
-        console.log('Message marked as unread');
       } catch (error) {
-        console.log(error);
+        console.error(error);
       }
     }
 
@@ -82,21 +81,15 @@ export default function HomeNotification(props: HomeMenuProps) {
       }
     }
 
-    // console.log(notification.message)
-
     if (notification.message.includes('Withdrawl')) {
       const bookingIdRegex = /BK-[0-9]+/;
       const match = notification.message.match(bookingIdRegex);
-      console.log('match', match);
       if (match) {
-        setBookingId(match[0]); //
-        console.log('Hello, ' + bookingId);
+        setBookingId(match[0]); 
         setModalVisible(true);
       }
     }
   };
-
-  console.log('bookingId', bookingId);
 
   useEffect(() => {
     fetchNotifications();
@@ -107,7 +100,6 @@ export default function HomeNotification(props: HomeMenuProps) {
       const response = await getNotification();
       setNotificationAll(response);
     } catch (error: any) {
-      console.log(error.response.data.error);
       console.error('Failed to fetch notifications', error);
     }
   };

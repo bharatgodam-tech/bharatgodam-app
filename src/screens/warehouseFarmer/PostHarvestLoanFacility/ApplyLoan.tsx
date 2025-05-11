@@ -159,18 +159,17 @@ const ApplyLoan = () => {
   return (
     <SafeAreaView style={styles.safeArea}>
       <HeaderComponent title={t("Apply_loan")} />
-      <ScrollView
-        contentContainerStyle={{
-          flexGrow: 1,
-          gap: SelectedBooking ? 0 : 16,
+      <View style={{ position: 'relative', zIndex: 10, gap: SelectedBooking ? 0 : 16,
           paddingHorizontal: 16,
-        }}>
+  }}>
         <DropdownInput
           items={bookings.map(item => item.bookingId!)}
           selectedValue={SelectedBookingId}
           setSelectedValue={setSelectedBookingId}
           label={t("booking_id")}
           placeholder={t("booking_id")}
+          topp={'45%'}
+          leftt={'4%'}
         />
         {SelectedBooking && (
           <>
@@ -302,7 +301,7 @@ const ApplyLoan = () => {
             disabled={!allFieldsFilled}
           />
         </View>
-      </ScrollView>
+      </View>
       <Modal transparent={true} visible={verifyOtp}>
         <TouchableOpacity
           style={styles.modalContainer}

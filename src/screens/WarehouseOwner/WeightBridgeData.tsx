@@ -162,20 +162,13 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
   };
   const getData = async () => {
     try {
-    console.log('12==',variant);
     let temp = await Booking.get_all_bookings_farmer();
     // temp = temp.filter(item => item.isAccepted);
     if(variant==='outbound'){
-      temp = temp.filter(item=>item.isBookingWithdrawn)
-      console.log('12==11',temp);
-      
+      temp = temp.filter(item=>item.isBookingWithdrawn)      
     }else{
       temp = temp.filter(item=>item.isAccepted&&!item.isBookingWeighbridgeAdded)
-      console.log('12==2',temp);
-
-      //temp = temp.filter(item=>!item.isBookingWithdrawn)
     }
-    console.log(temp, 100);
     const tempy: [string, string[],string][] = temp.map(item => {
       return [item.bookingId!, [item.Commodity[0].name, item.fromDate, item.toDate],item._id];
     });
@@ -186,7 +179,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
     setStaticBookingDetails(temp2);
     setBookingId(temp3);
     } catch (error) {
-      console.log(error);
+      console.error(error);
     }
   };
 
@@ -224,32 +217,43 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
   return (
     <View style={{backgroundColor: '#FFFFFF', flex: 1}}>
       <HeaderComponent title={'Enter weighbridge data'} />
-      <ScrollView>
-
+      <ScrollView 
+    contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}
+    keyboardShouldPersistTaps="handled"
+    showsVerticalScrollIndicator={false}
+  >
       <View style={styles.navigationButtonContainer}>
-        <TouchableOpacity
-          style={variant === 'inbound' ? styles.focusButton : styles.idleButton}
-          disabled={variant === 'inbound' ? true : false}
-          onPress={handleNavigation}>
-          <CustomText
-            translationKey="Delivery inbound"
-            style={
-              variant === 'inbound' ? styles.buttonText : styles.buttonTextIdle
-            }
-          />
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={variant !== 'inbound' ? styles.focusButton : styles.idleButton}
-          disabled={variant !== 'inbound' ? true : false}
-          onPress={handleNavigation}>
-          <CustomText
-            translationKey="Delivery outbound"
-            style={
-              variant !== 'inbound' ? styles.buttonText : styles.buttonTextIdle
-            }
-          />
-        </TouchableOpacity>
-      </View>
+  <TouchableOpacity
+    style={[
+      styles.navigationButton,
+      variant === 'inbound' ? styles.focusButton : styles.idleButton,
+    ]}
+    disabled={variant === 'inbound'}
+    onPress={handleNavigation}>
+    <CustomText
+      translationKey="Delivery inbound"
+      style={
+        variant === 'inbound' ? styles.buttonText : styles.buttonTextIdle
+      }
+    />
+  </TouchableOpacity>
+
+  <TouchableOpacity
+    style={[
+      styles.navigationButton,
+      variant !== 'inbound' ? styles.focusButton : styles.idleButton,
+    ]}
+    disabled={variant !== 'inbound'}
+    onPress={handleNavigation}>
+    <CustomText
+      translationKey="Delivery outbound"
+      style={
+        variant !== 'inbound' ? styles.buttonText : styles.buttonTextIdle
+      }
+    />
+  </TouchableOpacity>
+</View>
+
       <View style={{paddingHorizontal: 16, gap: 16, zIndex: 20}}>
         <View style={{zIndex: 500}}>
           <TouchableOpacity
@@ -300,7 +304,6 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
                   onPress={() => {
                     setSelectedCommodity(item);
                     const temp = staticBookingDetails[booking.indexOf(item)];
-                    console.log(temp);
                     setBookingDetails(temp);
                     setbookingid(bookingId[booking.indexOf(item)]);
                     setIsClickedCommodity(!isClickedCommodity);
@@ -868,13 +871,24 @@ const styles = StyleSheet.create({
     paddingHorizontal: '5%',
   },
   navigationButtonContainer: {
+    paddingHorizontal:'2%',
     flexDirection: 'row',
-    width: '95%',
+    width: '100%',
     height: height * 0.055,
-    justifyContent: 'center',
+    justifyContent: 'space-between',
     alignItems: 'center',
     marginTop: 4,
     marginBottom: 14,
+  },
+  
+  
+  navigationButton: {
+    flex: 1,
+    marginHorizontal: 5, 
+    height: 48,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   focusButton: {
     width: '47%',

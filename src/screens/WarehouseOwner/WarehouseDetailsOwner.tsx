@@ -345,6 +345,11 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
         for (const item of selectedBank) {
           await warehouseApi.AddBank(item, warehouse?._id!);
         }
+        Toast.show({
+          type: 'success',
+          text1: 'Success',
+          text2: 'Bank added successfully',
+        });
       }
       for (const wp of weightsAndPrices) {
         const payload = {
@@ -366,11 +371,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
       }
 
       if (commodities.length < 1) {
-        Toast.show({
-          type: 'info',
-          text1: 'No commodities were selected to save.',
-        });
-        // navigation.goBack();
+        navigation.goBack();
       }
     } catch (error: any) {
       console.error(error);
@@ -511,7 +512,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
               style={{
                 borderRadius: 8,
                 gap: 8,
-                paddingHorizontal: 12,
+                paddingHorizontal: 2,
                 paddingVertical: 8,
                 backgroundColor: '#FFE3AC',
                 alignItems: 'center',
@@ -861,7 +862,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
               setSelectedValue={setSelectedBank}
               items={Banks.map((i: any) => i.bankName)}
               label={t("Select_Banks")}
-              scrollViewStyle={{ maxHeight: 300 }}
+              scrollViewStyle={{ maxHeight: 300, zIndex:1 }}
               placeholder={t("Select_Banks")}
               checkbox={true}
               isOpen={openDropdown === 'banks'}
@@ -907,7 +908,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
               style={[textStyles.headingH6, { color: '#1C1C1C', marginTop: 15, padding: 3 }]}>
               {t('Add new commodity')}
             </Text>
-            <View style={{ zIndex: 9000 }}>
+            <View style={{ zIndex: 1 }}>
               <DropdownInput
                 selectedValue={SelectedCommodity}
                 setSelectedValue={value => {

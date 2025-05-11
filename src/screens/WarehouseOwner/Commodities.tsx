@@ -130,10 +130,7 @@ const CommodityDetails: React.FC<WeighbridgeDetailsProps> = ({
     setError(null);
     try {
       let temp = await warehouseApi.getAllWarehousesForOwner();
-      console.log('Initial data:', temp);
-
       let tempy: Tempy = [];
-
       temp &&
         temp.forEach(warehouse => {
           warehouse.Commodity.forEach(commodity => {
@@ -151,12 +148,8 @@ const CommodityDetails: React.FC<WeighbridgeDetailsProps> = ({
             ]);
           });
         });
-
-      console.log('Mapped data (tempy):', tempy);
-
       const max = tempy.length >= 10 ? 10 : tempy.length;
       const condition = tempy.length >= 10;
-
       setFront(condition);
       setMax(max);
       setStaticData(tempy);
@@ -167,10 +160,8 @@ const CommodityDetails: React.FC<WeighbridgeDetailsProps> = ({
     } finally {
       setLoading(false);
       setReload(false);
-      console.log(reload, 1);
     }
   };
-
   useEffect(() => {
     getData();
   }, [route.params]);
@@ -180,7 +171,7 @@ const CommodityDetails: React.FC<WeighbridgeDetailsProps> = ({
       <HeaderComponent title={t("Commodities")} />
       <ScrollView
         style={styles.container}
-        contentContainerStyle={{alignItems: 'center'}}>
+        contentContainerStyle={{alignItems: 'center', paddingRight: 10}}>
         <View style={styles.filterContainer}>
           <View style={styles.searchContainer}>
             <Searching />
@@ -240,20 +231,17 @@ const CommodityDetails: React.FC<WeighbridgeDetailsProps> = ({
 };
 
 export default CommodityDetails;
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: 'white',
   },
-
   sortText: {
     color: 'white',
     fontFamily: 'NotoSerif-Regular',
     fontSize: 14,
     marginLeft: 5,
   },
-
   filterContainer: {
     height: height * 0.06,
     width: '90%',
@@ -271,7 +259,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     flexDirection: 'row',
   },
-
   search: {
     width: '70%',
     height: '100%',
