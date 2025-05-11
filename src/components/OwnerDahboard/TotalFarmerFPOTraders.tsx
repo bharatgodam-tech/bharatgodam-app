@@ -3,8 +3,9 @@ import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import textStyles from '../textStyles.js';
 import { useTranslation } from 'react-i18next';
-import {getAllWarehousesForManager, warehouseApi} from '../../service/api'
+import { getAllWarehousesForManager, warehouseApi } from '../../service/api'
 import AsyncStorage from '@react-native-async-storage/async-storage';
+
 const groupByState = (data) => {
   const groupedData = data.reduce((acc, item) => {
     const { state, ...rest } = item;
@@ -39,15 +40,15 @@ const TotalFarmerFPOTraders = () => {
 
   useEffect(() => {
     const getData = async () => {
-      
-      const temp= await warehouseApi.getUsers()
-      console.log('13==',temp);
-      
+
+      const temp = await warehouseApi.getUsers()
+      console.log(temp);
+
       setSections(groupByState(temp));
-      
+
     };
     getData();
-  },[]);
+  }, []);
 
   return (
     <ScrollView
@@ -122,6 +123,7 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
   },
   stateText: {
+    color: 'black',
     fontWeight: 'bold',
     fontSize: 14,
     writingDirection: 'ltr',
@@ -135,6 +137,7 @@ const styles = StyleSheet.create({
   },
   cell: {
     flex: 1,
+    color: 'black',
     textAlign: 'center',
     fontSize: 14,
     padding: 1,

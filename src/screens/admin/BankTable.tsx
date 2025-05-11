@@ -1,14 +1,15 @@
-import React, {useEffect, useState} from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   Dimensions,
   Image,
+  SafeAreaView,
   Modal,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
-import {ScrollView} from 'react-native-gesture-handler';
+import { ScrollView } from 'react-native-gesture-handler';
 import Next from '../../assets/Next';
 import Prev from '../../assets/Prev';
 import Table from '../../components/Admin_Table';
@@ -35,7 +36,7 @@ import { useTranslation } from 'react-i18next';
 const height = Dimensions.get('window').height;
 
 const Bank_table = ({ route }) => {
-    const { t, i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigation = useNavigation();
   //const { variant } = route.params;
   const [menu, setMenu] = useState<boolean>(false);
@@ -147,15 +148,15 @@ const Bank_table = ({ route }) => {
       setLoading(true);
       let temp = await getallBankUsers();
       console.log(temp);
-      
-      
+
+
       const tempy = [];
       for (const item of temp) {
         console.log(item._id);
 
         const data = [
           <Image
-            source={{uri: item.profilePicture || ''}}
+            source={{ uri: item.profilePicture || '' }}
             style={{
               width: 40,
               height: 40,
@@ -194,20 +195,18 @@ const Bank_table = ({ route }) => {
   }, [route.params]);
 
 
-useFocusEffect(
-  useCallback(() => {
-    // This will run every time the screen comes into focus
-    getData();
-  }, [])
-);
+  useFocusEffect(
+    useCallback(() => {
+      // This will run every time the screen comes into focus
+      getData();
+    }, [])
+  );
 
   return (
-    // 67acfa42711fe0c5a0f95fa4
-    <View style={styles.container}>
-      {console.log(data)}
+    <SafeAreaView style={styles.container}>
       <ScrollView
         style={styles.container}
-        contentContainerStyle={{alignItems: 'center'}}>
+        contentContainerStyle={{ alignItems: 'center' }}>
         <HomeHeader
           menuCallBack={handleMenu}
           notificationCallBack={handleNotification}
@@ -234,7 +233,7 @@ useFocusEffect(
           heading={heading}
           data={data}
           componentIndexes={[0, 3]}
-          //action={true}
+        //action={true}
         />
 
         <View style={styles.navigationContainer}>
@@ -270,11 +269,11 @@ useFocusEffect(
         <Modal visible={notification} transparent={true}>
           <HomeNotification
             exitCallBack={handleNotification}
-            //Notification={[]}
+          //Notification={[]}
           />
         </Modal>
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 };
 
@@ -329,7 +328,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     marginRight: 5,
   },
-  dropDownOptions: {height: '10%', width: '80%', justifyContent: 'center'},
+  dropDownOptions: { height: '10%', width: '80%', justifyContent: 'center' },
   dropDownText: {
     fontFamily: 'NotoSerif-Regular',
     color: 'black',
@@ -350,7 +349,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 8,
     shadowColor: '#000',
-    shadowOffset: {width: 5, height: 2},
+    shadowOffset: { width: 5, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 5,

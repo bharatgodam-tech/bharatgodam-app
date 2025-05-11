@@ -11,6 +11,7 @@ import {
   Text,
   TouchableOpacity,
   View,
+  SafeAreaView
 } from 'react-native';
 import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
 import {useSelector} from 'react-redux';
@@ -30,6 +31,7 @@ import {RootState} from '../../redux/store';
 import {authApi} from '../../service/api';
 import {User} from '../../types/entities';
 import {RootStackParamList} from '../../types/navigationTypes';
+import HeaderComponent from '../../components/Header';
 
 type ProfileProps = NativeStackScreenProps<RootStackParamList, 'Profile'>;
 
@@ -113,17 +115,13 @@ export const Profile: React.FC<ProfileProps> = ({navigation}) => {
   );
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       {loading && (
         <View style={styles.loaderContainer}>
           <ActivityIndicator size="large" color="#007AFF" />
         </View>
       )}
-
-      <View style={styles.header}>
-        <Text style={styles.headerText}>{t('Profile')}</Text>
-      </View>
-
+      <HeaderComponent title="Profile" />
       <ScrollView>
         <View style={styles.basicInfoContainer}>
           <View style={styles.photoContainer}>
@@ -206,7 +204,7 @@ export const Profile: React.FC<ProfileProps> = ({navigation}) => {
       </ScrollView>
 
       {role !== 'Pledge' && <NavBar current="Profile" />}
-    </View>
+    </SafeAreaView>
   );
 };
 

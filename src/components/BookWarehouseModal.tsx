@@ -19,6 +19,7 @@ import CustomButton from './CustomButton';
 import CustomInput from './CustomInputText';
 import DropdownInput from './customDropdown';
 import textStyles from './textStyles';
+import { useTranslation } from 'react-i18next';
 
 interface SearchWarehouseModalProps {
   visible: boolean;
@@ -56,6 +57,7 @@ const SearchWarehouseModal: React.FC<SearchWarehouseModalProps> = ({
   addr,
   onSearch,
 }) => {
+  const {t} = useTranslation();
   const [warehouse, setWarehouse] = useState<Warehouse[] | null>(null);
   const [isClickedCommodity, setIsClickedCommodity] = useState(false);
   const [showCalender, setShowCalender] = useState(false);
@@ -184,7 +186,7 @@ const SearchWarehouseModal: React.FC<SearchWarehouseModalProps> = ({
                   color: 'black',
                 },
               ]}>
-              Change dates, commodity & weight
+                {t('Change dates')}, {t('commodity')},& {t('weight')}
             </Text>
           </View>
           <ScrollView scrollEnabled={!isClickedCommodity}>

@@ -33,6 +33,7 @@ import {
   validateWarehouseName,
 } from '../../utils/ValidateFunctions';
 import { t } from 'i18next';
+import { useTranslation } from 'react-i18next';
 
 const {width, height} = Dimensions.get('window');
 
@@ -53,6 +54,7 @@ interface Errors {
 const AddWarehouse = ({route}) => {
   const data = route.params ? route.params.data : [];
   // console.log(data, 44);
+  const {t} = useTranslation(); 
 
   const [isClickedUnit, setIsClickedUnit] = useState<boolean | undefined>(
     false,
@@ -265,7 +267,7 @@ const AddWarehouse = ({route}) => {
                   textStyles.headingH6_5,
                   {color: '#1c1c1c', marginTop: 24, marginBottom: 6},
                 ]}>
-                {t("Warehouse details")}
+                {t('Warehouse details')}
               </Text>
               <ScrollView scrollEnabled={!isClicked}>
                 <View style={{marginBottom: 12}}>
@@ -419,7 +421,7 @@ const AddWarehouse = ({route}) => {
                         }}>
                         <View>
                           {selectedItem == null ? null : (
-                            <Text style={textStyles.bodyB4}>State</Text>
+                            <Text style={textStyles.bodyB4}>{t('State')}</Text>
                           )}
                           <Text
                             style={
@@ -531,7 +533,8 @@ const AddWarehouse = ({route}) => {
                         }}>
                         <View>
                           {SelectedUnit == '' ? null : (
-                            <Text style={textStyles.bodyB4}>{t("Unit")}</Text>
+                            <Text style={textStyles.bodyB4}>{t('Unit')}</Text>
+                            // <Text style={textStyles.bodyB4}>{t("Unit")}</Text>
                           )}
                           <Text
                             style={
@@ -678,7 +681,7 @@ const AddWarehouse = ({route}) => {
                         color: '#707371',
                       },
                     ]}>
-                    File format : Pdf
+                    {('File format : Pdf')}
                   </Text>
                   <View style={{width: '42%'}}>
                     <ButtonWithAutoWidth
@@ -759,7 +762,7 @@ const AddWarehouse = ({route}) => {
                     }}>
                     <CheckBox />
                     <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
-                      24 x 7 security
+                      {t('24 x 7 security')}
                     </Text>
                   </View>
                   <View
@@ -803,7 +806,7 @@ const AddWarehouse = ({route}) => {
                     }}>
                     <CheckBox />
                     <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
-                      license
+                      {t('license')}
                     </Text>
                   </View>
                   <View

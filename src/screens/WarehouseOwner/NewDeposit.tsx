@@ -262,7 +262,7 @@ const NewDeposit = () => {
         <HeaderComponent title={'New deposit'} />
         <ScrollView scrollEnabled={!isClickedCommodity}>
           <View style={{gap: 16, paddingHorizontal: 16}}>
-            <View>
+            <View style={{zIndex:2}}>
               <TouchableOpacity
                 style={{
                   borderWidth: 0.5,

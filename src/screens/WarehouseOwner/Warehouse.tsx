@@ -1,6 +1,5 @@
 import {NavigationProp, useNavigation} from '@react-navigation/native';
 import React, {useEffect, useState} from 'react';
-import {useTranslation} from 'react-i18next';
 import {FlatList} from 'react-native-gesture-handler';
 import {useSelector} from 'react-redux';
 import Dissmiss from '../../assets/Dissmiss';
@@ -19,8 +18,13 @@ import {RootState} from '../../redux/store';
 import {Booking, authApi, warehouseApi} from '../../service/api';
 import {  Warehouse as warehouse } from '../../types/entities';
 import CustomText from '../../components/Customtext';
+import { useTranslation } from 'react-i18next';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Icons from 'react-native-vector-icons/MaterialCommunityIcons';
 import Toast from 'react-native-toast-message';
+import { Dimensions } from 'react-native';
+
+const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
 
 type DeleteBoxProps = {
   onConfirm: () => void;
@@ -93,7 +97,7 @@ const Warehouse = ({route}) => {
   };
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
   return (
-    <View style={{flex: 1, backgroundColor: '#FFFFFF'}}>
+    <SafeAreaView style={{flex: 1, backgroundColor: '#FFFFFF'}}>
       <Layout>
         <HomeHeader
           menuCallBack={handleMenu}
@@ -112,7 +116,7 @@ const Warehouse = ({route}) => {
               }}>
               <Text
                 style={[textStyles.bodyB4, {width: 243, textAlign: 'center'}]}>
-                {t("complete_info_text")}
+                {t('complete_info_text')}
               </Text>
               <View style={{width: 194, height: 48}}>
                 <ButtonWithAutoWidth
@@ -141,7 +145,7 @@ const Warehouse = ({route}) => {
                 translationKey="Warehouses"
                 style={[
                   textStyles.headingH6,
-                  {textAlign: 'center', color: '#1C1C1C',padding:3},
+                  {textAlign: 'center', color: '#1C1C1C', padding: 3},
                 ]}
               />
 
@@ -197,14 +201,18 @@ const Warehouse = ({route}) => {
                           shadowRadius: 4,
                           elevation: 4,
                         }}>
-                          {loading&& <ActivityIndicator color={'#ccc'} size={'large'} />}
+                        {loading && (
+                          <ActivityIndicator color={'#ccc'} size={'large'} />
+                        )}
                         <Text
                           style={{
                             fontSize: 16,
                             marginBottom: 16,
                             color: '#000',
                           }}>
-                          {`${t("confirmDelete")} ${selectedToDelete?.warehouse_name}`}
+                          {`${t('confirmDelete')} ${
+                            selectedToDelete?.warehouse_name
+                          }`}
                         </Text>
                         <View
                           style={{
@@ -213,50 +221,45 @@ const Warehouse = ({route}) => {
                           }}>
                           <TouchableOpacity
                             onPress={() => setSelectedToDelete(null)}>
-                            <Text style={{color: 'gray'}}>{t("Cancel")}</Text>
+                            <Text style={{color: 'gray'}}>{t('Cancel')}</Text>
                           </TouchableOpacity>
                           <TouchableOpacity
                             onPress={() => {
-                              deleteWarehouse(selectedToDelete?._id)
+                              deleteWarehouse(selectedToDelete?._id);
                             }}>
-                            <Text style={{color: 'red'}}>{t("delete")}</Text>
+                            <Text style={{color: 'red'}}>{t('delete')}</Text>
                           </TouchableOpacity>
                         </View>
                       </View>
                     </View>
                   </Modal>
 
-                  <View style={{alignItems: 'center'}}>
+                  <View
+                    style={{alignItems: 'center', padding: screenWidth * 0.04}}>
                     <View>
-                      <Text style={[textStyles.headingH6_5, {color: 'black'}]}>
+                      <Text
+                        style={[
+                          textStyles.headingH6_5,
+                          {color: 'black', marginBottom: screenHeight * 0.01},
+                        ]}>
                         {item.warehouse_name}
                       </Text>
                     </View>
 
-                    <View style={{flexDirection: 'row', gap: 4,paddingLeft:10}}>
+                    <View style={styles.locationContainer}>
                       <TouchableOpacity
-                        style={{
-                          position: 'absolute',
-                          left: '80%',
-                          width:40,
-                          bottom:20,
-                          backgroundColor:'red',
-                          borderWidth :1,
-                          borderRadius:4,
-                          borderColor:'red'
-                        }}
+                        style={styles.deleteButton}
                         onPress={() => setSelectedToDelete(item)}>
-                        <Icons name="delete" color="white" size={20} style={{alignSelf:'center'}} />
+                        <Icons
+                          name="delete"
+                          color="white"
+                          size={20}
+                          style={{alignSelf: 'center'}}
+                        />
                       </TouchableOpacity>
-                      <View>
-                        <Location />
-                      </View>
-                      <Text
-                        style={[
-                          textStyles.bodyB3,
-                          {color: 'black', textAlign: 'center'},
-                        ]}>
-                        {`${item.locality_area}, ${item.city}, ${item.State}`}
+                        <Text style={[textStyles.bodyB3, styles.addressText]}>
+                      <Location />
+                        {`  ${item.locality_area}, ${item.city}, ${item.State}`}
                       </Text>
                     </View>
                   </View>
@@ -294,7 +297,7 @@ const Warehouse = ({route}) => {
                       <Text
                         style={[
                           textStyles.bodyTable,
-                          {color: '#1C1C1C', width: 65,padding:3},
+                          {color: '#1C1C1C', width: 65, padding: 3},
                         ]}>
                         {t('Filled capacity')}
                       </Text>
@@ -314,7 +317,7 @@ const Warehouse = ({route}) => {
                       <Text
                         style={[
                           textStyles.bodyTable,
-                          {color: '#1C1C1C', width: 78,padding:3},
+                          {color: '#1C1C1C', width: 78, padding: 3},
                         ]}>
                         {t('Remaining capacity')}
                       </Text>
@@ -401,7 +404,7 @@ const Warehouse = ({route}) => {
             <View style={styles.optionPosition}>
               <View style={styles.modalTitle}>
                 <Text style={[textStyles.headingH7, styles.modalText]}>
-                  {t("complete_kyc_info")}
+                  {t('complete_kyc_info')}
                 </Text>
                 <View style={styles.buttonRow}>
                   <View style={styles.buttonHalf}>
@@ -439,7 +442,7 @@ const Warehouse = ({route}) => {
         </Modal>
       </Layout>
       <NavBar current="Warehouse" />
-    </View>
+    </SafeAreaView>
   );
 };
 
@@ -451,6 +454,31 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
+  locationContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    width: screenWidth * 0.9,
+    marginBottom: screenHeight * 0.015,
+    position: 'relative',
+  },
+  deleteButton: {
+    position: 'absolute',
+    right: 0,
+    bottom:screenHeight * 0.032,
+    backgroundColor: 'red',
+    borderWidth: 1,
+    borderRadius: 8,
+    borderColor: 'red',
+    padding: screenWidth * 0.005,
+    paddingHorizontal:screenWidth * 0.035,
+  },
+  addressText: {
+    color: 'black',
+    textAlign: 'center',
+    flex: 1,
+    paddingHorizontal: screenWidth * 0.02,
+  },
+
   modalContainer: {
     width: 330,
     height: 222,

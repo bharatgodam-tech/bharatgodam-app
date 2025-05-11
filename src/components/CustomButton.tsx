@@ -7,6 +7,7 @@ import {
   TextStyle,
   TouchableOpacity,
 } from 'react-native';
+import ButtonLoader from './ButtonLoader';
 
 const {width, height} = Dimensions.get('window');
 
@@ -21,6 +22,7 @@ interface CustomButtonProps {
   role?: string;
   component?: React.FC;
   disabled?: boolean;
+  loading?: boolean;
 }
 
 const CustomButton: React.FC<CustomButtonProps> = ({
@@ -34,6 +36,7 @@ const CustomButton: React.FC<CustomButtonProps> = ({
   role,
   component: Component,
   disabled,
+  loading = false
 }) => {
   const {t} = useTranslation();
   return (
@@ -46,16 +49,17 @@ const CustomButton: React.FC<CustomButtonProps> = ({
           marginBottom: marginB,
           borderColor: borderColor,
         },
-        disabled && styles.disabledContainer,
+        (disabled || loading) && styles.disabledContainer,
       ]}
-      onPress={disabled ? undefined : onPress}
-      disabled={disabled}>
+      onPress={disabled || loading ? undefined : onPress}
+      disabled={disabled || loading}>
       {Component && <Component />}
+      {loading && <ButtonLoader loading={disabled || loading} />}
       <Text
         style={[
           styles.text,
           {color: txtcolor},
-          disabled && styles.disabledText,
+          (disabled || loading) && styles.disabledText,
         ]}>
         {t(text || '')}
         {(() => {

@@ -1,4 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Dimensions,
   Modal,
@@ -39,6 +40,8 @@ const InvoiceDropdown: React.FC<InvoiceDropdownProps> = ({onSelect}) => {
     onSelect(option);
   };
 
+  const {t} = useTranslation(); 
+
   return (
     <View style={{position: 'relative'}}>
       <TouchableOpacity
@@ -46,7 +49,7 @@ const InvoiceDropdown: React.FC<InvoiceDropdownProps> = ({onSelect}) => {
         style={styles.dropdownButton}
         onPress={() => setIsOpen(!isOpen)} // Toggle dropdown
       >
-        <Text style={styles.text}>Actions</Text>
+        <Text style={styles.text}>{t('Actions')}</Text>
       </TouchableOpacity>
 
       {/* Show dropdown if open */}

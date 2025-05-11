@@ -26,10 +26,13 @@ import CustomModal from '../../components/LoadingModal';
 import textStyles from '../../components/textStyles';
 import {getallWarehouses} from '../../service/api';
 import {FileType, UploadWarehouseData} from '../../service/fileupload';
+import { useTranslation } from 'react-i18next';
 
 const height = Dimensions.get('window').height;
 
 const Warehouse_table = ({route}) => {
+  const {t} = useTranslation(); 
+
   const navigation = useNavigation();
   //const { variant } = route.params;
   const [menu, setMenu] = useState<boolean>(false);
@@ -261,12 +264,12 @@ const Warehouse_table = ({route}) => {
           notificationCallBack={handleNotification}
         />
         <View style={styles.rowContainer}>
-          <Text style={styles.heading}>Admin Panel</Text>
+          <Text style={styles.heading}>{t('Admin Panel')}</Text>
           <TouchableOpacity
             style={styles.sortContainer}
             onPress={() => navigation.navigate('Addwarehouse')}>
             <Text style={[textStyles.headingH8, {color: 'white'}]}>
-              Add Warehouse
+              {t('Add Warehouse')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -294,7 +297,7 @@ const Warehouse_table = ({route}) => {
         )}
 
         <View style={styles.userKycContainer}>
-          <Text style={textStyles.headingH6_5}>Warehouses</Text>
+          <Text style={{...textStyles.headingH6_5, color:'#000'}}>{t('Warehouses')}</Text>
         </View>
 
         <CustomModal isVisible={loading} setIsVisible={setLoading} />
@@ -319,7 +322,7 @@ const Warehouse_table = ({route}) => {
             <Prev color={back && 'white'} />
           </TouchableOpacity>
           <Text style={styles.navText}>
-            Showing {min + 1} to {max} of {Staticdata.length}
+            {t('Showing')} {min + 1} {t('to')} {max} {t('of')} {Staticdata.length}
           </Text>
           <TouchableOpacity
             style={[

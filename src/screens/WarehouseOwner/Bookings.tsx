@@ -6,6 +6,7 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  SafeAreaView,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -372,7 +373,7 @@ const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
   };
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <ScrollView
         style={styles.container}
         contentContainerStyle={{alignItems: 'center'}}>
@@ -489,7 +490,7 @@ const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
         </Modal>
       </ScrollView>
       <NavBar current="Bookings" />
-    </View>
+    </SafeAreaView>
   );
 };
 

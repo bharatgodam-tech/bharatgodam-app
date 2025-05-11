@@ -162,20 +162,13 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
   };
   const getData = async () => {
     try {
-    console.log('12==',variant);
     let temp = await Booking.get_all_bookings_farmer();
     // temp = temp.filter(item => item.isAccepted);
     if(variant==='outbound'){
-      temp = temp.filter(item=>item.isBookingWithdrawn)
-      console.log('12==11',temp);
-      
+      temp = temp.filter(item=>item.isBookingWithdrawn)      
     }else{
       temp = temp.filter(item=>item.isAccepted&&!item.isBookingWeighbridgeAdded)
-      console.log('12==2',temp);
-
-      //temp = temp.filter(item=>!item.isBookingWithdrawn)
     }
-    console.log(temp, 100);
     const tempy: [string, string[],string][] = temp.map(item => {
       return [item.bookingId!, [item.Commodity[0].name, item.fromDate, item.toDate],item._id];
     });
@@ -186,7 +179,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
     setStaticBookingDetails(temp2);
     setBookingId(temp3);
     } catch (error) {
-      console.log(error);
+      console.error(error);
     }
   };
 
@@ -224,32 +217,45 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
   return (
     <View style={{backgroundColor: '#FFFFFF', flex: 1}}>
       <HeaderComponent title={'Enter weighbridge data'} />
+      <ScrollView 
+    contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}
+    keyboardShouldPersistTaps="handled"
+    showsVerticalScrollIndicator={false}
+  >
       <View style={styles.navigationButtonContainer}>
-        <TouchableOpacity
-          style={variant === 'inbound' ? styles.focusButton : styles.idleButton}
-          disabled={variant === 'inbound' ? true : false}
-          onPress={handleNavigation}>
-          <CustomText
-            translationKey="Delivery inbound"
-            style={
-              variant === 'inbound' ? styles.buttonText : styles.buttonTextIdle
-            }
-          />
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={variant !== 'inbound' ? styles.focusButton : styles.idleButton}
-          disabled={variant !== 'inbound' ? true : false}
-          onPress={handleNavigation}>
-          <CustomText
-            translationKey="Delivery outbound"
-            style={
-              variant !== 'inbound' ? styles.buttonText : styles.buttonTextIdle
-            }
-          />
-        </TouchableOpacity>
-      </View>
-      <View style={{paddingHorizontal: 16, gap: 16}}>
-        <View>
+  <TouchableOpacity
+    style={[
+      styles.navigationButton,
+      variant === 'inbound' ? styles.focusButton : styles.idleButton,
+    ]}
+    disabled={variant === 'inbound'}
+    onPress={handleNavigation}>
+    <CustomText
+      translationKey="Delivery inbound"
+      style={
+        variant === 'inbound' ? styles.buttonText : styles.buttonTextIdle
+      }
+    />
+  </TouchableOpacity>
+
+  <TouchableOpacity
+    style={[
+      styles.navigationButton,
+      variant !== 'inbound' ? styles.focusButton : styles.idleButton,
+    ]}
+    disabled={variant !== 'inbound'}
+    onPress={handleNavigation}>
+    <CustomText
+      translationKey="Delivery outbound"
+      style={
+        variant !== 'inbound' ? styles.buttonText : styles.buttonTextIdle
+      }
+    />
+  </TouchableOpacity>
+</View>
+
+      <View style={{paddingHorizontal: 16, gap: 16, zIndex: 20}}>
+        <View style={{zIndex: 500}}>
           <TouchableOpacity
             style={{
               borderWidth: 0.5,
@@ -282,7 +288,9 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
           {isClickedCommodity ? (
             <ScrollView
               showsVerticalScrollIndicator={false}
-              style={styles.commodityScrollView}>
+              style={styles.commodityScrollView}
+              contentContainerStyle={{backgroundColor: '#fff', zIndex: 90}}
+              >
               {booking.map((item, index) => (
                 <TouchableOpacity
                   key={index}
@@ -291,11 +299,11 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
                     borderRadius: 8,
                     height: 50,
                     justifyContent: 'center',
+                    zIndex: 30
                   }}
                   onPress={() => {
                     setSelectedCommodity(item);
                     const temp = staticBookingDetails[booking.indexOf(item)];
-                    console.log(temp);
                     setBookingDetails(temp);
                     setbookingid(bookingId[booking.indexOf(item)]);
                     setIsClickedCommodity(!isClickedCommodity);
@@ -399,6 +407,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
             height: 56,
             justifyContent: 'space-between',
             flexDirection: 'row',
+            zIndex: 30,
           }}>
           <View
             style={{
@@ -453,6 +462,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'space-between',
+              zIndex: 3000000,
             }}
             onPress={() => setIsClickedUnit(!isClickedUnit)}>
             <View>
@@ -511,6 +521,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
             height: 56,
             justifyContent: 'space-between',
             flexDirection: 'row',
+            zIndex: 10,
           }}>
           <View
             style={{
@@ -565,6 +576,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
               justifyContent: 'space-between',
               alignItems: 'center',
               flexDirection: 'row',
+              zIndex: 40,
             }}
             onPress={() => setIsClickedUnit1(!isClickedUnit1)}>
             <View>
@@ -638,6 +650,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
           </View>
         </View>
       </View>
+
       <View style={styles.buttonModalContainer}>
         <TouchableOpacity
           style={[
@@ -697,6 +710,8 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
           </View>
         </TouchableOpacity>
       </Modal>
+      </ScrollView>
+
       <DateTimePickerModal
         isVisible={timeToggle}
         mode="time"
@@ -716,9 +731,9 @@ export default WeightBridgeData;
 
 const styles = StyleSheet.create({
   commodityScrollView: {
-    backgroundColor: 'white',
+    backgroundColor: '#fff',
     width: '100%',
-    zIndex: 1,
+    zIndex: 5,
     position: 'absolute',
     top: '105%',
     // left: '4.8%',
@@ -768,6 +783,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: '5%',
     marginTop: 16,
+    zIndex: 1,
   },
   reject: {
     width: '47%',
@@ -855,13 +871,24 @@ const styles = StyleSheet.create({
     paddingHorizontal: '5%',
   },
   navigationButtonContainer: {
+    paddingHorizontal:'2%',
     flexDirection: 'row',
-    width: '95%',
+    width: '100%',
     height: height * 0.055,
-    justifyContent: 'center',
+    justifyContent: 'space-between',
     alignItems: 'center',
     marginTop: 4,
     marginBottom: 14,
+  },
+  
+  
+  navigationButton: {
+    flex: 1,
+    marginHorizontal: 5, 
+    height: 48,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   focusButton: {
     width: '47%',
