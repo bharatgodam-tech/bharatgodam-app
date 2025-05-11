@@ -1,8 +1,8 @@
-import {NavigationProp, useNavigation} from '@react-navigation/native';
-import {AxiosError} from 'axios';
-import React, {useState} from 'react';
-import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
-import {SafeAreaProvider} from 'react-native-safe-area-context';
+import { NavigationProp, useNavigation } from '@react-navigation/native';
+import { AxiosError } from 'axios';
+import React, { useState } from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import Google from '../../assets/Google';
 import IPhone from '../../assets/Phone';
@@ -11,7 +11,8 @@ import CustomInputText from '../../components/CustomInputText';
 import HeaderComponent from '../../components/Header';
 import CustomModal from '../../components/LoadingModal';
 import textStyles from '../../components/textStyles';
-import {authApi} from '../../service/api';
+import { authApi } from '../../service/api';
+import { useTranslation } from 'react-i18next';
 
 const Home = () => {
   const [isVisible, setisVisible] = useState<boolean>(false);
@@ -19,6 +20,8 @@ const Home = () => {
   const [email, setEmail] = useState<string>('');
   const [err, setErr] = useState<string | null>(null);
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
+
+  const { t } = useTranslation();
 
   const isValidEmail = (email: string) => {
     // Regular expression to match the pattern
@@ -69,14 +72,14 @@ const Home = () => {
     <View style={styles.container}>
       <SafeAreaProvider>
         <View style={styles.innerContainer}>
-          <HeaderComponent title="Create Account" />
+          <HeaderComponent title={t("Create Account")}/>
           <View
             style={[
               styles.inputContainer,
-              {borderColor: err == null || err == '' ? '#707371' : '#CC0000'},
+              { borderColor: err == null || err == '' ? '#707371' : '#CC0000' },
             ]}>
             <CustomInputText
-              PlaceHolder="Email"
+              PlaceHolder={t("Email")}
               onTextChange={handleValidation}
               color={err == null || err == '' ? '#707371' : '#CC0000'}
             />
@@ -85,17 +88,17 @@ const Home = () => {
             <Text
               style={[
                 textStyles.bodyB3,
-                {color: err == null || err == '' ? 'black' : '#CC0000'},
+                { color: err == null || err == '' ? 'black' : '#CC0000' },
               ]}>
               {err == null || err == ''
-                ? 'Verification code will be sent to confirm your mobile number'
+                ? t('Verification code will be sent to confirm your mobile number')
                 : err}
             </Text>
           </View>
           <View style={styles.buttonContainer}>
             <CustomButton
               role="iButton"
-              text="Continue"
+              text={t("Continue")}
               txtcolor="#FFFFFF"
               bgcolor="#0C447D"
               borderColor="#0C447D"
@@ -105,24 +108,24 @@ const Home = () => {
           </View>
           <View style={styles.loginContainer}>
             <Text style={[textStyles.bodyB3, styles.loginText]}>
-              Already have an account?
+              {t('Already have an account?')}
             </Text>
             <TouchableOpacity
               onPress={() => navigation.navigate('LoginEmail', {})}>
-              <Text style={textStyles.buttonTextUnderline}>Log in</Text>
+              <Text style={textStyles.buttonTextUnderline}>{t('Login')}</Text>
             </TouchableOpacity>
           </View>
           <View style={styles.dividerContainer}>
             <View style={styles.divider} />
             <Text style={[textStyles.bodyB3, styles.dividerText]}>
-              or continue with
+              {t('or continue with')}
             </Text>
             <View style={styles.divider} />
           </View>
           <View style={styles.socialButtonsContainer}>
             <CustomButton
               role="iButton"
-              text="   Mobile number"
+              text={t("Mobile number")}
               borderColor="#0A3664"
               txtcolor="#1C1C1C"
               onPress={() => navigation.navigate('SignupMob', {})}
@@ -130,7 +133,7 @@ const Home = () => {
             />
             <CustomButton
               role="iButton"
-              text="   Google"
+              text={t("Google")}
               borderColor="#0A3664"
               txtcolor="#1C1C1C"
               component={() => <Google />}

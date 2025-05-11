@@ -37,7 +37,7 @@ const Home = () => {
   const dispatch = useDispatch();
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
   const {t} = useTranslation(); 
-  
+
   const isValidEmail = (email: string) => {
     const emailPattern = /^[a-zA-Z0-9._%+-]+@([a-zA-Z0-9.-]+\.)+com$/;
     return emailPattern.test(email);
@@ -111,7 +111,7 @@ const Home = () => {
     <Layout>
       <View style={styles.container}>
         <SafeAreaProvider>
-          <HeaderComponent title="Log in" />
+          <HeaderComponent title={t("Login")} />
           <View style={{gap: 24, marginHorizontal: 10}}>
             <View>
               <View
@@ -123,7 +123,7 @@ const Home = () => {
                   },
                 ]}>
                 <CustomInputText
-                  PlaceHolder="Email"
+                  PlaceHolder={t("Email")}
                   onTextChange={handleValidation}
                   color={err == null || err == '' ? '#707371' : '#CC0000'}
                   keyboard="email-address"
@@ -141,18 +141,18 @@ const Home = () => {
             </View>
             <PasswordInput
               onTextChange={text => setPass(text)}
-              PlaceHolder="Password"
+              PlaceHolder={t("Password")}
             />
           </View>
           <TouchableOpacity
             style={styles.forgotPassword}
             onPress={() => navigation.navigate('ResetPassword', {Email})}>
-            <Text style={styles.forgotPasswordText}>Forgot password?</Text>
+            <Text style={styles.forgotPasswordText}>{t('Forgot password')}</Text>
           </TouchableOpacity>
           <View style={styles.loginButton}>
             <CustomButton
               role="iButton"
-              text="Log in"
+              text={t("Login")}
               txtcolor="#FFFFFF"
               bgcolor="#0C447D"
               borderColor="#0C447D"
@@ -162,33 +162,33 @@ const Home = () => {
           </View>
           <View style={styles.signUpContainer}>
             <Text style={[styles.signUpText, textStyles.bodyB3]}>
-              Don’t have an account?{' '}
+              {t('Don’t have an account?')}{' '}
             </Text>
             <TouchableOpacity
               onPress={() => navigation.navigate('SignupEmail', {})}>
               <Text style={[styles.signUpLink, textStyles.buttonTextUnderline]}>
-                Sign up
+                {t('Signup')}
               </Text>
             </TouchableOpacity>
           </View>
           <View style={styles.dividerContainer}>
             <View style={styles.divider} />
             <Text style={[styles.dividerText, textStyles.bodyB3]}>
-              or continue with
+              {t('or continue with')}
             </Text>
             <View style={styles.divider} />
           </View>
           <View style={styles.socialButtonsContainer}>
             <CustomButton
               role="iButton"
-              text="   Mobile number"
+              text={t("Mobile number")}
               borderColor="#0A3664"
               txtcolor="#1C1C1C"
               onPress={() => navigation.navigate('LoginMob', {})}
             />
             <CustomButton
               role="iButton"
-              text="   Google"
+              text={t("Google")}
               borderColor="#0A3664"
               txtcolor="#1C1C1C"
             />

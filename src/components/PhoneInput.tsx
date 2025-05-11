@@ -1,4 +1,5 @@
 import React, {useState} from 'react';
+import { useTranslation } from 'react-i18next';
 import {StyleSheet, Text, TextInput, View} from 'react-native';
 
 interface PhoneInputProps {
@@ -6,6 +7,7 @@ interface PhoneInputProps {
 }
 
 const PhoneInput: React.FC<PhoneInputProps> = ({onPhoneNumberChange}) => {
+  const {t} = useTranslation(); 
   const [phoneNumber, setPhoneNumber] = useState('');
 
   const handleTextChange = (input: string) => {
@@ -22,7 +24,7 @@ const PhoneInput: React.FC<PhoneInputProps> = ({onPhoneNumberChange}) => {
         <View style={styles.separator} />
         <TextInput
           style={styles.input}
-          placeholder="Phone Number"
+          placeholder={t("Mobile number")}
           placeholderTextColor="gray"
           keyboardType="phone-pad"
           onChangeText={handleTextChange}

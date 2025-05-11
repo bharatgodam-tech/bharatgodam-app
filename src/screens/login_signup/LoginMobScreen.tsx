@@ -57,19 +57,19 @@ const Home = () => {
     <Layout>
       <View style={styles.container}>
         <SafeAreaProvider>
-          <HeaderComponent title="Log in" />
+          <HeaderComponent title={t("Login")} />
           <View style={styles.phoneInputWrapper}>
             <PhoneInput onPhoneNumberChange={text => setMobile(text)} />
           </View>
           <View style={styles.infoTextContainer}>
             <Text style={[textStyles.bodyB3, styles.infoText]}>
-              OTP will be send to confirm your mobile number
+              {t("OTP will be sent to confirm your mobile number")}
             </Text>
           </View>
           <View style={styles.buttonContainer}>
             <CustomButton
               role="iButton"
-              text="Continue"
+              text={t("Continue")}
               txtcolor="#FFFFFF"
               bgcolor="#0C447D"
               borderColor="#0C447D"
@@ -79,24 +79,24 @@ const Home = () => {
           </View>
           <View style={styles.signUpContainer}>
             <Text style={[textStyles.bodyB3, styles.signUpText]}>
-              Don’t have an account?{' '}
+              {t('Don’t have an account?')}{' '}
             </Text>
             <TouchableOpacity
               onPress={() => navigation.navigate('SignupMob', {})}>
-              <Text style={textStyles.buttonTextUnderline}>Sign up</Text>
+              <Text style={textStyles.buttonTextUnderline}>{t('Signup')}</Text>
             </TouchableOpacity>
           </View>
           <View style={styles.separatorContainer}>
             <View style={styles.separator} />
             <Text style={[textStyles.bodyB3, styles.separatorText]}>
-              or continue with
+              {t('or continue with')}
             </Text>
             <View style={styles.separator} />
           </View>
           <View style={styles.socialButtonContainer}>
             <CustomButton
               role="iButton"
-              text="   Email"
+              text={t("Email")}
               borderColor="#0A3664"
               txtcolor="#1C1C1C"
               onPress={() => navigation.navigate('LoginEmail', {})}
@@ -104,7 +104,7 @@ const Home = () => {
             />
             <CustomButton
               role="iButton"
-              text="   Google"
+              text={t("Google")}
               borderColor="#0A3664"
               txtcolor="#1C1C1C"
               component={() => <Google />}
