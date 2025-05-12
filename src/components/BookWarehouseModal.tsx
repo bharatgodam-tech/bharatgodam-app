@@ -211,6 +211,8 @@ const SearchWarehouseModal: React.FC<SearchWarehouseModalProps> = ({
                     }}>
                     <View
                       style={{
+                        position: 'relative',
+                        zIndex: 12,
                         justifyContent: 'center',
                         marginLeft: 14,
                         marginRight: 9.5,
@@ -247,7 +249,7 @@ const SearchWarehouseModal: React.FC<SearchWarehouseModalProps> = ({
                       style={{
                         justifyContent: 'center',
                         marginLeft: 14,
-                        marginRight: 9.5,
+                        marginRight: 9.5
                       }}>
                       <Calender />
                     </View>
@@ -294,7 +296,8 @@ const SearchWarehouseModal: React.FC<SearchWarehouseModalProps> = ({
                 ) : (
                   <></>
                 )}
-                <DropdownInput
+                <View style={{width: '100%',position: 'relative'}}>
+                <DropdownInput 
                   selectedValue={selectedCommodity}
                   setSelectedValue={setSelectedCommodity}
                   items={Commodities.map(c => c.commodity)}
@@ -302,13 +305,14 @@ const SearchWarehouseModal: React.FC<SearchWarehouseModalProps> = ({
                   placeholder="Commodity"
                   icon={<Commodity />}
                 />
+                </View>
                 <View
                   style={{
+                    position: 'relative',
                     width: '100%',
                     height: '15%',
                     justifyContent: 'space-between',
                     flexDirection: 'row',
-                    zIndex: -4,
                   }}>
                   <View
                     style={{
@@ -338,46 +342,47 @@ const SearchWarehouseModal: React.FC<SearchWarehouseModalProps> = ({
                     width="35%" // Specify the width here
                   />
                 </View>
-                <View
-                  style={{
-                    width: '100%',
-                    height: '15%',
-                    justifyContent: 'space-between',
-                    flexDirection: 'row',
-                    zIndex: -6,
-                  }}>
+                <View>
                   <View
                     style={{
-                      width: '60%',
-                      height: '100%',
-                      borderWidth: 0.5,
-                      borderRadius: 8,
+                      position: 'relative',
+                      width: '100%',
+                      justifyContent: 'space-between',
                       flexDirection: 'row',
-                      alignItems: 'center',
                     }}>
-                    <View style={{justifyContent: 'center', marginLeft: 14}}>
-                      <Bag />
+                    <View
+                      style={{
+                        width: '60%',
+                        height: '100%',
+                        borderWidth: 0.5,
+                        borderRadius: 8,
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                      }}>
+                      <View style={{justifyContent: 'center', marginLeft: 14}}>
+                        <Bag />
+                      </View>
+                      <CustomInput
+                        PlaceHolder="No. of bags"
+                        txt={
+                          weight && selectedUnit && selectedBagsize
+                            ? getNoOfBags(selectedBagsize, weight)
+                            : ''
+                        }
+                      />
                     </View>
-                    <CustomInput
-                      PlaceHolder="No. of bags"
-                      txt={
-                        weight && selectedUnit && selectedBagsize
-                          ? getNoOfBags(selectedBagsize, weight)
-                          : ''
-                      }
+                    <DropdownInput
+                      selectedValue={selectedBagsize}
+                      setSelectedValue={setSelectedBagsize}
+                      items={BagSize.map(b => b.BagSize)}
+                      label="Bag size"
+                      placeholder="Bag size"
+                      height="100%"
+                      width="35%" // Specify the width here
                     />
                   </View>
-                  <DropdownInput
-                    selectedValue={selectedBagsize}
-                    setSelectedValue={setSelectedBagsize}
-                    items={BagSize.map(b => b.BagSize)}
-                    label="Bag size"
-                    placeholder="Bag size"
-                    height="100%"
-                    width="35%" // Specify the width here
-                  />
                 </View>
-                <CustomButton
+                <CustomButton 
                   role="iButton"
                   disabled={!allFieldsFilled}
                   text="Modify search"
