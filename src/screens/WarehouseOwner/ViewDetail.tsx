@@ -29,7 +29,7 @@ type DetailsScreenProps = NativeStackScreenProps<
 
 const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
   const {warehouse} = route?.params;
-  console.log(warehouse);
+  console.log('12==',warehouse?.logo);
 
   const {t} = useTranslation();
   //console.log(warehouse?.Commodity[0].price_perday);
@@ -63,7 +63,6 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
   const handleNotification = () => {
     setNotification(!notification);
   };
-  //const navigation = useNavigation<NavigationProp<Record<string, object>>>();
 
   useFocusEffect(
     React.useCallback(() => {

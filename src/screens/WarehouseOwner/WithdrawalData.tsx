@@ -40,6 +40,7 @@ import {
 } from '../../types/entities';
 import {RootStackParamList} from '../../types/navigationTypes';
 import {convertDate} from '../../utils/date';
+import HeaderComponent from '../../components/Header';
 
 type WithdrawalDataProps = NativeStackScreenProps<
   RootStackParamList,
@@ -244,9 +245,25 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
       return;
     }
     setOtp(!otp);
-    await Withdrawalapi.sendOTP(phone);
   };
-
+  const handleverify = async () => {
+    try {
+      setVerifyOtp(!verifyOtp);
+      setOtp(!otp);
+      await Withdrawalapi.sendOTP(phone);
+      Toast.show({
+        type: 'success',
+        text1: 'OTP sent successfully',
+      });
+    } catch (error) {
+      console.error("Failed to send OTP:", error);
+      Toast.show({
+        type: 'error',
+        text1: 'Unable to send OTP. Please try again later.',
+      });
+    }
+  };
+  
   const handleverifyotp = async () => {
     try {
       const response = await Withdrawalapi.verifyOTP(code, phone);      
@@ -276,7 +293,6 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
           text1: response.message,
         });
       } else {
-        console.log('Invalid OTP:', response.error);
         Toast.show({
           type: 'error',
           text1: response.error,
@@ -334,12 +350,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
         // style={styles.container}
         scrollEnabled={!toggleDeposite}
         contentContainerStyle={{alignItems: 'center'}}>
-        <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation.goBack()}>
-            <Back />
-          </TouchableOpacity>
-          <Text style={styles.heading}>{t('Withdrawal data')}</Text>
-        </View>
+        <HeaderComponent title="Withdrawal data" />
         {variant !== 'user' && (
           <TouchableOpacity
             style={styles.sortby}
@@ -506,10 +517,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
                 <TouchableOpacity style={styles.accept}>
                   <Text
                     style={styles.acceptText}
-                    onPress={() => {
-                      setVerifyOtp(!verifyOtp);
-                      setOtp(!otp);
-                    }}>
+                    onPress={() => handleverify()}>
                     {t('verify_otp')}
                   </Text>
                 </TouchableOpacity>
@@ -623,6 +631,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     opacity: 1,
     marginBottom: 14,
+    
   },
   sortText1: {
     color: '#707371',

@@ -212,14 +212,11 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
   };
 
   const fetchWarehouse = async (WarehouseId: string) => {
-    console.log(WarehouseId);
-
     let warehouse;
     try {
       warehouse = await warehouseApi.getWarehouseById(WarehouseId);
     } catch (WarehouseError: any) {
-      //console.error(`Error `, WarehouseError?.response?.data.error);
-      warehouse = {warehouse_name: 'Not Found'}; // Default value for missing warehouse
+      warehouse = {warehouse_name: 'Not Found'}; 
     }
 
     return warehouse;
@@ -234,69 +231,53 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
     );
   };
   const getData = async () => {
-    setLoading(true);
-    setError(null);
     try {
-      let temp = await Weighbridge.get_all_details();
-      console.log('Initial data:', temp);
-
-      temp = temp.filter(item => item && item.booking_id);
-      //console.log('After filtering null and missing booking IDs:', temp);
-
-      if (variant === 'inbound') {
-        temp = temp.filter(item => item.booking_id.isItemInWarehouse);
-      } else {
-        temp = temp.filter(item => !item.booking_id.isItemInWarehouse);
+      setLoading(true);
+      const temp = await Weighbridge.get_all_details();  
+      if (!Array.isArray(temp) || temp.length === 0) {
+        console.warn('No weighbridge data found.');
+        setData([]);
+        setLoading(false);
+        return;
       }
-      //console.log('After filtering based on variant:', temp[0]);
-
-      const warehousePromises = temp.map(async item => {
-        const warehouse = await fetchWarehouse(item.booking_id.warehouse);
-        return {
-          item,
-          warehouse: (warehouse as Partial<Warehouse>).warehouse_name,
-        };
-      });
-
-      const results = await Promise.all(warehousePromises);
-
-      const tempy = results.map(({item, warehouse}) => {
-        return [
-          item.booking_id.bookingId,
-          warehouse,
-          item.booking_id.Commodity[0].name,
-          convertDate(item.booking_id.fromDate),
-          item.time,
-          //convertToReadableTime(parseInt(item.booking_id.fromTime)),
-          item.gross_weight,
-          item.tore_weight,
-          parseInt(item.gross_weight) - parseInt(item.tore_weight),
-
-          '',
-        ];
-      });
-      console.log('Mapped data (tempy):', tempy);
-
-      const max = tempy.length >= 10 ? 10 : tempy.length;
-      const condition = tempy.length >= 10;
-
-      setFront(condition);
-      setMax(max);
-      setStaticData(tempy);
-      setData(tempy.slice(min, max));
+  
+      const results = await Promise.all(
+        temp.map(async (item, i) => {
+          try {
+            const warehouseId = item.booking_id?.warehouse;
+            if (!warehouseId) {
+              return null;
+            }
+            const warehouse = await fetchWarehouse(warehouseId);
+            return [
+              item.booking_id.bookingId ?? 'N/A',
+              warehouse?.warehouse_name ?? 'Unknown Warehouse',
+              item.booking_id.Commodity?.[0]?.name ?? 'N/A',
+              convertDate(item.booking_id.fromDate),
+              item.time ?? 'N/A',
+              item.gross_weight ?? '0',
+              item.tore_weight ?? '0',
+              (parseInt(item.gross_weight) || 0) - (parseInt(item.tore_weight) || 0),
+            ];
+          } catch (err) {
+            console.error(`Error processing item ${i}:`, err);
+            return null;
+          }
+        })
+      );
+  
+      const tempy = results.filter(row => row !== null);  
+      setData(tempy);
     } catch (error) {
-      console.error(error);
-      setError('Failed to fetch data');
+      console.error('Failed to fetch weighbridge data:', error);
     } finally {
       setLoading(false);
-      setReload(false);
-      console.log(reload, 1);
     }
   };
+  
 
   useEffect(() => {
     getData();
-    //setTimeout(getData, 500);
   }, [route.params]);
 
   return (
@@ -366,7 +347,7 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
         <Table
           height={height}
           heading={heading}
-          data={data}
+          data={data.length > 0 ? data : []} 
           commodity={2}
           weight={7}
           action={false}

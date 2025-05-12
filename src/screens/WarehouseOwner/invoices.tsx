@@ -1,3 +1,4 @@
+  //aj
 import React, {useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {
@@ -8,6 +9,7 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  Alert,
 } from 'react-native';
 import {ScrollView} from 'react-native-gesture-handler';
 import RNHTMLtoPDF from 'react-native-html-to-pdf';
@@ -82,7 +84,7 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
       };
 
       const file = await RNHTMLtoPDF.convert(options);
-      completedInvoice.push(invoiceId);
+      setCompletedInvoice((prev) => [...prev, invoiceId]);
       await Share.open({
         url: `file://${file.filePath}`,
         type: 'application/pdf',
@@ -94,6 +96,7 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
       getData(variant);
     }
   };
+
 
   const renderIcon = (invoiceId: string) => {
     if (downloadingInvoice === invoiceId) {
@@ -120,7 +123,7 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
     heading = [...heading, ''];
   }
 
-  const handleInvoiceOptionSelect = (selectedOption: string, item: any) => {
+  const handleInvoiceOptionSelect = async (selectedOption: string, item: any) => {
     switch (selectedOption) {
       case 'Generate Bill':
         navigation.navigate('generateInvoice', {
@@ -128,13 +131,24 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
           type: 'bill',
         });
         break;
+
       case 'Generate Invoice':
-        navigation.navigate('generateInvoice', {bookingId: item._id});
+        navigation.navigate('generateInvoice', { bookingId: item._id });
         break;
+
       case 'Download Invoice':
-        //navigation.navigate('printInvoice',{"invoice" : temp_data.at(-1)})
+        try {
+          // Ensure user data is available
+          const user = item.user || (await authApi.getUser(item.User));
+          handleDownloadPDF(item._id, item, user);
+        } catch (error) {
+          console.error('Error fetching user data:', error);
+          Alert.alert('Error', 'Unable to download the invoice. Please try again.');
+        }
         break;
+
       default:
+        console.log('Unknown option selected:', selectedOption);
     }
   };
 
@@ -215,22 +229,21 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
   const getData = async (variant: string) => {
     try {
       setLoading(true);
-      let temp = await InvoiceApi.get_all_invoice();
+      const invoices = await InvoiceApi.get_all_invoice();
+      const users = await Promise.all(
+        invoices.map((item) => authApi.getUser(item.User).catch(() => ({ firstName: 'Unknown User' })))
+      );
+
+      console.log('Fetched Invoices:', invoices);
+      console.log('Fetched Users:', users);
+
       let temp1 = await Booking.get_all_bookings();
       temp1 = temp1.filter(item => item.isBookingDeposited);
-      let dataSource = [];
+      let dataSource
+       = [];
       if (variant === 'accepted') {
-        for (const item of temp) {
-          let user;
-          try {
-            user = await authApi.getUser(item.User);
-          } catch (userError: any) {
-            console.error(
-              `Error fetching user: ${item.User}`,
-              userError.response.data.error,
-            );
-            user = {firstName: 'Unknown User'}; // Default value for missing user
-          }
+        for (const [index, item] of invoices.entries()) {
+          const user = users[index];
           const warehouse = await warehouseApi.getWarehouseById(
             item.bookingId.warehouse,
           );
@@ -297,7 +310,7 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
       setData(dataSource.slice(0, max));
       setReload(false);
     } catch (error) {
-      console.error(error);
+      console.error('Error fetching data:', error);
     } finally {
       setLoading(false);
     }

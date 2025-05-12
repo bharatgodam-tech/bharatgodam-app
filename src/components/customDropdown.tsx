@@ -36,7 +36,8 @@ interface DropdownInputProps {
   setSelectedValue: (value: string) => void;
   items: string[];
   label: string;
-  topp?: number| string;
+  topp?: string|number;
+  leftt?: string|number;
   placeholder: string;
   scrollViewStyle?: StyleProp<ViewStyle>;
   onpress?: () => void;
@@ -57,6 +58,7 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
   width = '100%', // Default width to 100%
   icon,
   topp,
+  leftt,
   height = 60,
   checkbox = false,
 }) => {
@@ -66,6 +68,7 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
     width: '100%',
     zIndex: 100,
     position: 'absolute',
+    left:leftt?leftt: 0,
     top: topp?topp: '108%',
     height: 'auto',
     borderWidth: 0.5,
