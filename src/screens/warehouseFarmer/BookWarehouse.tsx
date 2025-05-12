@@ -142,7 +142,7 @@ const BookWarehouse: React.FC<SearchScreenProps> = ({navigation, route}) => {
   return (
     <View style={{backgroundColor: '#FFFFFF', flex: 1}}>
       <Layout>
-        <HeaderComponent title={'Book warehouse'} />
+        <HeaderComponent title={t('Book warehouse')} />
         <View style={{alignItems: 'center', justifyContent: 'space-between'}}>
           <View>
             <Text style={[textStyles.headingH6_5, {color: 'black'}]}>

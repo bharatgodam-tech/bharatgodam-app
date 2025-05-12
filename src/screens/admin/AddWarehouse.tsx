@@ -152,23 +152,24 @@ const AddWarehouse = ({route}) => {
       }));
     }
   }, [Address]);
-  const handleAddWarehouse = async () => {
+  const handleAddWarehouse = async (inputs) => {
     const wError = validateWarehouseName(inputs.warehouse_name);
     const mobError = validatePhone(inputs.mobile_number);
     const pError = validatePinCode(inputs.pincode.length);
 
     setErrors({
-      whnameError: wError,
-      mobileError: mobError,
-      pinError: pError,
+      whnameError: t(wError),
+      mobileError: t(mobError),
+      pinError: t(pError),
     });
 
     if (wError || mobError || pError) {
       return;
     }
 
+    console.log(inputs);
     try {
-      console.log(inputs, 100);
+      
       const response = await addWarehousebyAdmin(inputs);
       // console.log(response.data, 100);
       if (response.data) {
@@ -431,7 +432,7 @@ const AddWarehouse = ({route}) => {
                                 : [textStyles.headingH8, {color: 'black'}]
                             }>
                             {selectedItem == null
-                              ? 'State'
+                              ? t('State')
                               : mappingFunction(selectedItem)}
                           </Text>
                         </View>
@@ -494,7 +495,7 @@ const AddWarehouse = ({route}) => {
                                 ? textStyles.bodyB3
                                 : [textStyles.headingH8, {color: 'black'}]
                             }>
-                            {SelectedUnit == '' ? 'Unit' : SelectedUnit}
+                            {SelectedUnit == '' ? t('Unit') : SelectedUnit}
                           </Text>
                         </View>
                         <View style={{marginRight: 12}}>
@@ -543,7 +544,7 @@ const AddWarehouse = ({route}) => {
                                 ? textStyles.bodyB3
                                 : [textStyles.headingH8, {color: 'black'}]
                             }>
-                            {SelectedUnit == '' ? 'Unit' : SelectedUnit}
+                            {SelectedUnit == '' ? t('Unit') : SelectedUnit}
                           </Text>
                         </View>
                         <View style={{marginRight: 12}}>
@@ -592,9 +593,14 @@ const AddWarehouse = ({route}) => {
                   bgcolor="#0C447D"
                   borderColor="#0C447D"
                   role="iButton"
-                  onPress={() => handleAddWarehouse()}
+                  onPress={() => {
+                    setMenu(1);
+                  }}
+                  // onPress={() => handleAddWarehouse(inputs)}
                   disabled={!allFieldsFilled}
                 />
+
+                <View style={{marginBottom: 12}} />
               </ScrollView>
             </>
           ) : (
@@ -682,11 +688,11 @@ const AddWarehouse = ({route}) => {
                         color: '#707371',
                       },
                     ]}>
-                    {('File format : Pdf')}
+                    {t('File format : Pdf')}
                   </Text>
                   <View style={{width: '42%'}}>
                     <ButtonWithAutoWidth
-                      text="  Upload"
+                      text={t("upload")}
                       role="iButton"
                       component={() => <ArrowUpload />}
                       txtcolor="#FFFFFF"
@@ -796,7 +802,7 @@ const AddWarehouse = ({route}) => {
                     }}>
                     <CheckBox />
                     <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
-                    {("Bank_loan")}
+                    {t("Bank_loan")}
                     </Text>
                   </View>
                   <View
@@ -851,10 +857,11 @@ const AddWarehouse = ({route}) => {
                 bgcolor="#0C447D"
                 borderColor="#0C447D"
                 role="iButton"
-                onPress={() => {
-                  setMenu(0);
-                  handleNavigation();
-                }}
+                onPress={() => handleAddWarehouse(inputs)}
+                // onPress={() => {
+                //   setMenu(0);
+                //   handleNavigation();
+                // }}
               />
             </>
           ) : (

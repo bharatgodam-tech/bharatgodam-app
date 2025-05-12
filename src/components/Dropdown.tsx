@@ -80,6 +80,7 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
         height: height as any,
         flexDirection: 'row',
         alignItems: 'center',
+        // backgroundColor: '#fff',
         justifyContent: 'center',
         paddingLeft: 12,
         position: 'relative',
@@ -111,7 +112,7 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
             }
           />
         </View>
-        <View style={{marginHorizontal: 10}}>
+        <View style={{marginHorizontal: 10, }}>
           <Dropdown />
         </View>
       </TouchableOpacity>

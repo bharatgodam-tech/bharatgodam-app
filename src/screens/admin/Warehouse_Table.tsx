@@ -52,7 +52,7 @@ const Warehouse_table = ({route}) => {
   //const SortcontainerHeight = variant === 'accepted' ? '650%' : '850%';
 
   let heading = [
-    'Logo',
+    'warehouse Logo',
     'Name',
     'Total Capacity',
     'Available Capacity',
@@ -94,12 +94,7 @@ const Warehouse_table = ({route}) => {
     setId(id);
     try {
       const res: DocumentPickerResponse[] = await DocumentPicker.pick({
-        type: [
-          DocumentPicker.types.pdf,
-          DocumentPicker.types.doc,
-          DocumentPicker.types.xlsx,
-          DocumentPicker.types.csv,
-        ],
+        type: [DocumentPicker.types.allFiles],
       });
 
       if (res.length > 0) {
@@ -449,7 +444,9 @@ const styles = StyleSheet.create({
 
   sortContainer: {
     width: '45%',
-    height: 40,
+    // height: 40,
+    paddingTop: 10,
+    paddingBottom: 8,
     borderWidth: 1,
     borderColor: '#707371',
     backgroundColor: 'rgba(12, 68, 125, 1)',

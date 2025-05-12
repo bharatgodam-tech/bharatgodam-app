@@ -841,7 +841,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
               }}
             />
           </View>
-          <View style={{ marginTop: 10, zIndex: 9000 }}>
+          <View style={{ marginTop: 10, zIndex: 9000, }}>
             <Text
               style={[
                 textStyles.headingH6,
@@ -907,7 +907,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
               style={[textStyles.headingH6, { color: '#1C1C1C', marginTop: 15, padding: 3 }]}>
               {t('Add new commodity')}
             </Text>
-            <View style={{ zIndex: 9000 }}>
+            <View style={{ zIndex: 7000 }}>
               <DropdownInput
                 selectedValue={SelectedCommodity}
                 setSelectedValue={value => {
@@ -1261,7 +1261,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
                 <View style={styles.buttonHalf1}>
                   <ButtonWithAutoWidth
                     role="iButton"
-                    text="Yes,delete"
+                    text={t("Yes, Delete")}
                     bgcolor="#0C447D"
                     borderColor="#0C447D"
                     txtcolor="#FFFFFF"

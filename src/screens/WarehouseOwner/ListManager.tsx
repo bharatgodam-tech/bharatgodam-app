@@ -1,15 +1,16 @@
-import {useEffect, useState} from 'react';
-import {StyleSheet, Text, View} from 'react-native';
-import {ScrollView, TouchableOpacity} from 'react-native-gesture-handler';
-import {RadioButton} from 'react-native-paper';
-import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
+import { useEffect, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, TouchableOpacity } from 'react-native-gesture-handler';
+import { RadioButton } from 'react-native-paper';
+import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types';
 import Plus from '../../assets/Plus';
 import CustomButton from '../../components/CustomButton';
 import HeaderComponent from '../../components/Header';
 import textStyles from '../../components/textStyles';
-import {warehouseApi} from '../../service/api';
-import {Manager} from '../../types/entities';
-import {RootStackParamList} from '../../types/navigationTypes';
+import { warehouseApi } from '../../service/api';
+import { Manager } from '../../types/entities';
+import { RootStackParamList } from '../../types/navigationTypes';
+import { useTranslation } from 'react-i18next';
 
 type ListScreenProps = NativeStackScreenProps<
   RootStackParamList,
@@ -17,17 +18,19 @@ type ListScreenProps = NativeStackScreenProps<
 >;
 
 const staticManagers: Manager[] = [
-  {_id: '1', firstName: 'Alice', lastName: 'Johnson'},
-  {_id: '2', firstName: 'Ritesh', lastName: 'Smith'},
-  {_id: '3', firstName: 'Charlie', lastName: 'Brown'},
-  {_id: '4', firstName: 'David', lastName: 'Williams'},
-  {_id: '5', firstName: 'Emma', lastName: 'Davis'},
+  { _id: '1', firstName: 'Alice', lastName: 'Johnson' },
+  { _id: '2', firstName: 'Ritesh', lastName: 'Smith' },
+  { _id: '3', firstName: 'Charlie', lastName: 'Brown' },
+  { _id: '4', firstName: 'David', lastName: 'Williams' },
+  { _id: '5', firstName: 'Emma', lastName: 'Davis' },
 ];
 
-const ListManager: React.FC<ListScreenProps> = ({navigation, route}) => {
+const ListManager: React.FC<ListScreenProps> = ({ navigation, route }) => {
   const [checked, setChecked] = useState('');
   const [managers, setManagers] = useState<Manager[]>(staticManagers);
-  const {warehouse} = route.params;
+  const { warehouse } = route.params;
+
+  const { t } = useTranslation();
 
   const getManagers = async () => {
     try {
@@ -44,12 +47,13 @@ const ListManager: React.FC<ListScreenProps> = ({navigation, route}) => {
 
   const assignManager = async () => {
     try {
-      console.log(checked);
+      console.log(warehouse._id, checked);
 
       const response = await warehouseApi.assignWarehouseManager(
         warehouse?._id || '',
         checked,
       );
+
       if (response) {
         console.log('Manager data : ', response.data);
       }
@@ -63,12 +67,12 @@ const ListManager: React.FC<ListScreenProps> = ({navigation, route}) => {
     getManagers();
   }, []);
   return (
-    <View style={{flex: 1, backgroundColor: '#ffffff', gap: 4}}>
+    <View style={{ flex: 1, backgroundColor: '#ffffff', gap: 4 }}>
       <View
         style={{
           marginTop: 25,
         }}>
-        <HeaderComponent title="List of managers" />
+        <HeaderComponent title={t("List of managers")} />
       </View>
 
       <Text
@@ -80,7 +84,7 @@ const ListManager: React.FC<ListScreenProps> = ({navigation, route}) => {
             marginBottom: 10,
           },
         ]}>
-        Select a manager from the following list
+        {t('Select a manager from the following list')}
       </Text>
 
       <ScrollView style={styles.radioButtonsContainer}>
@@ -108,13 +112,13 @@ const ListManager: React.FC<ListScreenProps> = ({navigation, route}) => {
           navigation.navigate('Add Manager');
         }}>
         <Plus color={'#0C447D'} props={undefined} />
-        <Text style={[textStyles.buttonTextUnderline]}>Add manager</Text>
+        <Text style={[textStyles.buttonTextUnderline]}>{t('Add manager')}</Text>
       </TouchableOpacity>
 
       <View style={styles.buttonContainer}>
         <CustomButton
           role="iButton"
-          text="Select a manager"
+          text={t("Select a manager")}
           txtcolor="#FFFFFF"
           bgcolor="#0C447D"
           borderColor="#0C447D"

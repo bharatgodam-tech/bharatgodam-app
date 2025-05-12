@@ -10,6 +10,7 @@ import {useSelector} from 'react-redux';
 import {RootState} from '../../redux/store';
 import {Booking} from '../../service/api';
 import {RootStackParamList} from '../../types/navigationTypes';
+import { useTranslation } from 'react-i18next';
 
 type ActionProps = NativeStackScreenProps<RootStackParamList, 'Action'>;
 
@@ -29,6 +30,7 @@ const Action: React.FC<ActionProps> = ({route, navigation}) => {
   ];
 
   const {data} = route.params;
+  const {t} = useTranslation();
 
   useEffect(() => {
     const fetchuser = async () => {
@@ -101,7 +103,7 @@ const Action: React.FC<ActionProps> = ({route, navigation}) => {
           <Back />
         </TouchableOpacity>
 
-        <Text style={styles.heading}>Request to book warehouse </Text>
+        <Text style={styles.heading}>{t('Request to book warehouse')} </Text>
       </View>
       <View style={styles.requestContainer}>
         {updatedData.length > 0 &&
@@ -124,16 +126,16 @@ const Action: React.FC<ActionProps> = ({route, navigation}) => {
               </TouchableOpacity>
             </View>
             <Text style={styles.prompt}>
-              Are you sure you want to reject the booking?
+              {t("Are you sure you want to reject the booking?")}
             </Text>
             <View style={styles.buttonModalContainer}>
               <TouchableOpacity style={styles.reject} onPress={handleReject}>
-                <Text style={styles.rejectText}>No</Text>
+                <Text style={styles.rejectText}>{t('No')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.accept}
                 onPress={handleConfirmReject}>
-                <Text style={styles.acceptText}>Yes, reject</Text>
+                <Text style={styles.acceptText}>{t('Yes, reject')}</Text>
               </TouchableOpacity>
             </View>
           </View>

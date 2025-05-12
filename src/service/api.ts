@@ -1753,7 +1753,6 @@ const UpdateBank = async (status: string) => {
 }
 
 const addWarehousebyAdmin = async (data: any): Promise<AxiosResponse<ApiResponse>> => {
-
   const url = `/api/admin/add-warehouse`;
   return api.post<ApiResponse>(url, data);
 }
