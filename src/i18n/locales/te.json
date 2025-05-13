@@ -563,5 +563,6 @@
     "File size too large, failed to upload": "ఫైల్ పరిమాణం చాలా పెద్దది, అప్‌లోడ్ విఫలమైంది",
     "An error occurred while uploading the files": "ఫైళ్లను అప్‌లోడ్ చేస్తున్నప్పుడు లోపం సంభవించింది",
     "An error occurred while uploading.": "అప్‌లోడ్ చేస్తున్నప్పుడు లోపం సంభవించింది.",
-    "Upload Failed": "అప్‌లోడ్ విఫలమైంది"
+    "Upload Failed": "అప్‌లోడ్ విఫలమైంది",
+      "Bank user added successfully": "బ్యాంక్ వినియోగదారు విజయవంతంగా చేర్చబడ్డారు"
 }

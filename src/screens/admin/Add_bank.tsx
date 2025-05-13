@@ -56,7 +56,7 @@ const AddBank: React.FC<AddBankScreenProps> = ({ navigation }) => {
       tempErrors.ifscError = t('IFSC code is required');
       isValid = false;
     } else if (!/^[A-Za-z]{4}\d{7}$/.test(ifsc)) {
-      tempErrors.ifscError = t("Invalid IFSC code format (4 letters followed by 7 digits)");
+      tempErrors.ifscError = t("Invalid IFSC format (4 letters followed by 7 digits)");
       isValid = false;
     }
 

@@ -515,5 +515,6 @@
     "File size too large, failed to upload": "File size too large, failed to upload",
     "An error occurred while uploading the files": "An error occurred while uploading the files",
     "An error occurred while uploading.": "An error occurred while uploading.",
-    "Upload Failed": "Upload Failed"
+    "Upload Failed": "Upload Failed",
+     "Bank user added successfully": "Bank user added successfully"
 }

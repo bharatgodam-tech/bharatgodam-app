@@ -647,5 +647,6 @@
     "File size too large, failed to upload": "फ़ाइल का आकार बहुत बड़ा है, अपलोड विफल रहा",
     "An error occurred while uploading the files": "फ़ाइलें अपलोड करते समय एक त्रुटि हुई",
     "An error occurred while uploading.": "अपलोड करते समय एक त्रुटि हुई।",
-    "Upload Failed": "अपलोड विफल रहा"
+    "Upload Failed": "अपलोड विफल रहा",
+     "Bank user added successfully": "बैंक उपयोगकर्ता सफलतापूर्वक जोड़ा गया"
 }

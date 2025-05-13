@@ -540,5 +540,6 @@
   "File size too large, failed to upload": "ফাইলের আকার খুব বড়, আপলোড ব্যর্থ হয়েছে",
   "An error occurred while uploading the files": "ফাইল আপলোড করার সময় একটি ত্রুটি ঘটেছে",
   "An error occurred while uploading.": "আপলোড করার সময় একটি ত্রুটি ঘটেছে।",
-  "Upload Failed": "আপলোড ব্যর্থ হয়েছে"
+  "Upload Failed": "আপলোড ব্যর্থ হয়েছে",
+    "Bank user added successfully": "ব্যাংক ব্যবহারকারী সফলভাবে যোগ হয়েছে"
 }
