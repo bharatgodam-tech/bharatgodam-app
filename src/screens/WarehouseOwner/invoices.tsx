@@ -1,4 +1,3 @@
-  //aj
 import React, {useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {
@@ -10,6 +9,7 @@ import {
   TouchableOpacity,
   View,
   Alert,
+  SafeAreaView,
 } from 'react-native';
 import {ScrollView} from 'react-native-gesture-handler';
 import RNHTMLtoPDF from 'react-native-html-to-pdf';
@@ -62,9 +62,12 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
   <title>Invoice</title>
 </head>
 <body>
-  <h1>Invoice #${invoice.invoice_no}</h1>
+  <h1>Invoice #${invoice.bookingId}</h1>
   <p>Customer: ${user.firstName || user.name!}</p>
-  <p>Date: ${convertDate(invoice.bookingId.toDate)}</p>
+  <p>Created Date: ${invoice.createdAt}</p>
+  <p>From Date: ${invoice.fromDate}</p>
+  <p>Updated Date: ${invoice.updatedAt}</p>
+  <p>fumigation cost: ${invoice.fumigation_cost}</p>
 </body>
 </html>
 `;

@@ -63,9 +63,9 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
   <title>Invoice</title>
 </head>
 <body>
-  <h1>Invoice #${invoice.invoice_no}</h1>
+  <h1>Invoice #$${invoice.bookingId}</h1>
   <p>Customer: ${user.firstName || user.name!}</p>
-  <p>Date: ${convertDate(invoice.bookingId.toDate)}</p>
+  <p>Date: ${invoice.createdAt}</p>
 </body>
 </html>
 `;
