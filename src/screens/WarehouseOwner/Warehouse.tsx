@@ -8,7 +8,14 @@ import Location from '../../assets/Location';
 import Plus from '../../assets/Plus';
 import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth';
 import HomeHeader from '../../components/HomeHeader';
-import {ActivityIndicator, Modal, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {
+  ActivityIndicator,
+  Modal,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import HomeMenu from '../../components/HomeMenu';
 import HomeNotification from '../../components/HomeNotification';
 import NavBar from '../../components/NavBar';
@@ -16,23 +23,20 @@ import textStyles from '../../components/textStyles';
 import Layout from '../../layouts/layout';
 import {RootState} from '../../redux/store';
 import {Booking, authApi, warehouseApi} from '../../service/api';
-import {  Warehouse as warehouse } from '../../types/entities';
+import {Warehouse as warehouse} from '../../types/entities';
 import CustomText from '../../components/Customtext';
-import { useTranslation } from 'react-i18next';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {useTranslation} from 'react-i18next';
+import {SafeAreaView} from 'react-native-safe-area-context';
 import Icons from 'react-native-vector-icons/MaterialCommunityIcons';
 import Toast from 'react-native-toast-message';
-import { Dimensions } from 'react-native';
+import {Dimensions} from 'react-native';
 
-const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
+const {width: screenWidth, height: screenHeight} = Dimensions.get('window');
 
 type DeleteBoxProps = {
   onConfirm: () => void;
   onCancel: () => void;
 };
-
-
-
 
 const Warehouse = ({route}) => {
   const data = route.params && route.params.data ? route.params.data : [];
@@ -43,10 +47,12 @@ const Warehouse = ({route}) => {
   const [kycStatus, setKycStatus] = useState(false);
   const [booking, setBooking] = useState<warehouse[] | null>(null);
   const {t} = useTranslation();
-  const [selectedToDelete, setSelectedToDelete] = useState<warehouse | null>(null);
-  const [loading, setLoading] =useState<boolean>(false)
+  const [selectedToDelete, setSelectedToDelete] = useState<warehouse | null>(
+    null,
+  );
+  const [loading, setLoading] = useState<boolean>(false);
   const role = useSelector((state: RootState) => state.user.role);
-  
+
   useEffect(() => {
     const getData = async () => {
       let temp = null;
@@ -56,39 +62,38 @@ const Warehouse = ({route}) => {
         temp = await warehouseApi.getAllWarehousesForOwner();
       }
       setBooking(temp);
-      const user = await authApi.getUserProfile();      
-      setKycStatus(user.isKycDone)
+      const user = await authApi.getUserProfile();
+      setKycStatus(user.isKycDone);
     };
     getData();
-  },[booking]);
-  
+  }, [booking]);
+
   const deleteWarehouse = async (id: any) => {
     try {
-      setLoading(true)
-      const response = await warehouseApi.deleteWarehouse(id);  
+      setLoading(true);
+      const response = await warehouseApi.deleteWarehouse(id);
       if (response?.status === 200 && response?.data?.message) {
         Toast.show({
           type: 'success',
           text1: 'Warehouse deleted successfully',
-                });
+        });
       } else {
-         Toast.show({
-                  type: 'error',
-                  text1:  `${response?.data?.message}` || 'Unknown error',
-                });
+        Toast.show({
+          type: 'error',
+          text1: `${response?.data?.message}` || 'Unknown error',
+        });
       }
     } catch (error: any) {
       Toast.show({
         type: 'error',
-        text1:  error?.message,
+        text1: error?.message,
       });
     } finally {
-      setLoading(false)
+      setLoading(false);
       setSelectedToDelete(null);
     }
   };
-  
-  
+
   const handleMenu = () => {
     setMenu(!menu);
   };
@@ -187,20 +192,7 @@ const Warehouse = ({route}) => {
                         alignItems: 'center',
                         backgroundColor: 'rgba(0,0,0,0.5)',
                       }}>
-                      <View
-                        style={{
-                          width: '80%',
-                          padding: 20,
-                          backgroundColor: 'white',
-                          borderRadius: 10,
-                          borderWidth: 1,
-                          borderColor: '#ccc',
-                          shadowColor: '#000',
-                          shadowOffset: {width: 0, height: 2},
-                          shadowOpacity: 0.1,
-                          shadowRadius: 4,
-                          elevation: 4,
-                        }}>
+                      <View style={styles.deleteModal}>
                         {loading && (
                           <ActivityIndicator color={'#ccc'} size={'large'} />
                         )}
@@ -257,13 +249,15 @@ const Warehouse = ({route}) => {
                           style={{alignSelf: 'center'}}
                         />
                       </TouchableOpacity>
+                      <View style={styles.addressContainer}>
+                        <Location />
                         <Text style={[textStyles.bodyB3, styles.addressText]}>
-                      <Location />
-                        {`  ${item.locality_area}, ${item.city}, ${item.State}`}
-                      </Text>
+                          {`${item.locality_area}, ${item.city}, ${item.State}`}
+                        </Text>
+                      </View>
                     </View>
                   </View>
-                  <View style={{gap: 24, flexDirection: 'row', marginTop: 24}}>
+                  <View style={{gap: 24, flexDirection: 'row', marginTop: 8}}>
                     <View
                       style={{
                         borderRadius: 8,
@@ -364,7 +358,7 @@ const Warehouse = ({route}) => {
                   <View style={{width: '46%', marginTop: 24}}>
                     <ButtonWithAutoWidth
                       role="iButton"
-                      text={t("Book warehouse")}
+                      text={t('Book warehouse')}
                       borderColor="#0C447D"
                       bgcolor="#0C447D"
                       txtcolor="#FFFFFF"
@@ -464,19 +458,25 @@ const styles = StyleSheet.create({
   deleteButton: {
     position: 'absolute',
     right: 0,
-    bottom:screenHeight * 0.032,
+    bottom: screenHeight * 0.032,
     backgroundColor: 'red',
     borderWidth: 1,
     borderRadius: 8,
     borderColor: 'red',
     padding: screenWidth * 0.005,
-    paddingHorizontal:screenWidth * 0.035,
+    paddingHorizontal: screenWidth * 0.035,
   },
+  addressContainer: {
+     flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'center',
+  width: '100%',          
+  },
+
   addressText: {
     color: 'black',
     textAlign: 'center',
-    flex: 1,
-    paddingHorizontal: screenWidth * 0.02,
+    paddingLeft: 5,
   },
 
   modalContainer: {
@@ -526,5 +526,18 @@ const styles = StyleSheet.create({
   buttonHalf: {
     flexDirection: 'row',
     width: '48%',
+  },
+  deleteModal: {
+    width: '80%',
+    padding: 20,
+    backgroundColor: 'white',
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#ccc',
+    shadowColor: '#000',
+    shadowOffset: {width: 0, height: 2},
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 4,
   },
 });

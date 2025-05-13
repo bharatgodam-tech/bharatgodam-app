@@ -364,6 +364,11 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
           warehouse?._id || '',
         );
         if (response) {
+          Toast.show({
+          type: 'success',
+          text1: 'Success',
+          text2: 'Commodities added successfully',
+        });
           console.log(
             `Added ${SelectedCommodity} with weight ${wp.weight} and price ${wp.price}`,
           );
@@ -372,11 +377,12 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
 
       if (commodities.length < 1) {
         navigation.goBack();
+        return;
       }
     } catch (error: any) {
       console.error(error);
     }
-    if (commodities.length >= 1) {
+    if (commodities.length >= 0) {
       try {
         for (const commodity of commodities) {
           for (const wp of commodity.weightsAndPrices) {
@@ -392,6 +398,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
               warehouse?._id || '',
             );
             if (response) {
+              
               console.log(
                 `Added ${commodity.name} with weight ${wp.weight} and price ${wp.price}`,
               );

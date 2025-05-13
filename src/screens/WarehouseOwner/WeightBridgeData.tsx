@@ -285,40 +285,28 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
               </Text>
             </View>
           </TouchableOpacity>
-          {isClickedCommodity ? (
-            <ScrollView
-              showsVerticalScrollIndicator={false}
-              style={styles.commodityScrollView}
-              contentContainerStyle={{backgroundColor: '#fff', zIndex: 90}}
-              >
-              {booking.map((item, index) => (
-                <TouchableOpacity
-                  key={index}
-                  style={{
-                    width: '100%',
-                    borderRadius: 8,
-                    height: 50,
-                    justifyContent: 'center',
-                    zIndex: 30
-                  }}
-                  onPress={() => {
-                    setSelectedCommodity(item);
-                    const temp = staticBookingDetails[booking.indexOf(item)];
-                    setBookingDetails(temp);
-                    setbookingid(bookingId[booking.indexOf(item)]);
-                    setIsClickedCommodity(!isClickedCommodity);
-                  }}>
-                  <Text
-                    style={{
-                      fontWeight: 'bold',
-                      paddingLeft: 20,
-                      color: 'black',
-                    }}>
-                    {item}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </ScrollView>
+          {isClickedCommodity  ? (
+          //  <View style={styles.dropdownOverlay}>
+  <View style={styles.dropdownContainer}>
+          <ScrollView
+            style={{ width: '100%'}}
+            contentContainerStyle={{ paddingVertical: 5}}
+            nestedScrollEnabled
+            showsVerticalScrollIndicator>
+            {booking.map((item, index) => (
+              <TouchableOpacity
+                key={index}
+                style={styles.dropdownItem}
+                onPress={() => {
+                  setSelectedCommodity(item);
+                  setIsClickedCommodity(false);
+                }}>
+                <Text style={styles.dropdownItemText}>{item}</Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+  // </View>
           ) : (
             <></>
           )}
@@ -731,20 +719,20 @@ export default WeightBridgeData;
 
 const styles = StyleSheet.create({
   commodityScrollView: {
-    backgroundColor: '#fff',
+       position: 'absolute',
+    top: 50, // or adjust based on your trigger height
     width: '100%',
-    zIndex: 5,
-    position: 'absolute',
-    top: '105%',
-    // left: '4.8%',
-    height: 228,
+    maxHeight: 250,
+    backgroundColor: '#fff',
     borderWidth: 0.5,
     borderRadius: 8,
     shadowColor: '#000',
-    shadowOffset: {width: 5, height: 2},
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
-    elevation: 5,
+    elevation: 6,
+    zIndex: 9999,
+
   },
   calender: {
     backgroundColor: 'white',
@@ -810,6 +798,33 @@ const styles = StyleSheet.create({
     color: 'white',
     fontSize: 16,
   },
+  dropdownOverlay: {
+    position: 'absolute',
+    top: 60, // adjust based on your dropdown trigger
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 100,
+    backgroundColor: '#fff',
+    elevation: 5, // Android shadow
+  },
+  dropdownList: {
+    flex: 1,
+  },
+  dropdownContent: {
+    paddingVertical: 10,
+  },
+  dropdownItem: {
+    paddingVertical: 15,
+    paddingHorizontal: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: '#eee',
+  },
+  dropdownItemText: {
+    fontWeight: 'bold',
+    color: 'black',
+  },
+
   requestContainer: {
     width: '100%',
     height: '25%',
@@ -832,6 +847,20 @@ const styles = StyleSheet.create({
     color: 'black',
     fontSize: 14,
     width: '45%',
+  },
+   dropdownContainer: {
+    width: '100%',
+  maxHeight: 250, 
+  backgroundColor: 'white',
+  borderRadius: 6,
+  borderWidth: 1,
+  borderColor: '#ccc',
+  elevation: 10,
+  shadowColor: '#000',
+  shadowOpacity: 0.2,
+  shadowRadius: 5,
+  overflow: 'hidden',
+  flexGrow: 0,   
   },
   value: {
     fontFamily: 'Poppins-SemiBold',
