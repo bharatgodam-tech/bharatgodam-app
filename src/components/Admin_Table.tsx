@@ -3,6 +3,7 @@ import React from 'react';
 import {Dimensions, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {TouchableOpacity} from 'react-native-gesture-handler';
 import Dropdown from '../assets/Dropdown';
+import { useTranslation } from 'react-i18next';
 
 const width = Dimensions.get('window').width;
 
@@ -21,6 +22,7 @@ interface TableProps {
 export default function Table(props: TableProps) {
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
   const {data, heading, componentIndexes = []} = props;
+  const { t, i18n } = useTranslation();
 
   // Calculate height and proportion based on data length
   const tableHeight =
@@ -49,7 +51,7 @@ export default function Table(props: TableProps) {
               style={
                 index === 7 && props.action ? styles.heading2 : styles.heading1
               }>
-              {item}
+              {t(item)}
             </Text>
           </View>
         ))}

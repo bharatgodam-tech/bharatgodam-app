@@ -52,7 +52,7 @@ const textStyles = StyleSheet.create({
         margin: 0,
         fontSize: 14,
         fontWeight: '500',
-        lineHeight: 16.8,
+        // lineHeight: 16.8,
         letterSpacing: -0.02,
         textAlign: 'left',
         color:"#696969"

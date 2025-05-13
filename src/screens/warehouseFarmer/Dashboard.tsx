@@ -156,28 +156,34 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
       )}
 
       {variant === 'owner' && (
-        <LinearGradient
-          colors={['rgba(226, 255, 212, 1)', 'rgba(255, 250, 210, 1)']}
-          style={styles.ownerHeadContainer}>
-          <HomeHeader
-            menuCallBack={handleMenu}
-            notificationCallBack={handleNotification}
-            occupy={true}
-          />
-          <View style={styles.addWarehouseContainer}>
-            <Text style={[{textAlign: 'center'}, styles.dropDownText]}>
-              {t('adding_warehouses')}
-            </Text>
-            <TouchableOpacity
-              style={styles.addWarehouseButton}
-              onPress={() => navigation.navigate('AddWarehouse')}>
-              <CustomText
-                translationKey="Add warehouse"
-                style={styles.buttonText}
-              />
-            </TouchableOpacity>
-          </View>
-        </LinearGradient>
+       <View style={[styles.ownerHeadContainer, { backgroundColor: 'transparent' }]}>
+       <LinearGradient
+         colors={['rgba(226, 255, 212, 1)', 'rgba(255, 250, 210, 1)']}
+         style={{
+           position: 'absolute',
+           top: 0,
+           left: 0,
+           right: 0,
+           bottom: 0,
+         }}
+       />
+       <HomeHeader
+         menuCallBack={handleMenu}
+         notificationCallBack={handleNotification}
+         occupy={true}
+       />
+       <View style={styles.addWarehouseContainer}>
+         <Text style={[{ textAlign: 'center' }, styles.dropDownText]}>
+           {t('adding_warehouses')}
+         </Text>
+         <TouchableOpacity
+           style={styles.addWarehouseButton}
+           onPress={() => navigation.navigate('AddWarehouse')}
+         >
+           <CustomText translationKey="Add warehouse" style={styles.buttonText} />
+         </TouchableOpacity>
+       </View>
+     </View>
       )}
       <ScrollView style={styles.container}>
         <View style={styles.dashboardContainer}>
@@ -295,7 +301,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(206, 218, 229, 1)',
     width: '90%',
     height: '120%',
-    zIndex: 2,
+    zIndex: 20,
     backgroundColor: 'white',
     alignItems: 'center',
     justifyContent: 'center',

@@ -364,16 +364,16 @@ const User_table = ({ route }) => {
             onSelect={selectedOption => {
               handleSelect(selectedOption, item._id);
             }}
-            options={['Verify', 'Reject']}
-            title={item.isKycDone ? 'verified' : 'rejected'}
+            options={[t('Verify'), t('Reject')]}
+            title={item.isKycDone ? t('verified') : t('Rejected')}
             bgcolor={item.isKycDone ? 'green' : 'rgba(255, 32, 32, 1)'}
           />,
           <Dropdown_btn
             onSelect={selectedOption =>
               handleActiveStatusChange(selectedOption, item._id)
             }
-            options={['Active', 'Inactive']}
-            title={item.isActive ? 'Active' : 'Inactive'}
+            options={[t('Active'), t('Inactive')]}
+            title={item.isActive ? t('Active'): t('Inactive')}
           />,
           item._id,
         ];
@@ -534,7 +534,7 @@ const styles = StyleSheet.create({
   },
 
   sortContainer: {
-    width: '40%',
+    // width: '40%',
     height: 40,
     borderWidth: 1,
     borderColor: '#707371',

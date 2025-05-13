@@ -18,7 +18,8 @@ import textStyles from '../../components/textStyles';
 import {AddCommodityAdmin} from '../../service/api';
 import { useTranslation } from 'react-i18next';
 
-const AddCommodity = () => {
+const AddCommodity = ({ route }) => {
+  const { getData } = route.params;
   const {t} = useTranslation(); 
   const [commodities, setCommodities] = useState([
     {name: '', selectedWeights: [] as string[], newWeights: [] as string[]},
@@ -90,15 +91,15 @@ const AddCommodity = () => {
     for (const {name, selectedWeights, newWeights} of commodities) {
       if (!name) {
         Alert.alert(
-          'Error',
-          'Please enter a commodity name for all commodities.',
+          t('Error'),
+          t('Please enter a commodity name for all commodities.'),
         );
         return;
       }
       if (selectedWeights.length === 0 && newWeights.every(w => w === '')) {
         Alert.alert(
-          'Error',
-          'Please select or add at least one bag size for all commodities.',
+          t('Error'),
+          t('Please select or add at least one bag size for all commodities.'),
         );
         return;
       }
@@ -112,9 +113,11 @@ const AddCommodity = () => {
 
       Toast.show({
         type: 'success',
-        text1: 'Commodities added successfully',
+        text1: t('Commodities added successfully'),
       });
-      navigation.navigate('Commodities');
+      navigation.goBack();
+      getData();
+      // navigation.navigate('Commodities');
     } catch (error) {
       Alert.alert('Error', error as string);
     }
@@ -122,7 +125,7 @@ const AddCommodity = () => {
 
   return (
     <SafeAreaView style={{flex: 1, gap: 4}}>
-      <HeaderComponent title="Add new Commodity" />
+      <HeaderComponent title={t("Add new Commodity")} />
       <ScrollView style={{width: '100%'}}>
         {commodities.map((commodity, index) => (
           <View key={index} style={{marginVertical: 10, alignItems: 'center'}}>
@@ -134,7 +137,7 @@ const AddCommodity = () => {
                 width: '90%',
               }}>
               <CustomInputText
-                PlaceHolder={`Commodity ${index + 1}`}
+                PlaceHolder={`${t('Commodity')} ${index + 1}`}
                 onTextChange={text => handleNameChange(index, text)}
                 value={commodity.name}
               />
@@ -161,7 +164,7 @@ const AddCommodity = () => {
                     value={commodity.selectedWeights.includes(weight)}
                     onPress={() => handleWeightSelection(index, weight)}
                   />
-                  <Text style={{marginLeft: 10}}>{weight}</Text>
+                  <Text style={{marginLeft: 10, color: 'black' }}>{weight}</Text>
                 </View>
               ))}
               {commodity.newWeights.map((newWeight, weightIndex) => (

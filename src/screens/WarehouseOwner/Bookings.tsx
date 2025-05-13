@@ -439,11 +439,13 @@ const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
             <Text style={styles.sortText}>{t("SortBy")}</Text>
             <Sort />
           </TouchableOpacity>
+          {/* <View style={{zIndex: 2}}> */}
           {toggleSort && (
             <View style={[styles.dropDownOptionsContainer]}>
               {rangeOptions.map(option => renderDropdownOptions(option))}
             </View>
           )}
+          {/* </View> */}
         </View>
         <CustomModal isVisible={loading} setIsVisible={setLoading} />
         <Table
@@ -556,8 +558,8 @@ const styles = StyleSheet.create({
   dropDownOptionsContainer: {
     backgroundColor: 'white',
     width: '72%',
-    zIndex: 2,
     position: 'absolute',
+    zIndex: 2000,
     top: '110%',
     height: '850%',
     right: 0,
@@ -575,6 +577,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   filterContainer: {
+    zIndex: 2,
     height: height * 0.06,
     width: '90%',
     marginVertical: 14,
@@ -600,7 +603,8 @@ const styles = StyleSheet.create({
     color: '#707371',
   },
   sortby: {
-    width: '30%',
+    // position: 'absolute',
+    // width: '30%',
     height: '100%',
     borderWidth: 1,
     borderRadius: 8,
@@ -608,6 +612,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
+    paddingRight: 6,
   },
   navigationContainer: {
     width: '90%',

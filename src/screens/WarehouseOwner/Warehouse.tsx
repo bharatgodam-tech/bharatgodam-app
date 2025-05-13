@@ -364,7 +364,7 @@ const Warehouse = ({route}) => {
                   <View style={{width: '46%', marginTop: 24}}>
                     <ButtonWithAutoWidth
                       role="iButton"
-                      text="Book warehouse"
+                      text={t("Book warehouse")}
                       borderColor="#0C447D"
                       bgcolor="#0C447D"
                       txtcolor="#FFFFFF"

@@ -138,6 +138,7 @@ export default function HomeMenu(props: HomeMenuProps) {
     ['Warehouses', <WishList />, styles.shift1],
     ['Transition details', <Withdrawal />, styles.shift1],
     ['Commodities', <Invoices />, styles.shift2],
+    ['Language', <Language />, styles.shift2],
     ['Log out', <Logout />, {}, styles.menuLogout],
   ];
 

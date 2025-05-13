@@ -282,7 +282,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
   }
   return (
     <SafeAreaView style={{ backgroundColor: '#FFFFFF' }}>
-      <HeaderComponent title={'Book warehouse'} />
+      <HeaderComponent title={t('Book warehouse')} />
 
       {/* <ScrollView style={{ backgroundColor: '#FFFFFF' }}> */}
         <TouchableWithoutFeedback
@@ -412,7 +412,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
                     selectedValue={SelectedCommodity}
                     setSelectedValue={setSelectedCommodity}
                     items={warehouse?.Commodity?.map(c => c.name)}
-                    label="Commodity"
+                    label={t("Commodity")}
                     placeholder="Commodity"
                     icon={<Commodity />}
                   />
@@ -449,7 +449,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
                     setSelectedValue={setSelectedUnit}
                     items={Unit.map(u => u.unit)}
                     label="Unit"
-                    placeholder="Unit"
+                    placeholder={t("Unit")}
                     height="100%"
                     width="35%"
                   />
@@ -584,7 +584,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
                 <CustomButton
                   disabled={!allFieldsFilled}
                   role="iButton"
-                  text="Book warehouse"
+                  text={t("Book warehouse")}
                   txtcolor="#FFFFFF"
                   bgcolor="#0C447D"
                   borderColor="#0C447D"
@@ -618,7 +618,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
             <View style={styles.modalTitle}>
               <BookingTick height={56} width={56} />
               <Text style={[textStyles.headingH7, styles.modalText]}>
-                The warehouse booking has been confirmed
+                {t('The warehouse booking has been confirmed')}
               </Text>
             </View>
           </View>

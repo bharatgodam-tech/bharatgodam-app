@@ -5,6 +5,7 @@ import CustomButton from "../../components/CustomButton";
 import HeaderComponent from "../../components/Header";
 import DropdownInput from "../../components/customDropdown";
 import { addBankbyAdmin } from "../../service/api";
+import { useTranslation } from "react-i18next";
 
 const Status = ['Active', 'Inactive'];
 const Bank_type = ['Commercial', 'Cooperative', 'Central'];
@@ -21,6 +22,7 @@ const AddBank: React.FC<AddBankScreenProps> = ({ navigation }) => {
     statusError: "",
   });
 
+    const { t, i18n } = useTranslation();
   // Validate inputs
   const validateInputs = () => {
     let isValid = true;
@@ -93,37 +95,39 @@ const AddBank: React.FC<AddBankScreenProps> = ({ navigation }) => {
 
   return (
     <SafeAreaView style={{ marginHorizontal: 16, flex: 1 }}>
-      <HeaderComponent title={'Add Bank'} />
+      <HeaderComponent title={t('Add Bank')} />
 
       <View style={{marginVertical: '2%', borderWidth: 1, borderRadius: 7}}>
-        <CustomInputText PlaceHolder="Bank name" onTextChange={setName} />
+        <CustomInputText PlaceHolder={t("Bank name")} onTextChange={setName} />
         {errors.nameError && (
           <Text style={styles.errorText}>{errors.nameError}</Text>
         )}
       </View>
 
       <View style={{marginVertical: '2%', borderWidth: 1, borderRadius: 7}}>
-        <CustomInputText PlaceHolder="IFSC code" onTextChange={setIfsc} />
+        <CustomInputText PlaceHolder={t("IFSC code")} onTextChange={setIfsc} />
         {errors.ifscError && (
           <Text style={styles.errorText}>{errors.ifscError}</Text>
         )}
       </View>
 
-      <View style={{marginVertical: '2%', borderRadius: 7}}>
+      <View style={{marginVertical: '2%', borderRadius: 7, zIndex: 8}}>
+        <View style={{zIndex: 800}}>
         <DropdownInput
           label="Bank Type"
-          placeholder="Select Bank Type"
+          placeholder={t("Select Bank Type")}
           items={Bank_type}
           selectedValue={type}
           setSelectedValue={setType}
         />
+        </View>
         {errors.typeError && <Text style={styles.errorText}>{errors.typeError}</Text>}
       </View>
 
       <View style={{marginVertical: '2%', borderRadius: 7}}>
         <DropdownInput
           label="Status"
-          placeholder="Select Status"
+          placeholder={t("Select Status")}
           items={Status}
           selectedValue={status}
           setSelectedValue={setStatus}
