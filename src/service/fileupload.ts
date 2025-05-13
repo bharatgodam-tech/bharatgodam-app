@@ -3,7 +3,6 @@ import { BASE_URL } from '@env';
 import { getToken } from '../utils/auth';
 import Toast from 'react-native-toast-message';
 
-
 export interface FileType {
   uri: string;
   type: string;
@@ -14,29 +13,28 @@ export interface FileType {
 const token = getToken();
 
 const api: AxiosInstance = axios.create({
-    baseURL: BASE_URL,
-    headers: {
-        'Content-Type': 'multipart/form-data',
-    },
-  });
-  api.interceptors.request.use(async config => {
-    const token = await getToken();
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
-  });
+  baseURL: BASE_URL,
+  headers: {
+    'Content-Type': 'multipart/form-data',
+  },
+});
+api.interceptors.request.use(async config => {
+  const token = await getToken();
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
 
-export const UploadKycFiles = async (files: { [key: string]: FileType | null }) => {
-  if(!token){
+export const UploadKycFiles = async (files: { [key: string]: FileType | null }, t?: (key: string) => string) => {
+  if (!token) {
     return null;
   }
   const formData = new FormData();
-  // Append each file with the corresponding key
-  const fields = ["aadharcard","pancard","gst"]
+  const fields = ["aadharcard", "pancard", "gst"];
 
   Object.keys(files).forEach(key => {
-    console.log(fields[key])
+    console.log(fields[key]);
     const file = files[key];
     if (file) {
       formData.append(fields[key], {
@@ -48,19 +46,24 @@ export const UploadKycFiles = async (files: { [key: string]: FileType | null }) 
   });
 
   try {
-    const response = await api.post('/api/auth/upload/kyc', formData); 
+    const response = await api.post('/api/auth/upload/kyc', formData);
     console.log('Upload Success', response);
+    Toast.show({
+      type: "success",
+      text1: t ? t("Success!") : "Success!",
+      text2: t ? t("File uploaded successfully") : "File uploaded successfully",
+    });
   } catch (error) {
     console.error('Upload Error', error);
     Toast.show({
-      type:"error",
-      text1:"Oops!",
-      text2:"An error occurred while uploading the files",
-    })
+      type: "error",
+      text1: t ? t("Oops!") : "Oops!",
+      text2: t ? t("An error occurred while uploading the files") : "An error occurred while uploading the files",
+    });
   }
 };
 
-export const UploadMultipleFiles = async (id: string, files: { [key: string]: FileType[] | string[] | null }) => {
+export const UploadMultipleFiles = async (id: string, files: { [key: string]: FileType[] | string[] | null }, t?: (key: string) => string) => {
   if (!token) {
     return null;
   }
@@ -69,7 +72,7 @@ export const UploadMultipleFiles = async (id: string, files: { [key: string]: Fi
 
   const formData = new FormData();
   const fields = ["main_photo", "other_photo", "logo"];
-  
+
   fields.forEach(field => {
     const fileArray = files[field];
     if (Array.isArray(fileArray)) {
@@ -79,16 +82,15 @@ export const UploadMultipleFiles = async (id: string, files: { [key: string]: Fi
           type: file.type,
           name: file.name,
           height: file.height,
-          width: file.width
+          width: file.width,
         });
       });
     }
   });
 
-  // Handle delete_photos separately if it's an array of strings
   if (Array.isArray(files.delete_photos)) {
     files.delete_photos.forEach(filename => {
-      formData.append("delete_photos[]", filename); // Ensures it's sent as an array
+      formData.append("delete_photos[]", filename);
     });
   }
 
@@ -98,35 +100,34 @@ export const UploadMultipleFiles = async (id: string, files: { [key: string]: Fi
   try {
     const response = await api.post(`/api/upload/${id}`, formData);
     console.log("Upload Success", response.data.data);
-    
     Toast.show({
-      text1: "Success!",
-      text2: "File uploaded successfully",
+      type: "success",
+      text1: t ? t("Success!") : "Success!",
+      text2: t ? t("File uploaded successfully") : "File uploaded successfully",
     });
 
     return response.data;
   } catch (error: any) {
     console.error("Upload Error2:", error?.response?.data || error.message || error);
     console.log(error?.response?.status === 413);
-    let message = error?.response?.data?.message|| "An error occurred while uploading the files"
-    if(parseInt(error?.response?.status) === 413){
-      message = 'File size too large, failed to upload'
+    let message = error?.response?.data?.message || (t ? t("An error occurred while uploading the files") : "An error occurred while uploading the files");
+    if (parseInt(error?.response?.status) === 413) {
+      message = t ? t("File size too large, failed to upload") : "File size too large, failed to upload";
     }
     Toast.show({
       type: "error",
-      text1: "Oops!",
-      text2: message
+      text1: t ? t("Oops!") : "Oops!",
+      text2: message,
     });
   }
 };
 
-
-export const UpdateProfilePicture = async (files: { [key: string]: FileType[] | null }) => {
+export const UpdateProfilePicture = async (files: { [key: string]: FileType[] | null }, t?: (key: string) => string) => {
   if (!token) {
     return null;
   }
-   console.log("Multiple files",files);
-   
+  console.log("Multiple files", files);
+
   const formData = new FormData();
   const fields = ["profilePicture"];
 
@@ -138,8 +139,8 @@ export const UpdateProfilePicture = async (files: { [key: string]: FileType[] | 
           uri: file.uri,
           type: file.type,
           name: file.name,
-          height:file.height,
-          width:file.width
+          height: file.height,
+          width: file.width,
         });
       });
     }
@@ -149,25 +150,26 @@ export const UpdateProfilePicture = async (files: { [key: string]: FileType[] | 
     const response = await api.put(`/api/auth/profile-picture`, formData);
     console.log('Upload Success', response.data.data);
     Toast.show({
-      text1:"success!",
-      text2:"File uploaded successfully",
-    })
-  } catch (error : any) {
+      type: "success",
+      text1: t ? t("Success!") : "Success!",
+      text2: t ? t("File uploaded successfully") : "File uploaded successfully",
+    });
+  } catch (error: any) {
     Toast.show({
-      type:"error",
-      text1:"Oops!",
-      text2:"An error occurred while uploading the files",
-    })
+      type: "error",
+      text1: t ? t("Oops!") : "Oops!",
+      text2: t ? t("An error occurred while uploading the files") : "An error occurred while uploading the files",
+    });
     console.error('Upload Error', error.response);
   }
 };
 
-export const UploadWarehouseData = async (id : string,files: FileType) => {
+export const UploadWarehouseData = async (id: string, files: FileType, t?: (key: string) => string) => {
   if (!token) {
     return null;
   }
-   console.log("Warehouse upload",files);
-   
+  console.log("Warehouse upload", files);
+
   const formData = new FormData();
 
   formData.append('warehouses', files);
@@ -176,27 +178,28 @@ export const UploadWarehouseData = async (id : string,files: FileType) => {
     const response = await api.post(`/api/admin/single-upload/${id}`, formData);
     console.log('Upload Success', response.data.data);
     Toast.show({
-      text1:"success!",
-      text2:"File uploaded successfully",
-    })
-  } catch (error : any) {
+      type: "success",
+      text1: t ? t("Success!") : "Success!",
+      text2: t ? t("File uploaded successfully") : "File uploaded successfully",
+    });
+  } catch (error: any) {
     Toast.show({
-      type:"error",
-      text1:"Oops!",
-      text2:"An error occurred while uploading the files",
-    })
+      type: "error",
+      text1: t ? t("Oops!") : "Oops!",
+      text2: t ? t("An error occurred while uploading the files") : "An error occurred while uploading the files",
+    });
     console.error('Upload Error', error.response);
   }
 };
 
-export const UploadUserData = async (file: FileType) => {
+export const UploadUserData = async (file: FileType, t?: (key: string) => string) => {
   if (!file?.uri || !file?.name) {
     console.error("Invalid file:", file);
     return;
   }
 
   const formData = new FormData();
-  formData.append("file", { // Change to correct field name (check backend)
+  formData.append("file", {
     uri: file.uri,
     name: file.name,
     type: file.type || "application/pdf",
@@ -214,17 +217,16 @@ export const UploadUserData = async (file: FileType) => {
     console.log("Upload Success", response.data);
     Toast.show({
       type: "success",
-      text1: "Success!",
-      text2: "File uploaded successfully",
+      text1: t ? t("Success!") : "Success!",
+      text2: t ? t("File uploaded successfully") : "File uploaded successfully",
     });
 
   } catch (error: any) {
     console.error("Upload Error:", error?.response?.data || error);
     Toast.show({
       type: "error",
-      text1: "Upload Failed",
-      text2: error?.response?.data?.error || "An error occurred while uploading.",
+      text1: t ? t("Upload Failed") : "Upload Failed",
+      text2: error?.response?.data?.error || (t ? t("An error occurred while uploading.") : "An error occurred while uploading."),
     });
   }
 };
-

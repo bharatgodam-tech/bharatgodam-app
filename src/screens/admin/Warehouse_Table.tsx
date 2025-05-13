@@ -127,7 +127,7 @@ const Warehouse_table = ({route}) => {
   };
 
   const uploadDocument = async () => {
-    const res = await UploadWarehouseData(Id, file!);
+    const res = await UploadWarehouseData(Id, file!, t);
     setFileUri(null);
     setFileName(null);
   };

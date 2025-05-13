@@ -176,7 +176,7 @@ const User_table = ({ route }) => {
     console.log('Uploading file:', file);
 
     try {
-      const res = await UploadUserData(file);
+      const res = await UploadUserData(file, t);
       console.log('Upload response:', res);
 
       setFileUri(null);
@@ -268,7 +268,7 @@ const User_table = ({ route }) => {
         // Call the API to update user status
         try {
           await updateUserStatus(userId, selectedOption); // No need to pass token, as per your request
-          getData();
+          await getData();
           // console.log(`User ${userId} status updated to ${selectedOption}`);
         } catch (error) {
           console.error('Error updating user status:', error);
@@ -388,6 +388,7 @@ const User_table = ({ route }) => {
       setStaticData(tempy);
       setData(tempy.slice(0, max));
       setReload(false);
+      setLoading(false);
     } catch (error) {
       console.error(error);
     } finally {

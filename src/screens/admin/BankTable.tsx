@@ -166,7 +166,7 @@ const Bank_table = ({ route }) => {
           />,
           item.firstName,
           item.bankName,
-          <Dropdown_btn onSelect={(selectedOption) => handleSelect(item._id, selectedOption)} options={['Active', 'InActive']} title={item.status == 'Active' ? 'Active' : 'Inactive'} />,
+          <Dropdown_btn onSelect={(selectedOption) => handleSelect(item._id, selectedOption)} options={['Active', 'InActive']} title={item.status == 'Active' ? t('Active') : t('Inactive')} />,
           item._id,
         ];
 

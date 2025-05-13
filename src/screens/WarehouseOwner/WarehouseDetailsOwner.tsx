@@ -200,7 +200,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
       Object.entries(files).filter(([_, value]) => value !== undefined),
     );
     try {
-      const response = await UploadMultipleFiles(warehouse._id, filteredFiles);
+      const response = await UploadMultipleFiles(warehouse._id, filteredFiles, t);
       if (!response || response.status === 500) {
         throw new Error('Upload failed: No valid response from server');
       }
