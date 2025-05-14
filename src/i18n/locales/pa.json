@@ -616,5 +616,9 @@
     "An error occurred while uploading the files": "ਫਾਈਲਾਂ ਅੱਪਲੋਡ ਕਰਦੇ ਸਮੇਂ ਗਲਤੀ ਆਈ",
     "An error occurred while uploading.": "ਅੱਪਲੋਡ ਕਰਦੇ ਸਮੇਂ ਗਲਤੀ ਆਈ।",
     "Upload Failed": "ਅੱਪਲੋਡ ਅਸਫਲ ਹੋਇਆ",
-      "Bank user added successfully": "ਬੈਂਕ ਯੂਜ਼ਰ ਸਫਲਤਾਪੂਰਵਕ ਸ਼ਾਮਲ ਕੀਤਾ ਗਿਆ"
+      "Bank user added successfully": "ਬੈਂਕ ਯੂਜ਼ਰ ਸਫਲਤਾਪੂਰਵਕ ਸ਼ਾਮਲ ਕੀਤਾ ਗਿਆ",
+        "The filled capacity must be less than the total capacity.": "ਭਰੀ ਗਈ ਸਮਰੱਥਾ ਕੁੱਲ ਸਮਰੱਥਾ ਤੋਂ ਘੱਟ ਹੋਣੀ ਚਾਹੀਦੀ ਹੈ।",
+  "An error occurred": "ਇੱਕ ਗਲਤੀ ਹੋ ਗਈ",
+    "KYC verified successfully": "KYC ਸਫਲਤਾਪੂਰਵਕ ਤਸਦੀਕ ਕੀਤਾ ਗਿਆ",
+      "An error occurred while verifying KYC": "KYC ਦੀ ਪੁਸ਼ਟੀ ਦੌਰਾਨ ਗਲਤੀ ਆਈ"
 }

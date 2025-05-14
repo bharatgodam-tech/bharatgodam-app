@@ -1,5 +1,5 @@
-import {useNavigation} from '@react-navigation/native';
-import React, {useEffect, useState} from 'react';
+import {useFocusEffect, useNavigation} from '@react-navigation/native';
+import React, {useCallback, useEffect, useState} from 'react';
 import {
   Dimensions,
   Image,
@@ -249,6 +249,12 @@ const Warehouse_table = ({route}) => {
     //setTimeout(getData(variant), 500);
   }, [route.params]);
 
+  useFocusEffect(
+    useCallback(() => {
+      getData();
+    }, [])
+  );
+
   return (
     <View style={styles.container}>
       <ScrollView
@@ -262,7 +268,8 @@ const Warehouse_table = ({route}) => {
           <Text style={styles.heading}>{t('Admin Panel')}</Text>
           <TouchableOpacity
             style={styles.sortContainer}
-            onPress={() => navigation.navigate('Addwarehouse')}>
+            onPress={() => navigation.navigate('Addwarehouse')}
+>
             <Text style={[textStyles.headingH8, {color: 'white'}]}>
               {t('Add Warehouse')}
             </Text>

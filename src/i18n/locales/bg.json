@@ -541,5 +541,9 @@
   "An error occurred while uploading the files": "ফাইল আপলোড করার সময় একটি ত্রুটি ঘটেছে",
   "An error occurred while uploading.": "আপলোড করার সময় একটি ত্রুটি ঘটেছে।",
   "Upload Failed": "আপলোড ব্যর্থ হয়েছে",
-    "Bank user added successfully": "ব্যাংক ব্যবহারকারী সফলভাবে যোগ হয়েছে"
+    "Bank user added successfully": "ব্যাংক ব্যবহারকারী সফলভাবে যোগ হয়েছে",
+      "The filled capacity must be less than the total capacity.": "ভরাট ক্ষমতা মোট ক্ষমতার থেকে কম হতে হবে।",
+  "An error occurred": "একটি ত্রুটি ঘটেছে",
+  "KYC verified successfully": "KYC সফলভাবে যাচাই করা হয়েছে",
+    "An error occurred while verifying KYC": "KYC যাচাই করার সময় একটি ত্রুটি ঘটেছে"
 }

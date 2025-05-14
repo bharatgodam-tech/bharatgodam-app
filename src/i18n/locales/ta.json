@@ -566,5 +566,9 @@
     "An error occurred while uploading the files": "கோப்புகளை பதிவேற்றும் போது பிழை ஏற்பட்டது",
     "An error occurred while uploading.": "பதிவேற்றும் போது பிழை ஏற்பட்டது.",
     "Upload Failed": "பதிவேற்றம் தோல்வியடைந்தது",
-      "Bank user added successfully": "வங்கி பயனர் வெற்றிகரமாக சேர்க்கப்பட்டது"
+      "Bank user added successfully": "வங்கி பயனர் வெற்றிகரமாக சேர்க்கப்பட்டது",
+        "The filled capacity must be less than the total capacity.": "நிரப்பப்பட்ட கொள்ளளவு மொத்த கொள்ளளவைக் காட்டிலும் குறைவாக இருக்க வேண்டும்.",
+  "An error occurred": "ஒரு பிழை ஏற்பட்டது",
+    "KYC verified successfully": "KYC வெற்றிகரமாக சரிபார்க்கப்பட்டது",
+      "An error occurred while verifying KYC": "KYC சரிபார்க்கும் போது ஒரு பிழை ஏற்பட்டது"
 }

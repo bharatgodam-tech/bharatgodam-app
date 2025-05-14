@@ -516,5 +516,9 @@
     "An error occurred while uploading the files": "An error occurred while uploading the files",
     "An error occurred while uploading.": "An error occurred while uploading.",
     "Upload Failed": "Upload Failed",
-     "Bank user added successfully": "Bank user added successfully"
+     "Bank user added successfully": "Bank user added successfully",
+       "The filled capacity must be less than the total capacity.": "The filled capacity must be less than the total capacity.",
+  "An error occurred": "An error occurred",
+   "KYC verified successfully": "KYC verified successfully",
+     "An error occurred while verifying KYC": "An error occurred while verifying KYC"
 }

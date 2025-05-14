@@ -28,7 +28,7 @@ import CustomModal from '../../components/LoadingModal';
 import textStyles from '../../components/textStyles';
 import { FileType, UploadUserData } from '../../service/fileupload';
 import { useTranslation } from 'react-i18next';
-import { getallusers, updateUserStatus } from '../../service/api';
+import { getallusers, updateUserStatus, verifyKYC } from '../../service/api';
 
 const height = Dimensions.get('window').height;
 
@@ -83,14 +83,14 @@ const User_table = ({ route }) => {
         const res = await verifyKYC(userId);
         Toast.show({
           type: 'success',
-          text1: 'Success',
-          text2: 'KYC verified successfully',
+          text1: t('Success!'),
+          text2: t('KYC verified successfully'),
         });
         getData();
       } catch (error: any) {
         Toast.show({
           type: 'error',
-          text1: 'Oops!',
+          text1: t('Oops!'),
           text2:
             error.response.data.error ||
             'An error occurred while verifying KYC',

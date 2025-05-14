@@ -341,16 +341,14 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
 
   const handleBulkAddCommodities = async () => {
     try {
+      // Add selected banks
       if (selectedBank.length > 0) {
         for (const item of selectedBank) {
           await warehouseApi.AddBank(item, warehouse?._id!);
         }
-        Toast.show({
-          type: 'success',
-          text1: 'Success',
-          text2: 'Bank added successfully',
-        });
       }
+  
+      // Add main commodity (if any)
       for (const wp of weightsAndPrices) {
         const payload = {
           name: SelectedCommodity,
@@ -359,25 +357,14 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
           isActive: true,
           isArchived: false,
         };
-        const response = await warehouseApi.updateItemsInWarehouse(
-          payload,
-          warehouse?._id || '',
-        );
+        const response = await warehouseApi.updateItemsInWarehouse(payload, warehouse?._id || '');
         if (response) {
-          console.log(
-            `Added ${SelectedCommodity} with weight ${wp.weight} and price ${wp.price}`,
-          );
+          console.log(`Added ${SelectedCommodity} with weight ${wp.weight} and price ${wp.price}`);
         }
       }
-
-      if (commodities.length < 1) {
-        navigation.goBack();
-      }
-    } catch (error: any) {
-      console.error(error);
-    }
-    if (commodities.length >= 1) {
-      try {
+  
+      // Add additional commodities
+      if (commodities.length >= 1) {
         for (const commodity of commodities) {
           for (const wp of commodity.weightsAndPrices) {
             const payload = {
@@ -387,29 +374,28 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
               isActive: true,
               isArchived: false,
             };
-            const response = await warehouseApi.updateItemsInWarehouse(
-              payload,
-              warehouse?._id || '',
-            );
+            const response = await warehouseApi.updateItemsInWarehouse(payload, warehouse?._id || '');
             if (response) {
-              console.log(
-                `Added ${commodity.name} with weight ${wp.weight} and price ${wp.price}`,
-              );
+              console.log(`Added ${commodity.name} with weight ${wp.weight} and price ${wp.price}`);
             }
           }
         }
-
-        Toast.show({
-          type: 'success',
-          text1: 'Success',
-          text2: 'Commodities added successfully',
-        });
-        navigation.goBack();
-      } catch (error: any) {
-        console.error(error.response.data.error);
       }
+  
+      // Show one common success toast at the end
+      Toast.show({
+        type: 'success',
+        text1: 'Success',
+        text2: 'Items added successfully',
+      });
+  
+      navigation.goBack();
+  
+    } catch (error: any) {
+      console.error(error?.response?.data?.error || error.message || error);
     }
   };
+  
 
   const handleNotification = () => {
     setNotification(!notification);
@@ -455,7 +441,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
               {t('Warehouse manager')}
             </Text>
             <Text style={[textStyles.bodyB2, { color: 'black' }]}>
-              {Manager?.firstName || '+'}
+              {Manager?.firstName}
             </Text>
             {role === 'manager' ? null : (
               <TouchableOpacity

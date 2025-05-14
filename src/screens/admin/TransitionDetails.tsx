@@ -21,11 +21,14 @@ import textStyles from '../../components/textStyles';
 import {api, getallusers, verifyKYC} from '../../service/api';
 import {getwarehousename} from '../../utils/api';
 import {formatDate} from '../../utils/date';
+import { useTranslation } from 'react-i18next';
 
 const height = Dimensions.get('window').height;
 
 const Transition_Table = ({route}) => {
   //const { variant } = route.params;
+   const {t} = useTranslation(); 
+
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
   const [search, setSearch] = useState('');
@@ -320,18 +323,18 @@ const Transition_Table = ({route}) => {
           notificationCallBack={handleNotification}
         />
         <View style={styles.rowContainer}>
-          <Text style={styles.heading}>Admin Panel</Text>
+          <Text style={styles.heading}>{t('Admin Panel')}</Text>
           <TouchableOpacity
             style={styles.sortContainer}
             onPress={() => printTable(heading, Staticdata as string[][])}>
             <Text style={[textStyles.headingH6_5, {color: 'white'}]}>
-              Download
+              {t('download')}
             </Text>
           </TouchableOpacity>
         </View>
 
         <View style={styles.userKycContainer}>
-          <Text style={textStyles.headingH6_5}>Transition Details</Text>
+          <Text style={textStyles.headingH6_5}>{t('Transition details')}</Text>
         </View>
         <CustomModal isVisible={loading} setIsVisible={setLoading} />
         <Table
