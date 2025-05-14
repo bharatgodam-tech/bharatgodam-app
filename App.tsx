@@ -1,35 +1,102 @@
-import React from 'react';
+// App.js
+import React, { useEffect, useState } from 'react';
+import { Provider, useDispatch, useSelector } from 'react-redux';
 import { NavigationContainer } from '@react-navigation/native';
-import { createStackNavigator } from '@react-navigation/stack';
-import { SafeAreaProvider } from 'react-native-safe-area-context'; // Import SafeAreaProvider
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import AuthStack from './src/screens/navigation/AuthStack';
+import UserStack from './src/screens/navigation/UserStack';
+import { store, RootState } from './src/redux/store';
+import { updateLoggedIn } from './src/redux/slices/user';
+import { getToken } from './src/utils/auth';
+import Toast, { BaseToast } from 'react-native-toast-message';
+import SplashScreen from './src/screens/splash';
+import PledgeStack from './src/screens/navigation/PledgeStack';
+import { I18nextProvider } from 'react-i18next';
+import i18n from './src/i18n/i18n';
+import { initializeI18n } from './src/i18n/i18n';
+import AdminStack from './src/screens/navigation/AdminStack';
+import { navigationRef } from './src/utils/navigation';
+import { TouchProvider } from './src/context/TouchContext';
 
-import LoginMain from './src/screens/login_signup/LoginMain';
-import LoginMobScreen from './src/screens/login_signup/LoginMobScreen';
-import LoginOTPScreen from './src/screens/login_signup/LoginOTPScreen';
-import LoginScreen from './src/screens/login_signup/LoginScreen';
+const AppContent: React.FC = () => {
+  const dispatch = useDispatch();
+  const loggedIn = useSelector((state: RootState) => state.user.loggedIn);
+  const role = useSelector((state: RootState) => state.user.role);
+    
+  const [loading, setLoading] = useState(true);
 
-// Define the type for navigation props
-type RootStackParamList = {
-  LoginAs: undefined;
-  LoginMob: undefined;
-  LoginOTP: undefined;
-  Login: undefined;
-};
+  useEffect(() => {  
+    const fetchData = async () => {
+      try {
+        const storedData = await getToken();
+        await initializeI18n();
+        console.log(storedData, 102)
+        if (storedData !== null) {
+          dispatch(updateLoggedIn(true));
+        }
+        
+        
+      } catch (error) {
+        console.error('Error fetching data', error);
+      } finally {
+        setTimeout(() => {
+          setLoading(false);
+        }, 3000);
+      }
+    };
+    fetchData();
+  }, [dispatch]);
 
-const Stack = createStackNavigator<RootStackParamList>();
+  const toastConfig = {
+    success: (props) => (
+      <BaseToast
+        {...props}
+        style={{
+          borderLeftColor: 'green',
+          zIndex: 9999999999,
+          elevation: 1000000,
+        }}
+        contentContainerStyle={{ paddingHorizontal: 15 }}
+        text1Style={{
+          fontSize: 16,
+          fontWeight: 'bold'
+        }}
+        text2Style={{
+          fontSize: 14,
+          color: '#555'
+        }}
+      />
+    ),
+  };
+  if (loading) {
+    return <SplashScreen />;
+  }
 
-const App: React.FC = () => {
   return (
-    <NavigationContainer>
-      <Stack.Navigator initialRouteName="LoginAs">
-        <Stack.Screen name="LoginAs" component={LoginMain} />
-        <Stack.Screen name="LoginMob" component={LoginMobScreen} />
-        <Stack.Screen name="LoginOTP" component={LoginOTPScreen} />
-        <Stack.Screen name="Login" component={LoginScreen} />
-      </Stack.Navigator>
-    </NavigationContainer>
+    <SafeAreaProvider>
+      <I18nextProvider i18n={i18n}>
+        <NavigationContainer ref={navigationRef}>
+        <TouchProvider>
+          {loggedIn ? (
+            role === 'Admin' ? (
+              <AdminStack />
+            ) : (
+              <UserStack />
+            )
+          ) : (
+            <AuthStack />
+          )}
+          </TouchProvider>
+        </NavigationContainer>
+        <Toast />
+      </I18nextProvider>
+    </SafeAreaProvider>
   );
 };
+const App: React.FC = () => (
+  <Provider store={store}>
+    <AppContent />
+  </Provider>
+);
 
 export default App;
-

@@ -1,0 +1,234 @@
+import {
+  Dimensions,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import React from 'react';
+import HeaderComponent from '../../components/Header';
+import {useNavigation, useRoute} from '@react-navigation/native';
+import {formatDateIntoDD_MM_YYYY} from '../../utils/date';
+
+const {width, height} = Dimensions.get('window');
+
+const LoanRequest = () => {
+  const route = useRoute();
+  const data = route?.params;
+  console.log('🚀 ~ LoanRequest ~ data:', JSON.stringify(data, null, 4));
+  const navigation = useNavigation();
+
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <ScrollView>
+      <HeaderComponent title="Loan request" />
+      <View style={styles.container}>
+        <View style={styles.requestContainer}>
+          <View style={styles.requestTextContainer}>
+            <Text style={styles.desc}>Name</Text>
+            <Text style={styles.value}>{data?.item?.Name}</Text>
+          </View>
+          <View style={styles.requestTextContainer}>
+            <Text style={styles.desc}>Warehouse name</Text>
+            <Text style={styles.value}>{data?.item?.warehouseName}</Text>
+          </View>
+          <View style={styles.requestTextContainer}>
+            <Text style={styles.desc}>Warehouse ID</Text>
+            <Text style={styles.value}>{data?.item?.warehouseId}</Text>
+          </View>
+          <View style={styles.requestTextContainer}>
+            <Text style={styles.desc}>Commodity</Text>
+            <Text style={styles.value}>{data?.item?.commodity}</Text>
+          </View>
+          <View style={styles.requestTextContainer}>
+            <Text style={styles.desc}>Start date</Text>
+            <Text style={styles.value}>
+              {formatDateIntoDD_MM_YYYY(data?.item?.startDate)}
+            </Text>
+          </View>
+          <View style={styles.requestTextContainer}>
+            <Text style={styles.desc}>End date</Text>
+            <Text style={styles.value}>
+              {formatDateIntoDD_MM_YYYY(data?.item?.endDate)}
+            </Text>
+          </View>
+          <View style={styles.requestTextContainer}>
+            <Text style={styles.desc}>Total weight</Text>
+            <Text style={styles.value}>{data?.item?.totalWeight} MT</Text>
+          </View>
+          <View style={styles.requestTextContainer}>
+            <Text style={styles.desc}>Total actual weight</Text>
+            <Text style={styles.value}>{data?.item?.totalWeight} MT</Text>
+          </View>
+          <View style={styles.requestTextContainer}>
+            <Text style={styles.desc}>Total no of bags</Text>
+            <Text style={styles.value}>{data?.item?.noOfBags}</Text>
+          </View>
+          <View style={styles.requestTextContainer}>
+            <Text style={styles.desc}>Bag size</Text>
+            <Text style={styles.value}>{data?.item?.bagSize}</Text>
+          </View>
+          <View style={styles.requestTextContainer}>
+            <Text style={styles.desc}>KYC verification</Text>
+            <Text style={styles.value}>
+              {data?.item?.isKycDone ? 'Yes' : 'No'}
+            </Text>
+          </View>
+          <View style={styles.requestTextContainer}>
+            <Text style={styles.desc}>Loan amount</Text>
+            <Text style={styles.value}>₹{data?.item?.loanAmount}</Text>
+          </View>
+        </View>
+        <View style={styles.buttonModalContainer}>
+          <TouchableOpacity
+            onPress={() =>
+              navigation.navigate('RejectLoan', {loanId: data?.item?.loanId})
+            }
+            style={[styles.reject, {borderColor: '#07294B'}]}
+            activeOpacity={0.7}>
+            <Text style={[styles.rejectText, {color: '#07294B'}]}>Reject</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() =>
+              navigation.navigate('AcceptLoan', {loanId: data?.item?.loanId})
+            }
+            style={[styles.accept, {backgroundColor: '#0C447D'}]}
+            activeOpacity={0.7}>
+            <Text style={[styles.acceptText, {color: '#FFFFFF'}]}>Accept</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+};
+
+export default LoanRequest;
+
+const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: '#fff',
+  },
+  container: {
+    borderRadius: 8,
+    marginHorizontal: 20,
+    marginVertical: 10,
+    gap: 20,
+    backgroundColor: '#F7F7F7',
+    paddingVertical: 16,
+  },
+  row: {
+    flexDirection: 'row',
+    marginVertical: 8,
+  },
+  columnLeft: {
+    width: '50%',
+    alignItems: 'flex-start',
+  },
+  columnRight: {
+    width: '50%',
+    alignItems: 'flex-start',
+  },
+  textColor: {
+    color: '#1C1C1C',
+  },
+  textInput: {
+    width: '100%',
+    height: 140,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#9F9F9F',
+    color: 'black',
+    padding: 16,
+    backgroundColor: 'white',
+    textAlignVertical: 'top',
+  },
+  disabledContainer: {
+    backgroundColor: '#989E9A',
+    borderColor: '#989E9A',
+  },
+  disabledText: {
+    color: 'black',
+  },
+  buttonModalContainer: {
+    // height: '7%',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: width * 0.8,
+    // marginBottom: 20,
+    marginTop: 12,
+    alignSelf: 'center',
+  },
+  reject: {
+    width: '45%',
+    borderColor: '#07294B',
+    borderWidth: 1,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 15,
+  },
+  rejectText: {
+    fontFamily: 'Poppins-SemiBold',
+    color: '#07294B',
+    fontSize: 16,
+  },
+  accept: {
+    width: '45%',
+    backgroundColor: '#0C447D',
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 15,
+  },
+  acceptText: {
+    fontFamily: 'Poppins-SemiBold',
+    color: 'white',
+    fontSize: 16,
+  },
+  inputWrapper: {
+    marginVertical: '2%',
+    borderWidth: 1,
+    borderRadius: 7,
+    zIndex: -1,
+    borderColor: '#707371',
+  },
+  requestContainer: {
+    width: '100%',
+    height: 'auto',
+    alignSelf: 'center',
+    // borderColor: '#C1C4C2',
+    // borderWidth: 1,
+    borderRadius: 8,
+    paddingLeft: '5%',
+    paddingTop: '5%',
+    // zIndex: -2,
+    // backgroundColor: '#F7F7F7',
+    // marginTop: 24,
+  },
+  requestTextContainer: {
+    height: height * 0.045,
+    flexDirection: 'row',
+  },
+  desc: {
+    fontFamily: 'NotoSerif-Regular',
+    color: '#1C1C1C',
+    fontSize: 14,
+    flex: 1,
+    lineHeight: 16.8,
+    width: '50%',
+    marginLeft: 4,
+  },
+  value: {
+    fontFamily: 'Poppins-SemiBold',
+    color: '#1C1C1C',
+    fontSize: 14,
+    flex: 1,
+    lineHeight: 16.8,
+    width: '50%',
+    marginLeft: 8,
+  },
+});
