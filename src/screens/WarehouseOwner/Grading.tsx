@@ -1,6 +1,7 @@
 import {NavigationProp, useNavigation} from '@react-navigation/native';
 import React, {useEffect, useState} from 'react';
 import {
+  Dimensions,
   Image,
   ScrollView,
   StyleSheet,
@@ -24,6 +25,7 @@ import textStyles from '../../components/textStyles';
 import Layout from '../../layouts/ScrollLayout';
 import {GradeAndDeposit} from '../../service/api';
 import {validateFullName} from '../../utils/ValidateFunctions';
+const { width, height } = Dimensions.get('window');
 import { useTranslation } from 'react-i18next';
 
 interface DateObject {
@@ -51,7 +53,6 @@ const Grading = ({route}) => {
   const { t } = useTranslation();
 
   const {id} = route?.params;
-  console.log(id, 99);
   const [isClickedCommodity, setIsClickedCommodity] = useState<
     boolean | undefined
   >(false);
@@ -99,13 +100,7 @@ const Grading = ({route}) => {
   };
 
   const handlePressedExpiryDate = () => {
-    // if (ModalType === 'Deposit date' || ModalType === 'Revalidation date') {
-    //     setModalType('Expiry date');
-    //     setshowCalender(true);
-    // } else {
     setshowCalender(!showCalender);
-    //     setModalType('Expiry date');
-    // }
   };
 
   const hendleSubmit = async () => {
@@ -120,7 +115,6 @@ const Grading = ({route}) => {
       return;
     }
     try {
-      console.log(inputs);
       await GradeAndDeposit.add_grade(
         id,
         inputs['Assayer name'],
@@ -149,9 +143,7 @@ const Grading = ({route}) => {
     const getbooking = async () => {
       try {
         const response = await GradeAndDeposit.get_deposit_by_deposit_Id(id);
-        console.log(response, 99);
         if (response.data) {
-          console.log(response.data.data, 10189897987);
           setData(response.data.data);
         }
       } catch (error: any) {
@@ -175,13 +167,10 @@ const Grading = ({route}) => {
       } else {
         setDoc(doc as Document);
         setErrorMessage(null);
-        console.log(doc);
       }
     } catch (err) {
       if (DocumentPicker.isCancel(err)) {
-        console.log('User cancelled the upload', err);
       } else {
-        console.log(err);
       }
     }
   };
@@ -244,7 +233,6 @@ const Grading = ({route}) => {
                 {ExpiryDate == null ? null : (
                   <Text style={textStyles.bodyB4}>{t('Assaying date')}</Text>
                 )}
-                {/* <Text style={textStyles.bodyB4}>End date</Text> */}
                 <Text
                   style={
                     ExpiryDate == null
@@ -540,13 +528,14 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: 14.5,
     gap: 24,
+    paddingBottom:10
   },
   calender: {
     backgroundColor: 'white',
     width: '100%',
     zIndex: 1,
     position: 'absolute',
-    top: '34%',
+    top: height * 0.28,
     left: '4.4%',
     borderWidth: 0.5,
     borderRadius: 8,

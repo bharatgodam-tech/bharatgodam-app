@@ -359,12 +359,26 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
         };
         const response = await warehouseApi.updateItemsInWarehouse(payload, warehouse?._id || '');
         if (response) {
-          console.log(`Added ${SelectedCommodity} with weight ${wp.weight} and price ${wp.price}`);
+          Toast.show({
+          type: 'success',
+          text1: 'Success',
+          text2: 'Commodities added successfully',
+        });
+          console.log(
+            `Added ${SelectedCommodity} with weight ${wp.weight} and price ${wp.price}`,
+          );
         }
       }
-  
-      // Add additional commodities
-      if (commodities.length >= 1) {
+
+      if (commodities.length < 1) {
+        navigation.goBack();
+        return;
+      }
+    } catch (error: any) {
+      console.error(error);
+    }
+    if (commodities.length >= 0) {
+      try {
         for (const commodity of commodities) {
           for (const wp of commodity.weightsAndPrices) {
             const payload = {
@@ -376,23 +390,23 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
             };
             const response = await warehouseApi.updateItemsInWarehouse(payload, warehouse?._id || '');
             if (response) {
-              console.log(`Added ${commodity.name} with weight ${wp.weight} and price ${wp.price}`);
+              
+              console.log(
+                `Added ${commodity.name} with weight ${wp.weight} and price ${wp.price}`,
+              );
             }
           }
         }
+
+        Toast.show({
+          type: 'success',
+          text1: 'Success',
+          text2: 'Commodities added successfully',
+        });
+        navigation.goBack();
+      } catch (error: any) {
+        console.error(error.response.data.error);
       }
-  
-      // Show one common success toast at the end
-      Toast.show({
-        type: 'success',
-        text1: 'Success',
-        text2: 'Items added successfully',
-      });
-  
-      navigation.goBack();
-  
-    } catch (error: any) {
-      console.error(error?.response?.data?.error || error.message || error);
     }
   };
   
