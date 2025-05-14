@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
@@ -38,6 +38,7 @@ import { getAllBanks, getallCommodity, warehouseApi } from '../../service/api';
 import { FileType, UploadMultipleFiles } from '../../service/fileupload';
 import { Manager } from '../../types/entities';
 import { RootStackParamList } from '../../types/navigationTypes';
+import { useFocusEffect } from '@react-navigation/native';
 
 type DetailsScreenProps = NativeStackScreenProps<
   RootStackParamList,
@@ -101,6 +102,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
     };
     getData();
   }, [warehouse]);
+
 
   const openMainPhotosModal = () => {
     setPhotoType('main');
@@ -251,6 +253,13 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
     getManager();
     getBanks();
   }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      getManager();
+      getBanks();
+    }, [])
+  );
 
   useEffect(() => {
     setWeightsAndPrices([]);
