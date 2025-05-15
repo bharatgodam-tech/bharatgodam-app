@@ -54,10 +54,11 @@ function calculateCostPerBagPerDay(
 }
 
 const filterWarehousesByBagSize = (
-  warehouses: Warehouse[],
+  warehouses: Warehouse[] | null | undefined,
   commodityName: string,
   desiredBagSize: string,
 ): Warehouse[] => {
+  if (!warehouses || !Array.isArray(warehouses)) return [];
   return warehouses.filter(warehouse =>
     warehouse.Commodity.some(
       commodity =>
