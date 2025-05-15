@@ -324,6 +324,11 @@ const Transition_Table = ({route}) => {
         />
         <View style={styles.rowContainer}>
           <Text style={styles.heading}>{t('Admin Panel')}</Text>
+          
+        </View>
+
+        <View style={styles.userKycContainer}>
+          <Text style={textStyles.headingH6_5}>{t('Transition details')}</Text>
           <TouchableOpacity
             style={styles.sortContainer}
             onPress={() => printTable(heading, Staticdata as string[][])}>
@@ -331,10 +336,6 @@ const Transition_Table = ({route}) => {
               {t('download')}
             </Text>
           </TouchableOpacity>
-        </View>
-
-        <View style={styles.userKycContainer}>
-          <Text style={textStyles.headingH6_5}>{t('Transition details')}</Text>
         </View>
         <CustomModal isVisible={loading} setIsVisible={setLoading} />
         <Table
@@ -407,11 +408,13 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   userKycContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+
     width: '90%',
     marginTop: 10,
     marginBottom: 16,
-    justifyContent: 'center',
-    alignItems: 'flex-start',
   },
   filterContainer: {
     height: height * 0.06,

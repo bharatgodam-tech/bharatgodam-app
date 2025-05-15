@@ -309,6 +309,10 @@ const Commodity_table = ({ route }) => {
         />
         <View style={styles.rowContainer}>
           <Text style={styles.heading}>{t('Admin Panel')}</Text>
+        </View>
+
+        <View style={styles.userKycContainer}>
+          <Text style={textStyles.headingH6_5}>{t('Commodities')}</Text>
           <TouchableOpacity
             style={styles.sortContainer}
             onPress={() => navigation.navigate('Add Commodity', { getData })}
@@ -319,9 +323,6 @@ const Commodity_table = ({ route }) => {
           </TouchableOpacity>
         </View>
 
-        <View style={styles.userKycContainer}>
-          <Text style={textStyles.headingH6_5}>{t('Commodities')}</Text>
-        </View>
         <CustomModal isVisible={loading} setIsVisible={setLoading} />
         <Table
           height={height}
@@ -527,10 +528,12 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   userKycContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+
     width: '90%',
     marginTop: 10,
     marginBottom: 16,
-    justifyContent: 'center',
-    alignItems: 'flex-start',
   },
 });

@@ -3,6 +3,8 @@ import { AxiosError } from 'axios';
 import React, { useEffect, useState } from 'react';
 import {
   Dimensions,
+  KeyboardAvoidingView,
+  Platform,
   ScrollView,
   StyleSheet,
   Switch,
@@ -305,6 +307,12 @@ const AddWarehouse = ({ route }) => {
                 ]}>
                 {t('Warehouse details')}
               </Text>
+
+              <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0} // Adjust offset as needed
+        >
               <ScrollView scrollEnabled={!isClicked}>
                 <View style={{ marginBottom: 12 }}>
                   <View
@@ -642,6 +650,8 @@ const AddWarehouse = ({ route }) => {
 
                 <View style={{ marginBottom: 12 }} />
               </ScrollView>
+
+              </KeyboardAvoidingView>
             </>
           ) : (
             <></>
