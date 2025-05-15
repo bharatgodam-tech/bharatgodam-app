@@ -255,7 +255,7 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
             {warehouse?.Commodity?.map(commodity => (
               <>
                 <View
-                  style={{flexDirection: 'row', alignItems: 'center', gap: 8}}>
+                  style={{flexDirection: 'row', alignItems: 'flex-end', gap: 8}}>
                   <Text style={[textStyles.bodyB2, {color: '#1C1C1C'}]}>
                     {t('Commodity')} :
                   </Text>
@@ -263,117 +263,118 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
                     {commodity?.name}
                   </Text>
                 </View>
-                <View style={{gap: 4}}>
-                  <View
-                    style={{
-                      borderBottomWidth: 1,
-                      borderColor: '#E0E1E1',
-                      flexDirection: 'row',
-                      height: 62,
-                    }}>
-                    <View
-                      style={{
-                        paddingHorizontal: 8,
-                        paddingVertical: 25,
-                        gap: 16,
-                        width: 164,
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}>
-                      <Text
-                        style={[
-                          textStyles.headingH7,
-                          {
-                            color: '#000000',
-                            width: 92,
-                            height: 38,
-                            textAlign: 'center',
-                          },
-                        ]}>
-                        {t('Available options')}
-                      </Text>
-                    </View>
-                    <View
-                      style={{
-                        paddingHorizontal: 8,
-                        paddingVertical: 25,
-                        gap: 16,
-                        width: 164,
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}>
-                      <Text
-                        style={[
-                          textStyles.headingH7,
-                          {
-                            color: '#000000',
-                            width: 90,
-                            height: 41,
-                            textAlign: 'center',
-                          },
-                        ]}>
-                        {t('Set price per day')}
-                      </Text>
-                    </View>
-                  </View>
-                  {commodity.price_perday.map(item => (
-                    <View
-                      key={item._id}
-                      style={{
-                        borderBottomWidth: 1,
-                        borderColor: '#E0E1E1',
-                        flexDirection: 'row',
-                        height: 62,
-                      }}>
-                      <View
-                        style={{
-                          paddingHorizontal: 8,
-                          paddingVertical: 25,
-                          gap: 16,
-                          width: 164,
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        }}>
-                        <Text
-                          style={[
-                            textStyles.bodyB3,
-                            {
-                              color: '#000000',
-                              width: 56,
-                              height: 21,
-                              textAlign: 'center',
-                            },
-                          ]}>{`${item.weight}KG`}</Text>
-                      </View>
-                      <View
-                        style={{
-                          paddingHorizontal: 8,
-                          paddingVertical: 25,
-                          gap: 16,
-                          width: 164,
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        }}>
-                        <Text
-                          style={[
-                            textStyles.bodyB3,
-                            {
-                              backgroundColor: '#B6C7D8',
-                              width: 56,
-                              height: 32,
-                              borderRadius: 4,
-                              borderColor: '#86A2BE',
-                              textAlign: 'center',
-                              color: '#000000',
-                              textAlignVertical: 'center',
-                            },
-                          ]}>
-                          ₹{item.price}
-                        </Text>
-                      </View>
-                    </View>
-                  ))}
-                </View>
+                <View style={{ gap: 4 }}>
+  {/* Table Header */}
+  <View
+    style={{
+      borderBottomWidth: 1,
+      borderColor: '#E0E1E1',
+      flexDirection: 'row',
+      paddingVertical: 12,
+      alignItems: 'center',
+    }}>
+    <View
+      style={{
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingHorizontal: 8,
+      }}>
+      <Text
+        style={[
+          textStyles.headingH7,
+          {
+            color: '#000000',
+            textAlign: 'center',
+            flexWrap: 'wrap',
+          },
+        ]}
+        numberOfLines={2}
+        ellipsizeMode="tail">
+        {t('Available options')}
+      </Text>
+    </View>
+    <View
+      style={{
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingHorizontal: 8,
+      }}>
+      <Text
+        style={[
+          textStyles.headingH7,
+          {
+            color: '#000000',
+            textAlign: 'center',
+            flexWrap: 'wrap',
+          },
+        ]}
+        numberOfLines={2}
+        ellipsizeMode="tail">
+        {t('Set price per day')}
+      </Text>
+    </View>
+  </View>
+
+  {/* Table Rows */}
+  {commodity.price_perday.map(item => (
+    <View
+      key={item._id}
+      style={{
+        borderBottomWidth: 1,
+        borderColor: '#E0E1E1',
+        flexDirection: 'row',
+        paddingVertical: 12,
+        alignItems: 'center',
+      }}>
+      <View
+        style={{
+          flex: 1,
+          alignItems: 'center',
+          justifyContent: 'center',
+          paddingHorizontal: 8,
+        }}>
+        <Text
+          style={[
+            textStyles.bodyB3,
+            {
+              color: '#000000',
+              textAlign: 'center',
+              flexWrap: 'wrap',
+            },
+          ]}>
+          {`${item.weight}KG`}
+        </Text>
+      </View>
+      <View
+        style={{
+          flex: 1,
+          alignItems: 'center',
+          justifyContent: 'center',
+          paddingHorizontal: 8,
+        }}>
+        <Text
+          style={[
+            textStyles.bodyB3,
+            {
+              backgroundColor: '#B6C7D8',
+              borderRadius: 4,
+              borderColor: '#86A2BE',
+              textAlign: 'center',
+              color: '#000000',
+              paddingVertical: 6,
+              paddingHorizontal: 12,
+              overflow: 'hidden',
+            },
+          ]}>
+          ₹{item.price}
+        </Text>
+      </View>
+    </View>
+  ))}
+</View>
+
               </>
             ))}
           </View>

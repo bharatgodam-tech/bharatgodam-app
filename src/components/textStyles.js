@@ -36,7 +36,7 @@ const textStyles = StyleSheet.create({
     },
     headingH7: {
         fontFamily: 'Poppins-Regular',
-        padding: 3,
+        // padding: 3,
         margin: 0,
         fontSize: 16,
         fontWeight: '500',
