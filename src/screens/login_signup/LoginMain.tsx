@@ -7,10 +7,12 @@ import {
   View,
 } from 'react-native';
 import LoginBtn from '../../components/Modal';
+import { useTranslation } from 'react-i18next';
 
 const LoginMain: React.FC = () => {
   const [isModalVisible, setIsModalVisible] = useState(false);
 
+  const {t} = useTranslation();
   const handleLoginButtonClick = () => {
     setIsModalVisible(true);
   };
@@ -18,26 +20,26 @@ const LoginMain: React.FC = () => {
   return (
     <>
       <View style={styles.container}>
-        <Text style={[styles.text, {top: 84}]}>Log in as</Text>
+        <Text style={[styles.text, {top: 84}]}>{t('Log in as')}</Text>
         <LoginBtn
           top={140}
           imageUrl={require('../../assets/Vector.png')}
-          text={'Farmer/Trader'}
+          text={t('Farmer/Trader')}
         />
         <LoginBtn
           top={248}
           imageUrl={require('../../assets/Vector.png')}
-          text={'Warehouse owner'}
+          text={t('Warehouse owner')}
         />
         <LoginBtn
           top={356}
           imageUrl={require('../../assets/Vector.png')}
-          text={'Bank employee'}
+          text={t('Bank employee')}
         />
       </View>
       <View style={[{flexDirection: 'row', position: 'absolute'}]}>
         <Text style={[styles.signup, {top: 470, left: 16}]}>
-          Don’t have an account?
+          {t('Don’t have an account?')}
         </Text>
         <TouchableOpacity>
           <Text
@@ -50,7 +52,7 @@ const LoginMain: React.FC = () => {
                 fontWeight: 'bold',
               },
             ]}>
-            {'Sign up'}
+            {t('Signup')}
           </Text>
         </TouchableOpacity>
       </View>

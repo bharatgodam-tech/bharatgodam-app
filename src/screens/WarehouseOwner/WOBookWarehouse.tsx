@@ -172,7 +172,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
   const { warehouse } = route.params;
   const [loading, setLoading] = useState(false)
 
-  const handleBooking = async () => {
+  const handleBooking = async () => {    
     const totalDays = calculateDaysBetweenDates(
       Bookingdata?.startDate?.dateString,
       Bookingdata?.endDate?.dateString,
@@ -282,13 +282,9 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
   }
   return (
     <SafeAreaView style={{ backgroundColor: '#FFFFFF' }}>
-      <HeaderComponent title={'Book warehouse'} />
-
-      {/* <ScrollView style={{ backgroundColor: '#FFFFFF' }}> */}
+      <HeaderComponent title={t('Book warehouse')} />
         <TouchableWithoutFeedback
-          // style={{ flex: 1}}
           onPress={handlePressOutside}
-        // accessible={false}
         >
           <View style={{ backgroundColor: '#FFFFFF', flex: 1}} >
             <View style={{ alignItems: 'center', justifyContent: 'space-between' }}>
@@ -412,7 +408,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
                     selectedValue={SelectedCommodity}
                     setSelectedValue={setSelectedCommodity}
                     items={warehouse?.Commodity?.map(c => c.name)}
-                    label="Commodity"
+                    label={t("Commodity")}
                     placeholder="Commodity"
                     icon={<Commodity />}
                   />
@@ -449,7 +445,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
                     setSelectedValue={setSelectedUnit}
                     items={Unit.map(u => u.unit)}
                     label="Unit"
-                    placeholder="Unit"
+                    placeholder={t("Unit")}
                     height="100%"
                     width="35%"
                   />
@@ -503,7 +499,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
                         textStyles.headingH6_5,
                         { marginTop: 24, color: 'black' },
                       ]}>
-                      Booking payment details
+                      {t('Booking payment details')}
                     </Text>
                     <View
                       style={{
@@ -580,11 +576,10 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
                     </View>
                   </View>
                 )}
-                {/* <View style={{marginBottom: 10}}/> */}
                 <CustomButton
-                  disabled={!allFieldsFilled}
+                  disabled={!allFieldsFilled || weight === '0' || weight === '0.00'}
                   role="iButton"
-                  text="Book warehouse"
+                  text={t("Book warehouse")}
                   txtcolor="#FFFFFF"
                   bgcolor="#0C447D"
                   borderColor="#0C447D"
@@ -597,7 +592,6 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
 
           </View>
         </TouchableWithoutFeedback>
-      {/* </ScrollView> */}
 
       <Modal
         animationType="fade"
@@ -618,7 +612,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
             <View style={styles.modalTitle}>
               <BookingTick height={56} width={56} />
               <Text style={[textStyles.headingH7, styles.modalText]}>
-                The warehouse booking has been confirmed
+                {t('The warehouse booking has been confirmed')}
               </Text>
             </View>
           </View>

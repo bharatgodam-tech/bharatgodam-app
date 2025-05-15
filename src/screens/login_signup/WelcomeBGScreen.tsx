@@ -103,7 +103,7 @@ const WelcomeBGScreen: React.FC = () => {
       </View>
       <View style={styles.buttonBox}>
         <CustomButton
-          text={'Sign up'}
+          text={t('Signup')}
           role="iButton"
           bgcolor={'#0C447D'}
           txtcolor={'#FFFFFF'}
@@ -114,7 +114,7 @@ const WelcomeBGScreen: React.FC = () => {
           }}
         />
         <CustomButton
-          text={'Log in'}
+          text={t('Login')}
           role="iButton"
           bgcolor={''}
           txtcolor={'#07294B'}
@@ -149,7 +149,7 @@ const WelcomeBGScreen: React.FC = () => {
               style={styles.DissmissBotton}>
               <Dissmiss />
             </TouchableOpacity>
-            <Text style={styles.textmodal}>Choose a {role} method</Text>
+            <Text style={[styles.textmodal, {paddingTop: 5}]}>{t('Choose a')} {role} {t('method')}</Text>
             <View style={styles.modelBox}>
               <CustomButton
                 role="phone"
@@ -186,7 +186,7 @@ const WelcomeBGScreen: React.FC = () => {
                   <Or />
                   <CustomButton
                     role="iButton"
-                    text="   Log in with Google"
+                    text={   t('Log in with Google')}
                     txtcolor="#07294B"
                     component={() => <Google />}
                   />

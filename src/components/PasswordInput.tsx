@@ -4,6 +4,7 @@ import {TouchableOpacity} from 'react-native-gesture-handler';
 import Eye from '../assets/Eye';
 import EyeOff from '../assets/EyeOff';
 import textStyles from './textStyles';
+import { useTranslation } from 'react-i18next';
 
 interface PhoneInputProps {
   onTextChange?: (text: string) => void;
@@ -40,13 +41,14 @@ const PasswordInput: React.FC<PhoneInputProps> = ({
   //     //     //   onPhoneNumberChange(formattedPhoneNumber); // Notify parent component of the phone number change
   //     // }
   // };
+  const { t, i18n } = useTranslation();
 
   return (
     <View style={styles.container}>
       <View style={[styles.phoneContainer, {borderColor: Border}]}>
         <TextInput
           style={[styles.input, textStyles.bodyB3]}
-          placeholder={PlaceHolder || 'Password'} //"Password"
+          placeholder={PlaceHolder || t('Password')} //"Password"
           placeholderTextColor="#696969"
           secureTextEntry={secureText}
           onChangeText={handleTextChange}

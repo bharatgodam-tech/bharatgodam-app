@@ -28,7 +28,7 @@ import CustomModal from '../../components/LoadingModal';
 import textStyles from '../../components/textStyles';
 import { FileType, UploadUserData } from '../../service/fileupload';
 import { useTranslation } from 'react-i18next';
-import { getallusers, updateUserStatus } from '../../service/api';
+import { getallusers, updateUserStatus, verifyKYC } from '../../service/api';
 
 const height = Dimensions.get('window').height;
 
@@ -83,14 +83,14 @@ const User_table = ({ route }) => {
         const res = await verifyKYC(userId);
         Toast.show({
           type: 'success',
-          text1: 'Success',
-          text2: 'KYC verified successfully',
+          text1: t('Success!'),
+          text2: t('KYC verified successfully'),
         });
         getData();
       } catch (error: any) {
         Toast.show({
           type: 'error',
-          text1: 'Oops!',
+          text1: t('Oops!'),
           text2:
             error.response.data.error ||
             'An error occurred while verifying KYC',
@@ -176,7 +176,7 @@ const User_table = ({ route }) => {
     console.log('Uploading file:', file);
 
     try {
-      const res = await UploadUserData(file);
+      const res = await UploadUserData(file, t);
       console.log('Upload response:', res);
 
       setFileUri(null);
@@ -268,7 +268,7 @@ const User_table = ({ route }) => {
         // Call the API to update user status
         try {
           await updateUserStatus(userId, selectedOption); // No need to pass token, as per your request
-          getData();
+          await getData();
           // console.log(`User ${userId} status updated to ${selectedOption}`);
         } catch (error) {
           console.error('Error updating user status:', error);
@@ -364,16 +364,16 @@ const User_table = ({ route }) => {
             onSelect={selectedOption => {
               handleSelect(selectedOption, item._id);
             }}
-            options={['Verify', 'Reject']}
-            title={item.isKycDone ? 'verified' : 'rejected'}
+            options={[t('Verify'), t('Reject')]}
+            title={item.isKycDone ? t('verified') : t('Rejected')}
             bgcolor={item.isKycDone ? 'green' : 'rgba(255, 32, 32, 1)'}
           />,
           <Dropdown_btn
             onSelect={selectedOption =>
               handleActiveStatusChange(selectedOption, item._id)
             }
-            options={['Active', 'Inactive']}
-            title={item.isActive ? 'Active' : 'Inactive'}
+            options={[t('Active'), t('Inactive')]}
+            title={item.isActive ? t('Active'): t('Inactive')}
           />,
           item._id,
         ];
@@ -388,6 +388,7 @@ const User_table = ({ route }) => {
       setStaticData(tempy);
       setData(tempy.slice(0, max));
       setReload(false);
+      setLoading(false);
     } catch (error) {
       console.error(error);
     } finally {
@@ -534,7 +535,7 @@ const styles = StyleSheet.create({
   },
 
   sortContainer: {
-    width: '40%',
+    // width: '40%',
     height: 40,
     borderWidth: 1,
     borderColor: '#707371',

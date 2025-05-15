@@ -17,12 +17,14 @@ import CustomModal from '../../components/LoadingModal';
 import PhoneInput from '../../components/PhoneInput';
 import textStyles from '../../components/textStyles';
 import {authApi} from '../../service/api';
+import { useTranslation } from 'react-i18next';
 
 const Home = () => {
   const [isVisible, setisVisible] = useState<boolean>(false);
   const [countryCode, setCountryCode] = useState('+91');
   const [mobile, setMobile] = useState<string>('');
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
+  const {t} = useTranslation(); 
 
   useEffect(() => {
     console.log('Items list updated:', mobile);
@@ -74,7 +76,7 @@ const Home = () => {
           </View>
           <View style={styles.otpTextWrapper}>
             <Text style={[textStyles.bodyB3, styles.otpText]}>
-              OTP will be sent to confirm your mobile number
+              {t('OTP will be sent to confirm your mobile number')}
             </Text>
           </View>
           <View style={styles.continueButtonWrapper}>

@@ -211,7 +211,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
       console.log('12==',allFieldsFilled);
       if (allFieldsFilled) {
         const data = [doc1, doc2, doc3];    
-        await UploadKycFiles(data);
+        await UploadKycFiles(data, t);
       }
       navigation.navigate('Dashboard');
     };

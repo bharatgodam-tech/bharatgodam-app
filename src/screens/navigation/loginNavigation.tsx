@@ -9,6 +9,7 @@ import LoginMain from '../login_signup/LoginMain';
 import LoginMobScreen from '../login_signup/LoginMobScreen';
 import LoginOTPScreen from '../login_signup/LoginOTPScreen';
 import SignUpMob from '../login_signup/SignUpMob';
+import Languages from '../warehouseFarmer/Languages';
 
 // Define the type for navigation props
 type RootStackParamList = {
@@ -46,6 +47,7 @@ const LoginNavigation: React.FC = () => {
       <Stack.Screen name="LoginMob" component={LoginMobScreen} />
       <Stack.Screen name="LoginOTP" component={LoginOTPScreen} />
       <Stack.Screen name="Login" component={LoginScreen} />
+      <Stack.Screen name="Language" component={Languages} />
       <Stack.Screen name="FinishCreatingAccount" component={Register} />
     </Stack.Navigator>
   );

@@ -1,5 +1,5 @@
-import {useNavigation} from '@react-navigation/native';
-import React, {useEffect, useState} from 'react';
+import { useNavigation } from '@react-navigation/native';
+import React, { useEffect, useState } from 'react';
 import {
   Dimensions,
   Modal,
@@ -8,7 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import {ScrollView} from 'react-native-gesture-handler';
+import { ScrollView } from 'react-native-gesture-handler';
 import Next from '../../assets/Next';
 import Plus from '../../assets/Plus';
 import Prev from '../../assets/Prev';
@@ -18,11 +18,12 @@ import HomeMenu from '../../components/HomeMenu';
 import HomeNotification from '../../components/HomeNotification';
 import CustomModal from '../../components/LoadingModal';
 import textStyles from '../../components/textStyles';
-import {getallCommodity} from '../../service/api';
+import { getallCommodity } from '../../service/api';
+import { useTranslation } from 'react-i18next';
 
 const height = Dimensions.get('window').height;
 
-const Commodity_table = ({route}) => {
+const Commodity_table = ({ route }) => {
   //const { variant } = route.params;
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
@@ -36,6 +37,8 @@ const Commodity_table = ({route}) => {
   const [loading, setLoading] = useState(true);
   const navigation = useNavigation();
   //const SortcontainerHeight = variant === 'accepted' ? '650%' : '850%';
+
+  const { t } = useTranslation();
 
   let heading = ['Commodity', 'Bags', '', 'Active'];
   // if (variant === 'accepted') {
@@ -291,28 +294,33 @@ const Commodity_table = ({route}) => {
     getData();
   }, [route.params]);
 
+  useEffect(() => {
+    getData();
+  }, []);
+
   return (
     <View style={styles.container}>
       <ScrollView
         style={styles.container}
-        contentContainerStyle={{alignItems: 'center'}}>
+        contentContainerStyle={{ alignItems: 'center' }}>
         <HomeHeader
           menuCallBack={handleMenu}
           notificationCallBack={handleNotification}
         />
         <View style={styles.rowContainer}>
-          <Text style={styles.heading}>Admin Panel</Text>
+          <Text style={styles.heading}>{t('Admin Panel')}</Text>
           <TouchableOpacity
             style={styles.sortContainer}
-            onPress={() => navigation.navigate('Add Commodity')}>
-            <Text style={[textStyles.headingH8, {color: 'white'}]}>
-              Add Commodity
+            onPress={() => navigation.navigate('Add Commodity', { getData })}
+          >
+            <Text style={[textStyles.headingH8, { color: 'white' }]}>
+              {t('Add Commodity')}
             </Text>
           </TouchableOpacity>
         </View>
 
         <View style={styles.userKycContainer}>
-          <Text style={textStyles.headingH6_5}>Commodities</Text>
+          <Text style={textStyles.headingH6_5}>{t('Commodities')}</Text>
         </View>
         <CustomModal isVisible={loading} setIsVisible={setLoading} />
         <Table
@@ -320,8 +328,8 @@ const Commodity_table = ({route}) => {
           heading={heading}
           data={data}
 
-          //componentIndexes={[0,3]}
-          //action={true}
+        //componentIndexes={[0,3]}
+        //action={true}
         />
 
         <View style={styles.navigationContainer}>
@@ -337,7 +345,7 @@ const Commodity_table = ({route}) => {
             <Prev color={back && 'white'} />
           </TouchableOpacity>
           <Text style={styles.navText}>
-            Showing {min + 1} to {max} of {Staticdata.length}
+            {t('Showing')} {min + 1} {t('to')} {max} {t('of')} {Staticdata.length}
           </Text>
           <TouchableOpacity
             style={[
@@ -357,7 +365,7 @@ const Commodity_table = ({route}) => {
         <Modal visible={notification} transparent={true}>
           <HomeNotification
             exitCallBack={handleNotification}
-            //Notification={[]}
+          //Notification={[]}
           />
         </Modal>
       </ScrollView>
@@ -416,7 +424,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     marginRight: 5,
   },
-  dropDownOptions: {height: '10%', width: '80%', justifyContent: 'center'},
+  dropDownOptions: { height: '10%', width: '80%', justifyContent: 'center' },
   dropDownText: {
     fontFamily: 'NotoSerif-Regular',
     color: 'black',
@@ -437,7 +445,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 8,
     shadowColor: '#000',
-    shadowOffset: {width: 5, height: 2},
+    shadowOffset: { width: 5, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 5,

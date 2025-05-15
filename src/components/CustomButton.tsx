@@ -64,12 +64,12 @@ const CustomButton: React.FC<CustomButtonProps> = ({
         {t(text || '')}
         {(() => {
           if (role === 'phone') {
-            return ' with mobile number';
+            return t(' with mobile number');
           }
           if (role === 'iButton') {
             return '';
           } else {
-            return ' with email';
+            return t(' with email');
           }
         })()}
       </Text>

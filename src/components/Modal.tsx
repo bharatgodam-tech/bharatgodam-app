@@ -65,7 +65,7 @@ const LoginBtn: React.FC<CustomComponentProps> = ({visibility}) => {
           <Text style={styles.textmodal}>{t('Choose a log in method')}</Text>
           <View>
             <CustomButton
-              text="Sign up with phone number"
+              text={t("Sign up with phone number")}
               bgcolor="#999999"
               txtcolor="#FFFFFF"
               onPress={() => {
@@ -74,7 +74,7 @@ const LoginBtn: React.FC<CustomComponentProps> = ({visibility}) => {
               }}></CustomButton>
             <Or />
             <CustomButton
-              text="Sign up with email"
+              text={t("Sign up with email")}
               bgcolor="white"
               txtcolor="#2B2B2B"
               onPress={() => {

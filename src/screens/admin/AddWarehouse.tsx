@@ -1,6 +1,6 @@
-import {NavigationProp, useNavigation} from '@react-navigation/native';
-import {AxiosError} from 'axios';
-import React, {useEffect, useState} from 'react';
+import { NavigationProp, useNavigation } from '@react-navigation/native';
+import { AxiosError } from 'axios';
+import React, { useEffect, useState } from 'react';
 import {
   Dimensions,
   ScrollView,
@@ -21,12 +21,12 @@ import CheckBox from '../../components/CheckBox';
 import CustomButton from '../../components/CustomButton';
 import CustomInputText from '../../components/CustomInputText';
 import HeaderComponent from '../../components/Header';
-import MapComponent, {Address} from '../../components/MapComponent';
-import statesOfIndia from '../../components/State';
+import MapComponent, { Address } from '../../components/MapComponent';
+import useTranslatedStates from '../../components/State';
 import textStyles from '../../components/textStyles';
 import Layout from '../../layouts/layout';
-import {addWarehousebyAdmin} from '../../service/api';
-import {Warehouse} from '../../types/entities';
+import { addWarehousebyAdmin } from '../../service/api';
+import { Warehouse } from '../../types/entities';
 import {
   validatePhone,
   validatePinCode,
@@ -35,7 +35,7 @@ import {
 import { t } from 'i18next';
 import { useTranslation } from 'react-i18next';
 
-const {width, height} = Dimensions.get('window');
+const { width, height } = Dimensions.get('window');
 
 interface Document {
   fileCopyUri: string | null;
@@ -49,12 +49,14 @@ interface Errors {
   whnameError: string;
   mobileError: string;
   pinError: string;
+  capacityError: string;
 }
 
-const AddWarehouse = ({route}) => {
+const AddWarehouse = ({ route }) => {
+  const statesOfIndia = useTranslatedStates();
   const data = route.params ? route.params.data : [];
   // console.log(data, 44);
-  const {t} = useTranslation(); 
+  const { t } = useTranslation();
 
   const [isClickedUnit, setIsClickedUnit] = useState<boolean | undefined>(
     false,
@@ -68,8 +70,8 @@ const AddWarehouse = ({route}) => {
   const [Address, setAddress] = useState<Address | null | undefined>(null);
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
   const [warehouseId, setWarehouseId] = useState<string>('');
-  const mappingFunction = (item: {name: any; id: any}) => `${item.name}`;
-  const [inputs, setInputs] = useState<{[key: string]: string | number}>({
+  const mappingFunction = (item: { name: any; id: any }) => `${item.name}`;
+  const [inputs, setInputs] = useState<{ [key: string]: string | number }>({
     warehouse_name: '',
     warehouse_id: '',
     locality_area: '',
@@ -79,7 +81,7 @@ const AddWarehouse = ({route}) => {
     total_capacity: '',
     filled_capacity: '',
   });
-  const [inputs1, setInputs1] = useState<{[key: string]: string}>({
+  const [inputs1, setInputs1] = useState<{ [key: string]: string }>({
     managerName: '',
     email: '',
     password: '',
@@ -90,11 +92,12 @@ const AddWarehouse = ({route}) => {
     whnameError: '',
     mobileError: '',
     pinError: '',
+    capacityError: '',
   });
 
   const toggleSwitch = () => setWDRARegister(previousState => !previousState);
 
-  const Unit = [{unit: 'MT'}, {unit: 'QT'}];
+  const Unit = [{ unit: 'MT' }, { unit: 'QT' }];
 
   const selectDoc = async (
     setDoc: React.Dispatch<React.SetStateAction<Document | null>>,
@@ -151,29 +154,62 @@ const AddWarehouse = ({route}) => {
       }));
     }
   }, [Address]);
-  const handleAddWarehouse = async () => {
+
+  const handleValidationsandMovetoNextMenu = async (inputs) => {
     const wError = validateWarehouseName(inputs.warehouse_name);
     const mobError = validatePhone(inputs.mobile_number);
     const pError = validatePinCode(inputs.pincode.length);
+    var capaError;
+    // console.log(inputs.total_capacity, inputs.filled_capacity)
+    if (parseInt(inputs.total_capacity) < parseInt(inputs.filled_capacity) || parseInt(inputs.total_capacity) == 0) {
+      capaError = t('The filled capacity must be less than the total capacity.');
+    }
 
     setErrors({
-      whnameError: wError,
-      mobileError: mobError,
-      pinError: pError,
+      whnameError: t(wError),
+      mobileError: t(mobError),
+      pinError: t(pError),
+      capacityError: t(capaError),
+    });
+
+    if (wError || mobError || pError || capaError) {
+      return;
+    }
+
+
+
+    setMenu(1);
+  }
+
+  const handleAddWarehouse = async (inputs) => {
+    const wError = validateWarehouseName(inputs.warehouse_name);
+    const mobError = validatePhone(inputs.mobile_number);
+    const pError = validatePinCode(inputs.pincode.length);
+    var capaError;
+    if (inputs.total_capacity < inputs.filled_capacity) {
+      capaError = t('The filled capacity must be less than the total capacity.');
+    }
+
+    setErrors({
+      whnameError: t(wError),
+      mobileError: t(mobError),
+      pinError: t(pError),
+      capacityError: t(capaError),
     });
 
     if (wError || mobError || pError) {
       return;
     }
 
+    console.log(inputs);
     try {
-      console.log(inputs, 100);
+
       const response = await addWarehousebyAdmin(inputs);
       // console.log(response.data, 100);
       if (response.data) {
         Toast.show({
-          text1: 'Success!',
-          text2: 'Warehouse added successfully',
+          text1: t('Success!'),
+          text2: t('Warehouse_added'),
         });
         console.log('Added_Warehouse : ', response.data.data);
         setWarehouseId((response.data.data as Warehouse)._id);
@@ -185,15 +221,15 @@ const AddWarehouse = ({route}) => {
         console.log(error?.response?.data.error);
         Toast.show({
           type: 'error',
-          text1: 'Error!',
+          text1: `${t('Error')}!`,
           text2: error?.response?.data.error,
         });
         //setErrorMessage(error?.response?.data.error);
       } else {
         console.error(error);
         Toast.show({
-          text1: 'Error!',
-          text2: 'An error occurred',
+          text1: `${t('Error')}!`,
+          text2: t('An error occurred'),
         });
         //setErrorMessage("An error occurred");
       }
@@ -218,14 +254,14 @@ const AddWarehouse = ({route}) => {
     SelectedUnit !== '';
 
   return (
-    <View style={{flex: 1, backgroundColor: '#ffffff'}}>
+    <View style={{ flex: 1, backgroundColor: '#ffffff' }}>
       <Layout>
         <HeaderComponent title={'Add warehouse'} />
-        <View style={{marginHorizontal: 16, flex: 1}}>
+        <View style={{ marginHorizontal: 16, flex: 1 }}>
           {menu == 0 ? (
             <>
               <View
-                style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+                style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                 <View
                   style={{
                     width: '48%',
@@ -246,7 +282,7 @@ const AddWarehouse = ({route}) => {
               <Text
                 style={[
                   textStyles.headingH6_5,
-                  {color: '#1c1c1c', marginTop: 24, marginBottom: 6},
+                  { color: '#1c1c1c', marginTop: 24, marginBottom: 6 },
                 ]}>
                 {t("User_details")}
               </Text>
@@ -265,12 +301,12 @@ const AddWarehouse = ({route}) => {
               <Text
                 style={[
                   textStyles.headingH6_5,
-                  {color: '#1c1c1c', marginTop: 24, marginBottom: 6},
+                  { color: '#1c1c1c', marginTop: 24, marginBottom: 6 },
                 ]}>
                 {t('Warehouse details')}
               </Text>
               <ScrollView scrollEnabled={!isClicked}>
-                <View style={{marginBottom: 12}}>
+                <View style={{ marginBottom: 12 }}>
                   <View
                     style={{
                       marginVertical: '2%',
@@ -427,10 +463,10 @@ const AddWarehouse = ({route}) => {
                             style={
                               selectedItem == null
                                 ? textStyles.bodyB3
-                                : [textStyles.headingH8, {color: 'black'}]
+                                : [textStyles.headingH8, { color: 'black' }]
                             }>
                             {selectedItem == null
-                              ? 'State'
+                              ? t('State')
                               : mappingFunction(selectedItem)}
                           </Text>
                         </View>
@@ -461,7 +497,7 @@ const AddWarehouse = ({route}) => {
                       justifyContent: 'space-between',
                     }}>
                     <View
-                      style={{width: '60%', borderWidth: 1, borderRadius: 7}}>
+                      style={{ width: '60%', borderWidth: 1, borderRadius: 7 }}>
                       <CustomInputText
                         PlaceHolder="Total capacity"
                         onTextChange={handleTextChange('total_capacity', true)}
@@ -491,12 +527,12 @@ const AddWarehouse = ({route}) => {
                             style={
                               SelectedUnit == ''
                                 ? textStyles.bodyB3
-                                : [textStyles.headingH8, {color: 'black'}]
+                                : [textStyles.headingH8, { color: 'black' }]
                             }>
-                            {SelectedUnit == '' ? 'Unit' : SelectedUnit}
+                            {SelectedUnit == '' ? t('Unit') : SelectedUnit}
                           </Text>
                         </View>
-                        <View style={{marginRight: 12}}>
+                        <View style={{ marginRight: 12 }}>
                           <DropdownArrow />
                         </View>
                       </View>
@@ -509,7 +545,7 @@ const AddWarehouse = ({route}) => {
                       justifyContent: 'space-between',
                     }}>
                     <View
-                      style={{width: '60%', borderWidth: 1, borderRadius: 7}}>
+                      style={{ width: '60%', borderWidth: 1, borderRadius: 7 }}>
                       <CustomInputText
                         PlaceHolder="Filled capacity"
                         onTextChange={handleTextChange('filled_capacity', true)}
@@ -540,17 +576,21 @@ const AddWarehouse = ({route}) => {
                             style={
                               SelectedUnit == ''
                                 ? textStyles.bodyB3
-                                : [textStyles.headingH8, {color: 'black'}]
+                                : [textStyles.headingH8, { color: 'black' }]
                             }>
-                            {SelectedUnit == '' ? 'Unit' : SelectedUnit}
+                            {SelectedUnit == '' ? t('Unit') : SelectedUnit}
                           </Text>
                         </View>
-                        <View style={{marginRight: 12}}>
+                        <View style={{ marginRight: 12 }}>
                           <DropdownArrow />
                         </View>
                       </View>
                     </TouchableOpacity>
                   </View>
+                  {errors.capacityError && (
+                    <Text style={styles.errorText}>{errors.capacityError}</Text>
+                  )}
+
                   {isClickedUnit ? (
                     <ScrollView
                       showsVerticalScrollIndicator={false}
@@ -591,9 +631,16 @@ const AddWarehouse = ({route}) => {
                   bgcolor="#0C447D"
                   borderColor="#0C447D"
                   role="iButton"
-                  onPress={() => handleAddWarehouse()}
+                  onPress={() => {
+                    handleValidationsandMovetoNextMenu(inputs);
+                    // setMenu(1);
+                  }}
+
+                  // onPress={() => handleAddWarehouse(inputs)}
                   disabled={!allFieldsFilled}
                 />
+
+                <View style={{ marginBottom: 12 }} />
               </ScrollView>
             </>
           ) : (
@@ -601,265 +648,278 @@ const AddWarehouse = ({route}) => {
           )}
           {menu == 1 ? (
             <>
-              <View
-                style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+              <ScrollView showsVerticalScrollIndicator={false}>
                 <View
-                  style={{
-                    width: '48%',
-                    height: 6,
-                    borderRadius: 4,
-                    backgroundColor: '#CEDAE5',
-                  }}
-                />
-                <View
-                  style={{
-                    width: '48%',
-                    height: 6,
-                    borderRadius: 4,
-                    backgroundColor: '#0038FF',
-                  }}
-                />
-                {/* <View
+                  style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                  <View
+                    style={{
+                      width: '48%',
+                      height: 6,
+                      borderRadius: 4,
+                      backgroundColor: '#CEDAE5',
+                    }}
+                  />
+                  <View
+                    style={{
+                      width: '48%',
+                      height: 6,
+                      borderRadius: 4,
+                      backgroundColor: '#0038FF',
+                    }}
+                  />
+                  {/* <View
                   style={{
                     width: 100,
                     height: 6,
                     borderRadius: 4,
                     backgroundColor: '#CEDAE5',
                   }}></View> */}
-              </View>
-              <Text
-                style={[
-                  textStyles.headingH6_5,
-                  {color: '#1c1c1c', marginTop: 24, marginBottom: 16},
-                ]}>
-                {t("WDRA_facilities")}
-              </Text>
-              <View
-                style={{
-                  flexDirection: 'row',
-                  marginBottom: 17,
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                }}>
-                <Text style={[textStyles.headingH7, {color: '#1c1c1c'}]}>
-                {t("WDRA_registered")}
-                </Text>
-                <Switch
-                  value={WDRARegister}
-                  onValueChange={toggleSwitch}
-                  trackColor={{false: '#E6E6E6', true: '#E6E6E6'}}
-                  thumbColor={WDRARegister ? '#0C447D' : '#707371'}
-                />
-              </View>
-              {selectedDoc == null ? (
-                <View
-                  style={{
-                    alignItems: 'center',
-                    // height: 137,
-                    gap: 12,
-                    paddingHorizontal: 12,
-                    paddingVertical: 26,
-                    borderStyle: 'dashed',
-                    borderWidth: 1,
-                    borderColor: '#86A2BE',
-                    borderRadius: 8,
-                    backgroundColor: '#F7F7F7',
-                  }}>
-                  <Text
-                    style={[
-                      textStyles.headingH7,
-                      {
-                        color: 'black',
-                      },
-                    ]}>
-                    {t("WDRA_certificate")}
-                  </Text>
-                  <Text
-                    style={[
-                      textStyles.bodyB3,
-                      {
-                        color: '#707371',
-                      },
-                    ]}>
-                    {('File format : Pdf')}
-                  </Text>
-                  <View style={{width: '42%'}}>
-                    <ButtonWithAutoWidth
-                      text="  Upload"
-                      role="iButton"
-                      component={() => <ArrowUpload />}
-                      txtcolor="#FFFFFF"
-                      bgcolor="#0C447D"
-                      borderColor="#0C447D"
-                      disabled={!WDRARegister}
-                      onPress={handleSelectDoc}
-                    />
-                  </View>
                 </View>
-              ) : (
+                <Text
+                  style={[
+                    textStyles.headingH6_5,
+                    { color: '#1c1c1c', marginTop: 24, marginBottom: 16 },
+                  ]}>
+                  {t("WDRA_facilities")}
+                </Text>
                 <View
                   style={{
-                    // marginHorizontal: '5%',
                     flexDirection: 'row',
-                    alignItems: 'center',
+                    marginBottom: 17,
                     justifyContent: 'space-between',
-                    marginBottom: 16,
+                    alignItems: 'center',
                   }}>
+                  <Text style={[textStyles.headingH7, { color: '#1c1c1c' }]}>
+                    {t("WDRA_registered")}
+                  </Text>
+                  <Switch
+                    value={WDRARegister}
+                    onValueChange={toggleSwitch}
+                    trackColor={{ false: '#E6E6E6', true: '#E6E6E6' }}
+                    thumbColor={WDRARegister ? '#0C447D' : '#707371'}
+                  />
+                </View>
+                {selectedDoc == null ? (
                   <View
                     style={{
-                      flexDirection: 'row',
-                      gap: 12,
                       alignItems: 'center',
+                      // height: 137,
+                      gap: 12,
+                      paddingHorizontal: 12,
+                      paddingVertical: 26,
+                      borderStyle: 'dashed',
+                      borderWidth: 1,
+                      borderColor: '#86A2BE',
+                      borderRadius: 8,
+                      backgroundColor: '#F7F7F7',
                     }}>
-                    {/* <Image
+                    <Text
+                      style={[
+                        textStyles.headingH7,
+                        {
+                          color: 'black',
+                        },
+                      ]}>
+                      {t("WDRA_certificate")}
+                    </Text>
+                    <Text
+                      style={[
+                        textStyles.bodyB3,
+                        {
+                          color: '#707371',
+                        },
+                      ]}>
+                      {t('File format : Pdf')}
+                    </Text>
+                    <View style={{ width: '42%' }}>
+                      <ButtonWithAutoWidth
+                        text={t("upload")}
+                        role="iButton"
+                        component={() => <ArrowUpload />}
+                        txtcolor="#FFFFFF"
+                        bgcolor="#0C447D"
+                        borderColor="#0C447D"
+                        disabled={!WDRARegister}
+                        onPress={handleSelectDoc}
+                      />
+                    </View>
+                  </View>
+                ) : (
+                  <View
+                    style={{
+                      // marginHorizontal: '5%',
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      marginBottom: 16,
+                    }}>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        gap: 12,
+                        alignItems: 'center',
+                      }}>
+                      {/* <Image
                         source={require('../../assets/images/wdra.png')}
                         style={{width: 72, height: 72, borderRadius: 8}}
                         resizeMode="contain"
                       /> */}
-                    <WDRA height={72} width={72} />
-                    <View style={{gap: 8}}>
-                      <Text
-                        style={{
-                          fontWeight: '500',
-                          color: 'black',
-                          fontSize: 16,
-                          lineHeight: 19.2,
-                        }}>
-                        {t("WDRA_certificate")}
-                      </Text>
-                      {/* <Text style={[textStyles.bodyB3, {color: '#545554'}]}>
+                      <WDRA height={72} width={72} />
+                      <View style={{ gap: 8 }}>
+                        <Text
+                          style={{
+                            fontWeight: '500',
+                            color: 'black',
+                            fontSize: 16,
+                            lineHeight: 19.2,
+                          }}>
+                          {t("WDRA_certificate")}
+                        </Text>
+                        {/* <Text style={[textStyles.bodyB3, {color: '#545554'}]}>
                           {(selectedDoc.size / 1000 / 1000).toFixed(2)}MB
                         </Text> */}
+                      </View>
+                    </View>
+                    <TouchableOpacity
+                      onPress={() => setSelectedDoc(null)}
+                      style={{
+                        width: 26,
+                        height: 26,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        backgroundColor: '#C1C4C2',
+                        borderRadius: 12,
+                      }}>
+                      <Dissmiss />
+                    </TouchableOpacity>
+                  </View>
+                )}
+                <View style={{ gap: 8, marginVertical: 16 }}>
+                  <Text style={[textStyles.headingH7, { color: '#1c1c1c' }]}>
+                    {t("Facilities")}
+                  </Text>
+                  <Text style={[textStyles.bodyB3, { color: '#1c1c1c' }]}>
+                    {t("Add_facilities")}
+                  </Text>
+                  <View style={{ gap: 10 }}>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: 8,
+                      }}>
+                      <CheckBox />
+                      <Text style={[textStyles.bodyB3, { color: '#1c1c1c' }]}>
+                        {t('24 x 7 security')}
+                      </Text>
+                    </View>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: 8,
+                      }}>
+                      <CheckBox />
+                      <Text style={[textStyles.bodyB3, { color: '#1c1c1c' }]}>
+                        {t("Cold_storage")}
+                      </Text>
+                    </View>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: 8,
+                      }}>
+                      <CheckBox />
+                      <Text style={[textStyles.bodyB3, { color: '#1c1c1c' }]}>
+                        {t("Dry_storage")}
+                      </Text>
+                    </View>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: 8,
+                      }}>
+                      <CheckBox />
+                      <Text style={[textStyles.bodyB3, { color: '#1c1c1c' }]}>
+                        {t("Bank_loan")}
+                      </Text>
+                    </View>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: 8,
+                      }}>
+                      <CheckBox />
+                      <Text style={[textStyles.bodyB3, { color: '#1c1c1c' }]}>
+                        {t('license')}
+                      </Text>
+                    </View>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: 8,
+                      }}>
+                      <CheckBox />
+                      <Text style={[textStyles.bodyB3, { color: '#1c1c1c' }]}>
+                        {t("Logistics")}
+                      </Text>
+                    </View>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: 8,
+                      }}>
+                      <CheckBox />
+                      <Text style={[textStyles.bodyB3, { color: '#1c1c1c' }]}>
+                        {t("Climate_control")}
+                      </Text>
+                    </View>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: 8,
+                      }}>
+                      <CheckBox />
+                      <Text style={[textStyles.bodyB3, { color: '#1c1c1c' }]}>
+                        {t("Fire_safety")}
+                      </Text>
                     </View>
                   </View>
-                  <TouchableOpacity
-                    onPress={() => setSelectedDoc(null)}
-                    style={{
-                      width: 26,
-                      height: 26,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      backgroundColor: '#C1C4C2',
-                      borderRadius: 12,
-                    }}>
-                    <Dissmiss />
-                  </TouchableOpacity>
                 </View>
-              )}
-              <View style={{gap: 8, marginVertical: 16}}>
-                <Text style={[textStyles.headingH7, {color: '#1c1c1c'}]}>
-                  {t("Facilities")}
-                </Text>
-                <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
-                {t("Add_facilities")}
-                </Text>
-                <View style={{gap: 10}}>
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 8,
-                    }}>
-                    <CheckBox />
-                    <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
-                      {t('24 x 7 security')}
-                    </Text>
-                  </View>
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 8,
-                    }}>
-                    <CheckBox />
-                    <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
-                     {t("Cold_storage")}
-                    </Text>
-                  </View>
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 8,
-                    }}>
-                    <CheckBox />
-                    <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
-                    {t("Dry_storage")}
-                    </Text>
-                  </View>
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 8,
-                    }}>
-                    <CheckBox />
-                    <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
-                    {("Bank_loan")}
-                    </Text>
-                  </View>
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 8,
-                    }}>
-                    <CheckBox />
-                    <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
-                      {t('license')}
-                    </Text>
-                  </View>
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 8,
-                    }}>
-                    <CheckBox />
-                    <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
-                      {t("Logistics")}
-                    </Text>
-                  </View>
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 8,
-                    }}>
-                    <CheckBox />
-                    <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
-                    {t("Climate_control")}
-                    </Text>
-                  </View>
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 8,
-                    }}>
-                    <CheckBox />
-                    <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
-                    {t("Fire_safety")}
-                    </Text>
-                  </View>
-                </View>
-              </View>
-              <CustomButton
-                text={t("save_countinue")}
-                txtcolor="#FFFFFF"
-                bgcolor="#0C447D"
-                borderColor="#0C447D"
-                role="iButton"
-                onPress={() => {
-                  setMenu(0);
-                  handleNavigation();
-                }}
-              />
+                <CustomButton
+                  text={t("save_countinue")}
+                  txtcolor="#FFFFFF"
+                  bgcolor="#0C447D"
+                  borderColor="#0C447D"
+                  role="iButton"
+                  onPress={() => handleAddWarehouse(inputs)}
+                // onPress={() => {
+                //   setMenu(0);
+                //   handleNavigation();
+                // }}
+                />
+              </ScrollView>
             </>
           ) : (
             <></>
           )}
         </View>
+
+        {/* <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+          <TouchableOpacity onPress={() => setMenu(0)}>
+            <Text>back</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => setMenu(1)}>
+            <Text>next</Text>
+          </TouchableOpacity>
+        </View> */}
+        
       </Layout>
     </View>
   );
@@ -879,7 +939,7 @@ const styles = StyleSheet.create({
     borderWidth: 0.5,
     borderRadius: 8,
     shadowColor: '#000',
-    shadowOffset: {width: 5, height: 2},
+    shadowOffset: { width: 5, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 5,
@@ -895,7 +955,7 @@ const styles = StyleSheet.create({
     borderWidth: 0.5,
     borderRadius: 8,
     shadowColor: '#000',
-    shadowOffset: {width: 5, height: 2},
+    shadowOffset: { width: 5, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 5,

@@ -1,5 +1,5 @@
-import {useNavigation} from '@react-navigation/native';
-import React, {useEffect, useState} from 'react';
+import {useFocusEffect, useNavigation} from '@react-navigation/native';
+import React, {useCallback, useEffect, useState} from 'react';
 import {
   Dimensions,
   Image,
@@ -52,7 +52,7 @@ const Warehouse_table = ({route}) => {
   //const SortcontainerHeight = variant === 'accepted' ? '650%' : '850%';
 
   let heading = [
-    'Logo',
+    'warehouse Logo',
     'Name',
     'Total Capacity',
     'Available Capacity',
@@ -94,12 +94,7 @@ const Warehouse_table = ({route}) => {
     setId(id);
     try {
       const res: DocumentPickerResponse[] = await DocumentPicker.pick({
-        type: [
-          DocumentPicker.types.pdf,
-          DocumentPicker.types.doc,
-          DocumentPicker.types.xlsx,
-          DocumentPicker.types.csv,
-        ],
+        type: [DocumentPicker.types.allFiles],
       });
 
       if (res.length > 0) {
@@ -132,7 +127,7 @@ const Warehouse_table = ({route}) => {
   };
 
   const uploadDocument = async () => {
-    const res = await UploadWarehouseData(Id, file!);
+    const res = await UploadWarehouseData(Id, file!, t);
     setFileUri(null);
     setFileName(null);
   };
@@ -254,6 +249,12 @@ const Warehouse_table = ({route}) => {
     //setTimeout(getData(variant), 500);
   }, [route.params]);
 
+  useFocusEffect(
+    useCallback(() => {
+      getData();
+    }, [])
+  );
+
   return (
     <View style={styles.container}>
       <ScrollView
@@ -267,7 +268,8 @@ const Warehouse_table = ({route}) => {
           <Text style={styles.heading}>{t('Admin Panel')}</Text>
           <TouchableOpacity
             style={styles.sortContainer}
-            onPress={() => navigation.navigate('Addwarehouse')}>
+            onPress={() => navigation.navigate('Addwarehouse')}
+>
             <Text style={[textStyles.headingH8, {color: 'white'}]}>
               {t('Add Warehouse')}
             </Text>
@@ -449,7 +451,9 @@ const styles = StyleSheet.create({
 
   sortContainer: {
     width: '45%',
-    height: 40,
+    // height: 40,
+    paddingTop: 10,
+    paddingBottom: 8,
     borderWidth: 1,
     borderColor: '#707371',
     backgroundColor: 'rgba(12, 68, 125, 1)',

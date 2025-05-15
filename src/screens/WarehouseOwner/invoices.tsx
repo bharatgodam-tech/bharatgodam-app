@@ -141,7 +141,6 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
 
       case 'Download Invoice':
         try {
-          // Ensure user data is available
           const user = item.user || (await authApi.getUser(item.User));
           handleDownloadPDF(item._id, item, user);
         } catch (error) {
@@ -151,7 +150,6 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
         break;
 
       default:
-        console.log('Unknown option selected:', selectedOption);
     }
   };
 
@@ -237,9 +235,6 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
         invoices.map((item) => authApi.getUser(item.User).catch(() => ({ firstName: 'Unknown User' })))
       );
 
-      console.log('Fetched Invoices:', invoices);
-      console.log('Fetched Users:', users);
-
       let temp1 = await Booking.get_all_bookings();
       temp1 = temp1.filter(item => item.isBookingDeposited);
       let dataSource
@@ -276,7 +271,6 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
             </TouchableOpacity>,
             item._id,
           ];
-
           dataSource.push(data);
         }
       } else {
