@@ -26,6 +26,7 @@ import Layout from '../../layouts/ScrollLayout';
 import {GradeAndDeposit} from '../../service/api';
 import {validateFullName} from '../../utils/ValidateFunctions';
 const { width, height } = Dimensions.get('window');
+import { useTranslation } from 'react-i18next';
 
 interface DateObject {
   dateString: string;
@@ -49,6 +50,8 @@ interface Errors {
 }
 
 const Grading = ({route}) => {
+  const { t } = useTranslation();
+
   const {id} = route?.params;
   const [isClickedCommodity, setIsClickedCommodity] = useState<
     boolean | undefined
@@ -184,11 +187,11 @@ const Grading = ({route}) => {
       <Layout>
         <View style={styles.content}>
           <Text style={[textStyles.bodyB3, {color: '#1C1C1C'}]}>
-            Enter grading information for the{' '}
-            <Text style={[textStyles.headingH7]}>deposit ID {Data._id}</Text>
+            {t('Enter grading information for the')}{' '}
+            <Text style={[textStyles.headingH7]}>{t('deposit ID')} {Data._id}</Text>
           </Text>
           <Text style={[textStyles.bodyB2, {color: '#1C1C1C'}]}>
-            Commodity :{' '}
+            {t('Commodity')} :{' '}
             <Text style={[textStyles.headingH7]}>{Data.commodityName}</Text>
           </Text>
           <View
@@ -228,7 +231,7 @@ const Grading = ({route}) => {
               </View>
               <View>
                 {ExpiryDate == null ? null : (
-                  <Text style={textStyles.bodyB4}>Assaying date</Text>
+                  <Text style={textStyles.bodyB4}>{t('Assaying date')}</Text>
                 )}
                 <Text
                   style={
@@ -236,7 +239,7 @@ const Grading = ({route}) => {
                       ? textStyles.bodyB3
                       : [textStyles.headingH8, {color: 'black'}]
                   }>
-                  {ExpiryDate == null ? 'Assaying date' : ExpiryDate.dateString}
+                  {ExpiryDate == null ? t('Assaying date') : ExpiryDate.dateString}
                 </Text>
               </View>
             </TouchableOpacity>
@@ -279,9 +282,9 @@ const Grading = ({route}) => {
                     fontSize: 16,
                     lineHeight: 19.2,
                   }}>
-                  Upload photo/file{' '}
+                  {t('Upload photo/file')}{' '}
                   <Text style={[textStyles.bodyB3, {color: '#989E9A'}]}>
-                    {'(Not mandatory)'}
+                    {t('(Not mandatory)')}
                   </Text>
                 </Text>
                 <Text
@@ -291,7 +294,7 @@ const Grading = ({route}) => {
                     fontSize: 14,
                     lineHeight: 21,
                   }}>
-                  File format : PNG, JPG, pdf
+                  {t('File format : PNG, JPG, pdf')}
                 </Text>
                 <View style={{width: '42%'}}>
                   <ButtonWithAutoWidth
@@ -315,7 +318,7 @@ const Grading = ({route}) => {
                   ]}>
                   {errorMessage
                     ? errorMessage
-                    : 'File size should not exceed 10MB'}
+                    : t('File size should not exceed 10MB')}
                 </Text>
               </View>
             </View>
@@ -406,7 +409,7 @@ const Grading = ({route}) => {
             style={{borderWidth: 1, borderRadius: 7, borderColor: '#707371'}}>
             <CustomInputText
               keyboard="numeric"
-              PlaceHolder="Immature and shrivelled grains (% by  weight)"
+              PlaceHolder={t("Immature and shrivelled grains (% by  weight)")}
               onTextChange={handleTextChange(
                 'Immature and shrivelled grains (% by  weight)',
               )}
@@ -416,7 +419,7 @@ const Grading = ({route}) => {
             style={{borderWidth: 1, borderRadius: 7, borderColor: '#707371'}}>
             <CustomInputText
               keyboard="numeric"
-              PlaceHolder="Weevilled grains (% by  weight) "
+              PlaceHolder={t("Weevilled grains (% by  weight)")}
               onTextChange={handleTextChange('Weevilled grains (% by  weight)')}
             />
           </View>
@@ -443,7 +446,7 @@ const Grading = ({route}) => {
               }}>
               <View>
                 {SelectedCommodity == '' ? null : (
-                  <Text style={textStyles.bodyB4}>Overall grade</Text>
+                  <Text style={textStyles.bodyB4}>{t('Overall grade')}</Text>
                 )}
                 <Text
                   style={
@@ -452,7 +455,7 @@ const Grading = ({route}) => {
                       : [textStyles.headingH8, {color: 'black'}]
                   }>
                   {SelectedCommodity == ''
-                    ? 'Overall grade'
+                    ? t('Overall grade')
                     : SelectedCommodity}
                 </Text>
               </View>
@@ -494,15 +497,14 @@ const Grading = ({route}) => {
           <View style={{flexDirection: 'row', gap: 8, alignItems: 'center'}}>
             <CheckBox onPress={() => setCheckBox(!isCheckBox)} />
             <Text style={[textStyles.bodyB3, {color: '#1C1C1C'}]}>
-              The above details are as per assayer’s report
+              {t('The above details are as per assayer’s report')}
             </Text>
           </View>
           <Text style={[textStyles.bodyB3, {color: '#1C1C1C'}]}>
-            The above mentioned information will be sent to the
-            farmer/trader/FPOs for acknowledgement.
+            {t('The above mentioned information will be sent to the farmer/trader/FPOs for acknowledgement.')}
           </Text>
           <CustomButton
-            text="Send Acknowledgement"
+            text={t("Send Acknowledgement")}
             txtcolor="#FFFFFF"
             bgcolor="#0C447D"
             borderColor="#0C447D"

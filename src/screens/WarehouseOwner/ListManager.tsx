@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { ScrollView, TouchableOpacity } from 'react-native-gesture-handler';
 import { RadioButton } from 'react-native-paper';
@@ -11,6 +11,7 @@ import { warehouseApi } from '../../service/api';
 import { Manager } from '../../types/entities';
 import { RootStackParamList } from '../../types/navigationTypes';
 import { useTranslation } from 'react-i18next';
+import { useFocusEffect } from '@react-navigation/native';
 
 type ListScreenProps = NativeStackScreenProps<
   RootStackParamList,
@@ -38,7 +39,7 @@ const ListManager: React.FC<ListScreenProps> = ({ navigation, route }) => {
       console.log('API Managers:', response);
 
       if (response && Array.isArray(response)) {
-        setManagers([...staticManagers, ...response]);
+        setManagers([ ...response]);
       }
     } catch (error) {
       console.error('Error fetching managers:', error);
@@ -57,7 +58,7 @@ const ListManager: React.FC<ListScreenProps> = ({ navigation, route }) => {
       if (response) {
         console.log('Manager data : ', response.data);
       }
-      navigation.navigate('Warehouse');
+      navigation.goBack();
     } catch (error: any) {
       console.error(error);
     }
@@ -66,6 +67,13 @@ const ListManager: React.FC<ListScreenProps> = ({ navigation, route }) => {
   useEffect(() => {
     getManagers();
   }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      getManagers();
+    }, [])
+  );
+
   return (
     <View style={{ flex: 1, backgroundColor: '#ffffff', gap: 4 }}>
       <View

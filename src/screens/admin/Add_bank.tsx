@@ -22,7 +22,7 @@ const AddBank: React.FC<AddBankScreenProps> = ({ navigation }) => {
     statusError: "",
   });
 
-    const { t, i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   // Validate inputs
   const validateInputs = () => {
     let isValid = true;
@@ -35,40 +35,40 @@ const AddBank: React.FC<AddBankScreenProps> = ({ navigation }) => {
 
     // Validate Bank Name
     if (name.trim() === '') {
-      tempErrors.nameError = 'Bank name is required';
+      tempErrors.nameError = t('Bank name is required');
       isValid = false;
     } else if (name.length < 3) {
-      tempErrors.nameError = "Bank name should be at least 3 characters";
+      tempErrors.nameError = t("Bank name should be at least 3 characters");
       isValid = false;
     } else if (/[^A-Za-z0-9\s\-]/.test(name)) {
-      tempErrors.nameError = "Bank name should only contain letters, numbers, and hyphens";
+      tempErrors.nameError = t("Bank name should only contain letters, numbers, and hyphens");
       isValid = false;
     } else if (name.length < 3) {
-      tempErrors.nameError = "Bank name should be at least 3 characters";
+      tempErrors.nameError = t("Bank name should be at least 3 characters");
       isValid = false;
     } else if (/[^A-Za-z0-9\s\-]/.test(name)) {
-      tempErrors.nameError = "Bank name should only contain letters, numbers, and hyphens";
+      tempErrors.nameError = t("Bank name should only contain letters, numbers, and hyphens");
       isValid = false;
     }
 
     // Validate IFSC Code
     if (ifsc.trim() === '') {
-      tempErrors.ifscError = 'IFSC code is required';
+      tempErrors.ifscError = t('IFSC code is required');
       isValid = false;
     } else if (!/^[A-Za-z]{4}\d{7}$/.test(ifsc)) {
-      tempErrors.ifscError = "Invalid IFSC code format (4 letters followed by 7 digits)";
+      tempErrors.ifscError = t("Invalid IFSC format (4 letters followed by 7 digits)");
       isValid = false;
     }
 
     // Validate Bank Type
     if (type.trim() === "") {
-      tempErrors.typeError = "Bank type is required";
+      tempErrors.typeError = t("Bank type is required");
       isValid = false;
     }
 
     // Validate Status
     if (status.trim() === "") {
-      tempErrors.statusError = "Status is required";
+      tempErrors.statusError = t("Status is required");
       isValid = false;
     }
 
@@ -86,7 +86,7 @@ const AddBank: React.FC<AddBankScreenProps> = ({ navigation }) => {
       const response = await addBankbyAdmin(name, status, type, ifsc);
       // if (response.data) {
       //   console.log("Bank data : ", response.data);
-        navigation.goBack();
+      navigation.goBack();
       // }
     } catch (error: any) {
       console.error('Add Bank error:', error.response.data.error);
@@ -97,41 +97,43 @@ const AddBank: React.FC<AddBankScreenProps> = ({ navigation }) => {
     <SafeAreaView style={{ marginHorizontal: 16, flex: 1 }}>
       <HeaderComponent title={t('Add Bank')} />
 
-      <View style={{marginVertical: '2%', borderWidth: 1, borderRadius: 7}}>
+      <View style={{ marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
         <CustomInputText PlaceHolder={t("Bank name")} onTextChange={setName} />
         {errors.nameError && (
           <Text style={styles.errorText}>{errors.nameError}</Text>
         )}
       </View>
 
-      <View style={{marginVertical: '2%', borderWidth: 1, borderRadius: 7}}>
+      <View style={{ marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
         <CustomInputText PlaceHolder={t("IFSC code")} onTextChange={setIfsc} />
         {errors.ifscError && (
           <Text style={styles.errorText}>{errors.ifscError}</Text>
         )}
       </View>
 
-      <View style={{marginVertical: '2%', borderRadius: 7, zIndex: 8}}>
-        <View style={{zIndex: 800}}>
-        <DropdownInput
-          label="Bank Type"
-          placeholder={t("Select Bank Type")}
-          items={Bank_type}
-          selectedValue={type}
-          setSelectedValue={setType}
-        />
+      <View style={{ marginVertical: '2%', borderRadius: 7, zIndex: 9 }}>
+        <View style={{ zIndex: 40 }}>
+          <DropdownInput
+            label={t("Select Bank Type")}
+            placeholder={t("Select Bank Type")}
+            items={Bank_type}
+            selectedValue={type}
+            setSelectedValue={setType}
+          />
         </View>
         {errors.typeError && <Text style={styles.errorText}>{errors.typeError}</Text>}
       </View>
 
-      <View style={{marginVertical: '2%', borderRadius: 7}}>
-        <DropdownInput
-          label="Status"
-          placeholder={t("Select Status")}
-          items={Status}
-          selectedValue={status}
-          setSelectedValue={setStatus}
-        />
+      <View style={{ marginVertical: '2%', borderRadius: 7, zIndex: 8 }}>
+        <View style={{ zIndex: 20 }}>
+          <DropdownInput
+            label={t("Select Status")}
+            placeholder={t("Select Status")}
+            items={Status}
+            selectedValue={status}
+            setSelectedValue={setStatus}
+          />
+        </View>
         {errors.statusError && <Text style={styles.errorText}>{errors.statusError}</Text>}
       </View>
 
