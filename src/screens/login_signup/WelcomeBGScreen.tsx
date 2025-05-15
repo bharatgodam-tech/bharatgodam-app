@@ -149,7 +149,7 @@ const WelcomeBGScreen: React.FC = () => {
               style={styles.DissmissBotton}>
               <Dissmiss />
             </TouchableOpacity>
-            <Text style={styles.textmodal}>{t('Choose a')} {role} {t('method')}</Text>
+            <Text style={[styles.textmodal, {paddingTop: 5}]}>{t('Choose a')} {role} {t('method')}</Text>
             <View style={styles.modelBox}>
               <CustomButton
                 role="phone"

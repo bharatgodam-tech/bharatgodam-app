@@ -197,7 +197,7 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
             </>
           )}
 
-          <View style={styles.dropDownContainer}>
+          <View style={[styles.dropDownContainer, {zIndex: 8}]}>
             <Text style={styles.bookings}>{t('Bookings')}</Text>
             <TouchableOpacity
               onPress={handleToggleRange}
@@ -206,7 +206,7 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
               <Dropdown />
             </TouchableOpacity>
             {toggleRange && (
-              <View style={styles.dropDownOptionsContainer}>
+              <View style={[styles.dropDownOptionsContainer, {zIndex: 10}]}>
                 {rangeOptions.map(option => renderDropdownOptions(option))}
               </View>
             )}

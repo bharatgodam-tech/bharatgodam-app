@@ -172,7 +172,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
   const { warehouse } = route.params;
   const [loading, setLoading] = useState(false)
 
-  const handleBooking = async () => {
+  const handleBooking = async () => {    
     const totalDays = calculateDaysBetweenDates(
       Bookingdata?.startDate?.dateString,
       Bookingdata?.endDate?.dateString,
@@ -283,12 +283,8 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
   return (
     <SafeAreaView style={{ backgroundColor: '#FFFFFF' }}>
       <HeaderComponent title={t('Book warehouse')} />
-
-      {/* <ScrollView style={{ backgroundColor: '#FFFFFF' }}> */}
         <TouchableWithoutFeedback
-          // style={{ flex: 1}}
           onPress={handlePressOutside}
-        // accessible={false}
         >
           <View style={{ backgroundColor: '#FFFFFF', flex: 1}} >
             <View style={{ alignItems: 'center', justifyContent: 'space-between' }}>
@@ -503,7 +499,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
                         textStyles.headingH6_5,
                         { marginTop: 24, color: 'black' },
                       ]}>
-                      Booking payment details
+                      {t('Booking payment details')}
                     </Text>
                     <View
                       style={{
@@ -580,9 +576,8 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
                     </View>
                   </View>
                 )}
-                {/* <View style={{marginBottom: 10}}/> */}
                 <CustomButton
-                  disabled={!allFieldsFilled}
+                  disabled={!allFieldsFilled || weight === '0' || weight === '0.00'}
                   role="iButton"
                   text={t("Book warehouse")}
                   txtcolor="#FFFFFF"
@@ -597,7 +592,6 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
 
           </View>
         </TouchableWithoutFeedback>
-      {/* </ScrollView> */}
 
       <Modal
         animationType="fade"

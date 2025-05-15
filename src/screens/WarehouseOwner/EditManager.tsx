@@ -43,8 +43,8 @@ const EditManager: React.FC<EditmanagerScreenProps> = ({navigation}) => {
   };
 
   const handleAddManager = async () => {
-    const nError = validateFullName(inputs1.managerName);
-    const emailError = validateEmail(inputs1.email);
+    const nError = t(validateFullName(inputs1.managerName));
+    const emailError = t(validateEmail(inputs1.email));
 
     setErrors({
       nameError: nError,
@@ -60,14 +60,14 @@ const EditManager: React.FC<EditmanagerScreenProps> = ({navigation}) => {
       console.log(response, 100);
       if (response.data) {
         Toast.show({
-          text1: 'Manager added successfully!',
+          text1: t('Manager added successfully!'),
         });
         console.log('Manager data : ', response.data);
-        navigation.navigate('Warehouse');
+        navigation.goBack();
       }
     } catch (error: any) {
       Toast.show({
-        text1: error?.response?.data?.error || 'Some error occurred',
+        text1: error?.response?.data?.error || t('Some error occurred'),
         type: 'error',
       });
       console.error(error?.response?.data);

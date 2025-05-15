@@ -10,6 +10,7 @@ import PasswordInput from '../../components/PasswordInput';
 import {addPledge, getAllBanks} from '../../service/api';
 import {RootStackParamList} from '../../types/navigationTypes';
 import {validateEmail, validateFullName} from '../../utils/ValidateFunctions';
+import { useTranslation } from 'react-i18next';
 
 type AddBankScreenProps = NativeStackScreenProps<
   RootStackParamList,
@@ -33,6 +34,7 @@ const AddUser: React.FC<AddBankScreenProps> = ({navigation}) => {
     email: '',
     password: '',
   });
+  const { t, i18n } = useTranslation();
 
   const [errors, setErrors] = useState<Errors>({
     nameError: '',
@@ -52,8 +54,8 @@ const AddUser: React.FC<AddBankScreenProps> = ({navigation}) => {
     const emailError = validateEmail(inputs1.email);
 
     setErrors({
-      nameError: nError,
-      emailError: emailError,
+      nameError: t(nError),
+      emailError: t(emailError),
     });
 
     if (nError || emailError) {
@@ -66,7 +68,7 @@ const AddUser: React.FC<AddBankScreenProps> = ({navigation}) => {
       if (response.data) {
         console.log('Manager data : ', response.data);
         Toast.show({
-          text1: 'Bank user added successfully',
+          text1: t('Bank user added successfully'),
         });
         navigation.goBack();
         getData();
@@ -74,7 +76,7 @@ const AddUser: React.FC<AddBankScreenProps> = ({navigation}) => {
     } catch (error: any) {
       Toast.show({
         type: 'error',
-        text1: 'Oops! Something went wrong',
+        text1: t('Oops! Something went wrong'),
         text2: error.response.data.error,
       });
       console.log(error.response.data);
@@ -95,9 +97,11 @@ const AddUser: React.FC<AddBankScreenProps> = ({navigation}) => {
     <SafeAreaView style={{ marginHorizontal: 16, flex: 1 }}>
       <HeaderComponent title={'Add Bank User'} />
       <View
-        style={{ marginVertical: '2%', borderRadius: 7 }}>
+        style={{ marginVertical: '2%', borderRadius: 7, zIndex: 10 }}>
+        <View style={{ zIndex: 30 }}>
           {/* {  console.log(banks.map((bank) => bank))} */}
         <DropdownInput label="Bank name" placeholder="Bank Name" items={banks.map((bank)=>[bank?._id, `${bank.bankName} - ${bank?.ifscCode}`])} selectedValue={selectedbank[1]} setSelectedValue={setSelectedBank}/>
+      </View>
       </View>
       <View style={{marginVertical: '2%', borderWidth: 1, borderRadius: 7}}>
         <CustomInputText
@@ -120,7 +124,8 @@ const AddUser: React.FC<AddBankScreenProps> = ({navigation}) => {
       <View style={{marginVertical: '2%', borderRadius: 7}}>
         <PasswordInput onTextChange={handleTextChange1('password')} />
       </View>
-      <View style={{marginVertical: '2%'}}>
+      <View style={{marginVertical: '2%', zIndex: 8 }}>
+      <View style={{ zIndex: 20 }}>
         <DropdownInput
           label="Status"
           placeholder="Status"
@@ -128,6 +133,7 @@ const AddUser: React.FC<AddBankScreenProps> = ({navigation}) => {
           selectedValue={status}
           setSelectedValue={setStatus}
         />
+        </View>
       </View>
       <CustomButton
         text="Add Bank User"

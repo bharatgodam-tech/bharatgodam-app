@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
@@ -38,6 +38,7 @@ import { getAllBanks, getallCommodity, warehouseApi } from '../../service/api';
 import { FileType, UploadMultipleFiles } from '../../service/fileupload';
 import { Manager } from '../../types/entities';
 import { RootStackParamList } from '../../types/navigationTypes';
+import { useFocusEffect } from '@react-navigation/native';
 
 type DetailsScreenProps = NativeStackScreenProps<
   RootStackParamList,
@@ -101,6 +102,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
     };
     getData();
   }, [warehouse]);
+
 
   const openMainPhotosModal = () => {
     setPhotoType('main');
@@ -200,7 +202,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
       Object.entries(files).filter(([_, value]) => value !== undefined),
     );
     try {
-      const response = await UploadMultipleFiles(warehouse._id, filteredFiles);
+      const response = await UploadMultipleFiles(warehouse._id, filteredFiles, t);
       if (!response || response.status === 500) {
         throw new Error('Upload failed: No valid response from server');
       }
@@ -251,6 +253,13 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
     getManager();
     getBanks();
   }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      getManager();
+      getBanks();
+    }, [])
+  );
 
   useEffect(() => {
     setWeightsAndPrices([]);
@@ -341,16 +350,14 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
 
   const handleBulkAddCommodities = async () => {
     try {
+      // Add selected banks
       if (selectedBank.length > 0) {
         for (const item of selectedBank) {
           await warehouseApi.AddBank(item, warehouse?._id!);
         }
-        Toast.show({
-          type: 'success',
-          text1: 'Success',
-          text2: 'Bank added successfully',
-        });
       }
+  
+      // Add main commodity (if any)
       for (const wp of weightsAndPrices) {
         const payload = {
           name: SelectedCommodity,
@@ -359,10 +366,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
           isActive: true,
           isArchived: false,
         };
-        const response = await warehouseApi.updateItemsInWarehouse(
-          payload,
-          warehouse?._id || '',
-        );
+        const response = await warehouseApi.updateItemsInWarehouse(payload, warehouse?._id || '');
         if (response) {
           Toast.show({
           type: 'success',
@@ -393,10 +397,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
               isActive: true,
               isArchived: false,
             };
-            const response = await warehouseApi.updateItemsInWarehouse(
-              payload,
-              warehouse?._id || '',
-            );
+            const response = await warehouseApi.updateItemsInWarehouse(payload, warehouse?._id || '');
             if (response) {
               
               console.log(
@@ -417,6 +418,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
       }
     }
   };
+  
 
   const handleNotification = () => {
     setNotification(!notification);
@@ -462,7 +464,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
               {t('Warehouse manager')}
             </Text>
             <Text style={[textStyles.bodyB2, { color: 'black' }]}>
-              {Manager?.firstName || '+'}
+              {Manager?.firstName}
             </Text>
             {role === 'manager' ? null : (
               <TouchableOpacity

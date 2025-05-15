@@ -119,7 +119,7 @@ const CameraModal: React.FC<CameraModalProps> = props => {
     const files = {
       profilePicture: photos,
     };
-    await UpdateProfilePicture(files);
+    await UpdateProfilePicture(files, t);
     props.exitCallBack();
   };
 

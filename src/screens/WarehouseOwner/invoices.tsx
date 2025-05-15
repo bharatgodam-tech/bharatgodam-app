@@ -1,4 +1,3 @@
-  //aj
 import React, {useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {
@@ -10,6 +9,7 @@ import {
   TouchableOpacity,
   View,
   Alert,
+  SafeAreaView,
 } from 'react-native';
 import {ScrollView} from 'react-native-gesture-handler';
 import RNHTMLtoPDF from 'react-native-html-to-pdf';
@@ -62,9 +62,12 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
   <title>Invoice</title>
 </head>
 <body>
-  <h1>Invoice #${invoice.invoice_no}</h1>
+  <h1>Invoice #${invoice.bookingId}</h1>
   <p>Customer: ${user.firstName || user.name!}</p>
-  <p>Date: ${convertDate(invoice.bookingId.toDate)}</p>
+  <p>Created Date: ${invoice.createdAt}</p>
+  <p>From Date: ${invoice.fromDate}</p>
+  <p>Updated Date: ${invoice.updatedAt}</p>
+  <p>fumigation cost: ${invoice.fumigation_cost}</p>
 </body>
 </html>
 `;
@@ -138,7 +141,6 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
 
       case 'Download Invoice':
         try {
-          // Ensure user data is available
           const user = item.user || (await authApi.getUser(item.User));
           handleDownloadPDF(item._id, item, user);
         } catch (error) {
@@ -148,7 +150,6 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
         break;
 
       default:
-        console.log('Unknown option selected:', selectedOption);
     }
   };
 
@@ -234,9 +235,6 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
         invoices.map((item) => authApi.getUser(item.User).catch(() => ({ firstName: 'Unknown User' })))
       );
 
-      console.log('Fetched Invoices:', invoices);
-      console.log('Fetched Users:', users);
-
       let temp1 = await Booking.get_all_bookings();
       temp1 = temp1.filter(item => item.isBookingDeposited);
       let dataSource
@@ -273,7 +271,6 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
             </TouchableOpacity>,
             item._id,
           ];
-
           dataSource.push(data);
         }
       } else {
