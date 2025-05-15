@@ -214,10 +214,22 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
       setLoading(true);
 
       let temp;
-      if(invoicesType){
-        temp = await InvoiceApi.get_all_bills_farmer(); // Pending
-      }else{
-        temp = await InvoiceApi.get_all_invoice_farmer(); // Paid
+      try {
+        if (invoicesType) {
+          temp = await InvoiceApi.get_all_bills_farmer(); // Pending
+        } else {
+          temp = await InvoiceApi.get_all_invoice_farmer(); // Paid
+        }
+      } catch (error) {
+        console.error('Error fetching data:', error);
+        setLoading(false);
+        return; // Exit the function if the API call fails
+      }
+
+      // Validate the response
+      if (!Array.isArray(temp)) {
+        console.error('Unexpected API response format:', temp);
+        temp = []; // Fallback to an empty array
       }
       
       // let temp1 = await InvoiceApi.get_all_bills_farmer(); // Pending
