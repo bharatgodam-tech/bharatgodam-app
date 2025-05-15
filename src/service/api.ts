@@ -353,7 +353,6 @@ const authApi = {
       return response.data.data;
     } catch (error: any) {
       console.log(error.response.data.error);
-
       throw error;
     }
   },
