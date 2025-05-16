@@ -118,7 +118,7 @@ const Loan = () => {
                   <TouchableOpacity
                     style={styles.applyLoanButton}
                     onPress={() => {
-                      navigation.navigate('Apply_loan');
+                      navigation.navigate('ApplyLoan');
                     }}>
                     <Text style={styles.buttonText}>{t("Apply_loan")}</Text>
                   </TouchableOpacity>
