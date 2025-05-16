@@ -300,6 +300,8 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
                 style={styles.dropdownItem}
                 onPress={() => {
                   setSelectedCommodity(item);
+                   const temp = staticBookingDetails[booking.indexOf(item)];
+                    setBookingDetails(temp);
                   setIsClickedCommodity(false);
                 }}>
                 <Text style={styles.dropdownItemText}>{item}</Text>

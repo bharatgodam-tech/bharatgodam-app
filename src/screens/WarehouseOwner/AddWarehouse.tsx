@@ -151,49 +151,59 @@ const AddWarehouse = ({route}: {route: any}) => {
     }
   }, [Address]);
   
-  const handleAddWarehouse = async () => {    
-    const wError = validateWarehouseName(inputs.warehouse_name);
-    const mobError = validatePhone(inputs.mobile_number);
-    const pError = validatePinCode(inputs.pincode.length);
+ const handleAddWarehouse = async () => {    
+  const wError = validateWarehouseName(inputs.warehouse_name);
+  const mobError = validatePhone(inputs.mobile_number);
+  const pError = validatePinCode(inputs.pincode.length);
 
-    setErrors({
-      mobileError: mobError,
-      pinError: pError,
-    });
+  setErrors({
+    mobileError: mobError,
+    pinError: pError,
+  });
 
-    if (mobError || pError) {
-      return;
+  if (mobError || pError) {
+    return;
+  }
+
+  console.log('12==', inputs);
+
+  try {
+    const filteredInputs = Object.fromEntries(
+      Object.entries(inputs).filter(([key, value]) => value !== ''),
+    );
+
+    const payload = {
+      ...filteredInputs,
+      total_capacity: Number(filteredInputs.total_capacity),
+      filled_capacity: Number(filteredInputs.filled_capacity),
+    };
+
+    const response = await warehouseApi.addWarehouse(payload);
+
+    if (response.data) {
+      Toast.show({
+        text1: t('Success'),
+        text2: t('Warehouse_added'),
+      });
+      setWarehouseId((response.data.data as Warehouse)._id);
+      setMenu(1);
     }
+  } catch (error: any) {
+    console.log('15==', error?.response?.data.error);
 
-    console.log(inputs)
-
-    try {
-      const filteredInputs = Object.fromEntries(
-        Object.entries(inputs).filter(([key, value]) => value !== ''),
-      );
-      const response = await warehouseApi.addWarehouse(filteredInputs);
-      if (response.data) {
-        Toast.show({
-          text1: t('Success'),
-          text2: t('Warehouse_added'),
-        });
-        setWarehouseId((response.data.data as Warehouse)._id);
-        setMenu(1);
-      }
-    } catch (error: any) {
-      if (error instanceof AxiosError) {
-        Toast.show({
-          type: 'error',
-          text1: error?.response?.data.error,
-        });
-      } else {
-        Toast.show({
-          type: 'error',
-          text1: 'Error!',
-        });
-      }
+    if (error instanceof AxiosError) {
+      Toast.show({
+        type: 'error',
+        text1: error?.response?.data.error,
+      });
+    } else {
+      Toast.show({
+        type: 'error',
+        text1: 'Error!',
+      });
     }
-  };
+  }
+};
 
   const handleNavigation = () => {
     const temp = data;
