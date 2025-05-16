@@ -1,6 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import {
   Dimensions,
+  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
@@ -213,7 +214,7 @@ const GradingDetails: React.FC<GradingDetailsProps> = ({navigation}) => {
     getData();
   }, []);
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <ScrollView
         style={styles.container}
         contentContainerStyle={{alignItems: 'center'}}>
@@ -226,7 +227,7 @@ const GradingDetails: React.FC<GradingDetailsProps> = ({navigation}) => {
             style={styles.heading}
           />
         </View>
-        <View style={styles.filterContainer}>
+        <View style={[styles.filterContainer, {zIndex: 8}]}>
           <View style={styles.searchContainer}>
             <Searching />
             <TextInput
@@ -243,7 +244,7 @@ const GradingDetails: React.FC<GradingDetailsProps> = ({navigation}) => {
             <Sort />
           </TouchableOpacity>
           {toggleSort && (
-            <View style={styles.dropDownOptionsContainer}>
+            <View style={[styles.dropDownOptionsContainer, {zIndex: 10}]}>
               {rangeOptions.map(option => renderDropdownOptions(option))}
             </View>
           )}
@@ -284,7 +285,7 @@ const GradingDetails: React.FC<GradingDetailsProps> = ({navigation}) => {
           </TouchableOpacity>
         </View>
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 };
 

@@ -7,6 +7,7 @@ import textStyles from '../../components/textStyles';
 import {GradeAndDeposit} from '../../service/api';
 import {GradingDetails} from '../../types/entities';
 import { useTranslation } from 'react-i18next';
+import { SafeAreaView } from 'react-native';
 
 const PendingTransitions = () => {
   // wrong type used should change
@@ -49,7 +50,7 @@ const PendingTransitions = () => {
   };
   const {t} = useTranslation();
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <HeaderComponent title={'Pending transitions'} />
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.instructionText}>
@@ -132,7 +133,7 @@ const PendingTransitions = () => {
           </View>
         ))}
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 };
 

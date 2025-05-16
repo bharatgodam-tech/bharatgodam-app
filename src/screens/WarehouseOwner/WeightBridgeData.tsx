@@ -9,6 +9,7 @@ import {
   TouchableOpacity,
   View,
   Image,
+  SafeAreaView,
 } from 'react-native';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
@@ -215,7 +216,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
 
   const {t} = useTranslation();
   return (
-    <View style={{backgroundColor: '#FFFFFF', flex: 1}}>
+    <SafeAreaView style={{backgroundColor: '#FFFFFF', flex: 1}}>
       <HeaderComponent title={'Enter weighbridge data'} />
       <ScrollView 
     contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}
@@ -711,7 +712,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
         setDate={setDepositDate}
         handleToggleCalendar={handlePressedDepositDate}
       />
-    </View>
+    </SafeAreaView>
   );
 };
 

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { StyleSheet, View, Text, Alert } from "react-native";
+import { StyleSheet, View, Text, Alert, SafeAreaView } from "react-native";
 import CustomInputText from "../../components/CustomInputText";
 import CustomButton from "../../components/CustomButton";
 import HeaderComponent from "../../components/Header";
@@ -120,7 +120,7 @@ Toast.show({
   };
 
   return (
-    <View style={{ marginHorizontal: 16, flex: 1, zIndex: 3 }}>
+    <SafeAreaView style={{ marginHorizontal: 16, flex: 1}}>
       <HeaderComponent title={t("Edit Bank")} />
 
       <View style={{ marginVertical: "2%", borderRadius: 7,  zIndex: 20 }}>
@@ -177,7 +177,7 @@ Toast.show({
         onPress={handleUpdateBank}
         disabled={!bankName || !ifsc || !type || !status}
       />
-    </View>
+    </SafeAreaView>
   );
 };
 

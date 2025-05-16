@@ -938,7 +938,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
               />
             </View>
 
-            <View style={{ gap: 4 }}>
+            {/* <View style={{ gap: 4 }}>
               <View
                 style={{
                   borderBottomWidth: 1,
@@ -1097,7 +1097,110 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
                   </View>
                 );
               })}
-            </View>
+            </View> */}
+            <View style={{ gap: 4 }}>
+  {/* Table Header */}
+  <View
+    style={{
+      borderBottomWidth: 1,
+      borderColor: '#E0E1E1',
+      flexDirection: 'row',
+      paddingVertical: 10,
+      paddingHorizontal: 8,
+      alignItems: 'center',
+      backgroundColor: '#F9F9F9',
+    }}>
+    <View style={{ flex: 1, alignItems: 'center' }}>
+      <CustomCheckBox
+        value={selectAll}
+        onPress={() => handleSelectAll(!selectAll)}
+      />
+    </View>
+    <View style={{ flex: 3, alignItems: 'center' }}>
+      <Text
+        style={[
+          textStyles.headingH7,
+          { color: '#000000', textAlign: 'center' },
+        ]}>
+        {t('Available options')}
+      </Text>
+    </View>
+    <View style={{ flex: 3, alignItems: 'center' }}>
+      <Text
+        style={[
+          textStyles.headingH7,
+          { color: '#000000', textAlign: 'center' },
+        ]}>
+        {t('Set price per day')}
+      </Text>
+    </View>
+  </View>
+
+  {/* Table Rows */}
+  {(SelectedCommodity
+    ? SelectedCommodityObject.bags.map((bag: any) =>
+        parseInt(bag.replace('kg', '')),
+      )
+    : [25, 50, 75, 100]
+  ).map((weight: any) => {
+    const isChecked = weightsAndPrices.some(wp => wp.weight == weight);
+    return (
+      <View
+        key={weight}
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          borderBottomWidth: 1,
+          borderColor: '#E0E1E1',
+          paddingVertical: 10,
+          paddingHorizontal: 8,
+        }}>
+        <View style={{ flex: 1, alignItems: 'center' }}>
+          <CustomCheckBox
+            value={isChecked}
+            disabled={!SelectedCommodity}
+            onPress={() => {
+              setSelectedWeight(weight);
+              handleWeightChange(weight, !isChecked);
+            }}
+          />
+        </View>
+        <View style={{ flex: 3, alignItems: 'center' }}>
+          <Text
+            style={{
+              color: '#000000',
+              textAlign: 'center',
+            }}>
+            {weight} kg
+          </Text>
+        </View>
+        <View style={{ flex: 3, alignItems: 'center' }}>
+          <TextInput
+            keyboardType="decimal-pad"
+            value={
+              weightsAndPrices.find(wp => wp.weight == weight)?.price.toString() || ''
+            }
+            onChangeText={text => {
+              handlePriceChange(weight, text);
+            }}
+            readOnly={!isChecked}
+            style={{
+              borderWidth: 2,
+              width: '70%',
+              height: 40,
+              borderRadius: 4,
+              borderColor: '#86A2BE',
+              textAlign: 'center',
+              color: 'black',
+            }}
+          />
+        </View>
+      </View>
+    );
+  })}
+</View>
+
+
             <View
               style={{
                 flexDirection: 'row',

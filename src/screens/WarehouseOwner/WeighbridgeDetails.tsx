@@ -2,6 +2,7 @@ import React, {useEffect, useState} from 'react';
 import {
   Dimensions,
   Modal,
+  SafeAreaView,
   StyleSheet,
   Text,
   TextInput,
@@ -281,7 +282,7 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
   }, [route.params]);
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <HeaderComponent title={'Weighbridge data\ndetails'} />
       <ScrollView
         style={styles.container}
@@ -318,7 +319,7 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
             </Text>
           </TouchableOpacity>
         </View>
-        <View style={styles.filterContainer}>
+        <View style={[styles.filterContainer, {zIndex: 4}]}>
           <View style={styles.searchContainer}>
             <Searching />
             <TextInput
@@ -335,7 +336,7 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
             <Sort />
           </TouchableOpacity>
           {toggleSort && (
-            <View style={styles.dropDownOptionsContainer}>
+            <View style={[styles.dropDownOptionsContainer, {zIndex: 10}]}>
               {rangeOptions.map(option => renderDropdownOptions(option))}
             </View>
           )}
@@ -389,7 +390,7 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
           />
         </Modal>
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 };
 

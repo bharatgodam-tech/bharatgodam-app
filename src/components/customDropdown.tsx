@@ -1,50 +1,33 @@
-import React, {ReactNode, useEffect, useState} from 'react';
+import React, { ReactNode, useState, useRef, useEffect } from 'react';
 import {
   ScrollView,
   StyleProp,
   TextStyle,
   TouchableOpacity,
-  TouchableWithoutFeedback,
   View,
   ViewStyle,
+  Modal,
+  TouchableWithoutFeedback,
 } from 'react-native';
 import Dropdown from '../assets/Dropdown';
 import CustomCheckBox from './customCheckBox';
 import CustomText from './Customtext';
 import textStyles from './textStyles';
-import { useTouchOutside } from '../context/TouchContext';
-
-const sharedScrollViewStyle: ViewStyle = {
-  backgroundColor: 'white',
-  width: '100%',
-  zIndex: 100,
-  position: 'absolute',
-  top: '108%',
-  height: 'auto',
-  borderWidth: 0.5,
-  borderRadius: 8,
-  shadowColor: '#000',
-  shadowOffset: {width: 5, height: 2},
-  shadowOpacity: 0.25,
-  shadowRadius: 3.84,
-  elevation: 5,
-  maxHeight: 450,
-};
 
 interface DropdownInputProps {
-  selectedValue: string;
-  setSelectedValue: (value: string) => void;
+  selectedValue: string | string[];
+  setSelectedValue: (value: string | string[]) => void;
   items: string[];
   label: string;
-  topp?: string|number;
-  leftt?: string|number;
+  topp?: string | number;
+  leftt?: string | number;
   placeholder: string;
   scrollViewStyle?: StyleProp<ViewStyle>;
   onpress?: () => void;
   icon?: ReactNode;
-  width?: string | number; // Allow both string (percentage) and number (pixels) types
+  width?: string | number;
   height?: string | number;
-  checkbox?: boolean
+  checkbox?: boolean;
 }
 
 const DropdownInput: React.FC<DropdownInputProps> = ({
@@ -55,7 +38,7 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
   placeholder,
   scrollViewStyle,
   onpress,
-  width = '100%', // Default width to 100%
+  width = '100%',
   icon,
   topp,
   leftt,
@@ -63,24 +46,35 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
   checkbox = false,
 }) => {
   const [isClicked, setIsClicked] = useState(false);
+  const [dropdownPosition, setDropdownPosition] = useState<{
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  } | null>(null);
+  const buttonRef = useRef<View>(null);
+
+  // Measure the button's position to place the dropdown
+  useEffect(() => {
+    if (isClicked && buttonRef.current) {
+      buttonRef.current.measure((fx, fy, width, height, px, py) => {
+        setDropdownPosition({ x: px, y: py, width, height });
+      });
+    }
+  }, [isClicked]);
+
   const sharedScrollViewStyle: ViewStyle = {
     backgroundColor: 'white',
     width: '100%',
-    zIndex: 100,
-    position: 'absolute',
-    left:leftt?leftt: 0,
-    top: topp?topp: '108%',
-    height: 'auto',
+    maxHeight: 450,
     borderWidth: 0.5,
     borderRadius: 8,
     shadowColor: '#000',
-    shadowOffset: {width: 5, height: 2},
+    shadowOffset: { width: 5, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 5,
-    maxHeight: 450,
   };
-  const { register } = useTouchOutside();
 
   const selectedValues = Array.isArray(selectedValue)
     ? selectedValue
@@ -88,65 +82,61 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
 
   const handleCheckboxPress = (item: string) => {
     if (selectedValues.includes(item)) {
-      setSelectedValue(selectedValues.filter(value => value !== item)); // Remove from selected values
+      setSelectedValue(selectedValues.filter((value) => value !== item));
     } else {
-      setSelectedValue([...selectedValues, item]); // Add to selected values
+      setSelectedValue([...selectedValues, item]);
     }
   };
 
-  useEffect(() => {
-    const unsubscribe = register(() => {
-      if (isClicked) {
-        setIsClicked(false);
-      }
-    });
-    return unsubscribe;
-  }, [isClicked]);
-
-  const handleClose = () => setIsClicked(false)
+  const handleClose = () => {
+    setIsClicked(false);
+  };
 
   return (
-    <>
-      <View style={{
-        width: width as any, // Use the width prop here
-        borderWidth: 1,
-        borderRadius: 8,
-        height: height as any,
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingLeft: 12,
+    <View
+      style={{
+        width,
         position: 'relative',
-        zIndex: isClicked ? 1 : 0
-      }}>
-        
+        zIndex: isClicked ? 1000 : 0,
+      }}
+    >
+      <View
+        ref={buttonRef}
+        style={{
+          width: '100%',
+          borderWidth: 1,
+          borderRadius: 8,
+          height,
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'center',
+          paddingLeft: 12,
+          zIndex: 1001,
+        }}
+      >
         <TouchableOpacity
           onPress={() => {
-            setIsClicked(!isClicked)
-            onpress && onpress()
+            setIsClicked(!isClicked);
+            onpress?.();
           }}
           style={{
             flex: 1,
             alignItems: 'center',
-            flexDirection: 'row'
+            flexDirection: 'row',
           }}
         >
-          {icon && (
-            <View style={{ marginRight: 10 }}>
-              {icon}
-            </View>
-          )}
-          <View style={{
-            flex: 1
-          }}>
-            {selectedValue === '' ? null : checkbox ? null : (
+          {icon && <View style={{ marginRight: 10 }}>{icon}</View>}
+          <View style={{ flex: 1 }}>
+            {selectedValue === '' || checkbox ? null : (
               <CustomText translationKey={label} style={textStyles.bodyB4} />
             )}
             <CustomText
-              translationKey={selectedValue === '' || checkbox ? placeholder : selectedValue}
+              translationKey={
+                selectedValue === '' || checkbox ? placeholder : selectedValue
+              }
               style={
                 selectedValue === ''
-                  ? textStyles.bodyB3 as StyleProp<TextStyle>
+                  ? textStyles.bodyB3
                   : [textStyles.headingH8, { color: 'black' }]
               }
             />
@@ -157,47 +147,70 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
         </TouchableOpacity>
       </View>
 
-      {isClicked && (
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          style={[sharedScrollViewStyle, scrollViewStyle]}
-
+      {isClicked && dropdownPosition && (
+        <Modal
+          transparent={true}
+          animationType="fade"
+          visible={isClicked}
+          onRequestClose={handleClose}
         >
-          {items?.map((item, index) => (
-            <TouchableOpacity
-              key={index}
-              style={{
-                width: '100%',
-                borderRadius: 8,
-                // backgroundColor: 'white',
-                zIndex: 10000,
-                height: 50,
-                justifyContent: 'flex-start',
-                flexDirection: 'row',
-                alignItems: 'center',
-                //marginVertical: 9,
-              }}
-              onPress={() => {
-                if (checkbox) {
-                  handleCheckboxPress(item);
-                } else {
-                  setSelectedValue(item);
-                  setIsClicked(false);
-                }
-              }}>
-              {checkbox && (
-                <CustomCheckBox
-                  style={{ marginLeft: 10 }}
-                  value={selectedValues.includes(item)}
-                  onPress={() => handleCheckboxPress(item)} // Handle toggle
-                />
-              )}
-              <CustomText translationKey={item} style={{ fontWeight: 'bold', paddingLeft: 8, color: "black" }} />
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
+          <TouchableWithoutFeedback onPress={handleClose}>
+            <View style={{ flex: 1,  }}> 
+            {/* backgroundColor: 'rgba(0,0,0,0.2)' */}
+              <ScrollView
+                showsVerticalScrollIndicator={false}
+                style={[
+                  sharedScrollViewStyle,
+                  scrollViewStyle,
+                  {
+                    position: 'absolute',
+                    top: dropdownPosition.y + dropdownPosition.height,
+                    left: leftt ?? dropdownPosition.x,
+                    width: dropdownPosition.width,
+                    zIndex: 1002,
+                  },
+                ]}
+              >
+                {items?.map((item, index) => (
+                  <TouchableOpacity
+                    key={index}
+                    style={{
+                      width: '100%',
+                      borderRadius: 8,
+                      height: 50,
+                      justifyContent: 'flex-start',
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      paddingLeft: 8,
+                    }}
+                    onPress={() => {
+                      if (checkbox) {
+                        handleCheckboxPress(item);
+                      } else {
+                        setSelectedValue(item);
+                        handleClose();
+                      }
+                    }}
+                  >
+                    {checkbox && (
+                      <CustomCheckBox
+                        style={{ marginRight: 8 }}
+                        value={selectedValues.includes(item)}
+                        onPress={() => handleCheckboxPress(item)}
+                      />
+                    )}
+                    <CustomText
+                      translationKey={item}
+                      style={{ fontWeight: 'bold', color: 'black' }}
+                    />
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+            </View>
+          </TouchableWithoutFeedback>
+        </Modal>
       )}
-    </>
+    </View>
   );
 };
 

@@ -266,14 +266,7 @@ const Warehouse_table = ({route}) => {
         />
         <View style={styles.rowContainer}>
           <Text style={styles.heading}>{t('Admin Panel')}</Text>
-          <TouchableOpacity
-            style={styles.sortContainer}
-            onPress={() => navigation.navigate('Addwarehouse')}
->
-            <Text style={[textStyles.headingH8, {color: 'white'}]}>
-              {t('Add Warehouse')}
-            </Text>
-          </TouchableOpacity>
+          
         </View>
 
         {fileUri && fileName && (
@@ -300,6 +293,15 @@ const Warehouse_table = ({route}) => {
 
         <View style={styles.userKycContainer}>
           <Text style={{...textStyles.headingH6_5, color:'#000'}}>{t('Warehouses')}</Text>
+
+          <TouchableOpacity
+            style={styles.sortContainer}
+            onPress={() => navigation.navigate('Addwarehouse')}
+>
+            <Text style={[textStyles.headingH8, {color: 'white'}]}>
+              {t('Add Warehouse')}
+            </Text>
+          </TouchableOpacity>
         </View>
 
         <CustomModal isVisible={loading} setIsVisible={setLoading} />
@@ -508,11 +510,13 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   userKycContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+
     width: '90%',
     marginTop: 10,
     marginBottom: 16,
-    justifyContent: 'center',
-    alignItems: 'flex-start',
   },
   fileContainer: {
     flexDirection: 'row',

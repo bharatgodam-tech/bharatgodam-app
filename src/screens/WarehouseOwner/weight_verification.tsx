@@ -104,13 +104,14 @@ const weight_verification = () => {
   };
 
     return (
-        <SafeAreaView style={{ flex: 1 }}>
+        <SafeAreaView style={{ flex: 1, zIndex: 8 }}>
             <HeaderComponent title={t('Weight Verification')} />
             <View style={{
                 width:'90%',
                 justifyContent: 'center',
                 alignItems: 'center',
-                marginLeft:15
+                marginLeft:15,
+                zIndex: 10
             }}>
             <DropdownInput label='BookingId' placeholder={t('booking_id')} items={booking} selectedValue={selectedBooking} setSelectedValue={handleSelected} />
             </View>

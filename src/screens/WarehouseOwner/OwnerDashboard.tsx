@@ -212,7 +212,7 @@ const OwnerDashboard = () => {
         </TouchableOpacity>
       </View>
       
-        <View style={styles.dropDownContainer}>
+        <View style={[styles.dropDownContainer, {zIndex: 8}]}>
           <Text style={[textStyles.headingH6, { color: '#1C1C1C' }]}>
             {t("dashboard")}
           </Text>
@@ -223,7 +223,7 @@ const OwnerDashboard = () => {
             <Dropdown />
           </TouchableOpacity>
           {toggleRange && (
-            <View style={styles.dropDownOptionsContainer}>
+            <View style={[styles.dropDownOptionsContainer, , {zIndex: 10}]}>
               {rangeOptions.map(option => renderDropdownOptions(option))}
             </View>
           )}

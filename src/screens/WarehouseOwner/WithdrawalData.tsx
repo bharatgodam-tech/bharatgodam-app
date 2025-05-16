@@ -9,6 +9,7 @@ import {
   TouchableOpacity,
   Alert,
   View,
+  KeyboardAvoidingView,
 } from 'react-native';
 import {
   CodeField,
@@ -346,6 +347,11 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
 
   return (
     <Layout>
+ <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0} // Adjust offset as needed
+        >
       <ScrollView
         // style={styles.container}
         scrollEnabled={!toggleDeposite}
@@ -575,6 +581,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
           </TouchableOpacity>
         </Modal>
       </ScrollView>
+      </KeyboardAvoidingView>
     </Layout>
   );
 };
