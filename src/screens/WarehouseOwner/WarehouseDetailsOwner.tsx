@@ -355,6 +355,11 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
         for (const item of selectedBank) {
           await warehouseApi.AddBank(item, warehouse?._id!);
         }
+        Toast.show({
+          type: 'success',
+          text1: 'Success',
+          text2: 'Bank added successfully',
+        });
       }
   
       // Add main commodity (if any)
