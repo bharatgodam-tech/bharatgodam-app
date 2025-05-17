@@ -110,7 +110,7 @@ const Bill: FC<InvoiceProps> = ({navigation, route}) => {
           <body>
             <div class="container">
               <div class="invoice-header">
-                <h1>Invoice #${invoiceData?.invoice_no}</h1>
+                <h1>Invoice #${invoiceData?._id}</h1>
                 <p><strong>Date:</strong> ${formatDate(
                   invoiceData?.updatedAt,
                 )}</p>
