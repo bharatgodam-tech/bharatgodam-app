@@ -212,7 +212,7 @@ const GenerateInvoice: React.FC<InvoiceProps> = ({ navigation, route }) => {
             {type &&<View style={styles.inputWrapper}>
               <CustomInputText
                 PlaceHolder="Partial Payment"
-                txt={servicecost}
+                txt={partialPay}
                 onTextChange={setpartialPay}
                 keyboard="numeric"
               />

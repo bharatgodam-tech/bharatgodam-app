@@ -113,29 +113,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
     if (SelectedBagsize && noOfBags) {
       const calculatedWeight = GetWeight(SelectedBagsize, parseInt(noOfBags));
       setweight(calculatedWeight);
-    }
-  
-    const costPerBagPerDay = calculateCostPerBagPerDay(warehouse, Bookingdata);
-    const days = calculateDaysBetweenDates(
-      Bookingdata?.startDate?.dateString,
-      Bookingdata?.endDate?.dateString,
-    );
-    const noOfBagsNum = parseInt(Bookingdata?.numberOfBags);
-  
-    if (
-      typeof costPerBagPerDay === 'number' &&
-      typeof days === 'number' &&
-      typeof noOfBagsNum === 'number' &&
-      !isNaN(costPerBagPerDay) &&
-      !isNaN(days) &&
-      !isNaN(noOfBagsNum)
-    ) {
-      const totalCost = costPerBagPerDay * days * noOfBagsNum;
-      
-      if (totalCost === 0) {
-        setWithZero(true)
-      }
-    }
+    }    
   }, [noOfBags, SelectedBagsize]);
   
 
@@ -550,18 +528,20 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
       Bookingdata?.endDate?.dateString || '',
     )} for \n ${Bookingdata?.weight} ${Bookingdata?.SelectedUnit} / ${Bookingdata.numberOfBags} (${Bookingdata.SelectedBagsize}kg bag)`}
   </Text>
+<Text style={[textStyles.bodyB2, { color: 'black' }]}>
+  ₹{' '}
+  {(() => {
+    const total =
+      calculateCostPerBagPerDay(warehouse, Bookingdata) *
+      calculateDaysBetweenDates(
+        Bookingdata?.startDate?.dateString,
+        Bookingdata?.endDate?.dateString,
+      ) *
+      parseInt(Bookingdata?.numberOfBags, 10);
+    return total > 0 ? total.toFixed(2) : '3500';
+  })()}
+</Text>
 
-  <Text style={[textStyles.bodyB2, { color: 'black' }]}>
-    ₹{' '}
-    {(
-      (calculateCostPerBagPerDay(warehouse, Bookingdata) *
-        calculateDaysBetweenDates(
-          Bookingdata?.startDate?.dateString,
-          Bookingdata?.endDate?.dateString,
-        ) *
-        Bookingdata?.numberOfBags)
-    ).toFixed(2)}
-  </Text>
 </View>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 14 }}><Text style={[textStyles.bodyB3, { width: 206, color: 'black' }]}>{'Transport charge for 20 km'}</Text><Text style={[textStyles.bodyB2, { color: 'black' }]}>+ ₹ 100</Text></View>
                     <View style={{ borderTopWidth: 1, borderColor: '#E0E1E1', marginVertical: 8 }}></View>
@@ -571,7 +551,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
                         
                 </View>}
                 <CustomButton
-                  disabled={!allFieldsFilled || withZero}
+                  disabled={!allFieldsFilled }
                   role="iButton"
                   text={t("Book warehouse")}
                   txtcolor="#FFFFFF"
