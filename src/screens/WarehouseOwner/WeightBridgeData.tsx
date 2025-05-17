@@ -77,7 +77,6 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
   const [isClickedUnit1, setIsClickedUnit1] = useState<boolean | undefined>(
     false,
   );
-  const [SelectedUnit1, setSelectedUnit1] = useState<string>('');
   const [timeToggle, setTimeToggle] = useState(false);
   const [clearToggle, setClearToggle] = useState(false);
   const [bookingId, setBookingId] = useState<string[]>([]);
@@ -128,7 +127,6 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
     setTxt('');
     setTxt1('');
     setSelectedUnit('');
-    setSelectedUnit1('');
     setTrigger(!trigger);
   };
   const handleInfo = (str: string) => {
@@ -136,34 +134,39 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
     setshowTare(str === 'tare' ? prev => !prev : false);
   };
   
-  
   const saveData = async () => {
-    try {
-      const res = await Weighbridge.add_details(
-        bookingid,
-        Txt,
-        SelectedUnit,
-        Txt1,
-        SelectedUnit1,
-        Time,
-      );
-      Toast.show({
-        text1: 'Success',
-        text2: 'Weighbridge Added Successfully',
-      });
-      navigation.goBack();
-    } catch (error: any) {
-      console.error(error?.response?.data);
-      Toast.show({
-        type: 'error',
-        text1: 'Error',
-        text2: error?.response?.data?.error || 'Something went wrong',
-      });
-    }
-  };
+  try {
+    const response = await Weighbridge.add_details(
+      bookingId,
+      txt,
+      selectedUnit,
+      txt1,
+      time,
+    );
+
+    Toast.show({
+      type: 'success',
+      text1: 'Success',
+      text2: 'Weighbridge added successfully',
+    });
+
+    navigation.goBack();
+  } catch (error: any) {
+    console.error('Weighbridge Save Error:', error?.response?.data);
+
+    Toast.show({
+      type: 'error',
+      text1: 'Error',
+      text2: error?.response?.data?.error || 'Something went wrong',
+    });
+  }
+};
+
   const getData = async () => {
     try {
     let temp = await Booking.get_all_bookings_farmer();
+    console.log('12==',temp);
+    
     // temp = temp.filter(item => item.isAccepted);
     if(variant==='outbound'){
       temp = temp.filter(item=>item.isBookingWithdrawn)      
@@ -189,7 +192,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
       variant: variant === 'inbound' ? 'outbound' : 'inbound',
     });
   };
-  const renderText = (item: string, index: number) => {
+  const renderText = (item: string, index: number) => {        
     const value =
       index > 0 ? convertDate(bookingDetails[index]) : bookingDetails[index];
     return (
@@ -580,7 +583,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
                     ? textStyles.bodyB3
                     : [textStyles.headingH8, {color: 'black'}]
                 }>
-                {SelectedUnit1 == '' ? t('Unit') : SelectedUnit1}
+                {SelectedUnit == '' ? t('Unit') : SelectedUnit}
               </Text>
             </View>
             <View style={{justifyContent: 'center'}}>
@@ -602,7 +605,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
                     justifyContent: 'center',
                   }}
                   onPress={() => {
-                    setSelectedUnit1(item.unit);
+                    setSelectedUnit(item.unit);
                     setIsClickedUnit1(!isClickedUnit1);
                   }}>
                   <Text
