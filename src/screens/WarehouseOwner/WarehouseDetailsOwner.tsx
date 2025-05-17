@@ -429,6 +429,15 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
     setNotification(!notification);
   };
 
+  const [banksToShow, setBanksToShow] = useState([])
+  useEffect(() => {
+   let data = Banks.map((i: any) => i.bankName)
+   if(warehouse?.bank_accounts){
+    data = data?.filter(bank => !warehouse?.bank_accounts?.includes(bank) )
+   }
+   setBanksToShow(data)
+  }, [Banks, warehouse?.bank_accounts])
+
   const role = useSelector((state: RootState) => state.user.role);
 
   return (
@@ -875,7 +884,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
             <DropdownInput
               selectedValue={selectedBank}
               setSelectedValue={setSelectedBank}
-              items={Banks.map((i: any) => i.bankName)}
+              items={banksToShow}
               label={t("Select_Banks")}
               scrollViewStyle={{ maxHeight: 300, zIndex:1 }}
               placeholder={t("Select_Banks")}

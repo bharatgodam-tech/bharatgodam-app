@@ -160,6 +160,7 @@ const ApplyLoan = () => {
   return (
     <SafeAreaView style={styles.safeArea}>
       <HeaderComponent title={t("Apply_loan")} />
+      <ScrollView>
       <View style={{ position: 'relative', zIndex: 10, gap: SelectedBooking ? 0 : 16,
           paddingHorizontal: 16,
   }}>
@@ -172,117 +173,135 @@ const ApplyLoan = () => {
           topp={'45%'}
           leftt={'4%'}
         />
-        {SelectedBooking && (
-          <>
-            <View style={styles.selectedBookingContainer}>
-              <View style={styles.requestTextContainer}>
-                <Text style={styles.desc}>{t("warehouse_name")}</Text>
-                <Text style={styles.value}>
-                  {SelectedBooking.warehouse.warehouse_name}
-                </Text>
-              </View>
-              <View style={styles.requestTextContainer}>
-                <Text style={styles.desc}>{t("Warehouse_ID")}</Text>
-                <Text style={styles.value}>
-                  {SelectedBooking.warehouse.warehouse_id}
-                </Text>
-              </View>
-              <View style={styles.requestTextContainer}>
-                <Text style={styles.desc}>{t("Commodity")}</Text>
-                <Text style={styles.value}>
-                  {SelectedBooking.Commodity[0].name}
-                </Text>
-              </View>
-              <View style={styles.requestTextContainer}>
-                <Text style={styles.desc}>{t("Start Date")}</Text>
-                <Text style={styles.value}>
-                  {convertDate(SelectedBooking.fromDate)}
-                </Text>
-              </View>
-              <View style={styles.requestTextContainer}>
-                <Text style={styles.desc}>{t("End Date")}</Text>
-                <Text style={styles.value}>
-                  {convertDate(SelectedBooking.toDate)}
-                </Text>
-              </View>
-              <View style={styles.requestTextContainer}>
-                <Text style={styles.desc}>{t("Total weight")}</Text>
-                <Text style={styles.value}>{SelectedBooking.totalWeight}</Text>
-              </View>
-              <View style={styles.requestTextContainer}>
-                <Text style={styles.desc}>{t("Total actual weight")}</Text>
-                <Text style={styles.value}>{SelectedBooking.totalWeight}</Text>
-              </View>
-              <View style={styles.requestTextContainer}>
-                <Text style={styles.desc}>{t("Total no of bags")}</Text>
-                <Text style={styles.value}>{SelectedBooking.noOfBags}</Text>
-              </View>
-              <View style={styles.requestTextContainer}>
-                <Text style={styles.desc}>{t("Bag size")}</Text>
-                <Text style={styles.value}>{SelectedBooking.bagSize}</Text>
-              </View>
-              <View style={styles.requestTextContainer}>
-                <Text style={styles.desc}>{t("KYC_verification")}</Text>
-                <Text style={styles.value}>{true ? 'Yes' : 'No'}</Text>
-              </View>
-            </View>
+      {SelectedBooking && (
+  <>
+    <View style={styles.selectedBookingContainer}>
+      <View style={styles.requestTextContainer}>
+        <Text style={styles.desc}>{t('warehouse_name')}</Text>
+        <Text style={styles.value}>
+          {SelectedBooking.warehouse?.warehouse_name}
+        </Text>
+      </View>
+      <View style={styles.requestTextContainer}>
+        <Text style={styles.desc}>{t('Warehouse_ID')}</Text>
+        <Text style={styles.value}>
+          {SelectedBooking.warehouse?.warehouse_id}
+        </Text>
+      </View>
+      <View style={styles.requestTextContainer}>
+        <Text style={styles.desc}>{t('Commodity')}</Text>
+        <Text style={styles.value}>
+          {SelectedBooking.Commodity?.[0]?.name}
+        </Text>
+      </View>
 
-            <Text
-              style={[
-                textStyles.headingH7,
-                {color: '#1C1C1C', zIndex: -5, marginVertical: 20},
-              ]}>
-              {t("Select_pledge")}
-            </Text>
-            <View style={styles.container}>
-              <ScrollView>
-                {Banks?.map((bank, index) => (
-                  <View key={index} style={styles.bankContainer}>
-                    {selectedPledge === bank ? (
-                      <CustomCheckBox
-                        style={{
-                          width: 24,
-                          height: 24,
-                          borderRadius: 4,
-                          borderColor: '#707371', 
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          marginHorizontal: 6,
-                          marginVertical: 6,
-                        }}
-                        value={selectedPledge === bank}
-                        onPress={() => {
-                          if (selectedPledge === bank) {
-                            setSelectedPledge('');
-                          } else {
-                            setSelectedPledge(bank);
-                          }
-                        }}
-                      />
-                    ) : (
-                      <TouchableOpacity
-                        style={styles.uncheckedBox}
-                        onPress={() => setSelectedPledge(bank)}>
-                        <View style={styles.innerUncheckedBox} />
-                      </TouchableOpacity>
-                    )}
-                    <Text style={[textStyles.bodyB3, {color: '#08090A'}]}>
-                      {bank}
-                    </Text>
-                  </View>
-                ))}
-              </ScrollView>
-            </View>
-            <View style={styles.inputWrapper}>
-              <CustomInputText
-                PlaceHolder="Estimated loan amount"
-                txt={estimatedLoanAmount}
-                onTextChange={setEstimatedLoanAmount}
-                keyboard="numeric"
+      <View style={styles.requestTextContainer}>
+        <Text style={styles.desc}>{t('Start Date')}</Text>
+        <Text style={styles.value}>
+          {convertDate(SelectedBooking.fromDate)}
+        </Text>
+      </View>
+
+      <View style={styles.requestTextContainer}>
+        <Text style={styles.desc}>{t('End Date')}</Text>
+        <Text style={styles.value}>
+          {convertDate(SelectedBooking.toDate)}
+        </Text>
+      </View>
+
+      <View style={styles.requestTextContainer}>
+        <Text style={styles.desc}>{t('Total weight')}</Text>
+        <Text style={styles.value}>
+          {SelectedBooking.totalWeight}
+        </Text>
+      </View>
+
+      <View style={styles.requestTextContainer}>
+        <Text style={styles.desc}>{t('Total actual weight')}</Text>
+        <Text style={styles.value}>
+          {SelectedBooking.totalActualWeight ?? SelectedBooking.totalWeight}
+        </Text>
+      </View>
+
+      <View style={styles.requestTextContainer}>
+        <Text style={styles.desc}>{t('Total no of bags')}</Text>
+        <Text style={styles.value}>
+          {SelectedBooking.noOfBags}
+        </Text>
+      </View>
+
+      <View style={styles.requestTextContainer}>
+        <Text style={styles.desc}>{t('Bag size')}</Text>
+        <Text style={styles.value}>
+          {SelectedBooking.bagSize}
+        </Text>
+      </View>
+
+      <View style={styles.requestTextContainer}>
+        <Text style={styles.desc}>{t('KYC_verification')}</Text>
+        <Text style={styles.value}>
+          {SelectedBooking.kycVerified ? 'Yes' : 'No'}
+        </Text>
+      </View>
+    </View>
+
+    <Text
+      style={[
+        textStyles.headingH7,
+        { color: '#1C1C1C', zIndex: -5, marginVertical: 20 },
+      ]}
+    >
+      {t('Select_pledge')}
+    </Text>
+
+    <View style={styles.container}>
+      <ScrollView>
+        {Banks?.map((bank, index) => (
+          <View key={index} style={styles.bankContainer}>
+            {selectedPledge === bank ? (
+              <CustomCheckBox
+                style={{
+                  width: 24,
+                  height: 24,
+                  borderRadius: 4,
+                  borderColor: '#707371',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  marginHorizontal: 6,
+                  marginVertical: 6,
+                }}
+                value={true}
+                onPress={() =>
+                  setSelectedPledge(selectedPledge === bank ? '' : bank)
+                }
               />
-            </View>
-          </>
-        )}
+            ) : (
+              <TouchableOpacity
+                style={styles.uncheckedBox}
+                onPress={() => setSelectedPledge(bank)}
+              >
+                <View style={styles.innerUncheckedBox} />
+              </TouchableOpacity>
+            )}
+            <Text style={[textStyles.bodyB3, { color: '#08090A' }]}>
+              {bank}
+            </Text>
+          </View>
+        ))}
+      </ScrollView>
+    </View>
+
+    <View style={styles.inputWrapper}>
+      <CustomInputText
+        PlaceHolder="Estimated loan amount"
+        txt={estimatedLoanAmount}
+        onTextChange={setEstimatedLoanAmount}
+        keyboard="numeric"
+      />
+    </View>
+  </>
+)}
+
 
         <View>
           <CustomButton
@@ -380,6 +399,7 @@ const ApplyLoan = () => {
           </View>
         </TouchableOpacity>
       </Modal>
+      </ScrollView>
     </SafeAreaView>
   );
 };
