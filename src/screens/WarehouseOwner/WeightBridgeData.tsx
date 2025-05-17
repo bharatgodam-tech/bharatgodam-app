@@ -137,9 +137,10 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
   const saveData = async () => {     
   try {
     if (bookingDetails[3]==Txt) {
+      console.log('12===',SelectedCommodity);
       
       const response = await Weighbridge.add_details(
-        bookingId,
+        SelectedCommodity,
         Txt,
       SelectedUnit,
       Txt1,
@@ -309,8 +310,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
               <TouchableOpacity
                 key={index}
                 style={styles.dropdownItem}
-                onPress={() => {
-                  
+                onPress={() => {                  
                   setSelectedCommodity(item);
                   const temp = staticBookingDetails[booking.indexOf(item)];                   
                     setBookingDetails(temp);

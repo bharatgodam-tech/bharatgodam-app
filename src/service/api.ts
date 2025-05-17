@@ -975,22 +975,11 @@ const Weighbridge = {
     truck_number?: string,
     driver_name?: string,
   ) => {
-    console.log("Data in add weighbridge :", booking_id,
-      gross_weight,
-      gross_weight_unit,
-      tore_weight,
-      tore_weight_unit,
-      time,);
-
     const today = new Date().toISOString().substring(0, 10).replaceAll('-', '');
-    console.log(today);
-
-
     try {
       const url = `api/weighbridge/add`;
-
       const response = await api.post<ApiResponse>(url, {
-        booking_id: booking_id,
+        bookingId: booking_id,
         today_date: today,
         time: time,
         gross_weight: gross_weight,
