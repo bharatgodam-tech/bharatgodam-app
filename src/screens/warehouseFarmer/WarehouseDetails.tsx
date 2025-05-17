@@ -395,7 +395,7 @@ const WarehouseDetails = ({route}: Props) => {
             flexWrap: 'wrap',
           },
         ]}>
-        Available options
+        {t('Available options')}
       </Text>
     </View>
     <View
@@ -414,7 +414,7 @@ const WarehouseDetails = ({route}: Props) => {
             flexWrap: 'wrap',
           },
         ]}>
-        Set price per day
+        {t('Set price per day')}
       </Text>
     </View>
   </View>
