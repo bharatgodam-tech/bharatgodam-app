@@ -44,6 +44,9 @@ import {Warehouse} from '../../types/entities';
 import {RootStackParamList} from '../../types/navigationTypes';
 import {formatDate} from '../../utils/date';
 import {NavigationData} from './SearchWarehouse';
+import { t } from 'i18next';
+import { useTranslation } from 'react-i18next';
+
 //import Warehouse from '../WarehouseOwner/Warehouse';
 
 const {width: screenWidth, height: screenHeight} = Dimensions.get('window');
@@ -135,6 +138,7 @@ const WarehouseDetails = ({route}: Props) => {
     fetchKycStatus();
     // setKycStatus(true);
   }, []);
+  const { t } = useTranslation();
 
   const photos = [...warehouse.main_photo, ...warehouse.other_photo];
 
@@ -208,7 +212,7 @@ const WarehouseDetails = ({route}: Props) => {
             </View>
             <View style={{flexDirection: 'row'}}>
               <Text style={[textStyles.bodyB3, {color: 'black'}]}>
-                Available capacity :
+                {t('Available Capacity')} :
               </Text>
               <Text style={[textStyles.bodyBoldB3, {color: 'black'}]}>
                 {' '}
@@ -217,7 +221,7 @@ const WarehouseDetails = ({route}: Props) => {
             </View>
             <View style={{flexDirection: 'row'}}>
               <Text style={[textStyles.bodyB3, {color: 'black'}]}>
-                Total capacity :
+                {t('Total capacity')} :
               </Text>
               <Text style={[textStyles.bodyBoldB3, {color: 'black'}]}>
                 {' '}
@@ -229,7 +233,7 @@ const WarehouseDetails = ({route}: Props) => {
           <View style={styles.customView4}>
             <View>
               <Text style={[textStyles.headingH7, {color: 'black'}]}>
-                Dates, commodity & weight
+                {t('Dates, commodity & weight')}
               </Text>
             </View>
             <View style={styles.DetailContainer}>
@@ -334,7 +338,7 @@ const WarehouseDetails = ({route}: Props) => {
           </View>
         </View>
         <View style={styles.emptyView}>
-          <Text style={textStyles.headingH7}>Other price details</Text>
+          <Text style={textStyles.headingH7}>{t('Other price details')}</Text>
           <TouchableOpacity
             onPress={() => {
               setIsDropdown(!isDropdown);
@@ -352,7 +356,7 @@ const WarehouseDetails = ({route}: Props) => {
               <View
                 style={{flexDirection: 'row', alignItems: 'center', gap: 8}}>
                 <Text style={[textStyles.bodyB2, {color: '#1C1C1C'}]}>
-                  Commodity :
+                  {t(Commodity)} :
                 </Text>
                 <Text style={[textStyles.headingH7, {color: '#1C1C1C'}]}>
                   {commodity?.name}
@@ -385,7 +389,7 @@ const WarehouseDetails = ({route}: Props) => {
                           textAlign: 'center',
                         },
                       ]}>
-                      Available options
+                      {t("Available options")}
                     </Text>
                   </View>
                   <View
@@ -407,7 +411,7 @@ const WarehouseDetails = ({route}: Props) => {
                           textAlign: 'center',
                         },
                       ]}>
-                      Set price per day
+                      {t("Set price per day")}
                     </Text>
                   </View>
                 </View>
@@ -474,7 +478,7 @@ const WarehouseDetails = ({route}: Props) => {
         <View style={styles.largeEmptyView}>
           <View style={{height: 19}}>
             <Text style={[textStyles.headingH7, {color: 'black'}]}>
-              Services Offered
+              {t('Services Offered')}
             </Text>
           </View>
           <View
@@ -492,7 +496,7 @@ const WarehouseDetails = ({route}: Props) => {
                 </View>
                 <View style={{width: 79, height: 34}}>
                   <Text style={[textStyles.bodyTable, {color: 'black'}]}>
-                    24x7 security
+                    {t('24x7 security')}
                   </Text>
                 </View>
               </View>
@@ -508,7 +512,7 @@ const WarehouseDetails = ({route}: Props) => {
                 </View>
                 <View style={{width: 59, height: 34}}>
                   <Text style={[textStyles.bodyTable, {color: 'black'}]}>
-                    Bank loan
+                    {t('Bank loan')}
                   </Text>
                 </View>
               </View>
@@ -524,7 +528,7 @@ const WarehouseDetails = ({route}: Props) => {
                 </View>
                 <View style={{width: 79, height: 34}}>
                   <Text style={[textStyles.bodyTable, {color: 'black'}]}>
-                    Logistics
+                    {t('Logistics')}
                   </Text>
                 </View>
               </View>
@@ -542,7 +546,7 @@ const WarehouseDetails = ({route}: Props) => {
                 </View>
                 <View style={{width: 79, height: 34}}>
                   <Text style={[textStyles.bodyTable, {color: 'black'}]}>
-                    WDRA registered
+                    {t('WDRA_registered')}
                   </Text>
                 </View>
               </View>
@@ -557,7 +561,7 @@ const WarehouseDetails = ({route}: Props) => {
             }}>
             <View style={{height: 19}}>
               <Text style={[textStyles.headingH7, {color: 'black'}]}>
-                Can Store
+                {t('Can Store')}
               </Text>
             </View>
             <View
@@ -579,7 +583,7 @@ const WarehouseDetails = ({route}: Props) => {
                     <Crop width={24} height={24} />
                   </View>
                   <Text style={[textStyles.bodyB3, {color: 'black'}]}>
-                    Wheat
+                    {t('Wheat')}
                   </Text>
                 </View>
                 <View
@@ -595,7 +599,7 @@ const WarehouseDetails = ({route}: Props) => {
                     <Crop width={24} height={24} />
                   </View>
                   <Text style={[textStyles.bodyB3, {color: 'black'}]}>
-                    Soyabean
+                    {t('Soyabean')}
                   </Text>
                 </View>
               </View>
@@ -612,7 +616,7 @@ const WarehouseDetails = ({route}: Props) => {
                     <Crop width={24} height={24} />
                   </View>
                   <Text style={[textStyles.bodyB3, {color: 'black'}]}>
-                    Ajwain
+                    {t('Ajwain')}
                   </Text>
                 </View>
                 <View
@@ -628,7 +632,7 @@ const WarehouseDetails = ({route}: Props) => {
                     <Crop width={24} height={24} />
                   </View>
                   <Text style={[textStyles.bodyB3, {color: 'black'}]}>
-                    Jawar
+                    {t('Jawar')}
                   </Text>
                 </View>
                 <View
@@ -644,7 +648,7 @@ const WarehouseDetails = ({route}: Props) => {
                     <Crop width={24} height={24} />
                   </View>
                   <Text style={[textStyles.bodyB3, {color: 'black'}]}>
-                    Paddy
+                    {t('Paddy')}
                   </Text>
                 </View>
               </View>
@@ -661,7 +665,7 @@ const WarehouseDetails = ({route}: Props) => {
                     <Crop width={24} height={24} />
                   </View>
                   <Text style={[textStyles.bodyB3, {color: 'black'}]}>
-                    Paddy
+                    {t('Paddy')}
                   </Text>
                 </View>
                 <View
@@ -677,7 +681,7 @@ const WarehouseDetails = ({route}: Props) => {
                     <Crop width={24} height={24} />
                   </View>
                   <Text style={[textStyles.bodyB3, {color: 'black'}]}>
-                    Soyabean
+                    {t('Soyabean')}
                   </Text>
                 </View>
               </View>
@@ -694,7 +698,7 @@ const WarehouseDetails = ({route}: Props) => {
                     <Crop width={24} height={24} />
                   </View>
                   <Text style={[textStyles.bodyB3, {color: 'black'}]}>
-                    Wheat
+                    {t('Wheat')}
                   </Text>
                 </View>
                 <View
@@ -722,7 +726,7 @@ const WarehouseDetails = ({route}: Props) => {
             }}>
             <View style={{height: 19}}>
               <Text style={[textStyles.headingH7, {color: 'black'}]}>
-                Ancillary Services
+                {t('Ancillary Services')}
               </Text>
             </View>
             <View
@@ -750,7 +754,7 @@ const WarehouseDetails = ({route}: Props) => {
                     <Tick />
                   </View>
                   <Text style={[textStyles.bodyB3, {color: 'black'}]}>
-                    Warehouse management
+                    {t('Warehouse management')}
                   </Text>
                 </View>
               </View>
@@ -773,7 +777,7 @@ const WarehouseDetails = ({route}: Props) => {
                     <Tick />
                   </View>
                   <Text style={[textStyles.bodyB3, {color: 'black'}]}>
-                    Fumigation
+                    {t('Fumigation')}
                   </Text>
                 </View>
                 <View
@@ -795,7 +799,7 @@ const WarehouseDetails = ({route}: Props) => {
                     <Tick />
                   </View>
                   <Text style={[textStyles.bodyB3, {color: 'black'}]}>
-                    Logistics
+                    {t('Logistics')}
                   </Text>
                 </View>
               </View>
@@ -818,7 +822,7 @@ const WarehouseDetails = ({route}: Props) => {
                     <Tick />
                   </View>
                   <Text style={[textStyles.bodyB3, {color: 'black'}]}>
-                    Insurance
+                    {t('Insurance')}
                   </Text>
                 </View>
                 <View
@@ -840,7 +844,7 @@ const WarehouseDetails = ({route}: Props) => {
                     <Tick />
                   </View>
                   <Text style={[textStyles.bodyB3, {color: 'black'}]}>
-                    Monitoring
+                    {t('Monitoring')}
                   </Text>
                 </View>
               </View>
@@ -863,7 +867,7 @@ const WarehouseDetails = ({route}: Props) => {
                     <Tick />
                   </View>
                   <Text style={[textStyles.bodyB3, {color: 'black'}]}>
-                    Finance
+                    {t('Finance')}
                   </Text>
                 </View>
               </View>
@@ -873,7 +877,7 @@ const WarehouseDetails = ({route}: Props) => {
         <View style={styles.bottomEmptyView}>
           <View style={{top: 12, left: 8}}>
             <Text style={[textStyles.headingH7, {color: 'black'}]}>
-              Similar warehouses
+              {t('Similar warehouses')}
             </Text>
           </View>
           <View style={{top: 47, position: 'absolute'}}>
@@ -976,13 +980,13 @@ const WarehouseDetails = ({route}: Props) => {
           </View>
           {/* <Text style={textStyles.bodyB4}>+₹ 100 for 20 km transport charge</Text> */}
           <Text style={[textStyles.headingH6_5, {color: 'black'}]}>
-            To pay : ₹ {totalCost}
+            {t('To pay')} : ₹ {totalCost}
           </Text>
         </View>
         <View style={styles.bookButtonContainer}>
           <ButtonWithAutoWidth
             role="iButton"
-            text="Book now"
+            text={t('Book now')}
             bgcolor="#0C447D"
             borderColor="#0C447D"
             txtcolor="#FFFFFF"
@@ -1033,14 +1037,14 @@ const WarehouseDetails = ({route}: Props) => {
           <View style={styles.optionPosition}>
             <View style={styles.modalTitle}>
               <Text style={styles.modalText}>
-                Complete your Know Your Customer (KYC) to book your warehouse
+                {t('Complete your Know Your Customer (KYC) to book your warehouse')}
               </Text>
               <View style={styles.buttonRow}>
                 <View style={styles.buttonHalf}>
                   <ButtonWithAutoWidth
                     txtcolor="#07294B"
                     borderColor="#07294B"
-                    text="Back"
+                    text={t('Back')}
                     role="iButton"
                     onPress={() => setIsVisible(false)}
                   />
