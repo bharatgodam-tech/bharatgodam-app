@@ -63,67 +63,52 @@ const CommodityDetails: React.FC<WeighbridgeDetailsProps> = ({
     setNotification(!notification);
   };
   // handle search logic here
-  const handleSearch = () => {
-    if (!search || search === '') {
-      setData(Staticdata.slice(min, max));
-      return;
-    }
-    const filteredData = Staticdata.filter(item =>
-      item.some(val =>
-        String(val).toLowerCase().includes(search.toLowerCase()),
-      ),
-    );
-    setData(filteredData.slice(min, max));
-  };
+  const updatePageData = (start, end, dataSource) => {
+  setMin(start);
+  setMax(end);
+  setData(dataSource.slice(start, end));
+
+  setBack(start > 0);
+  setFront(end < dataSource.length);
+};
+
+
+const [filteredData, setFilteredData] = useState(Staticdata);
+
+const handleSearch = () => {
+  if (!search || search.trim() === '') {
+    setFilteredData(Staticdata);
+    updatePageData(0, 10, Staticdata);
+    return;
+  }
+
+  const filtered = Staticdata.filter(item =>
+    item.some(val =>
+      String(val).toLowerCase().includes(search.toLowerCase())
+    )
+  );
+
+  setFilteredData(filtered);
+  updatePageData(0, 10, filtered);
+};
 
   const handleNext = () => {
-    if (max + 10 > Staticdata.length) {
-      if (max + 1 <= Staticdata.length) {
-        setMin(max);
-        setMax(max + (Staticdata.length % 10));
-        setFront(false);
-        setBack(true);
-        setData(Staticdata.slice(max, max + (Staticdata.length % 10)));
-        return;
-      }
-      return;
-    }
-    if (max + 10 === Staticdata.length) {
-      setMin(max);
-      setMax(max + 10);
-      setFront(false);
-      setBack(true);
-      setData(Staticdata.slice(max, max + 10));
-      return;
-    }
-    setMin(max);
-    setMax(max + 10);
-    setBack(true);
-    setFront(true);
-    setData(Staticdata.slice(max, max + 10));
-  };
-  const handlePrev = () => {
-    if (max % 10 >= 1) {
-      setMax(max - (max % 10));
-      setMin(min - 10);
-      setData(Staticdata.slice(min - 10, max - (max % 10)));
-      setBack(false);
-      setFront(true);
-      return;
-    }
-    if (min - 10 === 0) {
-      setMax(max - 10);
-      setMin(min - 10);
-      setData(Staticdata.slice(min - 10, max - 10));
-      setBack(false);
-      setFront(true);
-      return;
-    }
+  const source = filteredData;
+  if (max >= source.length) return;
 
-    setMax(max - 10);
-    setMin(min - 10);
-    setData(Staticdata.slice(min - 10, max - 10));
-  };
+  const newMin = max;
+  const newMax = Math.min(max + 10, source.length);
+  updatePageData(newMin, newMax, source);
+};
+
+const handlePrev = () => {
+  const source = filteredData;
+  if (min === 0) return;
+
+  const newMax = min;
+  const newMin = Math.max(0, min - 10);
+  updatePageData(newMin, newMax, source);
+};
 
   const getData = async () => {
     setLoading(true);

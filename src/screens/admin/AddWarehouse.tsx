@@ -27,7 +27,7 @@ import MapComponent, { Address } from '../../components/MapComponent';
 import useTranslatedStates from '../../components/State';
 import textStyles from '../../components/textStyles';
 import Layout from '../../layouts/layout';
-import { addWarehousebyAdmin } from '../../service/api';
+import { addWarehousebyAdmin, checkEmailExists } from '../../service/api';
 import { Warehouse } from '../../types/entities';
 import {
   validatePhone,
@@ -159,6 +159,20 @@ const AddWarehouse = ({ route }) => {
   }, [Address]);
 
   const handleValidationsandMovetoNextMenu = async (inputs) => {
+    console.log(inputs1.email);
+    
+    var emailError;
+    try {
+      const response = await checkEmailExists('m');
+      if (response.data.includes('not')) {
+        console.log('Email not exists.');
+       } else {
+        console.log('Email exist.');
+      }
+    } catch (err: any) {
+      console.log(err.response?.data?.error || 'Something went wrong');
+    }
+
     const wError = validateWarehouseName(inputs.warehouse_name);
     const mobError = validatePhone(inputs.mobile_number);
     const pError = validatePinCode(inputs.pincode.length);
@@ -310,120 +324,313 @@ const AddWarehouse = ({ route }) => {
               </Text>
 
               <KeyboardAvoidingView
-          style={{ flex: 1 }}
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0} // Adjust offset as needed
-        >
-              <ScrollView scrollEnabled={!isClicked}>
-                <View style={{ marginBottom: 12 }}>
-                  <View
-                    style={{
-                      marginVertical: '2%',
-                      borderWidth: 1,
-                      borderRadius: 7,
-                    }}>
-                    <CustomInputText
-                      PlaceHolder={t("warehouse_name")}
-                      onTextChange={handleTextChange('warehouse_name')}
-                    />
-                  </View>
-                  {errors.whnameError && (
-                    <Text style={styles.errorText}>{errors.whnameError}</Text>
-                  )}
-                  <View
-                    style={{
-                      marginVertical: '2%',
-                      borderWidth: 1,
-                      borderRadius: 7,
-                    }}>
-                    <CustomInputText
-                      PlaceHolder={t("Warehouse_ID")}
-                      onTextChange={handleTextChange('warehouse_id')}
-                    />
-                  </View>
+                style={{ flex: 1 }}
+                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+                keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0} // Adjust offset as needed
+              >
+                <ScrollView scrollEnabled={!isClicked}>
+                  <View style={{ marginBottom: 12 }}>
+                    <View
+                      style={{
+                        marginVertical: '2%',
+                        borderWidth: 1,
+                        borderRadius: 7,
+                      }}>
+                      <CustomInputText
+                        PlaceHolder={t("warehouse_name")}
+                        onTextChange={handleTextChange('warehouse_name')}
+                      />
+                    </View>
+                    {errors.whnameError && (
+                      <Text style={styles.errorText}>{errors.whnameError}</Text>
+                    )}
+                    <View
+                      style={{
+                        marginVertical: '2%',
+                        borderWidth: 1,
+                        borderRadius: 7,
+                      }}>
+                      <CustomInputText
+                        PlaceHolder={t("Warehouse_ID")}
+                        onTextChange={handleTextChange('warehouse_id')}
+                      />
+                    </View>
 
-                  <View
-                    style={{
-                      marginVertical: '2%',
-                      height: 250,
-                      zIndex: 1,
-                      borderWidth: 1,
-                      borderRadius: 7,
-                    }}>
-                    <MapComponent
-                      onAddressSelected={address => {
-                        setAddress(address);
-                        console.log(address);
+                    <View
+                      style={{
+                        marginVertical: '2%',
+                        height: 250,
+                        zIndex: 1,
+                        borderWidth: 1,
+                        borderRadius: 7,
+                      }}>
+                      <MapComponent
+                        onAddressSelected={address => {
+                          setAddress(address);
+                          console.log(address);
+                        }}
+                      />
+                    </View>
+
+                    <View
+                      style={{
+                        marginVertical: '2%',
+                        borderWidth: 1,
+                        borderRadius: 7,
+                      }}>
+                      <CustomInputText
+                        PlaceHolder={t("Locality")}
+                        txt={Address?.locality_area || ''}
+                        onTextChange={handleTextChange('locality_area')}
+                      />
+                    </View>
+                    <View
+                      style={{
+                        marginVertical: '2%',
+                        borderWidth: 1,
+                        borderRadius: 7,
+                      }}>
+                      <CustomInputText PlaceHolder={t("Landmark")} />
+                    </View>
+                    <View
+                      style={{
+                        marginVertical: '2%',
+                        borderWidth: 1,
+                        borderRadius: 7,
+                        zIndex: -1,
+                      }}>
+                      <CustomInputText
+                        PlaceHolder={t("Pin_code")}
+                        txt={Address?.pincode || ''}
+                        onTextChange={handleTextChange('pincode')}
+                        keyboard="numeric"
+                      />
+                    </View>
+                    {errors.pinError && (
+                      <Text style={styles.errorText}>{errors.pinError}</Text>
+                    )}
+                    <View
+                      style={{
+                        marginVertical: '2%',
+                        borderWidth: 1,
+                        borderRadius: 7,
+                      }}>
+                      <CustomInputText
+                        PlaceHolder="City"
+                        txt={Address?.city || ''}
+                        onTextChange={handleTextChange('city')}
+                      />
+                    </View>
+                    {isClicked ? (
+                      <View>
+                        <ScrollView
+                          showsVerticalScrollIndicator={false}
+                          style={styles.ScrollView}>
+                          {statesOfIndia.map((item, index) => (
+                            <TouchableOpacity
+                              key={index}
+                              style={{
+                                width: '100%',
+                                borderRadius: 8,
+                                height: 50,
+                                justifyContent: 'center',
+                              }}
+                              onPress={() => {
+                                setSelectedItem(item);
+                                setIsClicked(false);
+                              }}>
+                              <Text
+                                style={{
+                                  fontWeight: 'bold',
+                                  paddingLeft: 20,
+                                  color: 'black',
+                                }}>
+                                {mappingFunction(item)}
+                              </Text>
+                            </TouchableOpacity>
+                          ))}
+                        </ScrollView>
+                      </View>
+                    ) : null}
+                    <TouchableOpacity
+                      style={{
+                        width: '100%',
+                        marginVertical: '2%',
+                        height: 55,
+                        justifyContent: 'center',
+                        borderWidth: 1,
+                        borderRadius: 7,
                       }}
-                    />
-                  </View>
+                      onPress={() => {
+                        setIsClicked(!isClicked);
+                      }}>
+                      <View
+                        style={{
+                          height: '100%',
+                          justifyContent: 'space-evenly',
+                          paddingHorizontal: 12,
+                          position: 'absolute',
+                        }}>
+                        <View
+                          style={{
+                            flexDirection: 'row',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            width: '100%',
+                          }}>
+                          <View>
+                            {selectedItem == null ? null : (
+                              <Text style={textStyles.bodyB4}>{t('State')}</Text>
+                            )}
+                            <Text
+                              style={
+                                selectedItem == null
+                                  ? textStyles.bodyB3
+                                  : [textStyles.headingH8, { color: 'black' }]
+                              }>
+                              {selectedItem == null
+                                ? t('State')
+                                : mappingFunction(selectedItem)}
+                            </Text>
+                          </View>
+                          <DropdownArrow />
+                        </View>
+                      </View>
+                    </TouchableOpacity>
+                    <View
+                      style={{
+                        marginVertical: '2%',
+                        borderWidth: 1,
+                        borderRadius: 7,
+                      }}>
+                      <CustomInputText
+                        PlaceHolder="Mobile number"
+                        onTextChange={handleTextChange('mobile_number')}
+                        keyboard="phone-pad"
+                        maxLength={10}
+                      />
+                    </View>
+                    {errors.mobileError && (
+                      <Text style={styles.errorText}>{errors.mobileError}</Text>
+                    )}
+                    <View
+                      style={{
+                        marginVertical: '2%',
+                        flexDirection: 'row',
+                        justifyContent: 'space-between',
+                      }}>
+                      <View
+                        style={{ width: '60%', borderWidth: 1, borderRadius: 7 }}>
+                        <CustomInputText
+                          PlaceHolder="Total capacity"
+                          onTextChange={handleTextChange('total_capacity', true)}
+                          keyboard="numeric"
+                        />
+                      </View>
+                      <TouchableOpacity
+                        style={{
+                          width: '35%',
+                          borderWidth: 1,
+                          borderRadius: 8,
+                          paddingLeft: 12,
+                          justifyContent: 'center',
+                        }}
+                        onPress={() => setIsClickedUnit(!isClickedUnit)}>
+                        <View
+                          style={{
+                            flexDirection: 'row',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                          }}>
+                          <View>
+                            {SelectedUnit == '' ? null : (
+                              <Text style={textStyles.bodyB4}>{t("Unit")}</Text>
+                            )}
+                            <Text
+                              style={
+                                SelectedUnit == ''
+                                  ? textStyles.bodyB3
+                                  : [textStyles.headingH8, { color: 'black' }]
+                              }>
+                              {SelectedUnit == '' ? t('Unit') : SelectedUnit}
+                            </Text>
+                          </View>
+                          <View style={{ marginRight: 12 }}>
+                            <DropdownArrow />
+                          </View>
+                        </View>
+                      </TouchableOpacity>
+                    </View>
+                    <View
+                      style={{
+                        marginVertical: '2%',
+                        flexDirection: 'row',
+                        justifyContent: 'space-between',
+                      }}>
+                      <View
+                        style={{ width: '60%', borderWidth: 1, borderRadius: 7 }}>
+                        <CustomInputText
+                          PlaceHolder="Filled capacity"
+                          onTextChange={handleTextChange('filled_capacity', true)}
+                          keyboard="numeric"
+                        />
+                      </View>
+                      <TouchableOpacity
+                        style={{
+                          width: '35%',
+                          borderWidth: 1,
+                          borderRadius: 8,
+                          paddingLeft: 12,
+                          justifyContent: 'center',
+                        }}
+                        onPress={() => setIsClickedUnit(!isClickedUnit)}>
+                        <View
+                          style={{
+                            flexDirection: 'row',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                          }}>
+                          <View>
+                            {SelectedUnit == '' ? null : (
+                              <Text style={textStyles.bodyB4}>{t('Unit')}</Text>
+                              // <Text style={textStyles.bodyB4}>{t("Unit")}</Text>
+                            )}
+                            <Text
+                              style={
+                                SelectedUnit == ''
+                                  ? textStyles.bodyB3
+                                  : [textStyles.headingH8, { color: 'black' }]
+                              }>
+                              {SelectedUnit == '' ? t('Unit') : SelectedUnit}
+                            </Text>
+                          </View>
+                          <View style={{ marginRight: 12 }}>
+                            <DropdownArrow />
+                          </View>
+                        </View>
+                      </TouchableOpacity>
+                    </View>
+                    {errors.capacityError && (
+                      <Text style={styles.errorText}>{errors.capacityError}</Text>
+                    )}
 
-                  <View
-                    style={{
-                      marginVertical: '2%',
-                      borderWidth: 1,
-                      borderRadius: 7,
-                    }}>
-                    <CustomInputText
-                      PlaceHolder={t("Locality")}
-                      txt={Address?.locality_area || ''}
-                      onTextChange={handleTextChange('locality_area')}
-                    />
-                  </View>
-                  <View
-                    style={{
-                      marginVertical: '2%',
-                      borderWidth: 1,
-                      borderRadius: 7,
-                    }}>
-                    <CustomInputText PlaceHolder={t("Landmark")} />
-                  </View>
-                  <View
-                    style={{
-                      marginVertical: '2%',
-                      borderWidth: 1,
-                      borderRadius: 7,
-                      zIndex: -1,
-                    }}>
-                    <CustomInputText
-                      PlaceHolder={t("Pin_code")}
-                      txt={Address?.pincode || ''}
-                      onTextChange={handleTextChange('pincode')}
-                      keyboard="numeric"
-                    />
-                  </View>
-                  {errors.pinError && (
-                    <Text style={styles.errorText}>{errors.pinError}</Text>
-                  )}
-                  <View
-                    style={{
-                      marginVertical: '2%',
-                      borderWidth: 1,
-                      borderRadius: 7,
-                    }}>
-                    <CustomInputText
-                      PlaceHolder="City"
-                      txt={Address?.city || ''}
-                      onTextChange={handleTextChange('city')}
-                    />
-                  </View>
-                  {isClicked ? (
-                    <View>
+                    {isClickedUnit ? (
                       <ScrollView
                         showsVerticalScrollIndicator={false}
-                        style={styles.ScrollView}>
-                        {statesOfIndia.map((item, index) => (
+                        style={styles.UnitScrollView}>
+                        {Unit.map((item, index) => (
                           <TouchableOpacity
                             key={index}
                             style={{
                               width: '100%',
                               borderRadius: 8,
-                              height: 50,
+                              height: 31,
+                              marginVertical: 9,
                               justifyContent: 'center',
                             }}
                             onPress={() => {
-                              setSelectedItem(item);
-                              setIsClicked(false);
+                              setSelectedUnit(item.unit);
+                              setIsClickedUnit(!isClickedUnit);
                             }}>
                             <Text
                               style={{
@@ -431,226 +638,33 @@ const AddWarehouse = ({ route }) => {
                                 paddingLeft: 20,
                                 color: 'black',
                               }}>
-                              {mappingFunction(item)}
+                              {item.unit}
                             </Text>
                           </TouchableOpacity>
                         ))}
                       </ScrollView>
-                    </View>
-                  ) : null}
-                  <TouchableOpacity
-                    style={{
-                      width: '100%',
-                      marginVertical: '2%',
-                      height: 55,
-                      justifyContent: 'center',
-                      borderWidth: 1,
-                      borderRadius: 7,
-                    }}
+                    ) : (
+                      <></>
+                    )}
+                  </View>
+
+                  <CustomButton
+                    text={t("save_countinue")}
+                    txtcolor="#FFFFFF"
+                    bgcolor="#0C447D"
+                    borderColor="#0C447D"
+                    role="iButton"
                     onPress={() => {
-                      setIsClicked(!isClicked);
-                    }}>
-                    <View
-                      style={{
-                        height: '100%',
-                        justifyContent: 'space-evenly',
-                        paddingHorizontal: 12,
-                        position: 'absolute',
-                      }}>
-                      <View
-                        style={{
-                          flexDirection: 'row',
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                          width: '100%',
-                        }}>
-                        <View>
-                          {selectedItem == null ? null : (
-                            <Text style={textStyles.bodyB4}>{t('State')}</Text>
-                          )}
-                          <Text
-                            style={
-                              selectedItem == null
-                                ? textStyles.bodyB3
-                                : [textStyles.headingH8, { color: 'black' }]
-                            }>
-                            {selectedItem == null
-                              ? t('State')
-                              : mappingFunction(selectedItem)}
-                          </Text>
-                        </View>
-                        <DropdownArrow />
-                      </View>
-                    </View>
-                  </TouchableOpacity>
-                  <View
-                    style={{
-                      marginVertical: '2%',
-                      borderWidth: 1,
-                      borderRadius: 7,
-                    }}>
-                    <CustomInputText
-                      PlaceHolder="Mobile number"
-                      onTextChange={handleTextChange('mobile_number')}
-                      keyboard="phone-pad"
-                      maxLength={10}
-                    />
-                  </View>
-                  {errors.mobileError && (
-                    <Text style={styles.errorText}>{errors.mobileError}</Text>
-                  )}
-                  <View
-                    style={{
-                      marginVertical: '2%',
-                      flexDirection: 'row',
-                      justifyContent: 'space-between',
-                    }}>
-                    <View
-                      style={{ width: '60%', borderWidth: 1, borderRadius: 7 }}>
-                      <CustomInputText
-                        PlaceHolder="Total capacity"
-                        onTextChange={handleTextChange('total_capacity', true)}
-                        keyboard="numeric"
-                      />
-                    </View>
-                    <TouchableOpacity
-                      style={{
-                        width: '35%',
-                        borderWidth: 1,
-                        borderRadius: 8,
-                        paddingLeft: 12,
-                        justifyContent: 'center',
-                      }}
-                      onPress={() => setIsClickedUnit(!isClickedUnit)}>
-                      <View
-                        style={{
-                          flexDirection: 'row',
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                        }}>
-                        <View>
-                          {SelectedUnit == '' ? null : (
-                            <Text style={textStyles.bodyB4}>{t("Unit")}</Text>
-                          )}
-                          <Text
-                            style={
-                              SelectedUnit == ''
-                                ? textStyles.bodyB3
-                                : [textStyles.headingH8, { color: 'black' }]
-                            }>
-                            {SelectedUnit == '' ? t('Unit') : SelectedUnit}
-                          </Text>
-                        </View>
-                        <View style={{ marginRight: 12 }}>
-                          <DropdownArrow />
-                        </View>
-                      </View>
-                    </TouchableOpacity>
-                  </View>
-                  <View
-                    style={{
-                      marginVertical: '2%',
-                      flexDirection: 'row',
-                      justifyContent: 'space-between',
-                    }}>
-                    <View
-                      style={{ width: '60%', borderWidth: 1, borderRadius: 7 }}>
-                      <CustomInputText
-                        PlaceHolder="Filled capacity"
-                        onTextChange={handleTextChange('filled_capacity', true)}
-                        keyboard="numeric"
-                      />
-                    </View>
-                    <TouchableOpacity
-                      style={{
-                        width: '35%',
-                        borderWidth: 1,
-                        borderRadius: 8,
-                        paddingLeft: 12,
-                        justifyContent: 'center',
-                      }}
-                      onPress={() => setIsClickedUnit(!isClickedUnit)}>
-                      <View
-                        style={{
-                          flexDirection: 'row',
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                        }}>
-                        <View>
-                          {SelectedUnit == '' ? null : (
-                            <Text style={textStyles.bodyB4}>{t('Unit')}</Text>
-                            // <Text style={textStyles.bodyB4}>{t("Unit")}</Text>
-                          )}
-                          <Text
-                            style={
-                              SelectedUnit == ''
-                                ? textStyles.bodyB3
-                                : [textStyles.headingH8, { color: 'black' }]
-                            }>
-                            {SelectedUnit == '' ? t('Unit') : SelectedUnit}
-                          </Text>
-                        </View>
-                        <View style={{ marginRight: 12 }}>
-                          <DropdownArrow />
-                        </View>
-                      </View>
-                    </TouchableOpacity>
-                  </View>
-                  {errors.capacityError && (
-                    <Text style={styles.errorText}>{errors.capacityError}</Text>
-                  )}
+                      handleValidationsandMovetoNextMenu(inputs);
+                      // setMenu(1);
+                    }}
 
-                  {isClickedUnit ? (
-                    <ScrollView
-                      showsVerticalScrollIndicator={false}
-                      style={styles.UnitScrollView}>
-                      {Unit.map((item, index) => (
-                        <TouchableOpacity
-                          key={index}
-                          style={{
-                            width: '100%',
-                            borderRadius: 8,
-                            height: 31,
-                            marginVertical: 9,
-                            justifyContent: 'center',
-                          }}
-                          onPress={() => {
-                            setSelectedUnit(item.unit);
-                            setIsClickedUnit(!isClickedUnit);
-                          }}>
-                          <Text
-                            style={{
-                              fontWeight: 'bold',
-                              paddingLeft: 20,
-                              color: 'black',
-                            }}>
-                            {item.unit}
-                          </Text>
-                        </TouchableOpacity>
-                      ))}
-                    </ScrollView>
-                  ) : (
-                    <></>
-                  )}
-                </View>
+                    // onPress={() => handleAddWarehouse(inputs)}
+                    // disabled={!allFieldsFilled}
+                  />
 
-                <CustomButton
-                  text={t("save_countinue")}
-                  txtcolor="#FFFFFF"
-                  bgcolor="#0C447D"
-                  borderColor="#0C447D"
-                  role="iButton"
-                  onPress={() => {
-                    handleValidationsandMovetoNextMenu(inputs);
-                    // setMenu(1);
-                  }}
-
-                  // onPress={() => handleAddWarehouse(inputs)}
-                  disabled={!allFieldsFilled}
-                />
-
-                <View style={{ marginBottom: 12 }} />
-              </ScrollView>
+                  <View style={{ marginBottom: 12 }} />
+                </ScrollView>
 
               </KeyboardAvoidingView>
             </>
@@ -930,7 +944,7 @@ const AddWarehouse = ({ route }) => {
             <Text>next</Text>
           </TouchableOpacity>
         </View> */}
-        
+
       </Layout>
     </View>
   );

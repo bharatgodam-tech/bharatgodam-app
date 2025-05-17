@@ -880,6 +880,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
               ]}>
               {t("Select_Banks")}
             </Text>
+            {/* {console.log(JSON.stringify(Banks))} */}
             <DropdownInput
               selectedValue={selectedBank}
               setSelectedValue={setSelectedBank}
