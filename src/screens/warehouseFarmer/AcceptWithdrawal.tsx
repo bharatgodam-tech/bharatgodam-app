@@ -39,7 +39,7 @@ const AcceptWithdrawal: React.FC<AcceptWithdrawalScreenProps> = ({ navigation, r
     useEffect(() => {
         const fetchData = async () => {
             setLoading(true); // Start loading
-            console.log('bookingId', bookingId)
+            console.log('bookasdadingId', bookingId)
             try {
                 const response = await Booking.get_bookings_by_bookingid(bookingId);
                 console.log('response', response);

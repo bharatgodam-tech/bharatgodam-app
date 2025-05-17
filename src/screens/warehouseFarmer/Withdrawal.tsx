@@ -2,6 +2,7 @@ import React, {useEffect, useState} from 'react';
 import {
   Dimensions,
   FlatList,
+  SafeAreaView,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -98,7 +99,7 @@ const Withdrawal: React.FC<WithdrawalProps> = ({navigation}) => {
   }, []);
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <Back />
@@ -107,7 +108,7 @@ const Withdrawal: React.FC<WithdrawalProps> = ({navigation}) => {
       </View>
       <Text style={styles.desc}>{t("IDs_scheduled")}</Text>
       <FlatList data={data} renderItem={({item}) => renderItem(item)} />
-    </View>
+    </SafeAreaView>
   );
 };
 

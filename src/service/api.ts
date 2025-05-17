@@ -846,7 +846,7 @@ const Booking = {
     }
   },
   get_bookings_by_bookingid: async (id: string): Promise<FarmerBooking> => {
-    console.log(id);
+    console.log(id, 'bessing');
 
     try {
       const url = `api/booking/bookingId?bookingId=${id}`;
@@ -1687,6 +1687,17 @@ const updateBankById = async (id: string, userData: any): Promise<AxiosResponse<
   }
 }
 
+const checkEmailExists = async (email: string): Promise<AxiosResponse<ApiResponse>> => {
+  const url = `/api/admin/check-email/${email}`;
+  try {
+    const response = await api.get<ApiResponse>(url);
+    return response;
+  } catch (error: any) {
+    console.log(error.response?.data?.error || error.message);
+    throw error;
+  }
+};
+
 const getallBankUsers = async () => {
   const url = '/api/admin/all-bank-users'
 
@@ -1818,5 +1829,6 @@ export {
   UpdateBank,
   AddCommodityAdmin,
   getallCommodity,
-  AddBagsizeAdmin
+  AddBagsizeAdmin,
+  checkEmailExists
 };

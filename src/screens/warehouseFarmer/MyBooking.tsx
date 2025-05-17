@@ -5,6 +5,7 @@ import {
   Dimensions,
   Image,
   Modal,
+  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
@@ -320,7 +321,7 @@ const MyBooking = () => {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
       <HomeHeader
         menuCallBack={handleMenu}
         notificationCallBack={handleNotification}
@@ -442,7 +443,7 @@ const MyBooking = () => {
       <Modal visible={notification} transparent={true}>
         <HomeNotification exitCallBack={handleNotification} Notification={[]} />
       </Modal>
-    </View>
+    </SafeAreaView>
   );
 };
 
