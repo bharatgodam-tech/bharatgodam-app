@@ -1,4 +1,4 @@
-import React, {ReactNode} from 'react';
+import React, { ReactNode } from 'react';
 import {
   ScrollView,
   StyleProp,
@@ -12,32 +12,16 @@ import CustomCheckBox from './customCheckBox';
 import CustomText from './Customtext';
 import textStyles from './textStyles';
 
-const sharedScrollViewStyle: ViewStyle = {
-  backgroundColor: 'white',
-  width: '100%',
-  zIndex: 1,
-  position: 'absolute',
-  top: '108%',
-  height: 'auto',
-  borderWidth: 0.5,
-  borderRadius: 8,
-  shadowColor: '#000',
-  shadowOffset: {width: 5, height: 2},
-  shadowOpacity: 0.25,
-  shadowRadius: 3.84,
-  elevation: 5,
-};
-
 interface DropdownInputProps {
-  selectedValue: string;
-  setSelectedValue: (value: string) => void;
+  selectedValue: string | string[];
+  setSelectedValue: (value: string | string[]) => void;
   items: string[];
   label: string;
   placeholder: string;
   scrollViewStyle?: StyleProp<ViewStyle>;
   onpress?: () => void;
   icon?: ReactNode;
-  width?: string | number; // Allow both string (percentage) and number (pixels) types
+  width?: string | number;
   height?: string | number;
   checkbox?: boolean;
   isOpen: boolean;
@@ -56,8 +40,8 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
   icon,
   height = 60,
   checkbox = false,
-  isOpen, // New prop to check if this dropdown is open
-  setIsOpen, // New prop to control the open state of dropdowns
+  isOpen,
+  setIsOpen,
 }) => {
   const selectedValues = Array.isArray(selectedValue)
     ? selectedValue
@@ -72,83 +56,102 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
   };
 
   return (
-    <View
-      style={{
-        width: width as any,
-        borderWidth: 1,
-        borderRadius: 8,
-        height: height as any,
-        flexDirection: 'row',
-        alignItems: 'center',
-        // backgroundColor: '#fff',
-        justifyContent: 'center',
-        paddingLeft: 12,
-        position: 'relative',
-        zIndex: isOpen ? 1 : 0,
-      }}>
-      <TouchableOpacity
-        onPress={() => {
-          setIsOpen && setIsOpen(!isOpen); // Toggle the open state
-          onpress && onpress();
-        }}
+    <View style={{ width: width as any }}>
+      <View
         style={{
-          flex: 1,
-          alignItems: 'center',
+          borderWidth: 1,
+          borderRadius: 8,
+          height: height as any,
           flexDirection: 'row',
-        }}>
-        {icon && <View style={{marginRight: 10}}>{icon}</View>}
-        <View style={{flex: 1}}>
-          {selectedValue === '' ? null : checkbox ? null : (
-            <CustomText translationKey={label} style={textStyles.bodyB4} />
-          )}
-          <CustomText
-            translationKey={
-              selectedValue === '' || checkbox ? placeholder : selectedValue
-            }
-            style={
-              selectedValue === ''
-                ? (textStyles.bodyB3 as StyleProp<TextStyle>)
-                : [textStyles.headingH8, {color: 'black'}]
-            }
-          />
-        </View>
-        <View style={{marginHorizontal: 10, }}>
-          <Dropdown />
-        </View>
-      </TouchableOpacity>
+          alignItems: 'center',
+          justifyContent: 'center',
+          paddingLeft: 12,
+          position: 'relative',
+          zIndex: isOpen ? 1000 : 0,
+        }}
+      >
+        <TouchableOpacity
+          onPress={() => {
+            setIsOpen(!isOpen);
+            onpress && onpress();
+          }}
+          style={{
+            flex: 1,
+            alignItems: 'center',
+            flexDirection: 'row',
+          }}
+        >
+          {icon && <View style={{ marginRight: 10 }}>{icon}</View>}
+          <View style={{ flex: 1 }}>
+            {selectedValue === '' ? null : checkbox ? null : (
+              <CustomText translationKey={label} style={textStyles.bodyB4} />
+            )}
+            <CustomText
+              translationKey={
+                selectedValue === '' || checkbox ? placeholder : selectedValue
+              }
+              style={
+                selectedValue === ''
+                  ? (textStyles.bodyB3 as StyleProp<TextStyle>)
+                  : [textStyles.headingH8, { color: 'black' }]
+              }
+            />
+          </View>
+          <View style={{ marginHorizontal: 10 }}>
+            <Dropdown />
+          </View>
+        </TouchableOpacity>
+      </View>
+
       {isOpen && (
         <ScrollView
-          showsVerticalScrollIndicator={false}
-          style={[sharedScrollViewStyle, scrollViewStyle]}>
+          style={[
+            {
+              maxHeight: 200,
+              borderWidth: 1,
+              borderRadius: 8,
+              marginTop: 4,
+              backgroundColor: '#fff',
+              zIndex: 1000,
+              elevation: 10,
+            },
+            scrollViewStyle,
+          ]}
+          contentContainerStyle={{ paddingBottom: 10 }}
+          showsVerticalScrollIndicator={true}
+          nestedScrollEnabled={true}
+        >
           {items.map((item, index) => (
             <TouchableOpacity
               key={index}
+              activeOpacity={0.7}
               style={{
                 width: '100%',
-                borderRadius: 8,
                 height: 50,
                 justifyContent: 'flex-start',
                 flexDirection: 'row',
                 alignItems: 'center',
+                paddingHorizontal: 10,
               }}
               onPress={() => {
                 if (checkbox) {
                   handleCheckboxPress(item);
                 } else {
                   setSelectedValue(item);
-                  setIsOpen && setIsOpen(false); // Close dropdown after selection
+                  setIsOpen(false);
                 }
-              }}>
+              }}
+            >
               {checkbox && (
                 <CustomCheckBox
-                  style={{marginLeft: 10}}
+                  style={{ marginRight: 10 }}
                   value={selectedValues.includes(item)}
                   onPress={() => handleCheckboxPress(item)}
                 />
               )}
               <CustomText
                 translationKey={item}
-                style={{fontWeight: 'bold', paddingLeft: 8, color: 'black'}}
+                style={{ fontWeight: 'bold', color: 'black' }}
               />
             </TouchableOpacity>
           ))}

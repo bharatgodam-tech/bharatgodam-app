@@ -1688,10 +1688,11 @@ const updateBankById = async (id: string, userData: any): Promise<AxiosResponse<
 }
 
 const checkEmailExists = async (email: string): Promise<AxiosResponse<ApiResponse>> => {
+  console.log(email)
   const url = `/api/admin/check-email/${email}`;
   try {
     const response = await api.get<ApiResponse>(url);
-    return response;
+    return response; 
   } catch (error: any) {
     console.log(error.response?.data?.error || error.message);
     throw error;
