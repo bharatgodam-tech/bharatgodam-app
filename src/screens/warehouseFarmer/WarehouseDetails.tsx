@@ -3,7 +3,7 @@ import {
   RouteProp,
   useNavigation,
 } from '@react-navigation/native';
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useState, useRef} from 'react';
 import {
   Dimensions,
   Image,
@@ -124,6 +124,7 @@ const WarehouseDetails = ({route}: Props) => {
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
   const [kycStatus, setKycStatus] = useState<boolean>(false);
   const [liked, setLiked] = useState<boolean>(false);
+  const scrollViewRef = useRef<ScrollView>(null);
 
   useEffect(() => {
     const fetchKycStatus = async () => {
@@ -188,7 +189,7 @@ const WarehouseDetails = ({route}: Props) => {
           </View>
         )}
       />
-      <ScrollView style={styles.scrollView}>
+      <ScrollView ref={scrollViewRef} style={styles.scrollView}>
         <View style={styles.banner}>
           {photos.length > 0 && <ImageCollage imageUris={photos} />}
         </View>
@@ -891,6 +892,10 @@ const WarehouseDetails = ({route}: Props) => {
                       Bookingdata: Bookingdata,
                       simmilarWarehouses: simmilarWarehouses,
                     });
+                    // Scroll to top after navigation
+                    setTimeout(() => {
+                      scrollViewRef.current?.scrollTo({ y: 0, animated: true });
+                    }, 500); // Delay to allow navigation to complete
                   }}>
                   <View
                     style={{
