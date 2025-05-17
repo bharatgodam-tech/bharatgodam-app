@@ -134,23 +134,32 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
     setshowTare(str === 'tare' ? prev => !prev : false);
   };
   
-  const saveData = async () => {
+  const saveData = async () => {     
   try {
-    const response = await Weighbridge.add_details(
-      bookingId,
-      txt,
-      selectedUnit,
-      txt1,
-      time,
+    if (bookingDetails[3]==Txt) {
+      
+      const response = await Weighbridge.add_details(
+        bookingId,
+        Txt,
+      SelectedUnit,
+      Txt1,
+      Time,
     );
-
+    
     Toast.show({
       type: 'success',
       text1: 'Success',
       text2: 'Weighbridge added successfully',
     });
-
+    
     navigation.goBack();
+  }else{
+     Toast.show({
+      type: 'error',
+      text1: 'Mismatched',
+      text2: 'booking weight and gross weight mismatched',
+    });
+  }
   } catch (error: any) {
     console.error('Weighbridge Save Error:', error?.response?.data);
 
@@ -164,22 +173,20 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
 
   const getData = async () => {
     try {
-    let temp = await Booking.get_all_bookings_farmer();
-    console.log('12==',temp);
-    
+    let temp = await Booking.get_all_bookings_farmer();    
     // temp = temp.filter(item => item.isAccepted);
     if(variant==='outbound'){
       temp = temp.filter(item=>item.isBookingWithdrawn)      
     }else{
-      temp = temp.filter(item=>item.isAccepted&&!item.isBookingWeighbridgeAdded)
+      temp = temp.filter(item=>item.isAccepted&&!item.isBookingWeighbridgeAdded)      
     }
     const tempy: [string, string[],string][] = temp.map(item => {
-      return [item.bookingId!, [item.Commodity[0].name, item.fromDate, item.toDate],item._id];
-    });
+      return [item.bookingId!, [item.Commodity[0].name, item.fromDate, item.toDate, item.totalWeight],item._id];
+    });    
     const temp1 = tempy.map(item => item[0]);
     const temp2 = tempy.map(item => item[1]);
     const temp3 = tempy.map(item =>item[2]);
-    setBooking(temp1);
+    setBooking(temp1);        
     setStaticBookingDetails(temp2);
     setBookingId(temp3);
     } catch (error) {
@@ -192,9 +199,10 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
       variant: variant === 'inbound' ? 'outbound' : 'inbound',
     });
   };
-  const renderText = (item: string, index: number) => {        
+  const renderText = (item: string, index: number) => {     
+    
     const value =
-      index > 0 ? convertDate(bookingDetails[index]) : bookingDetails[index];
+    index > 0 ? convertDate(bookingDetails[index]) : bookingDetails[index];
     return (
       <View style={styles.requestTextContainer}>
         <Text style={styles.desc}>{item}</Text>
@@ -222,7 +230,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
     <SafeAreaView style={{backgroundColor: '#FFFFFF', flex: 1}}>
       <HeaderComponent title={'Enter weighbridge data'} />
       <ScrollView 
-    contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }}
+    contentContainerStyle={{ flexGrow: 1, paddingBottom: 10 }}
     keyboardShouldPersistTaps="handled"
     showsVerticalScrollIndicator={false}
   >
@@ -302,8 +310,9 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
                 key={index}
                 style={styles.dropdownItem}
                 onPress={() => {
+                  
                   setSelectedCommodity(item);
-                   const temp = staticBookingDetails[booking.indexOf(item)];
+                  const temp = staticBookingDetails[booking.indexOf(item)];                   
                     setBookingDetails(temp);
                   setIsClickedCommodity(false);
                 }}>
@@ -704,7 +713,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
           </View>
         </TouchableOpacity>
       </Modal>
-      </ScrollView>
+     
 
       <DateTimePickerModal
         isVisible={timeToggle}
@@ -717,7 +726,9 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
         setDate={setDepositDate}
         handleToggleCalendar={handlePressedDepositDate}
       />
-    </SafeAreaView>
+   
+    </ScrollView>
+     </SafeAreaView>
   );
 };
 

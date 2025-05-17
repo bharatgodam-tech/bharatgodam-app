@@ -255,7 +255,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                 ]}>
                 {t('Warehouse details')}
               </Text>
-              <ScrollView scrollEnabled={!isClicked}>
+              <ScrollView scrollEnabled={!isClicked} style={{marginBottom:5}}>
                 <View style={{marginBottom: 12}}>
                   <View
                     style={{

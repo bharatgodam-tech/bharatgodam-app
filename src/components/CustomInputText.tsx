@@ -66,6 +66,9 @@ const CustomInputText: React.FC<PhoneInputProps> = ({
           />
         )}
         <TextInput
+          importantForAutofill="no"
+          autoComplete="off"
+          autoCorrect={false}
           readOnly={readonly}
           ref={inputRef}
           style={[
