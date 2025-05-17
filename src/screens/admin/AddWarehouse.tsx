@@ -132,6 +132,7 @@ const AddWarehouse = ({ route }) => {
   };
 
   const handleTextChange = (key: string) => (text: string, num?: boolean) => {
+    // console.log(text)
     setInputs(prevInputs => ({
       ...prevInputs,
       [key]: num ? Number(text) : text,

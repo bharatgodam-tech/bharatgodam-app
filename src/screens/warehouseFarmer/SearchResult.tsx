@@ -311,7 +311,7 @@ const SearchResult: React.FC<SearchScreenProps> = ({ route, navigation }) => {
                         style={styles.warehouseImage}
                       />
                       <View style={styles.addToFavIcon}>
-                        <TouchableOpacity style={{backgroundColor: isFavorite ? 'red' : 'black'}} onPress={() => {handleToggleFavorite( 
+                        <TouchableOpacity style={{borderRadius: 50, backgroundColor: isFavorite ? 'red' : 'black'}} onPress={() => {handleToggleFavorite( 
                           item, Bookingdata, filteredWarehouses,
                         )}}>
                           <HeartIcon />

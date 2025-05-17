@@ -87,6 +87,7 @@ const ApplyLoan = () => {
   }, []);
 
   useEffect(() => {
+    console.log('SelectedBookingId', SelectedBookingId)
     const fetchBookings = async () => {
       const response = await Booking.get_bookings_by_bookingid(
         SelectedBookingId,

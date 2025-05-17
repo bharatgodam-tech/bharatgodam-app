@@ -2,6 +2,7 @@ import React, {useEffect, useState} from 'react';
 import {
   Dimensions,
   Modal,
+  SafeAreaView,
   StyleSheet,
   Text,
   TextInput,
@@ -341,7 +342,7 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
   }, [route.params, invoicesType]);
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <HeaderComponent title={t("Invoices_Bills")} />
       <ScrollView
         style={styles.container}
@@ -372,9 +373,10 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
             <Text
               style={
                 !invoicesType
-                  ? styles.buttonTextIdle
-                  : [styles.buttonText]
-              }>
+                  ? [styles.buttonTextIdle]
+                  : [styles.buttonText, {color: 'black'}]
+              }
+              >
               {t('Pending')}
             </Text>
           </TouchableOpacity>
@@ -384,7 +386,7 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
             // }
             style={
               !invoicesType ? 
-              [styles.focusButton, { backgroundColor: '#FFC997' }]
+              [styles.focusButton, { backgroundColor: '#00A241' }]
               :
               styles.idleButton 
             }
@@ -452,7 +454,7 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
           <HomeNotification exitCallBack={handleNotification} />
         </Modal>
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 };
 

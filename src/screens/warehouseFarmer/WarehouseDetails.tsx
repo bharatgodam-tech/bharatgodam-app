@@ -47,6 +47,7 @@ import {NavigationData} from './SearchWarehouse';
 import { t } from 'i18next';
 import { useTranslation } from 'react-i18next';
 
+import { SafeAreaView } from 'react-native';
 //import Warehouse from '../WarehouseOwner/Warehouse';
 
 const {width: screenWidth, height: screenHeight} = Dimensions.get('window');
@@ -172,7 +173,7 @@ const WarehouseDetails = ({route}: Props) => {
   };
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <HeaderComponent
         title={''}
         component={() => (
@@ -352,128 +353,129 @@ const WarehouseDetails = ({route}: Props) => {
           warehouse?.Commodity?.map(commodity => (
             <View
               style={{
+                width: '90%',
                 gap: 16,
-              }}>
+              }}
+              >
               <View
-                style={{flexDirection: 'row', alignItems: 'center', gap: 8}}>
+                style={{flexDirection: 'row', alignItems: 'flex-end',}}>
                 <Text style={[textStyles.bodyB2, {color: '#1C1C1C'}]}>
                   {t(Commodity)} :
                 </Text>
-                <Text style={[textStyles.headingH7, {color: '#1C1C1C'}]}>
+                <Text style={[textStyles.headingH7, {paddingLeft: 2, color: '#1C1C1C'}]}>
                   {commodity?.name}
                 </Text>
               </View>
-              <View style={{gap: 4}}>
-                <View
-                  style={{
-                    borderBottomWidth: 1,
-                    borderColor: '#E0E1E1',
-                    flexDirection: 'row',
-                    height: 62,
-                  }}>
-                  <View
-                    style={{
-                      paddingHorizontal: 8,
-                      paddingVertical: 25,
-                      gap: 16,
-                      width: 164,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}>
-                    <Text
-                      style={[
-                        textStyles.headingH7,
-                        {
-                          color: '#000000',
-                          width: 92,
-                          height: 38,
-                          textAlign: 'center',
-                        },
-                      ]}>
-                      {t("Available options")}
-                    </Text>
-                  </View>
-                  <View
-                    style={{
-                      paddingHorizontal: 8,
-                      paddingVertical: 25,
-                      gap: 16,
-                      width: 164,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}>
-                    <Text
-                      style={[
-                        textStyles.headingH7,
-                        {
-                          color: '#000000',
-                          width: 90,
-                          height: 41,
-                          textAlign: 'center',
-                        },
-                      ]}>
-                      {t("Set price per day")}
-                    </Text>
-                  </View>
-                </View>
-                {commodity.price_perday.map(item => (
-                  <View
-                    key={item._id}
-                    style={{
-                      borderBottomWidth: 1,
-                      borderColor: '#E0E1E1',
-                      flexDirection: 'row',
-                      height: 62,
-                    }}>
-                    <View
-                      style={{
-                        paddingHorizontal: 8,
-                        paddingVertical: 25,
-                        gap: 16,
-                        width: 164,
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}>
-                      <Text
-                        style={[
-                          textStyles.bodyB3,
-                          {
-                            color: '#000000',
-                            width: 56,
-                            height: 21,
-                            textAlign: 'center',
-                          },
-                        ]}>{`${item.weight}KG`}</Text>
-                    </View>
-                    <View
-                      style={{
-                        paddingHorizontal: 8,
-                        paddingVertical: 25,
-                        gap: 16,
-                        width: 164,
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}>
-                      <Text
-                        style={[
-                          textStyles.bodyB3,
-                          {
-                            backgroundColor: '#B6C7D8',
-                            width: 56,
-                            height: 32,
-                            borderRadius: 4,
-                            borderColor: '#86A2BE',
-                            textAlign: 'center',
-                            color: '#000000',
-                            textAlignVertical: 'center',
-                          },
-                        ]}>
-                        ₹{item.price}
-                      </Text>
-                    </View>
-                  </View>
-                ))}
-              </View>
+              <View style={{ 
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  padding: 16,
+               }}>
+  {/* Header Row */}
+  <View
+    style={{
+      borderBottomWidth: 1,
+      borderColor: '#E0E1E1',
+      flexDirection: 'row',
+      paddingVertical: 16,
+    }}>
+    <View
+      style={{
+        flex: 1,
+        paddingHorizontal: 8,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}>
+      <Text
+        style={[
+          textStyles.headingH7,
+          {
+            color: '#000000',
+            textAlign: 'center',
+            flexWrap: 'wrap',
+          },
+        ]}>
+        {t('Available options')}
+      </Text>
+    </View>
+    <View
+      style={{
+        flex: 1,
+        paddingHorizontal: 8,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}>
+      <Text
+        style={[
+          textStyles.headingH7,
+          {
+            color: '#000000',
+            textAlign: 'center',
+            flexWrap: 'wrap',
+          },
+        ]}>
+        {t('Set price per day')}
+      </Text>
+    </View>
+  </View>
+
+  {/* Data Rows */}
+  {commodity.price_perday.map(item => (
+    <View
+      key={item._id}
+      style={{
+        borderBottomWidth: 1,
+        borderColor: '#E0E1E1',
+        flexDirection: 'row',
+        paddingVertical: 16,
+      }}>
+      <View
+        style={{
+          flex: 1,
+          paddingHorizontal: 8,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}>
+        <Text
+          style={[
+            textStyles.bodyB3,
+            {
+              color: '#000000',
+              textAlign: 'center',
+              flexWrap: 'wrap',
+            },
+          ]}>
+          {`${item.weight}KG`}
+        </Text>
+      </View>
+      <View
+        style={{
+          flex: 1,
+          paddingHorizontal: 8,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}>
+        <Text
+          style={[
+            textStyles.bodyB3,
+            {
+              backgroundColor: '#B6C7D8',
+              borderRadius: 4,
+              borderColor: '#86A2BE',
+              color: '#000000',
+              paddingHorizontal: 8,
+              paddingVertical: 6,
+              textAlign: 'center',
+              flexWrap: 'wrap',
+            },
+          ]}>
+          ₹{item.price}
+        </Text>
+      </View>
+    </View>
+  ))}
+</View>
+
             </View>
           ))}
         <View style={styles.largeEmptyView}>
@@ -1072,7 +1074,7 @@ const WarehouseDetails = ({route}: Props) => {
           </View>
         </View>
       </Modal>
-    </View>
+    </SafeAreaView>
   );
 };
 

@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {useTranslation} from 'react-i18next';
-import {StyleSheet, Text, View} from 'react-native';
+import {SafeAreaView, StyleSheet, Text, View} from 'react-native';
 import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
 import Toast from 'react-native-toast-message';
 import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth';
@@ -79,7 +79,7 @@ const EditManager: React.FC<EditmanagerScreenProps> = ({navigation}) => {
   // };
 
   return (
-    <View style={{marginHorizontal: 16, flex: 1}}>
+    <SafeAreaView style={{marginHorizontal: 16, flex: 1}}>
       <HeaderComponent title={`${t('Add Manager')}`} />
       <Text
         style={[
@@ -127,7 +127,7 @@ const EditManager: React.FC<EditmanagerScreenProps> = ({navigation}) => {
         }}
         disabled={!allFieldsFilled1}
       />
-    </View>
+    </SafeAreaView>
   );
 };
 

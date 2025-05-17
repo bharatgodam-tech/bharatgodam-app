@@ -10,7 +10,8 @@ const HeartIcon = () => {
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
     >
-      <Circle cx="14" cy="14" r="14" fill="black" fillOpacity="0.8" />
+      <Circle cx="14" cy="14" r="14"  fillOpacity="0.8" /> 
+      {/* fill="black" removed becouse - it was giving bg issue in when farmer likes wh */}
       <Path
         fillRule="evenodd"
         clipRule="evenodd"
