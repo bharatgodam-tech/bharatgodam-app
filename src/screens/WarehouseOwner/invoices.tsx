@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {
   Dimensions,
@@ -32,6 +32,7 @@ import {Booking, InvoiceApi, authApi, warehouseApi} from '../../service/api';
 import {Invoice, User} from '../../types/entities';
 import {RootStackParamList} from '../../types/navigationTypes';
 import {convertDate} from '../../utils/date';
+import { useFocusEffect } from '@react-navigation/native';
 
 type BookingsProps = NativeStackScreenProps<RootStackParamList, 'Invoices'>;
 
@@ -62,12 +63,12 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
   <title>Invoice</title>
 </head>
 <body>
-  <h1>Invoice #${invoice.bookingId}</h1>
+  <h1>Invoice #${invoice._id}</h1>
   <p>Customer: ${user.firstName || user.name!}</p>
   <p>Created Date: ${invoice.createdAt}</p>
   <p>From Date: ${invoice.fromDate}</p>
   <p>Updated Date: ${invoice.updatedAt}</p>
-  <p>fumigation cost: ${invoice.fumigation_cost}</p>
+  <p>fumigation cost: ${invoice?.fumigation_cost || 0}</p>
 </body>
 </html>
 `;
@@ -78,6 +79,7 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
     user: User,
   ) => {
     try {
+      console.log("invoice==", invoice)
       setDownloadingInvoice(invoiceId);
       const htmlContent = generateHTMLContent(invoice, user);
       const options = {
@@ -313,9 +315,11 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
     }
   };
 
-  useEffect(() => {
-    getData(variant);
-  }, [route.params]);
+  useFocusEffect(
+      useCallback(() => {
+        getData(variant);
+      }, [route.params, variant])
+   );
 
   return (
     <SafeAreaView style={styles.container}>

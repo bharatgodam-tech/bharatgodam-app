@@ -221,7 +221,7 @@ const SearchWarehouseModal: React.FC<SearchWarehouseModalProps> = ({
                     </View>
                     <View>
                       {startDate == null ? null : (
-                        <Text style={textStyles.bodyB4}>Start Date</Text>
+                        <Text style={textStyles.bodyB4}>{t('Start Date')}</Text>
                       )}
                       <Text
                         style={
@@ -377,7 +377,6 @@ const SearchWarehouseModal: React.FC<SearchWarehouseModalProps> = ({
                       items={BagSize.map(b => b.BagSize)}
                       label="Bag size"
                       placeholder="Bag size"
-                      height="100%"
                       width="35%" // Specify the width here
                     />
                   </View>
