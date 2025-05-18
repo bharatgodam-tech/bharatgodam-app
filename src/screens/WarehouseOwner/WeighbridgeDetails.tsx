@@ -232,49 +232,54 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
     );
   };
   const getData = async () => {
-    try {
-      setLoading(true);
-      const temp = await Weighbridge.get_all_details();  
-      if (!Array.isArray(temp) || temp.length === 0) {
-        console.warn('No weighbridge data found.');
-        setData([]);
-        setLoading(false);
-        return;
-      }
-  
-      const results = await Promise.all(
-        temp.map(async (item, i) => {
-          try {
-            const warehouseId = item.booking_id?.warehouse;
-            if (!warehouseId) {
-              return null;
-            }
-            const warehouse = await fetchWarehouse(warehouseId);
-            return [
-              item.booking_id.bookingId ?? 'N/A',
-              warehouse?.warehouse_name ?? 'Unknown Warehouse',
-              item.booking_id.Commodity?.[0]?.name ?? 'N/A',
-              convertDate(item.booking_id.fromDate),
-              item.time ?? 'N/A',
-              item.gross_weight ?? '0',
-              item.tore_weight ?? '0',
-              (parseInt(item.gross_weight) || 0) - (parseInt(item.tore_weight) || 0),
-            ];
-          } catch (err) {
-            console.error(`Error processing item ${i}:`, err);
-            return null;
-          }
-        })
-      );
-  
-      const tempy = results.filter(row => row !== null);  
-      setData(tempy);
-    } catch (error) {
-      console.error('Failed to fetch weighbridge data:', error);
-    } finally {
-      setLoading(false);
+  try {
+    setLoading(true);
+    const temp = await Weighbridge.get_all_details();  
+
+    if (!Array.isArray(temp) || temp.length === 0) {
+      console.warn('No weighbridge data found.');
+      setData([]);
+      return;
     }
-  };
+
+    console.log('tempp==', temp);
+
+    const results = await Promise.all(
+      temp.map(async (item, i) => {
+        try {
+          const bookingId = item.booking_id;
+          if (!bookingId) return null;
+
+          const warehouse = await fetchWarehouse(bookingId);
+
+          return [
+            bookingId ?? 'N/A',
+            warehouse?.warehouse_name ?? 'Unknown Warehouse',
+            warehouse?.Commodity?.[0]?.name ?? 'N/A', 
+            convertDate(warehouse?.fromDate),        
+            item.time ?? 'N/A',
+            item.gross_weight ?? '0',
+            item.tore_weight ?? '0',
+            (parseInt(item.gross_weight) || 0) - (parseInt(item.tore_weight) || 0),
+          ];
+        } catch (err) {
+          console.error(`Error processing item ${i}:`, err);
+          return null;
+        }
+      })
+    );
+
+    const filteredResults = results.filter(row => row !== null);
+    console.log('Final Results:', filteredResults);
+
+    setData(filteredResults);
+  } catch (error) {
+    console.error('Failed to fetch weighbridge data:', error);
+  } finally {
+    setLoading(false);
+  }
+};
+
   
 
   useEffect(() => {
