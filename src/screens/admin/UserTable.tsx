@@ -10,6 +10,7 @@ import {
   Text,
   TouchableOpacity,
   View,
+  Platform,
 } from 'react-native';
 import DocumentPicker, {
   DocumentPickerResponse,
@@ -29,6 +30,7 @@ import textStyles from '../../components/textStyles';
 import { FileType, UploadUserData } from '../../service/fileupload';
 import { useTranslation } from 'react-i18next';
 import { getallusers, updateUserStatus, verifyKYC } from '../../service/api';
+import { ActivityIndicator } from 'react-native';
 
 const height = Dimensions.get('window').height;
 
@@ -244,6 +246,8 @@ const User_table = ({ route }) => {
   //   );
   // };
 
+  // console.log(JSON.stringify(reload), JSON.stringify(loading))
+
   const getData = async () => {
     try {
       setLoading(true);
@@ -272,6 +276,8 @@ const User_table = ({ route }) => {
           // console.log(`User ${userId} status updated to ${selectedOption}`);
         } catch (error) {
           console.error('Error updating user status:', error);
+                  setReload(false);
+        setLoading(false);
         }
 
         // Rebuild the `tempy` array after updating the status
@@ -318,6 +324,9 @@ const User_table = ({ route }) => {
         // setStaticData(tempy);
         // setData(tempy.slice(0, max));
         // setReload(false);
+
+        setReload(false);
+        setLoading(false);
       };
 
       console.log('temp', temp)
@@ -369,9 +378,14 @@ const User_table = ({ route }) => {
             bgcolor={item.isKycDone ? 'green' : 'rgba(255, 32, 32, 1)'}
           />,
           <Dropdown_btn
-            onSelect={selectedOption =>
-              handleActiveStatusChange(selectedOption, item._id)
-            }
+            onSelect={selectedOption => {
+              handleActiveStatusChange(selectedOption, item._id);
+
+              // if (Platform.OS === 'ios') {
+                setReload(false);
+                setLoading(false);
+              // }
+            }}
             options={[t('Active'), t('Inactive')]}
             title={item.isActive ? t('Active'): t('Inactive')}
           />,
@@ -392,6 +406,7 @@ const User_table = ({ route }) => {
     } catch (error) {
       console.error(error);
     } finally {
+      setReload(false);
       setLoading(false);
     }
   };
@@ -439,7 +454,6 @@ const User_table = ({ route }) => {
         <View style={styles.userKycContainer}>
           <Text style={textStyles.headingH6_5}>{t('User KYC Details')}</Text>
         </View>
-        <CustomModal isVisible={loading} setIsVisible={setLoading} />
         <Table
           height={height}
           heading={heading}
@@ -485,7 +499,31 @@ const User_table = ({ route }) => {
           />
         </Modal>
       </ScrollView>
+        
+
+      {Platform.OS == 'ios' ? (loading && 
+          <View
+            style={{
+              bottom: 0,
+              height: '110%',
+              width: '100%',
+              position: 'absolute',
+              backgroundColor: 'rgba(0, 0, 0, 0.5)',
+              flex: 1,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}>
+              <ActivityIndicator
+                color="white"
+                size={'large'}
+              />
+          </View>
+         ) : 
+         <CustomModal isVisible={loading} setIsVisible={setLoading} />
+         }
     </SafeAreaView>
+
+
   );
 };
 

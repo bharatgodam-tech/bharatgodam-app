@@ -1,5 +1,5 @@
 import React from 'react';
-import {Alert, Linking, StyleSheet, Text, View} from 'react-native';
+import {Alert, Linking, SafeAreaView, StyleSheet, Text, View} from 'react-native';
 import {TouchableOpacity} from 'react-native-gesture-handler';
 import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
 import Call from '../../assets/Call';
@@ -40,7 +40,7 @@ const RejectedBookingDetails: React.FC<SearchScreenProps> = ({
   };
 
   return (
-    <View style={{flex: 1, backgroundColor: '#FFFFFF'}}>
+    <SafeAreaView style={{flex: 1, backgroundColor: '#FFFFFF'}}>
       <HeaderComponent title={'Booking rejected'} />
       <View style={{alignItems: 'center'}}>
         <View>
@@ -124,7 +124,7 @@ const RejectedBookingDetails: React.FC<SearchScreenProps> = ({
           </View>
         </View>
       </View>
-    </View>
+    </SafeAreaView>
   );
 };
 

@@ -8,6 +8,8 @@ import {
   Text,
   TouchableOpacity,
   View,
+  Platform,
+  ActivityIndicator,
 } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import Next from '../../assets/Next';
@@ -24,7 +26,7 @@ import { convertDate } from '../../utils/date';
 import { AdminSideUpdateBank, Booking, UpdateBank, authApi, getallBankUsers, getallusers } from '../../service/api';
 import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types';
 import { RootStackParamList } from '../../types/navigationTypes';
-import { ActivityIndicator } from 'react-native-paper';
+// import { ActivityIndicator } from 'react-native-paper';
 import CustomModal from '../../components/LoadingModal';
 import textStyles from '../../components/textStyles';
 import InvoiceDropdown from '../../components/InvoiceDropdown';
@@ -166,7 +168,18 @@ const Bank_table = ({ route }) => {
           />,
           item.firstName,
           item.bankName,
-          <Dropdown_btn onSelect={(selectedOption) => handleSelect(item._id, selectedOption)} options={['Active', 'InActive']} title={item.status == 'Active' ? t('Active') : t('Inactive')} />,
+          <Dropdown_btn 
+          // onSelect={(selectedOption) => handleSelect(item._id, selectedOption)} 
+          onSelect={(selectedOption) => {
+            handleSelect(item._id, selectedOption);
+
+            if (Platform.OS === 'ios') {
+              setReload(false);
+              setLoading(false);
+            }
+          }}
+          options={['Active', 'InActive']} title={item.status == 'Active' ? t('Active') : t('Inactive')} 
+          />,
           item._id,
         ];
 
@@ -227,7 +240,6 @@ const Bank_table = ({ route }) => {
           </TouchableOpacity>
         </View>
 
-        <CustomModal isVisible={loading} setIsVisible={setLoading} />
         <Table
           height={height}
           heading={heading}
@@ -273,6 +285,27 @@ const Bank_table = ({ route }) => {
           />
         </Modal>
       </ScrollView>
+
+      {Platform.OS == 'ios' ? (loading && 
+          <View
+            style={{
+              position: 'absolute',
+              bottom: 0,
+                            height: '110%',
+              width: '100%',
+              backgroundColor: 'rgba(0, 0, 0, 0.5)',
+              flex: 1,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}>
+              <ActivityIndicator
+                color="white"
+                size={'large'}
+              />
+          </View>
+         ) : 
+         <CustomModal isVisible={loading} setIsVisible={setLoading} />
+         }
     </SafeAreaView>
   );
 };
