@@ -247,17 +247,16 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
     const results = await Promise.all(
       temp.map(async (item, i) => {
         try {
-          const bookingId = item.booking_id;
+          const bookingId = item.booking_id?.warehouse;          
           if (!bookingId) return null;
 
-          const warehouse = await fetchWarehouse(bookingId);
-
+          const warehouse = await fetchWarehouse(bookingId);          
           return [
             bookingId ?? 'N/A',
             warehouse?.warehouse_name ?? 'Unknown Warehouse',
             warehouse?.Commodity?.[0]?.name ?? 'N/A', 
-            convertDate(warehouse?.fromDate),        
-            item.time ?? 'N/A',
+            convertDate(item?.today_date),        
+            item?.time ?? 'N/A',
             item.gross_weight ?? '0',
             item.tore_weight ?? '0',
             (parseInt(item.gross_weight) || 0) - (parseInt(item.tore_weight) || 0),
