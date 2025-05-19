@@ -26,12 +26,13 @@ import Toast from 'react-native-toast-message';
 // an Axios instance
 
 const api: AxiosInstance = axios.create({
-  baseURL: BASE_URL,
+  // baseURL: BASE_URL,
+  baseURL: 'http://43.205.67.42:8000',
   headers: {
     'Content-Type': 'application/json',
   },
 });
-api.defaults.baseURL = BASE_URL;
+api.defaults.baseURL = 'http://43.205.67.42:8000';
 api.defaults.headers.common['Content-Type'] = 'application/json';
 
 api.interceptors.request.use(async config => {
@@ -1186,7 +1187,8 @@ const getLoanRequests = async () => {
     const response = await api.get<ApiRes<any>>(url);
     return response.data;
   } catch (error) {
-    if (error instanceof AxiosError) {
+      console.log('[error]', error);
+      if (error instanceof AxiosError) {
       console.log(error.response?.data.error);
       throw error.response?.data.error;
     } else {
@@ -1217,6 +1219,7 @@ const rejectLoanRequests = async (body, loanId : string) => {
 const acceptLoanRequests = async (body, loanId : string) => {
   try {
     const url = `/api/loan/accept-loan/${loanId}`;
+    console.log('[url]', url);
     const response = await api.put<ApiRes<any>>(url, body);
     return response.data;
   } catch (error) {

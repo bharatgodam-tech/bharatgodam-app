@@ -19,7 +19,6 @@ const {width, height} = Dimensions.get('window');
 const RejectLoan = () => {
   const navigation = useNavigation();
   const route = useRoute();
-  console.log("🚀 ~ RejectLoan ~ route:", JSON.stringify(route, null, 2));
   const [rejectReason, setRejectReason] = useState('');
 
   const allFieldsFilled = rejectReason !== '';

@@ -27,38 +27,43 @@ const api: AxiosInstance = axios.create({
     return config;
   });
 
-export const UploadKycFiles = async (files: { [key: string]: FileType | null }) => {
-  if(!token){
-    return null;
-  }
-  const formData = new FormData();
-  // Append each file with the corresponding key
-  const fields = ["aadharcard","pancard"]
-
-  Object.keys(files).forEach(key => {
-    console.log(fields[key])
-    const file = files[key];
-    if (file) {
-      formData.append(fields[key], {
-        uri: file.uri,
-        type: file.type,
-        name: file.name,
+  export const UploadKycFiles = async (files: { [key: string]: FileType | null }, t?: (key: string) => string) => {
+    if (!token) {
+      return null;
+    }
+    const formData = new FormData();
+    const fields = ["aadharcard", "pancard", "gst"];
+  
+    Object.keys(files).forEach(key => {
+      console.log(fields[key]);
+      const file = files[key];
+      if (file) {
+        formData.append(fields[key], {
+          uri: file.uri,
+          type: file.type,
+          name: file.name,
+        });
+      }
+    });
+  
+    try {
+      const response = await api.post('/api/auth/upload/kyc', formData);
+      console.log('Upload Success', response);
+      Toast.show({
+        type: "success",
+        text1: t ? t("Success!") : "Success!",
+        text2: t ? t("File uploaded successfully") : "File uploaded successfully",
+      });
+    } catch (error) {
+      console.error('Upload Error', error);
+      Toast.show({
+        type: "error",
+        text1: t ? t("Oops!") : "Oops!",
+        text2: t ? t("An error occurred while uploading the files") : "An error occurred while uploading the files",
       });
     }
-  });
-
-  try {
-    const response = await api.post('/api/auth/upload/kyc', formData); 
-    console.log('Upload Success', response.data);
-  } catch (error) {
-    console.error('Upload Error', error);
-    Toast.show({
-      type:"error",
-      text1:"Oops!",
-      text2:"An error occurred while uploading the files",
-    })
-  }
-};
+  };
+  
 
 export const UploadMultipleFiles = async (id: string, files: { [key: string]: FileType[] | null }) => {
   if (!token) {

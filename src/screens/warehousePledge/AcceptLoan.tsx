@@ -20,7 +20,6 @@ const {width, height} = Dimensions.get('window');
 const AcceptLoan = () => {
   const navigation = useNavigation();
   const route = useRoute();
-  console.log("🚀 ~ AcceptLoan ~ route:", JSON.stringify(route, null, 2));
   const [loanAmount, setLoanAmount] = useState('');
   const [interestRate, setInterestRate] = useState('');
   const [repayTermsInMonths, setRepayTermsInMonths] = useState('');

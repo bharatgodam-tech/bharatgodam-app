@@ -19,6 +19,7 @@ import HomeAcInAc from '../../assets/HomeAcInAc';
 import PledgeLoanIcon from '../../assets/PledgeLoanIcon';
 import Profile from '../../assets/Profile';
 import { Profile as ProfileScreen } from '../warehouseFarmer/Profile';
+import KycOwner from '../WarehouseOwner/KycOwner';
 
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -34,6 +35,7 @@ const HomeStack = () => {
       <Stack.Screen name="AcceptLoan" component={AcceptLoan} />
       <Stack.Screen name="RejectLoan" component={RejectLoan} />
       <Stack.Screen name="LoanRequest" component={LoanRequest} />
+      <Stack.Screen name="KycOwner" component={KycOwner} />
     </Stack.Navigator>
   );
 };

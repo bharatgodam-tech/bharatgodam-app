@@ -43,10 +43,11 @@ const LoanRequestsHomePage = () => {
   const fetchLoanRequests = async () => {
     try {
       const response = await getLoanRequests();
-      console.log(
-        '🚀 ~ fetchLoanRequests ~ response:',
-        JSON.stringify(response.data, null, 2),
-      );
+      console.log('[response]', JSON.stringify(response));
+      // console.log(
+      //   '🚀 ~ fetchLoanRequests ~ response:',
+      //   JSON.stringify(response.data, null, 2),
+      // );
       setLoanRequests(response.data);
     } catch (error) {
       console.log('🚀 ~ fetchLoanRequests ~ error:', error);

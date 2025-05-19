@@ -1,185 +1,229 @@
-import { StyleSheet, Text, View, TouchableOpacity, Modal,Image, Pressable, SafeAreaView } from 'react-native';
-import React, { ReactNode, useEffect, useRef, useState } from 'react';
-import NavBar from '../../components/NavBar';
+import React, {ReactNode, useEffect, useRef, useState} from 'react';
+import {useTranslation} from 'react-i18next';
 import {
-  Verified,
-  NotVerified,
-} from '../../components/ProfileComponents';
-import CameraModal from '../../components/ProfileComponents';
+  ActivityIndicator,
+  Animated,
+  Image,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+  SafeAreaView,
+} from 'react-native';
+import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
+import {useSelector} from 'react-redux';
+import Aadhar from '../../assets/Aadhar';
 import Camera from '../../assets/Camera';
 import Edit from '../../assets/Edit';
-import Aadhar from '../../assets/Aadhar';
-import PAN from '../../assets/PAN';
 import GST from '../../assets/GST';
+import PAN from '../../assets/PAN';
 import Profiles from '../../assets/Profile';
-import { useSelector } from 'react-redux';
-import { RootState } from '../../redux/store';
-import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types';
-import { RootStackParamList } from '../../types/navigationTypes';
-import { authApi } from '../../service/api';
-import { User } from '../../types/entities';
-import { Animated } from 'react-native';
+import CustomText from '../../components/Customtext';
+import NavBar from '../../components/NavBar';
+import CameraModal, {
+  NotVerified,
+  Verified,
+} from '../../components/ProfileComponents';
+import {RootState} from '../../redux/store';
+import {authApi} from '../../service/api';
+import {User} from '../../types/entities';
+import {RootStackParamList} from '../../types/navigationTypes';
+import HeaderComponent from '../../components/Header';
 
 type ProfileProps = NativeStackScreenProps<RootStackParamList, 'Profile'>;
 
 type Documents = [string, string, ReactNode];
-export const Profile: React.FC<ProfileProps> = ({ navigation }) => {
 
+export const Profile: React.FC<ProfileProps> = ({navigation}) => {
   const [user, setUser] = useState<Partial<User>>({});
-  const [status,setStatus] = useState(true)
-  const role = useSelector((state : RootState) => state.user.role);
+  const [status, setStatus] = useState(true);
+  const [loading, setLoading] = useState(true);
+  const role = useSelector((state: RootState) => state.user.role);
   const variant = useSelector((state: RootState) => state.user.role);
   const [camera, setCamera] = useState(false);
   const [isModalVisible, setModalVisible] = useState(false);
   const scaleAnim = useRef(new Animated.Value(0)).current;
+  const {t} = useTranslation();
+
+  const fetchUser = async () => {
+    setLoading(true);
+    try {
+      const response = await authApi.getUserProfile();
+      if (response) {
+        setUser(response);
+        setStatus(response.isKycDone);
+      }
+    } catch (error) {
+      console.error('Error fetching user profile:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchUser();
+  }, []);
+
+  useEffect(() => {
+    if (user.profilePicture) {
+      fetchUser();
+    }
+  }, [user.profilePicture]);
+
+  const handleUploadComplete = () => {
+    setCamera(false);
+    fetchUser();
+  };
 
   const handleImagePress = () => {
     setModalVisible(true);
-    Animated.spring(scaleAnim, {
-      toValue: 1,
-      useNativeDriver: true,
-    }).start();
+    Animated.spring(scaleAnim, {toValue: 1, useNativeDriver: true}).start();
   };
 
   const closeModal = () => {
     Animated.timing(scaleAnim, {
-      toValue: 0, 
-      duration: 300, 
+      toValue: 0,
+      duration: 300,
       useNativeDriver: true,
-    }).start(() => {
-      setModalVisible(false); 
-    });
+    }).start(() => setModalVisible(false));
   };
 
-  const fetchUser = async () => {
-    const response = await authApi.getUserProfile();
-    console.log(response)
-    setUser(response);
-    setStatus(response.isKycDone);
+  const handleCamera = () => setCamera(!camera);
+
+  const documents: Documents[] = [
+    [`${t('aadhar')}`, '2 MB', <Aadhar />],
+    [`${t('pan')}`, '2 MB', <PAN />],
+  ];
+
+  if (variant === 'user') {
+    documents.push([`${t('goodService')}`, '4 MB', <GST />]);
+  } else {
+    documents.push([`${t('agreement')}`, '4 MB', <GST />]);
   }
 
-  const handleUploadComplete = () => {
-    handleCamera(); 
-    fetchUser();
-  };
-
-
-
-  useEffect(() => {
-    fetchUser();
-    console.log("User : ", user);
-  }, [])
-
-  const handleCamera = () => {
-    setCamera(!camera);
-  };
-  const documents: Documents[] = [
-    ['Aadhar Card', '2 MB', <Aadhar />],
-    ['PAN Card', '2 MB', <PAN />],
-  ];
-  variant==='user'?documents.push(
-    ['Goods and Service task (GST)', '4 MB', <GST/>],
-  ):documents.push(
-    ['7/12 Agreement', '4 MB', <GST/>],
-  )
-  
-  const renderDocuments = (item: Documents, user: Partial<User>) => {
-    return (
-      <View style={styles.documentOptionContainer}>
-        <View style={styles.documentOptionPhotoContainer}>{item[2]}</View>
-        <View style={styles.documentOptionDetailsContainer}>
-          <Text style={styles.addressHeaderText}>{item[0]}</Text>
-          <Text style={styles.documentSize}>{item[1]}</Text>
-        </View>
+  const renderDocuments = (item: Documents) => (
+    <Pressable onPress={closeModal} style={styles.documentOptionContainer}>
+      <View style={styles.documentOptionPhotoContainer}>{item[2]}</View>
+      <View style={styles.documentOptionDetailsContainer}>
+        <Text style={styles.addressHeaderText}>{item[0]}</Text>
+        <Text style={styles.documentSize}>{item[1]}</Text>
       </View>
-    );
-  };
+    </Pressable>
+  );
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.headerText}>Profile</Text>
-      </View>
-      <View style={styles.basicInfoContainer}>
-        <View style={styles.photoContainer}>
-          {user.profilePicture
-            ? <TouchableOpacity onPress={handleImagePress}><Image source={{ uri: user.profilePicture }} style={styles.photo}/></TouchableOpacity> : <Profiles filled={true} fill={true} color={'#545554'} />}
+      {loading && (
+        <View style={styles.loaderContainer}>
+          <ActivityIndicator size="large" color="#007AFF" />
+        </View>
+      )}
+      <HeaderComponent title="Profile" />
+      <ScrollView>
+        <View style={styles.basicInfoContainer}>
+          <View style={styles.photoContainer}>
+            {user.profilePicture ? (
+              <TouchableOpacity onPress={handleImagePress}>
+                <Image
+                  source={{uri: user.profilePicture}}
+                  style={styles.photo}
+                />
+              </TouchableOpacity>
+            ) : (
+              <Profiles filled={true} fill={true} color={'#545554'} />
+            )}
+            <TouchableOpacity
+              style={styles.cameraIconContainer}
+              onPress={handleCamera}>
+              <Camera />
+            </TouchableOpacity>
+          </View>
+
+          <View>
+            <Text style={styles.headerText}>{user.firstName}</Text>
+            <Text style={styles.detailsMail}>{user.email}</Text>
+            <Text style={styles.detailsNumber}>+91 {user.phone}</Text>
+          </View>
+
           <TouchableOpacity
-            style={styles.cameraIconContainer}
-            onPress={handleCamera}>
-            <Camera />
+            style={styles.editButton}
+            onPress={() =>
+              navigation.navigate(variant === 'user' ? 'KycFarmer' : 'KycOwner')
+            }>
+            <Edit />
+            <CustomText
+              translationKey={t('Edit_profile')}
+              style={styles.editText}
+            />
           </TouchableOpacity>
         </View>
-        <View>
-          <Text style={styles.headerText}>{user.firstName}</Text>
-          <Text style={styles.detailsMail}>{user.email}</Text>
-          <Text style={styles.detailsNumber}>+91 {user.phone}</Text>
-        </View>
-        <TouchableOpacity style={styles.editButton} onPress={()=>{
-          if(variant==='user'){
-          navigation.navigate('KycFarmer')
-          }else{
-            navigation.navigate('KycOwner')
-          }
-        }}>
-          <Edit />
-          <Text style={styles.editText}>Edit profile</Text>
-        </TouchableOpacity>
-      </View>
-      <View style={styles.addressContainer}>
-        <View style={styles.addressHeaderContiner}>
-          <Text style={styles.addressHeaderText}>Address</Text>
-          <View style={styles.statusContainer}>
-            {status ? <Verified /> : <NotVerified />}
-          </View>
-        </View>
-        <Text style={styles.addressText}>{user.Address?.buildingName}</Text>
-        <Text style={styles.addressText}>{user.Address?.street}</Text>
-        <Text style={styles.addressText}>Near{user.Address?.landmark}</Text>
-        <Text style={styles.addressText}>{user.Address?.city} - {user.Address?.pincode}</Text>
-        <Text style={styles.addressText}>{user.Address?.state}</Text>
-      </View>
-      <View style={styles.documentsContainer}>
-        <View style={styles.addressHeaderContiner}>
-          <Text style={styles.addressHeaderText}>Documents</Text>
-          <View style={styles.statusContainer}>
-            {status ? <Verified /> : <NotVerified />}
-          </View>
-        </View>
-        {documents.map(item => renderDocuments(item, user))}
-      </View>
-      {role!=='Pledge'&&<NavBar current="Profile" />}
-      <Modal visible={camera} transparent={true}>
-        <CameraModal exitCallBack={handleUploadComplete} />
-      </Modal>
-      <Modal
-        visible={isModalVisible}
-        transparent={true}
-        animationType="fade"
-        onRequestClose={closeModal}>
-        <View style={styles.modalContainer}>
-          <Pressable style={styles.modalOverlay} onPress={closeModal}>
-            {/* Empty pressable background to capture touches outside the modal */}
-          </Pressable>
 
-          <Animated.View style={[styles.modalContent, { transform: [{ scale: scaleAnim }] }]}>
-            <Image source={{ uri: user.profilePicture }} style={styles.enlargedPhoto} />
-          </Animated.View>
+        <View style={styles.addressContainer}>
+          <View style={styles.addressHeaderContiner}>
+            <Text style={styles.addressHeaderText}>{t('Address')}</Text>
+            <View style={styles.statusContainer}>
+              {status ? <Verified /> : <NotVerified />}
+            </View>
+          </View>
+          <Text style={styles.addressText}>{user.Address?.buildingName}</Text>
+          <Text style={styles.addressText}>{user.Address?.street}</Text>
+          <Text style={styles.addressText}>
+            {t('Near')}
+            {user.Address?.landmark}
+          </Text>
+          <Text style={styles.addressText}>
+            {user.Address?.city} - {user.Address?.pincode}
+          </Text>
+          <Text style={styles.addressText}>{user.Address?.state}</Text>
         </View>
-      </Modal>
+
+        <View style={styles.documentsContainer}>
+          <View style={styles.addressHeaderContiner}>
+            <Text style={styles.addressHeaderText}>{t('Documents')}</Text>
+            <View style={styles.statusContainer}>
+              {status ? <Verified /> : <NotVerified />}
+            </View>
+          </View>
+          {documents.map(renderDocuments)}
+        </View>
+
+        <Modal visible={camera} transparent={true}>
+          <CameraModal exitCallBack={handleUploadComplete} />
+        </Modal>
+
+        <Modal
+          visible={isModalVisible}
+          transparent={true}
+          animationType="fade"
+          onRequestClose={closeModal}>
+          <Pressable style={styles.modalOverlay} onPress={closeModal} />
+          <Animated.View
+            style={[styles.modalContent, {transform: [{scale: scaleAnim}]}]}>
+            <Pressable onPress={closeModal}>
+              <Image
+                source={{uri: user.profilePicture}}
+                style={styles.enlargedPhoto}
+              />
+            </Pressable>
+          </Animated.View>
+        </Modal>
+      </ScrollView>
+
+      {role !== 'Pledge' && <NavBar current="Profile" />}
     </SafeAreaView>
   );
 };
-
-
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
   header: {
+    height: '8%',
     width: '100%',
-    // height: '8%',
     justifyContent: 'flex-end',
     alignItems: 'center',
   },
@@ -197,7 +241,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   photoContainer: {
-    width: '25%',
+    width: 80,
     aspectRatio: 1,
     backgroundColor: 'rgba(0,0,0,.2)',
     borderRadius: 100,
@@ -243,12 +287,14 @@ const styles = StyleSheet.create({
   },
   addressContainer: {
     backgroundColor: 'white',
-    width: '90%',
-    height: '27%',
+    width: '92%',
+    height: 180,
     alignSelf: 'center',
     marginTop: '3%',
     borderRadius: 8,
-    padding: '5%',
+    padding: 16,
+    gap: 4,
+    marginVertical: 16,
   },
   addressHeaderContiner: {
     flexDirection: 'row',
@@ -260,31 +306,29 @@ const styles = StyleSheet.create({
   addressHeaderText: {
     fontFamily: 'Poppins-SemiBold',
     color: '#1C1C1C',
-    marginBottom: '2.5%',
   },
   addressText: {
     fontFamily: 'NotoSerif-Regular',
     color: 'black',
-    marginBottom: '2.2%',
   },
   documentsContainer: {
     backgroundColor: 'white',
     width: '90%',
-    height: '35%',
+    height: 315,
     alignSelf: 'center',
     marginVertical: '4%',
     borderRadius: 8,
-    padding: '5%',
+    padding: 16,
+    gap: 8,
   },
   documentOptionContainer: {
     width: '100%',
     height: '28%',
-    marginBottom: '2%',
     flexDirection: 'row',
   },
   documentOptionPhotoContainer: {
-    width: '25%',
-    height: '100%',
+    width: 72,
+    aspectRatio: 1,
     borderRadius: 10,
   },
   documentOptionDetailsContainer: {
@@ -317,8 +361,8 @@ const styles = StyleSheet.create({
     width: 300, // Larger size for modal image
     height: 300,
     borderRadius: 150,
-    borderWidth:5,
-    borderColor: '#fff'
+    borderWidth: 5,
+    borderColor: '#fff',
   },
   modalCloseArea: {
     flex: 1,

@@ -148,13 +148,14 @@ const LoanRequestsTabel = () => {
       setData(tempy.slice(0, max));
       setReload(false);
     } catch (error) {
-      console.error(error);
+      console.error('[getLoanRequests-error]', error);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
+    fetchLoanRequests();
     getData();
   }, []);
 

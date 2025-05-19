@@ -47,8 +47,9 @@ const Home = () => {
     const handleLogin = async () => {
         setisVisible(true)
         try {
+            console.log('Email', Email);
+            console.log('Pass', Pass);
             const response = await authApi.LOGIN_WITH_EMAIL(Email, Pass);
-            console.log(response);
             
             if (response.data) {
                 const role =
@@ -87,6 +88,7 @@ const Home = () => {
                 }
             }
         } catch (error) {
+            console.log('[error]', error);
             if(error instanceof AxiosError){
                 Toast.show({
                     type:'error',
