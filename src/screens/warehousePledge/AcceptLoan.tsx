@@ -47,6 +47,7 @@ const AcceptLoan = () => {
     }
   };
 
+  console.log('[route.params]', route.params);
   return (
     <SafeAreaView style={styles.safeArea}>
       <HeaderComponent title="Accept loan" />

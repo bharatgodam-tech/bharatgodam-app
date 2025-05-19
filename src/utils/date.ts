@@ -9,6 +9,18 @@ export const convertDate = (dateString: string | number) => {
     return `${day} ${monthName} ${year} `;
   };
 
+  export function formaLoanDate(input) {
+    const year = input.toString().slice(0, 4);
+    const month = input.toString().slice(4, 6);
+    const day = input.toString().slice(6, 8);
+  
+    const date = new Date(`${year}-${month}-${day}`);
+  
+    const options = { day: '2-digit', month: 'short', year: 'numeric' };
+    return date.toLocaleDateString('en-GB', options);
+  }
+  
+
   export function formatDate(dateString: string): string {
     const date = new Date(dateString);
     const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -35,8 +47,10 @@ export const convertDate = (dateString: string | number) => {
 }
 
 export function timeAgo(date: Date): string {
+  console.log(date);
+  
   const now = new Date();
-  const seconds = Math.floor((now.getTime() - date.getTime()) / 1000);
+  const seconds = Math.floor((now.getTime() - new Date(date).getTime()) / 1000);
   
   const years = Math.floor(seconds / (3600 * 24 * 365));
   if (years > 0) return `${years} year${years > 1 ? 's' : ''} ago`;

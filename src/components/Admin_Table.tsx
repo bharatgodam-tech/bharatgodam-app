@@ -1,8 +1,8 @@
-import {StyleSheet, Text, View, ScrollView, Dimensions} from 'react-native';
+import { StyleSheet, Text, View, ScrollView, Dimensions } from 'react-native';
 import React from 'react';
-import {TouchableOpacity} from 'react-native-gesture-handler';
+import { TouchableOpacity } from 'react-native-gesture-handler';
 import Dropdown from '../assets/Dropdown';
-import {useNavigation, NavigationProp} from '@react-navigation/native';
+import { useNavigation, NavigationProp } from '@react-navigation/native';
 
 const width = Dimensions.get('window').width;
 
@@ -20,7 +20,7 @@ interface TableProps {
 
 export default function Table(props: TableProps) {
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
-  const {data = [], heading, componentIndexes = []} = props;
+  const { data = [], heading, componentIndexes = [] } = props;
 
   // Calculate height and proportion based on data length
   const tableHeight =
@@ -29,10 +29,8 @@ export default function Table(props: TableProps) {
       : props.height * ((data.length + 1) * 0.1);
   const proportion = data.length === 0 ? 100 : 100 / (data.length + 1);
 
-  const handleAction = (
-    rowData: (React.ReactNode | string | boolean | undefined)[],
-  ) => {
-    navigation.navigate('Action', {data: rowData});
+  const handleAction = (rowData: (React.ReactNode | string | boolean | undefined)[]) => {
+    navigation.navigate('Action', { data: rowData });
   };
 
   return (
@@ -48,8 +46,9 @@ export default function Table(props: TableProps) {
             <Text
               style={[
                 index === 7 && props.action ? styles.heading2 : styles.heading1,
-                {fontWeight: 'bold'},
-              ]}>
+                { fontWeight: 'bold' },
+              ]}
+            >
               {item}
             </Text>
           </View>
@@ -59,16 +58,14 @@ export default function Table(props: TableProps) {
         data.map((row, rowIndex) => (
           <View
             key={`row-${rowIndex}`}
-            style={[styles.rowContainer, {height: `${proportion}%`}]}>
+            style={[styles.rowContainer, { height: `${proportion}%` }]}
+          >
             {Array.isArray(row) &&
               row.map((cell, cellIndex) => {
                 if (cellIndex === row.length - 1) return null;
                 return (
-                  <View
-                    key={`cell-${rowIndex}-${cellIndex}`}
-                    style={styles.row}>
-                    {React.isValidElement(cell) ||
-                    componentIndexes.includes(cellIndex) ? (
+                  <View key={`cell-${rowIndex}-${cellIndex}`} style={styles.row}>
+                    {React.isValidElement(cell) || componentIndexes.includes(cellIndex) ? (
                       React.isValidElement(cell) ? (
                         cell
                       ) : null
@@ -82,11 +79,9 @@ export default function Table(props: TableProps) {
                             : styles.action
                         }
                         onPress={() => handleAction(row)}
-                        disabled={cell !== 'Action'}>
-                        <Text
-                          style={
-                            cell === 'Action' ? styles.text2 : styles.text3
-                          }>
+                        disabled={cell !== 'Action'}
+                      >
+                        <Text style={cell === 'Action' ? styles.text2 : styles.text3}>
                           {cell}
                         </Text>
                         {cell === 'Action' && <Dropdown color={'white'} />}
@@ -103,7 +98,8 @@ export default function Table(props: TableProps) {
                             : cellIndex === props.grading
                             ? styles.grading
                             : styles.text1
-                        }>
+                        }
+                      >
                         {cell}
                       </Text>
                     )}

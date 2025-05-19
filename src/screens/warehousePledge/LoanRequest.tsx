@@ -10,15 +10,39 @@ import {
 import React from 'react';
 import HeaderComponent from '../../components/Header';
 import {useNavigation, useRoute} from '@react-navigation/native';
-import {formatDateIntoDD_MM_YYYY} from '../../utils/date';
+import {formaLoanDate, formatDateIntoDD_MM_YYYY} from '../../utils/date';
 
 const {width, height} = Dimensions.get('window');
 
 const LoanRequest = () => {
   const route = useRoute();
   const data = route?.params;
-  console.log('🚀 ~ LoanRequest ~ data:', JSON.stringify(data, null, 4));
   const navigation = useNavigation();
+
+  // const createdAt = "2024-11-04T13:39:45.734Z";
+
+  // const getRelativeTime = (createdAt) => {
+  //   const now = new Date();
+  //   const createdDate = new Date(createdAt);
+  
+  //   const diffMs = now - createdDate;
+  
+  //   const diffMinutes = Math.floor(diffMs / (1000 * 60));
+  //   const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+  //   const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+  
+  //   if (diffMinutes < 60) {
+  //     return `${diffMinutes || 1} minute${diffMinutes === 1 ? '' : 's'} ago`;
+  //   } else if (diffHours < 24) {
+  //     return `${diffHours} hour${diffHours === 1 ? '' : 's'} ago`;
+  //   } else if (diffDays < 365) {
+  //     return `${diffDays} day${diffDays === 1 ? '' : 's'} ago`;
+  //   } else {
+  //     return "More than a year ago";
+  //   }
+  // };
+  
+  // console.log(getRelativeTime(createdAt));
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -40,35 +64,35 @@ const LoanRequest = () => {
           </View>
           <View style={styles.requestTextContainer}>
             <Text style={styles.desc}>Commodity</Text>
-            <Text style={styles.value}>{data?.item?.commodity}</Text>
+            <Text style={styles.value}>{data?.item.bookingId?.Commodity?.map(commodity => commodity.name)}</Text>
           </View>
           <View style={styles.requestTextContainer}>
             <Text style={styles.desc}>Start date</Text>
             <Text style={styles.value}>
-              {formatDateIntoDD_MM_YYYY(data?.item?.startDate)}
+              {formaLoanDate(data?.item?.bookingId?.fromDate)}
             </Text>
           </View>
           <View style={styles.requestTextContainer}>
             <Text style={styles.desc}>End date</Text>
             <Text style={styles.value}>
-              {formatDateIntoDD_MM_YYYY(data?.item?.endDate)}
+              {formaLoanDate(data?.item?.bookingId?.fromDate)}
             </Text>
           </View>
           <View style={styles.requestTextContainer}>
             <Text style={styles.desc}>Total weight</Text>
-            <Text style={styles.value}>{data?.item?.totalWeight} MT</Text>
+            <Text style={styles.value}>{data?.item?.bookingId?.totalWeight} MT</Text>
           </View>
           <View style={styles.requestTextContainer}>
             <Text style={styles.desc}>Total actual weight</Text>
-            <Text style={styles.value}>{data?.item?.totalWeight} MT</Text>
+            <Text style={styles.value}>{data?.item?.bookingId?.totalWeight} MT</Text>
           </View>
           <View style={styles.requestTextContainer}>
             <Text style={styles.desc}>Total no of bags</Text>
-            <Text style={styles.value}>{data?.item?.noOfBags}</Text>
+            <Text style={styles.value}>{data?.item?.bookingId?.noOfBags}</Text>
           </View>
           <View style={styles.requestTextContainer}>
             <Text style={styles.desc}>Bag size</Text>
-            <Text style={styles.value}>{data?.item?.bagSize}</Text>
+            <Text style={styles.value}>{data?.item?.bookingId?.bagSize +' Bag'} bag</Text>
           </View>
           <View style={styles.requestTextContainer}>
             <Text style={styles.desc}>KYC verification</Text>
