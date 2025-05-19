@@ -1,7 +1,9 @@
 import React, {useEffect, useState} from 'react';
 import {
   Dimensions,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   SafeAreaView,
   ScrollView,
   StyleSheet,
@@ -160,6 +162,10 @@ const ApplyLoan = () => {
   return (
     <SafeAreaView style={styles.safeArea}>
       <HeaderComponent title={t("Apply_loan")} />
+      <KeyboardAvoidingView
+                style={{ flex: 1 }}
+                behavior={Platform.OS === 'ios' ? 'height' : 'height'}
+              >
       <ScrollView>
       <View style={{ position: 'relative', zIndex: 10, gap: SelectedBooking ? 0 : 16,
           paddingHorizontal: 16,
@@ -400,6 +406,7 @@ const ApplyLoan = () => {
         </TouchableOpacity>
       </Modal>
       </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 };

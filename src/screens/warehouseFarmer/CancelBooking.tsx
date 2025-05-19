@@ -11,6 +11,7 @@ import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native
 import {Booking} from '../../service/api';
 import {RootStackParamList} from '../../types/navigationTypes';
 import {convertDate} from '../../utils/date';
+import { KeyboardAvoidingView } from 'react-native';
 type CancelScreenProps = NativeStackScreenProps<
   RootStackParamList,
   'CancelBooking'
@@ -36,6 +37,11 @@ const CancelBooking: React.FC<CancelScreenProps> = ({navigation, route}) => {
   return (
     <SafeAreaView style={{flex: 1, backgroundColor: '#F7F7F7'}}>
       <HeaderComponent title={'Cancel booking'} />
+      <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior={Platform.OS === 'ios' ? 'height' : 'height'}
+        >
+
       <ScrollView>
         <View style={{alignItems: 'center'}}>
           <View>
@@ -212,6 +218,7 @@ const CancelBooking: React.FC<CancelScreenProps> = ({navigation, route}) => {
           </View>
         </View>
       </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 };

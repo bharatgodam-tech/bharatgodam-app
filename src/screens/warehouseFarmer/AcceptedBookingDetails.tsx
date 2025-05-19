@@ -11,6 +11,10 @@ import HeaderComponent from '../../components/Header';
 import textStyles from '../../components/textStyles';
 import {RootStackParamList} from '../../types/navigationTypes';
 import {convertDate} from '../../utils/date';
+import { black } from 'react-native-paper/lib/typescript/styles/themes/v2/colors';
+import { Dimensions } from 'react-native';
+
+const screenWidth = Dimensions.get('window').width;
 
 type AcceptedScreenProps = NativeStackScreenProps<
   RootStackParamList,
@@ -50,10 +54,10 @@ const AcceptedBookingDetails: React.FC<AcceptedScreenProps> = ({
         />
       </View>
       <View
-        style={[styles.detailValue, isGrading && {backgroundColor: '#C8FFF5'}]}>
+        style={[styles.detailValue, ]}>
         <CustomText
           translationKey={value}
-          style={[textStyles.headingH8, styles.detailText]}
+          style={[textStyles.headingH8, styles.detailText, isGrading && {backgroundColor: '#C8FFF5'}]}
         />
         {isGrading && (
           <TouchableOpacity
@@ -155,7 +159,8 @@ const AcceptedBookingDetails: React.FC<AcceptedScreenProps> = ({
               isGrading={detail.isGrading}
             />
           ))}
-          {booking?.isBookingGraded &&
+          <View style={Isdropdown && {backgroundColor:  '#f7f7f7'}}>
+            {booking?.isBookingGraded &&
             grade.map((detail, index) => (
               <DetailRow
                 key={index}
@@ -175,6 +180,7 @@ const AcceptedBookingDetails: React.FC<AcceptedScreenProps> = ({
                 />
               </View>
             ))}
+          </View>
 
           {booking?.isBookingDeposited &&
             DepositDetails.map((detail, index) => (
@@ -238,7 +244,7 @@ const styles = StyleSheet.create({
   },
   bookingDetailsText: {
     color: '#1C1C1C',
-    width: 326,
+    // width: 326,
   },
   detailsContainer: {
     borderRadius: 8,
@@ -265,7 +271,7 @@ const styles = StyleSheet.create({
   },
   detailValue: {
     width: '40%',
-    height: 24,
+    // height: 24,
     paddingVertical: 4,
     display: 'flex',
     flexDirection: 'row',
