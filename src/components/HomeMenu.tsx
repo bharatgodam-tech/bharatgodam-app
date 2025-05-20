@@ -105,10 +105,10 @@ export default function HomeMenu(props: HomeMenuProps) {
       navigation.navigate('InvoiceFarmer', {variant: variant});
       return;
     }
-    if (route === 'Documents') {
-      navigation.navigate('KycOwner');
-      return;
-    }
+    // if (route === 'Documents') {
+    //   navigation.navigate('KycOwner');
+    //   return;
+    // }
     if (route === 'Add warehouse') {
       navigation.navigate('AddWarehouse');
       return;
@@ -363,7 +363,8 @@ export default function HomeMenu(props: HomeMenuProps) {
                       onPress={() => {
                         setVisible(!visible);
                         !item[4] && handleNavigation(item[0]);
-                      }}>
+                      }}
+                      >
                       {item[1]}
                       <CustomText
                         translationKey={item[0]}
