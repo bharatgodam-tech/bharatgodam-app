@@ -22,6 +22,7 @@ import Layout from '../../layouts/layout';
 import {Booking, GradeAndDeposit, authApi} from '../../service/api';
 import {WithdrawalDetails, addDeposit} from '../../types/entities';
 import {convertDate} from '../../utils/date';
+import DropdownInput from '../../components/customDropdown';
 
 interface DateObject {
   dateString: string;
@@ -186,6 +187,7 @@ const NewDeposit = () => {
     );
   };
   const handleSelected = async (item: string) => {
+    console.log('[item]', item);
     setSelectedCommodity(item);
     setbookingid(bookingId[booking.indexOf(item)]);
     const temp: WithdrawalDetails = StaticData[booking.indexOf(item)];
@@ -260,9 +262,17 @@ const NewDeposit = () => {
     <Layout>
       <View style={{flex: 1, backgroundColor: '#FFFFFF'}}>
         <HeaderComponent title={'New deposit'} />
-        <ScrollView scrollEnabled={!isClickedCommodity}>
+        <ScrollView scrollEnabled={true}>
           <View style={{gap: 16, paddingHorizontal: 16}}>
-            <View style={{zIndex:2}}>
+            <DropdownInput
+              selectedValue={SelectedCommodity}
+              setSelectedValue={handleSelected}
+              items={booking}
+              label={t('Commodity')}
+              placeholder="Commodity"
+              // icon={<Commodity />}
+            />
+            {/* <View style={{zIndex:2}}>
               <TouchableOpacity
                 style={{
                   borderWidth: 0.5,
@@ -294,6 +304,7 @@ const NewDeposit = () => {
               </TouchableOpacity>
               {isClickedCommodity ? (
                 <ScrollView
+                scrollEnabled={true}
                   showsVerticalScrollIndicator={false}
                   style={styles.commodityScrollView}>
                   {booking.map((item, index) => (
@@ -322,7 +333,7 @@ const NewDeposit = () => {
               ) : (
                 <></>
               )}
-            </View>
+            </View> */}
             {bookingDetails.length > 0 && (
               <View style={styles.requestContainer}>
                 {heading.map((item, index) => renderText(item, index))}
@@ -548,7 +559,7 @@ const NewDeposit = () => {
                   status={tobeGraded === true ? 'checked' : 'unchecked'}
                   onPress={() => settobeGraded(true)}
                 />
-                <Text style={styles.radioButtonText}>{t("Yes")}</Text>
+                <Text style={styles.radioButtonText}>{t('Yes')}</Text>
               </View>
               <View style={styles.radioButton}>
                 <RadioButton
@@ -556,7 +567,7 @@ const NewDeposit = () => {
                   status={tobeGraded === false ? 'checked' : 'unchecked'}
                   onPress={() => settobeGraded(false)}
                 />
-                <Text style={styles.radioButtonText}>{t("No")}</Text>
+                <Text style={styles.radioButtonText}>{t('No')}</Text>
               </View>
             </View>
 

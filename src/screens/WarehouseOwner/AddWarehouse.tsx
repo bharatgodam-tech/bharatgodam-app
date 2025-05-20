@@ -151,7 +151,7 @@ const AddWarehouse = ({route}: {route: any}) => {
     }
   }, [Address]);
   
- const handleAddWarehouse = async () => {    
+ const handleAddWarehouse = async () => {   
   const wError = validateWarehouseName(inputs.warehouse_name);
   const mobError = validatePhone(inputs.mobile_number);
   const pError = validatePinCode(inputs.pincode.length);
@@ -331,7 +331,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                     <CustomInputText
                       PlaceHolder={t("Pin_code")}
                       txt={Address?.pincode || ''}
-                      onTextChange={handleTextChange("Pin_code")}
+                      onTextChange={handleTextChange("pincode")}
                       keyboard="numeric"
                     />
                   </View>

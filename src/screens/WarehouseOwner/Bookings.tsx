@@ -72,19 +72,20 @@ const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
   }
 
   const [Staticdata, setStaticData] = useState<(string | boolean)[][]>([]);
-  const [allBookingsData, setAllBookingsData] = useState<(string | boolean)[][]>([]);
+  const [allBookingsData, setAllBookingsData] = useState<
+    (string | boolean)[][]
+  >([]);
   const [data, setData] = useState<(string | boolean)[][]>([]);
   const [filteredData, setFilteredData] = useState(Staticdata);
 
   const updatePageData = (start, end, dataSource) => {
-  setMin(start);
-  setMax(end);
-  setData(dataSource.slice(start, end));
+    setMin(start);
+    setMax(end);
+    setData(dataSource.slice(start, end));
 
-  setBack(start > 0);
-  setFront(end < dataSource.length);
-};
-
+    setBack(start > 0);
+    setFront(end < dataSource.length);
+  };
 
   const handleMenu = () => {
     setMenu(!menu);
@@ -94,21 +95,21 @@ const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
   };
   // handle search logic here
   const handleSearch = () => {
-  if (!search || search.trim() === '') {
-    setFilteredData(Staticdata);
-    updatePageData(0, 10, Staticdata);
-    return;
-  }
+    if (!search || search.trim() === '') {
+      setFilteredData(Staticdata);
+      updatePageData(0, 10, Staticdata);
+      return;
+    }
 
-  const filtered = Staticdata.filter(item =>
-    item.some(val =>
-      String(val).toLowerCase().includes(search.toLowerCase())
-    )
-  );
+    const filtered = Staticdata.filter(item =>
+      item.some(val =>
+        String(val).toLowerCase().includes(search.toLowerCase()),
+      ),
+    );
 
-  setFilteredData(filtered);
-  updatePageData(0, 10, filtered);
-};
+    setFilteredData(filtered);
+    updatePageData(0, 10, filtered);
+  };
 
   // handle sort logic here
   const handleSort = (option: string) => {
@@ -204,27 +205,28 @@ const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
     setToggleSort(!toggleSort);
   };
   const handleNext = () => {
-  const source = filteredData;
-  if (max >= source.length) return;
+    const source = Staticdata;
+    if (max >= source.length) return;
 
-  const newMin = max;
-  const newMax = Math.min(max + 10, source.length);
-  updatePageData(newMin, newMax, source);
-};
+    const newMin = max;
+    const newMax = Math.min(max + 10, source.length);
+    updatePageData(newMin, newMax, source);
+  };
 
-const handlePrev = () => {
-  const source = filteredData;
-  if (min === 0) return;
+  const handlePrev = () => {
+    const source = Staticdata;
+    if (min === 0) return;
 
-  const newMax = min;
-  const newMin = Math.max(0, min - 10);
-  updatePageData(newMin, newMax, source);
-};
+    const newMax = min;
+    const newMin = Math.max(0, min - 10);
+    updatePageData(newMin, newMax, source);
+  };
   const handleNavigation = () => {
     navigation.navigate('Bookings', {
       variant: variant === 'accepted' ? 'requests' : 'accepted',
     });
   };
+
   const renderDropdownOptions = (option: string) => {
     return (
       <TouchableOpacity
@@ -269,7 +271,6 @@ const handlePrev = () => {
           item._id,
         ];
 
-
         tempy.push(variant === 'accepted' ? data.slice(0, 9) : data.slice(1));
       }
       const max = tempy.length >= 10 ? 10 : tempy.length;
@@ -278,7 +279,7 @@ const handlePrev = () => {
       setMax(max);
       setMin(0);
       setStaticData(tempy);
-      setAllBookingsData(tempy)
+      setAllBookingsData(tempy);
       setData(tempy.slice(0, max));
       setReload(false);
     } catch (error) {
@@ -369,9 +370,13 @@ const handlePrev = () => {
         <View style={{flexDirection: 'row', alignItems: 'center'}}>
           <View style={{flex: 1}} />
           <CustomText translationKey="My bookings" style={styles.heading} />
-          <View style={{ flex: 1, alignItems: 'flex-end' }}>
-            <TouchableOpacity onPress={() => printTable(heading, Staticdata as string[][])}>
-              <CustomText translationKey={t("download")} style={[textStyles.buttonTextUnderline,{marginRight:24}]} />
+          <View style={{flex: 1, alignItems: 'flex-end'}}>
+            <TouchableOpacity
+              onPress={() => printTable(heading, Staticdata as string[][])}>
+              <CustomText
+                translationKey={t('download')}
+                style={[textStyles.buttonTextUnderline, {marginRight: 24}]}
+              />
             </TouchableOpacity>
           </View>
         </View>
@@ -389,7 +394,7 @@ const handlePrev = () => {
                   ? styles.buttonTextIdle
                   : styles.buttonText
               }>
-              {t("booking Requests")}
+              {t('booking Requests')}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -413,7 +418,7 @@ const handlePrev = () => {
             <Searching />
             <TextInput
               style={styles.search}
-              placeholder={t("Search")}
+              placeholder={t('Search')}
               placeholderTextColor={'#707371'}
               onChangeText={text => setSearch(text)}
               onSubmitEditing={handleSearch}
@@ -421,7 +426,7 @@ const handlePrev = () => {
           </View>
 
           <TouchableOpacity style={styles.sortby} onPress={handleToggleSort}>
-            <Text style={styles.sortText}>{t("SortBy")}</Text>
+            <Text style={styles.sortText}>{t('SortBy')}</Text>
             <Sort />
           </TouchableOpacity>
           {/* <View style={{zIndex: 2}}> */}
@@ -455,7 +460,8 @@ const handlePrev = () => {
             <Prev color={back && 'white'} />
           </TouchableOpacity>
           <Text style={styles.navText}>
-            {t("Showing")} {min + 1} {t("to")} {max} {t("of")} {Staticdata.length}
+            {t('Showing')} {min + 1} {t('to')} {max} {t('of')}{' '}
+            {Staticdata.length}
           </Text>
           <TouchableOpacity
             style={[
@@ -531,7 +537,7 @@ const styles = StyleSheet.create({
     fontFamily: 'NotoSerif-Regular',
     fontSize: 14,
     marginRight: 5,
-    paddingHorizontal:10
+    paddingHorizontal: 10,
   },
   dropDownOptions: {height: '10%', width: '80%', justifyContent: 'center'},
   dropDownText: {

@@ -159,7 +159,6 @@ const AddWarehouse = ({ route }) => {
   }, [Address]);
 
   const handleValidationsandMovetoNextMenu = async (inputs) => {
-    console.log(inputs1.email);
     
     var emailError;
     try {
