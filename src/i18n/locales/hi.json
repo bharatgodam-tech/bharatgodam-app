@@ -671,5 +671,8 @@
 "To pay": "भुगतान करना है",
 "Complete your Know Your Customer (KYC) to book your warehouse": "गोदाम बुक करने के लिए अपनी केवाईसी पूरी करें",
 "Back": "वापस",
-"Insurance": "बीमा"
+"Insurance": "बीमा",
+  "Booking ID": "बुकिंग आईडी",
+  "Transition History": "स्थानांतरण इतिहास",
+  "Bookings": "बुकिंग्स"
 }

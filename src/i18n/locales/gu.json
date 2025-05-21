@@ -576,5 +576,8 @@
 "To pay": "ચુકવવાનું છે",
 "Complete your Know Your Customer (KYC) to book your warehouse": "તમારું ગોડાઉન બુક કરવા માટે તમારી KYC પૂર્ણ કરો",
 "Back": "પાછળ",
-"Insurance": "વીમા"
+"Insurance": "વીમા",
+  "Booking ID": "બુકિંગ આઈડી",
+  "Transition History": "ટ્રાન્ઝિશન ઇતિહાસ",
+  "Bookings": "બુકિંગ્સ"
 }
