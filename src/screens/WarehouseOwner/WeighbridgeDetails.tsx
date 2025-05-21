@@ -271,7 +271,13 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
     const filteredResults = results.filter(row => row !== null);
     console.log('Final Results:', filteredResults);
 
-    setData(filteredResults);
+    // setData(filteredResults);
+    const max = filteredResults.length >= 10 ? 10 : filteredResults.length;
+    const condition = filteredResults.length >= 10;
+    setFront(condition);
+    setMax(max);
+    setStaticData(filteredResults);
+    setData(filteredResults?.slice(min, max));
   } catch (error) {
     console.error('Failed to fetch weighbridge data:', error);
   } finally {

@@ -1,8 +1,9 @@
 import {NavigationProp, useNavigation} from '@react-navigation/native';
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {
   Dimensions,
   Image,
+  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
@@ -73,6 +74,7 @@ const Grading = ({route}) => {
     'Immature and shrivelled grains (% by  weight)': '',
     'Weevilled grains (% by  weight)': '',
   });
+  const layoutRef = useRef();
 
   const [errors, setErrors] = useState<Errors>({
     nameError: '',
@@ -112,6 +114,7 @@ const Grading = ({route}) => {
     });
 
     if (nError) {
+      layoutRef.current?.scrollTo({ y: 0, animated: true });
       return;
     }
     try {
@@ -182,9 +185,9 @@ const Grading = ({route}) => {
     isCheckBox == true;
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <HeaderComponent title={'Grading'} />
-      <Layout>
+      <ScrollView ref={layoutRef}>
         <View style={styles.content}>
           <Text style={[textStyles.bodyB3, {color: '#1C1C1C'}]}>
             {t('Enter grading information for the')}{' '}
@@ -513,8 +516,8 @@ const Grading = ({route}) => {
             disabled={!allFieldsFilled}
           />
         </View>
-      </Layout>
-    </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 };
 

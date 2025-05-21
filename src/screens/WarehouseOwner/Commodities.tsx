@@ -93,7 +93,7 @@ const handleSearch = () => {
 };
 
   const handleNext = () => {
-  const source = filteredData;
+  const source = Staticdata;
   if (max >= source.length) return;
 
   const newMin = max;
@@ -102,7 +102,7 @@ const handleSearch = () => {
 };
 
 const handlePrev = () => {
-  const source = filteredData;
+  const source = Staticdata;
   if (min === 0) return;
 
   const newMax = min;
