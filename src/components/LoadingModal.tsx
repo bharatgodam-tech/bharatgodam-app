@@ -2,7 +2,6 @@ import React from 'react';
 import {ActivityIndicator, Dimensions, Modal, View} from 'react-native';
 
 const CustomModal = ({isVisible, setIsVisible}) => {
-  console.log('isVisible', JSON.stringify(isVisible))
   return (
     <Modal
       animationType="fade"

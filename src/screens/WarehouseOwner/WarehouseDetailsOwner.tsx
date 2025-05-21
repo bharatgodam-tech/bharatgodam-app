@@ -347,83 +347,82 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
     setSelectedCommodityObject([]);
     setWeightsAndPrices([]);
   };
-
-  const handleBulkAddCommodities = async () => {
-    try {
-      // Add selected banks
-      if (selectedBank.length > 0) {
-        for (const item of selectedBank) {
-          await warehouseApi.AddBank(item, warehouse?._id!);
-        }
-        Toast.show({
-          type: 'success',
-          text1: 'Success',
-          text2: 'Bank added successfully',
-        });
+const handleBulkAddCommodities = async () => {
+  try {
+    if (selectedBank.length > 0) {
+      for (const item of selectedBank) {
+        await warehouseApi.AddBank(item, warehouse?._id!);
       }
-  
-      // Add main commodity (if any)
-      for (const wp of weightsAndPrices) {
+      Toast.show({
+        type: 'success',
+        text1: 'Success',
+        text2: 'Bank added successfully',
+      });
+    }
+
+    let priceMissing = false;
+
+    for (const wp of weightsAndPrices) {
+      if (!wp.price) {
+        priceMissing = true;
+        continue;
+      }
+
+      const payload = {
+        name: SelectedCommodity,
+        weight: wp.weight.toString(),
+        price_perday: parseFloat(wp.price),
+        isActive: true,
+        isArchived: false,
+      };
+
+      const response = await warehouseApi.updateItemsInWarehouse(payload, warehouse?._id || '');
+      if (response) {
+        console.log(`Added== ${SelectedCommodity} with weight ${wp.weight} and price ${wp.price}`);
+      }
+    }
+
+    for (const commodity of commodities) {
+      for (const wp of commodity.weightsAndPrices) {
+        if (!wp.price) {
+          priceMissing = true;
+          continue;
+        }
+
         const payload = {
-          name: SelectedCommodity,
+          name: commodity.name,
           weight: wp.weight.toString(),
           price_perday: parseFloat(wp.price),
           isActive: true,
           isArchived: false,
         };
+
         const response = await warehouseApi.updateItemsInWarehouse(payload, warehouse?._id || '');
         if (response) {
-          Toast.show({
-          type: 'success',
-          text1: 'Success',
-          text2: 'Commodities added successfully',
-        });
-          console.log(
-            `Added ${SelectedCommodity} with weight ${wp.weight} and price ${wp.price}`,
-          );
+          console.log(`Added=1 ${commodity.name} with weight ${wp.weight} and price ${wp.price}`);
         }
       }
-
-      if (commodities.length < 1) {
-        navigation.goBack();
-        return;
-      }
-    } catch (error: any) {
-      console.error(error);
     }
-    if (commodities.length >= 0) {
-      try {
-        for (const commodity of commodities) {
-          for (const wp of commodity.weightsAndPrices) {
-            const payload = {
-              name: commodity.name,
-              weight: wp.weight.toString(),
-              price_perday: parseFloat(wp.price),
-              isActive: true,
-              isArchived: false,
-            };
-            const response = await warehouseApi.updateItemsInWarehouse(payload, warehouse?._id || '');
-            if (response) {
-              
-              console.log(
-                `Added ${commodity.name} with weight ${wp.weight} and price ${wp.price}`,
-              );
-            }
-          }
-        }
 
-        Toast.show({
-          type: 'success',
-          text1: 'Success',
-          text2: 'Commodities added successfully',
-        });
-        navigation.goBack();
-      } catch (error: any) {
-        console.error(error.response.data.error);
-      }
+    if (priceMissing) {
+      Toast.show({
+        type: 'info',
+        text1: 'Alert',
+        text2: 'Please enter price for all kgs.',
+      });
+    } else {
+      Toast.show({
+        type: 'success',
+        text1: 'Success',
+        text2: 'Commodities added successfully',
+      });
+      navigation.goBack();
     }
-  };
-  
+  } catch (error: any) {
+    console.error('Error while adding commodities:', error?.response?.data?.error || error);
+  }
+};
+
 
   const handleNotification = () => {
     setNotification(!notification);
