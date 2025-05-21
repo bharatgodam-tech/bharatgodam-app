@@ -175,19 +175,21 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
   const { warehouse } = route.params;
   const [loading, setLoading] = useState(false)
   const handleBooking = async () => {    
-    const calculatedWeight = GetWeight(SelectedBagsize, parseInt(noOfBags));
+    const calculatedWeight = GetWeight(SelectedBagsize,  GetNoOfBags(SelectedBagsize, weight));
     // console.log('[SelectedBagsize]', SelectedBagsize);
-    // console.log('[noOfBags]', noOfBags);
-    // console.log('[weight]', weight);
+    // console.log('[noOfBags]', GetNoOfBags(SelectedBagsize, weight));
+    // // console.log('[weight]', weight);
     // console.log('[calculatedWeight]', calculatedWeight);
-    // if (weight && weight !== calculatedWeight) {
-    //   Toast.show({
-    //     type: 'error',
-    //     text1: 'Mismatch!',
-    //     text2: 'Weight should match the calculated weight!',
-    //   });
-    //   return true
-    // }
+    // console.log(weight,calculatedWeight,'12==',weight !== calculatedWeight);
+    
+    if (weight && weight !== calculatedWeight) {
+      Toast.show({
+        type: 'error',
+        text1: 'Mismatch!',
+        text2: 'Weight should match the calculated weight!',
+      });
+      return true
+    }
     const totalDays = calculateDaysBetweenDates(
       Bookingdata?.startDate?.dateString,
       Bookingdata?.endDate?.dateString,

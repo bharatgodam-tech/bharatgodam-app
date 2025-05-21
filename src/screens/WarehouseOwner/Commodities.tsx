@@ -91,15 +91,17 @@ const handleSearch = () => {
 };
 
   const handleNext = () => {
-    if (max >= filteredData.length) return;
+  const source = Staticdata;
+  if (max >= source.length) return;
 
     const newMin = max;
     const newMax = Math.min(max + 10, filteredData.length);
     updatePageData(newMin, newMax, filteredData);
   };
 
-  const handlePrev = () => {
-    if (min === 0) return;
+const handlePrev = () => {
+  const source = Staticdata;
+  if (min === 0) return;
 
     const newMax = min;
     const newMin = Math.max(0, min - 10);
