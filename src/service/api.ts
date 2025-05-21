@@ -811,12 +811,10 @@ const GradeAndDeposit = {
 };
 const Booking = {
   get_all_bookings: async (): Promise<FarmerBooking[]> => {
-    // console.log(1);
-
     try {
-      const url = `/api/booking/all-bookings`;
+      const url = `/api/booking/owner-warehouses/all-bookings`;
+      // const url = `/api/booking/all-bookings`;
       const response = await api.get<ApiRes<FarmerBooking[]>>(url);
-      // console.log(response.data.data);
       return response.data.data;
     } catch (error) {
       throw error;
