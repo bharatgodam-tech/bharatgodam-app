@@ -129,6 +129,8 @@ const handleSearch = () => {
             ]);
           });
         });
+      setStaticData(tempy);
+      setFilteredData(tempy); // Sync filteredData with Staticdata
       const max = tempy.length >= 10 ? 10 : tempy.length;
       setMax(max);
       setFront(tempy.length > 10);
