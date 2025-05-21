@@ -178,11 +178,11 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
     const calculatedWeight = GetWeight(SelectedBagsize,  GetNoOfBags(SelectedBagsize, weight));
     // console.log('[SelectedBagsize]', SelectedBagsize);
     // console.log('[noOfBags]', GetNoOfBags(SelectedBagsize, weight));
-    // // console.log('[weight]', weight);
+    // console.log('[weight]', weight);
     // console.log('[calculatedWeight]', calculatedWeight);
     // console.log(weight,calculatedWeight,'12==',weight !== calculatedWeight);
     
-    if (weight && weight !== calculatedWeight) {
+    if (Number(weight).toFixed(2) !== Number(calculatedWeight).toFixed(2)) {
       Toast.show({
         type: 'error',
         text1: 'Mismatch!',
