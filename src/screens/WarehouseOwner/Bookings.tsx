@@ -245,7 +245,7 @@ const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
         temp = temp.filter(item => item.isAccepted);
       }
       const tempy = [];
-      console.log(temp[0]);
+      temp.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
       for (const item of temp) {
         const fromDate = convertDate(String(item.fromDate));
@@ -256,7 +256,7 @@ const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
           ? t('Accepted')
           : t('Action');
 
-        let price = item.total_price ? Math.round(item.total_price) : 0;
+        let price = item.total_price ? item.total_price : 0;
         // const user = await getUsername(item.user)
         const data = [
           item?.bookingId || item?._id,
@@ -265,7 +265,7 @@ const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
           item.Commodity[0].name,
           fromDate,
           toDate,
-          Math.round(item.totalWeight) + ' MT',
+          item.totalWeight + ' MT',
           '₹ ' + price,
           action,
           item._id,
