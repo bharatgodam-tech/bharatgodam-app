@@ -23,22 +23,24 @@ type FileType = {
 type Camera = [string, string, ReactNode, () => void];
 
 export const Verified = () => {
+  const {t} = useTranslation();
   return (
     <>
       <View style={styles.statusIconVerfiedContainer}>
         <CheckMark color={'white'} />
       </View>
-      <Text style={styles.statusIconVerfiedText}>verified</Text>
+      <Text style={styles.statusIconVerfiedText}>{t('verified')}</Text>
     </>
   );
 };
 export const NotVerified = () => {
+  const {t} = useTranslation();
   return (
     <>
       <View style={styles.statusIconNotVerfiedContainer}>
         <Cross color={'white'} />
       </View>
-      <Text style={styles.statusIconNotVerfiedText}>Not verified</Text>
+      <Text style={styles.statusIconNotVerfiedText}>{t('Not verified')}</Text>
     </>
   );
 };

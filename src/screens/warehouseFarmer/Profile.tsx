@@ -11,7 +11,8 @@ import {
   Text,
   TouchableOpacity,
   View,
-  SafeAreaView
+  SafeAreaView,
+  Linking,
 } from 'react-native';
 import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
 import {useSelector} from 'react-redux';
@@ -35,12 +36,13 @@ import HeaderComponent from '../../components/Header';
 
 type ProfileProps = NativeStackScreenProps<RootStackParamList, 'Profile'>;
 
-type Documents = [string, string, ReactNode];
+type Documents = [string, string, ReactNode, string | null];
 
 export const Profile: React.FC<ProfileProps> = ({navigation}) => {
   const [user, setUser] = useState<Partial<User>>({});
   const [status, setStatus] = useState(true);
   const [loading, setLoading] = useState(true);
+  const [documents, setDocuments] = useState<Documents[]>([]);
   const role = useSelector((state: RootState) => state.user.role);
   const variant = useSelector((state: RootState) => state.user.role);
   const [camera, setCamera] = useState(false);
@@ -55,6 +57,68 @@ export const Profile: React.FC<ProfileProps> = ({navigation}) => {
       if (response) {
         setUser(response);
         setStatus(response.isKycDone);
+
+
+
+        const formatSizeFromUrl = async (url) => {
+          try {
+            const response = await fetch(url, { method: 'HEAD' });
+            const contentLength = response.headers.get('content-length');
+
+            if (!contentLength) return 'Size not available';
+
+            const mb = parseInt(contentLength, 10) / 1024 / 1024;
+            return `${mb.toFixed(2)} MB`;
+          } catch (error) {
+            console.error('Error fetching file size:', error);
+            return 'Error fetching size';
+          }
+        };
+
+        const formatSize = (url) => {
+          console.log(url);
+          return formatSizeFromUrl(url).then(size => size);
+        };
+
+
+
+        const newDocuments: Documents[] = [];
+
+        const aadharSize = response.kyc?.aadharcard ? await formatSize(response.kyc?.aadharcard) : 'Not Uploaded';
+        const panSize = response.kyc?.pancard ? await formatSize(response.kyc?.pancard) : 'Not Uploaded';
+        const gstSize = response.kyc?.gst ? await formatSize(response.kyc?.gst) : 'Not Uploaded';
+
+        newDocuments.push([
+          t('aadhar'),
+          aadharSize,
+          <Aadhar />,
+          response.kyc?.aadharcard || null,
+        ]);
+
+        newDocuments.push([
+          t('pan'),
+          panSize,
+          <PAN />,
+          response.kyc?.pancard || null,
+        ]);
+
+        if (variant === 'user') {
+          newDocuments.push([
+            t('goodService'),
+            gstSize,
+            <GST />,
+            response.kyc?.gst || null,
+          ]);
+        } else {
+          newDocuments.push([
+            t('agreement'),
+            gstSize,
+            <GST />,
+            response.kyc?.gst || null,
+          ]);
+        }
+
+        setDocuments(newDocuments);
       }
     } catch (error) {
       console.error('Error fetching user profile:', error);
@@ -93,19 +157,22 @@ export const Profile: React.FC<ProfileProps> = ({navigation}) => {
 
   const handleCamera = () => setCamera(!camera);
 
-  const documents: Documents[] = [
-    [`${t('aadhar')}`, '2 MB', <Aadhar />],
-    [`${t('pan')}`, '2 MB', <PAN />],
-  ];
+  const openDocument = async (fileUrl) => {
+    console.log(fileUrl)
 
-  if (variant === 'user') {
-    documents.push([`${t('goodService')}`, '4 MB', <GST />]);
-  } else {
-    documents.push([`${t('agreement')}`, '4 MB', <GST />]);
-  }
+    try {
+      await Linking.openURL(fileUrl);
+    } catch (error) {
+      console.error('Error opening file:', error);
+    }
+  };
 
   const renderDocuments = (item: Documents) => (
-    <Pressable onPress={closeModal} style={styles.documentOptionContainer}>
+    <Pressable
+      onPress={() => openDocument(item[3])}
+      style={styles.documentOptionContainer}
+      disabled={!item[3]}
+    >
       <View style={styles.documentOptionPhotoContainer}>{item[2]}</View>
       <View style={styles.documentOptionDetailsContainer}>
         <Text style={styles.addressHeaderText}>{item[0]}</Text>
@@ -127,17 +194,12 @@ export const Profile: React.FC<ProfileProps> = ({navigation}) => {
           <View style={styles.photoContainer}>
             {user.profilePicture ? (
               <TouchableOpacity onPress={handleImagePress}>
-                <Image
-                  source={{uri: user.profilePicture}}
-                  style={styles.photo}
-                />
+                <Image source={{ uri: user.profilePicture }} style={styles.photo} />
               </TouchableOpacity>
             ) : (
               <Profiles filled={true} fill={true} color={'#545554'} />
             )}
-            <TouchableOpacity
-              style={styles.cameraIconContainer}
-              onPress={handleCamera}>
+            <TouchableOpacity style={styles.cameraIconContainer} onPress={handleCamera}>
               <Camera />
             </TouchableOpacity>
           </View>
@@ -155,7 +217,6 @@ export const Profile: React.FC<ProfileProps> = ({navigation}) => {
             }>
             <Edit />
             <CustomText translationKey={t('Edit_profile')} style={styles.editText} />
-
           </TouchableOpacity>
         </View>
 
@@ -168,15 +229,19 @@ export const Profile: React.FC<ProfileProps> = ({navigation}) => {
           </View>
           <Text style={styles.addressText}>{user.Address?.buildingName}</Text>
           <Text style={styles.addressText}>{user.Address?.street}</Text>
-          <Text style={styles.addressText}>{t("Near")}{user.Address?.landmark}</Text>
-          <Text style={styles.addressText}>{user.Address?.city} - {user.Address?.pincode}</Text>
+          <Text style={styles.addressText}>{t('Near')} {user.Address?.landmark}</Text>
+          <Text style={styles.addressText}>
+            {user.Address?.city} - {user.Address?.pincode}
+          </Text>
           <Text style={styles.addressText}>{user.Address?.state}</Text>
         </View>
 
         <View style={styles.documentsContainer}>
           <View style={styles.addressHeaderContiner}>
-            <Text style={styles.addressHeaderText}>{t("Documents")}</Text>
-            <View style={styles.statusContainer}>{status ? <Verified /> : <NotVerified />}</View>
+            <Text style={styles.addressHeaderText}>{t('Documents')}</Text>
+            <View style={styles.statusContainer}>
+              {status ? <Verified /> : <NotVerified />}
+            </View>
           </View>
           {documents.map(renderDocuments)}
         </View>
@@ -191,13 +256,9 @@ export const Profile: React.FC<ProfileProps> = ({navigation}) => {
           animationType="fade"
           onRequestClose={closeModal}>
           <Pressable style={styles.modalOverlay} onPress={closeModal} />
-          <Animated.View
-            style={[styles.modalContent, {transform: [{scale: scaleAnim}]}]}>
+          <Animated.View style={[styles.modalContent, { transform: [{ scale: scaleAnim }] }]}>
             <Pressable onPress={closeModal}>
-              <Image
-                source={{uri: user.profilePicture}}
-                style={styles.enlargedPhoto}
-              />
+              <Image source={{ uri: user.profilePicture }} style={styles.enlargedPhoto} />
             </Pressable>
           </Animated.View>
         </Modal>

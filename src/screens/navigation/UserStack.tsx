@@ -67,6 +67,7 @@ import LoanRequest from '../warehousePledge/LoanRequest';
 import LoanRequestsHomePage from '../warehousePledge/LoanRequestsHomePage';
 import LoanRequestsTabel from '../warehousePledge/LoanRequestsTabel';
 import RejectLoan from '../warehousePledge/RejectLoan';
+import DocumentsScreen from '../warehouseFarmer/DocumentsScreen';
 
 const Stack = createStackNavigator<RootStackParamList>();
 
@@ -162,6 +163,7 @@ const UserStack = () => {
       <Stack.Screen name="Transition history" component={TransitionScreen} />
       <Stack.Screen name="Commodities" component={CommodityDetails} />
       <Stack.Screen name="Language" component={Languages} />
+      <Stack.Screen name="Documents" component={DocumentsScreen} />
       <Stack.Screen name="printInvoice" component={Invoice} />
       <Stack.Screen name="generateInvoice" component={GenerateInvoice} />
       <Stack.Screen name="AcceptWithdrawal" component={AcceptWithdrawal} />
