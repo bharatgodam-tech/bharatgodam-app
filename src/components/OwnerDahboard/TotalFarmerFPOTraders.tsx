@@ -1,14 +1,14 @@
-import React, { useEffect, useState } from 'react';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
-import { ScrollView } from 'react-native-gesture-handler';
+import React, {useEffect, useState} from 'react';
+import {FlatList, StyleSheet, Text, View} from 'react-native';
+import {ScrollView} from 'react-native-gesture-handler';
 import textStyles from '../textStyles.js';
-import { useTranslation } from 'react-i18next';
-import { getAllWarehousesForManager, warehouseApi } from '../../service/api'
+import {useTranslation} from 'react-i18next';
+import {getAllWarehousesForManager, warehouseApi} from '../../service/api';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const groupByState = (data) => {
+const groupByState = data => {
   const groupedData = data.reduce((acc, item) => {
-    const { state, ...rest } = item;
+    const {state, ...rest} = item;
     if (!acc[state]) {
       acc[state] = [];
     }
@@ -16,7 +16,7 @@ const groupByState = (data) => {
     return acc;
   }, {});
 
-  return Object.keys(groupedData).map((state) => ({
+  return Object.keys(groupedData).map(state => ({
     title: state,
     data: groupedData[state],
   }));
@@ -24,10 +24,10 @@ const groupByState = (data) => {
 
 const getRandomLightColor = () => {
   const randomColor = Math.floor(Math.random() * 16777215).toString(16);
-  return { backgroundColor: `#${randomColor}33` };
+  return {backgroundColor: `#${randomColor}33`};
 };
 
-const getStateColor = (state) => {
+const getStateColor = state => {
   switch (state) {
     default:
       return getRandomLightColor();
@@ -36,27 +36,24 @@ const getStateColor = (state) => {
 
 const TotalFarmerFPOTraders = () => {
   const [sections, setSections] = useState([]);
-  const { t } = useTranslation();
+  const {t} = useTranslation();
 
   useEffect(() => {
     const getData = async () => {
-
-      const temp = await warehouseApi.getUsers()
+      const temp = await warehouseApi.getUsers();
       console.log(temp);
 
       setSections(groupByState(temp));
-
     };
     getData();
   }, []);
 
   return (
     <ScrollView
-      style={[styles.container, { flex: 1 }]}
-      contentContainerStyle={{ flexGrow: 1 }}
+      style={[styles.container, {flex: 1}]}
+      contentContainerStyle={{flexGrow: 1}}
       horizontal={false}
-      keyboardShouldPersistTaps="handled"
-    >
+      keyboardShouldPersistTaps="handled">
       <Text style={[textStyles.headingH6_5, styles.subtitle]}>
         <Text>Total Farmers</Text>/FPOs/Traders
       </Text>
@@ -69,24 +66,37 @@ const TotalFarmerFPOTraders = () => {
         <Text style={[styles.headerCell]}>Total traders</Text>
       </View>
 
-      {sections.map((section) => (
-        <View key={section.title} style={styles.sectionContainer}>
-          <View style={[styles.stateColumn, getStateColor(section.title)]}>
+      {sections.map(section => {
+        const rowHeight = 42; // Adjust based on your actual row height
+        const estimatedTextHeight = Math.max(section.title.length * 7, rowHeight); // 7 is an approximate px/char height
+        
+        const containerHeight = Math.max(section.data.length * rowHeight, estimatedTextHeight);
+        
+      return ( 
+       <View key={section.title} style={styles.sectionContainer}>
+          <View
+            style={[
+              styles.stateColumn,
+              getStateColor(section.title),
+              { height: containerHeight },
+            ]}>
             <Text style={styles.stateText}>{section.title}</Text>
           </View>
 
-          <View style={{ flex: 1 }}>
+          <View style={{flex: 1}}>
             {section.data.map((item, index) => (
               <View key={index} style={styles.row}>
-                <Text style={styles.cell}>{item.city}</Text>
-                <Text style={styles.cell}>{item.totalfarmers}</Text>
-                <Text style={styles.cell}>{item.totalFPO}</Text>
+                <Text style={styles.cell}>{item.district}</Text>
+                <Text style={styles.cell}>{item.totalFarmers}</Text>
+                <Text style={styles.cell}>{item.totalFPOs}</Text>
                 <Text style={styles.cell}>{item.totalTraders}</Text>
               </View>
             ))}
           </View>
         </View>
-      ))}
+        )
+      }
+      )}
     </ScrollView>
   );
 };
@@ -98,7 +108,7 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 16,
     backgroundColor: '#fff',
-    margin: 9,
+    // margin: 9,
     elevation: 4,
   },
   tableHeader: {
@@ -112,6 +122,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontWeight: 'bold',
     fontSize: 14,
+    color: '#000',
   },
   sectionContainer: {
     flexDirection: 'row',
@@ -127,7 +138,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     fontSize: 14,
     writingDirection: 'ltr',
-    transform: [{ rotate: '-90deg' }],
+    transform: [{rotate: '-90deg'}],
   },
   row: {
     flexDirection: 'row',
