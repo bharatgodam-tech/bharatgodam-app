@@ -32,7 +32,8 @@ import {Booking, InvoiceApi, authApi, warehouseApi} from '../../service/api';
 import {Invoice, User} from '../../types/entities';
 import {RootStackParamList} from '../../types/navigationTypes';
 import {convertDate} from '../../utils/date';
-import { useFocusEffect } from '@react-navigation/native';
+import {useFocusEffect} from '@react-navigation/native';
+import {downloadPDF} from '../../utils/utils';
 
 type BookingsProps = NativeStackScreenProps<RootStackParamList, 'Invoices'>;
 
@@ -79,21 +80,22 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
     user: User,
   ) => {
     try {
-      console.log("invoice==", invoice)
+      console.log('invoice==', invoice);
       setDownloadingInvoice(invoiceId);
-      const htmlContent = generateHTMLContent(invoice, user);
+      const htmlContent = generateHTMLContent(invoice.bookingId, user);
       const options = {
         html: htmlContent,
-        fileName: `invoice_${invoice.invoice_no}`,
+        fileName: `invoice_${invoice.invoice_no || invoice._id}`,
         directory: 'Download',
       };
 
       const file = await RNHTMLtoPDF.convert(options);
-      setCompletedInvoice((prev) => [...prev, invoiceId]);
-      await Share.open({
-        url: `file://${file.filePath}`,
-        type: 'application/pdf',
-      });
+      await downloadPDF(file, `invoice_${invoice.invoice_no || invoice._id}`);
+      setCompletedInvoice(prev => [...prev, invoiceId]);
+      // await Share.open({
+      //   url: `file://${file.filePath}`,
+      //   type: 'application/pdf',
+      // });
     } catch (error) {
       console.error('Error generating PDF:', error);
     } finally {
@@ -101,7 +103,6 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
       getData(variant);
     }
   };
-
 
   const renderIcon = (invoiceId: string) => {
     if (downloadingInvoice === invoiceId) {
@@ -128,26 +129,34 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
     heading = [...heading, ''];
   }
 
-  const handleInvoiceOptionSelect = async (selectedOption: string, item: any) => {
+  const handleInvoiceOptionSelect = async (
+    selectedOption: string,
+    item: any,
+  ) => {
     switch (selectedOption) {
       case 'Generate Bill':
         navigation.navigate('generateInvoice', {
-          bookingId: item._id,
+          bookingId: item.bookingId?._id,
           type: 'bill',
         });
         break;
 
       case 'Generate Invoice':
-        navigation.navigate('generateInvoice', { bookingId: item._id });
+        navigation.navigate('generateInvoice', {
+          bookingId: item.bookingId?._id,
+        });
         break;
 
       case 'Download Invoice':
         try {
           const user = item.user || (await authApi.getUser(item.User));
-          handleDownloadPDF(item._id, item, user);
+          handleDownloadPDF(item.bookingId?._id, item, user);
         } catch (error) {
           console.error('Error fetching user data:', error);
-          Alert.alert('Error', 'Unable to download the invoice. Please try again.');
+          Alert.alert(
+            'Error',
+            'Unable to download the invoice. Please try again.',
+          );
         }
         break;
 
@@ -234,13 +243,18 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
       setLoading(true);
       const invoices = await InvoiceApi.get_all_invoice();
       const users = await Promise.all(
-        invoices.map((item) => authApi.getUser(item.User).catch(() => ({ firstName: 'Unknown User' })))
+        invoices.map(item =>
+          authApi.getUser(item.User).catch(() => ({firstName: 'Unknown User'})),
+        ),
       );
 
       let temp1 = await Booking.get_all_bookings();
       temp1 = temp1.filter(item => item.isBookingDeposited);
-      let dataSource
-       = [];
+      let dataSource = [];
+      let pendingInvoices = invoices.filter(
+        invoice => invoice.status === 'Pending',
+      );
+      console.log('[invoices]', JSON.stringify(pendingInvoices));
       if (variant === 'accepted') {
         for (const [index, item] of invoices.entries()) {
           const user = users[index];
@@ -276,18 +290,21 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
           dataSource.push(data);
         }
       } else {
-        for (const booking of temp1) {
+        for (const booking of pendingInvoices) {
           const action = 'Action';
-          const username = booking.user.firstName;
+          const warehouse = await warehouseApi.getWarehouseById(
+            booking.bookingId.warehouse,
+          );
+          const username = booking.bookingId?.user?.firstName;
           const data = [
-            booking.bookingId || booking._id,
-            '',
+            booking.bookingId?._id || booking._id,
+            booking?.invoice_no || '',
             username,
-            booking.Commodity[0].name,
-            booking.warehouse?.warehouse_name || '',
-            convertDate(booking.toDate),
-            '₹ ' + booking.total_price,
-            '₹ ' + booking?.pending_price || booking.total_price,
+            booking.bookingId?.Commodity[0].name,
+            warehouse?.warehouse_name || '',
+            convertDate(booking.bookingId.toDate),
+            '₹ ' + booking?.bookingId?.total_price,
+            '₹ ' + booking?.pending_payment || booking?.pending_payment,
             <InvoiceDropdown
               onSelect={selectedOption => {
                 handleInvoiceOptionSelect(selectedOption, booking);
@@ -316,14 +333,14 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
   };
 
   useFocusEffect(
-      useCallback(() => {
-        getData(variant);
-      }, [route.params, variant])
-   );
+    useCallback(() => {
+      getData(variant);
+    }, [route.params, variant]),
+  );
 
   return (
     <SafeAreaView style={styles.container}>
-      <HeaderComponent title='Bills & Invoices' />
+      <HeaderComponent title="Bills & Invoices" />
       <ScrollView
         style={styles.container}
         contentContainerStyle={{alignItems: 'center'}}>
