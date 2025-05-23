@@ -31,6 +31,8 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import DropdownInput from '../../components/customDropdown';
 import {Warehouse} from '../../types/entities';
 import Toast from 'react-native-toast-message';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../redux/store';
 
 interface DateObject {
   dateString: string;
@@ -48,6 +50,8 @@ export interface NavigationData {
   startDate: DateObject | null;
   weight: string | null;
   numberOfBags?: number;
+  city?: string;
+  State?: string;
 }
 
 const today = new Date().toISOString().split('T')[0];
@@ -121,7 +125,6 @@ const SearchWarehouse = () => {
     console.log('[warehouses]', JSON.stringify(warehouses))
 
     navigation.navigate('SearchResult', {
-      warehouses,
       addr: `${addr.city}, ${addr.State}`,
       Bookingdata: data,
     });
