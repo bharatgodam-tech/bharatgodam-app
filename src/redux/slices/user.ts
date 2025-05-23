@@ -5,6 +5,7 @@ type AuthState = {
   token: string | null;
   role: string;
   name: string;
+  facilities: [];
 };
 
 const initialState: AuthState = {
@@ -13,6 +14,7 @@ const initialState: AuthState = {
   token: null,
   role: '',
   name: '',
+  facilities: []
 };
 
 const user = createSlice({
@@ -31,9 +33,12 @@ const user = createSlice({
     setName: (state, {payload}) => {
       state.name = payload;
     },
+     setFacilities: (state, {payload}) => {
+      state.facilities = payload;
+    },
     logout: () => initialState,
   },
 });
 
-export const {updateLoggedIn, setToken, setRole,setName,logout} = user.actions;
+export const {updateLoggedIn, setToken, setRole,setName,logout, setFacilities} = user.actions;
 export default user.reducer;
