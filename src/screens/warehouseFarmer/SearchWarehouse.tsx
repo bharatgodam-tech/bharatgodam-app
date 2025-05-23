@@ -221,10 +221,10 @@ const SearchWarehouse = () => {
       : (setshowCalender(!showCalender), setModalType('END_DATE'));
   };
   useEffect(() => {
-    const callback = async (data: any) => {
+    const callback = async (data: any, coords) => {
       setAddr(data);
       console.log(data, 113);
-
+      console.log('[coords]', coords);
       // const temp = await warehouseApi.searchWarehouses(addr);
       // setWarehouse(temp);
     };

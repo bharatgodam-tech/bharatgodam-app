@@ -106,7 +106,6 @@ const SearchResult: React.FC<SearchScreenProps> = ({ route, navigation }) => {
   };
 
   const renderDropdownOptions = (option: string) => {
-    console.log(option);
     return (
       <TouchableOpacity
         style={styles.dropDownOptions}
@@ -173,14 +172,13 @@ const facilities = useSelector((state: RootState) => state.user.facilities);
   };
 
   const [favorites, setFavorites] = useState([]); // Store favorite warehouses
-  
   const getWarehouses=async()=>{
         try {
     const warehouses = await searchWarehousesForFarmer(
       Bookingdata.city,
       Bookingdata?.numberOfBags,
       Bookingdata?.State,
-      // facilities.join(",")
+      facilities?.length > 0 ? facilities?.join(',') : null
     );
     setWarehouse(warehouses)
   } catch (error:any) {
@@ -255,7 +253,7 @@ const facilities = useSelector((state: RootState) => state.user.facilities);
     setSortedWarehouses(filteredWarehouses)
   }, [filteredWarehouses])
   // console.log('[filteredWarehouses]', filteredWarehouses);
-  console.log('[sortedWarehouses]', JSON.stringify(sortedWarehouses));
+  // console.log('[sortedWarehouses]', JSON.stringify(sortedWarehouses));
 
   return (
     <Layout>
