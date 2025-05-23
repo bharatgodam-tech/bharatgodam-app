@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -14,6 +14,9 @@ import Slider from '../../components/Slider';
 import {RootStackParamList} from '../../types/navigationTypes';
 import textStyles from '../../components/textStyles';
 import {useTranslation} from 'react-i18next';
+import { useDispatch, useSelector } from 'react-redux';
+import { setFacilities } from '../../redux/slices/user';
+import { RootState } from '../../redux/store';
 
 type FilterProps = NativeStackScreenProps<RootStackParamList, 'Filter'>;
 
@@ -108,6 +111,8 @@ const Filter: React.FC<FilterProps> = ({navigation}) => {
       No: false,
     },
   });
+    const facilities = useSelector((state: RootState) => state.user.facilities);    
+    const Dispatch =useDispatch()
   // min max data should be changed based on the data from client
   const [filterNumericData, setFilterNumericData] = useState<filterNumericData>(
     {
@@ -115,6 +120,7 @@ const Filter: React.FC<FilterProps> = ({navigation}) => {
       'Distance from APMC point (km)': [0, 10],
     },
   );
+
   const handleTextFilter = (option: keyof filterTextData, value: AllKeys) => {
     const temp = filterTextData;
     temp[option][value] = !temp[option][value];
@@ -222,12 +228,22 @@ const Filter: React.FC<FilterProps> = ({navigation}) => {
   // write search logic here for now it goes back to the search page
   // facilitiesArr and filterNumericData contains all filter data for query
   const handleSearch = () => {
-    console.log('[filterNumericData]', filterNumericData);
-    console.log('[facilitiesArr]', facilitiesArr);
+    console.log('13== [filterNumericData]', filterNumericData);
+    console.log('13== [facilitiesArr]', facilitiesArr);
+        // console.log('13==',temp);
+    Dispatch(setFacilities(facilitiesArr))
+    // setFacilitiesArr(facilitiesArr)
+
     // return
     navigation.goBack();
   };
-  const handleFacilitiesChange = (value: string) => {
+
+useEffect(() => {
+  if (facilities && facilities.length > 0) {
+    setFacilitiesArr(facilities);
+  }
+}, [facilities]);
+  const handleFacilitiesChange = (value: string) => {    
     setFacilitiesArr(prevFacilities => {
       if (prevFacilities.includes(value)) {
         // Remove the value
