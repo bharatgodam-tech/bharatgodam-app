@@ -158,7 +158,6 @@ const Filter: React.FC<FilterProps> = ({navigation}) => {
     'Distance from rake point (km)',
     'Distance from APMC point (km)',
   ];
-
   const renderFilterWithCheckBox = (
     filterHeader: string,
     filterContent: string[],
@@ -224,6 +223,7 @@ const Filter: React.FC<FilterProps> = ({navigation}) => {
   };
   const {t} = useTranslation();
   const [facilitiesArr, setFacilitiesArr] = useState<string[]>([])
+  console.log('[facilitiesArr]', facilitiesArr);
 
   // write search logic here for now it goes back to the search page
   // facilitiesArr and filterNumericData contains all filter data for query
@@ -263,41 +263,49 @@ useEffect(() => {
 
           <View style={styles.filterOption}>
             <CheckBox  onPress={() => handleFacilitiesChange('Security')}
+            defaultValue={facilitiesArr.includes('Security')}
             />
             <Text style={styles.filterOptionText}>24 x 7 {t('security')}</Text>
           </View>
           <View style={styles.filterOption}>
             <CheckBox  onPress={() => handleFacilitiesChange('Cold storage')}
+            defaultValue={facilitiesArr.includes('Cold storage')}
             />
             <Text style={styles.filterOptionText}>{t('Cold_storage')}</Text>
           </View>
           <View style={styles.filterOption}>
             <CheckBox  onPress={() => handleFacilitiesChange('Dry storage')}
+            defaultValue={facilitiesArr.includes('Dry storage')}
             />
             <Text style={styles.filterOptionText}>{t('Dry_storage')}</Text>
           </View>
           <View style={styles.filterOption}>
             <CheckBox  onPress={() => handleFacilitiesChange('Bank Loan')}
+            defaultValue={facilitiesArr.includes('Bank Loan')}
             />
             <Text style={styles.filterOptionText}>{t('Bank_loan')}</Text>
           </View>
           <View style={styles.filterOption}>
             <CheckBox  onPress={() => handleFacilitiesChange('license')}
+            defaultValue={facilitiesArr.includes('license')}
             />
             <Text style={styles.filterOptionText}>{t('license')}</Text>
           </View>
           <View style={styles.filterOption}>
             <CheckBox  onPress={() => handleFacilitiesChange('Logistics')}
+            defaultValue={facilitiesArr.includes('Logistics')}
             />
             <Text style={styles.filterOptionText}>{t('Logistics')}</Text>
           </View>
           <View style={styles.filterOption}>
             <CheckBox  onPress={() => handleFacilitiesChange('Climate control')}
+            defaultValue={facilitiesArr.includes('Climate control')}
             />
             <Text style={styles.filterOptionText}>{t('Climate_control')}</Text>
           </View>
           <View style={styles.filterOption}>
             <CheckBox  onPress={() => handleFacilitiesChange('Fire safety')}
+            defaultValue={facilitiesArr.includes('Fire safety')}
             />
             <Text style={styles.filterOptionText}>{t('Fire_safety')}</Text>
           </View>
