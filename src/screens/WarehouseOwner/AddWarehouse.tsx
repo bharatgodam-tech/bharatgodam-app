@@ -291,6 +291,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                       borderRadius: 7,
                     }}>
                     <CustomInputText
+                      txt={inputs?.warehouse_name || ''}
                       PlaceHolder={t("warehouse_name")}
                       onTextChange={handleTextChange('warehouse_name')}
                     />
@@ -305,6 +306,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                       borderRadius: 7,
                     }}>
                     <CustomInputText
+                      txt={inputs.warehouse_id || ''}
                       PlaceHolder={t("Warehouse_ID")}
                       onTextChange={handleTextChange('warehouse_id')}
                     />
@@ -345,6 +347,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                       borderRadius: 7,
                     }}>
                     <CustomInputText
+                       txt={inputs.landmark || ''}
                       PlaceHolder={t("Landmark")}
                       onTextChange={handleTextChange('landmark')}
                     />
@@ -469,6 +472,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                       onTextChange={handleTextChange('mobile_number')}
                       keyboard="phone-pad"
                       maxLength={10}
+                      txt={inputs.mobile_number || ''}
                     />
                   </View>
                   {errors.mobileError && (
@@ -487,6 +491,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                         onTextChange={handleTextChange('total_capacity', true)}
                         keyboard="numeric"
                         onSubmitEditing={() => Keyboard.dismiss()}
+                        txt={inputs.total_capacity || ''}
                       />
                     </View>
                     <TouchableOpacity
@@ -536,6 +541,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                         onTextChange={handleTextChange('filled_capacity', true)}
                         keyboard="numeric"
                         onSubmitEditing={() => Keyboard.dismiss()}
+                        txt={inputs.filled_capacity || ''}
                       />
                     </View>
                     <TouchableOpacity
