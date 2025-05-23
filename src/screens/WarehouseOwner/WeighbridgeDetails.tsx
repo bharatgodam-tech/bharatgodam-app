@@ -269,9 +269,6 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
     );
 
     const filteredResults = results.filter(row => row !== null);
-    console.log('Final Results:', filteredResults);
-
-    // setData(filteredResults);
     const max = filteredResults.length >= 10 ? 10 : filteredResults.length;
     const condition = filteredResults.length >= 10;
     setFront(condition);
