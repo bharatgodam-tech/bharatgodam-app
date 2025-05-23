@@ -180,6 +180,8 @@ const facilities = useSelector((state: RootState) => state.user.facilities);
       Bookingdata?.State,
       facilities?.length > 0 ? facilities?.join(',') : null
     );
+    console.log('res===',warehouses);
+    
     setWarehouse(warehouses)
   } catch (error:any) {
     const errorMessage = error.response?.data?.error || 'Failed to search warehouses. Please try again.';
@@ -195,7 +197,7 @@ const facilities = useSelector((state: RootState) => state.user.facilities);
   useEffect(() => {
     getWarehouses()
     getFavorites(); // Fetch favorites when component mounts
-  }, []);
+  }, [facilities]);
 
   const handleToggleFavorite = async ( warehouse, Bookingdata, simmilarWarehouses) => {
     try {

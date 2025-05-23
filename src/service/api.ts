@@ -1487,13 +1487,14 @@ const getallBookings = async () => {
 //   }
 // }
 
-const searchWarehousesForFarmer = async (city: string, total_capacity: number, state: string) => { // total_capacity: number,
+const searchWarehousesForFarmer = async (city: string, total_capacity: number, state: string, facilities:string) => { // total_capacity: number,
   const params = new URLSearchParams();
 
   if (city) params.append("city", city);
   if (total_capacity) params.append("total_capacity", `${total_capacity}`);
   if (state) params.append("State", state);
-  
+  if (facilities) params.append("Facilities", facilities);
+
   const url = `/api/warehouse/search?${params.toString()}`;
   try {
     const response = await api.get<ApiRes<Warehouse[]>>(url, {
