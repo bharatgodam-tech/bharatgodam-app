@@ -13,7 +13,7 @@ import {convertDate} from '../../utils/date';
 import { t } from 'i18next';
 import { SafeAreaView } from 'react-native';
 
-const weight_verification = () => {
+const WeightVerification = () => {
   const navigation = useNavigation();
   const [booking, setBooking] = useState<string[]>([]);
   const [selectedBooking, setselectedBooking] = useState('');
@@ -147,7 +147,7 @@ const weight_verification = () => {
     )
 }
 
-export default weight_verification;
+export default WeightVerification;
 
 const styles = StyleSheet.create({
     requestContainer: {
