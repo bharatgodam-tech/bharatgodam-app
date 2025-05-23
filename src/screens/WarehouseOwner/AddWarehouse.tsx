@@ -774,7 +774,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                       alignItems: 'center',
                       gap: 8,
                     }}>
-                    <CheckBox onPress={(bool) => handleFacilitiesChange('Security', bool)} />
+                    <CheckBox onPress={() => handleFacilitiesChange('Security')} />
                     <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
                       24 x 7 {t("security")}
                     </Text>
@@ -785,7 +785,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                       alignItems: 'center',
                       gap: 8,
                     }}>
-                    <CheckBox onPress={(bool) => handleFacilitiesChange('Cold storage', bool)} />
+                    <CheckBox onPress={() => handleFacilitiesChange('Cold storage')} />
                     <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
                       {t("Cold_storage")}
                     </Text>
@@ -796,7 +796,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                       alignItems: 'center',
                       gap: 8,
                     }}>
-                    <CheckBox  onPress={(bool) => handleFacilitiesChange('Dry storage', bool)} />
+                    <CheckBox  onPress={() => handleFacilitiesChange('Dry storage')} />
                     <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
                       {t("Dry_storage")}
                     </Text>
@@ -807,7 +807,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                       alignItems: 'center',
                       gap: 8,
                     }}>
-                    <CheckBox onPress={(bool) => handleFacilitiesChange('Bank Storage', bool)} />
+                    <CheckBox onPress={() => handleFacilitiesChange('Bank Loan')} />
                     <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
                       {t("Bank_loan")}
                     </Text>
@@ -818,7 +818,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                       alignItems: 'center',
                       gap: 8,
                     }}>
-                    <CheckBox  onPress={(bool) => handleFacilitiesChange('license', bool)} />
+                    <CheckBox  onPress={() => handleFacilitiesChange('license')} />
                     <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
                       {t("license")}
                     </Text>
@@ -829,7 +829,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                       alignItems: 'center',
                       gap: 8,
                     }}>
-                    <CheckBox  onPress={(bool) => handleFacilitiesChange('Logistics', bool)} />
+                    <CheckBox  onPress={() => handleFacilitiesChange('Logistics')} />
                     <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
                       {t("Logistics")}
                     </Text>
@@ -840,7 +840,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                       alignItems: 'center',
                       gap: 8,
                     }}>
-                    <CheckBox  onPress={(bool) => handleFacilitiesChange('Climate control', bool)}/>
+                    <CheckBox  onPress={() => handleFacilitiesChange('Climate control')}/>
                     <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
                       {t("Climate_control")}
                     </Text>
@@ -851,7 +851,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                       alignItems: 'center',
                       gap: 8,
                     }}>
-                    <CheckBox  onPress={(bool) => handleFacilitiesChange('Fire safety', bool)} />
+                    <CheckBox  onPress={() => handleFacilitiesChange('Fire safety')} />
                     <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
                       {t("Fire_safety")}
                     </Text>
