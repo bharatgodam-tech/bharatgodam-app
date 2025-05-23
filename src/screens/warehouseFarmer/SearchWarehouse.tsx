@@ -23,13 +23,14 @@ import HomeMenu from '../../components/HomeMenu';
 import HomeNotification from '../../components/HomeNotification';
 import NavBar from '../../components/NavBar';
 import textStyles from '../../components/textStyles';
-import {warehouseApi} from '../../service/api';
+import {searchWarehousesForFarmer, warehouseApi} from '../../service/api';
 import getAddressFromLocation from '../../utils/Location';
 //import { get } from '../../utils/auth';
 import {useTranslation} from 'react-i18next';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import DropdownInput from '../../components/customDropdown';
 import {Warehouse} from '../../types/entities';
+import Toast from 'react-native-toast-message';
 
 interface DateObject {
   dateString: string;
@@ -111,12 +112,41 @@ const SearchWarehouse = () => {
       startDate,
       weight: weight || '', // Ensure weight is not null
       numberOfBags: parseInt(GetNoOfBags(SelectedBagsize, weight)),
+      city: addr.city,
+      State: addr.State,
     };
+
+    try {
+    const warehouses = await searchWarehousesForFarmer(
+      data.city,
+      data.numberOfBags,
+      data.State
+    );
+
     navigation.navigate('SearchResult', {
-      warehouses: warehouse,
+      warehouses,
       addr: `${addr.city}, ${addr.State}`,
       Bookingdata: data,
     });
+    console.log(JSON.stringify(warehouses))
+    return warehouses;
+  } catch (error) {
+    const errorMessage = error.response?.data?.error || 'Failed to search warehouses. Please try again.';
+    
+    Toast.show({
+      type: t('Error'),
+      text2: errorMessage,
+    });
+
+    console.error('Search Error:', errorMessage, error);
+  }
+
+    // https://backend.bharatgodam.com/api/warehouse/search?city={data.city}&total_capacity=1000&State={data.State}'
+    // navigation.navigate('SearchResult', {
+    //   warehouses: warehouse,
+    //   addr: `${addr.city}, ${addr.State}`,
+    //   Bookingdata: data,
+    // });
   };
 
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();

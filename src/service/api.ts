@@ -1475,6 +1475,34 @@ const getallBookings = async () => {
   }
 }
 
+// const getallWarehousesForFarmer = async () => {
+//   const url = '/api/admin/get-all-bookings'
+
+//   try {
+//     const response = await api.get<ApiRes<Bookings[]>>(url);
+//     return response.data.data;
+//   } catch (error: any) {
+//     console.log(error.response.data.error);
+//     throw error;
+//   }
+// }
+
+const searchWarehousesForFarmer = async (city: string, total_capacity: number, state: string) => { // total_capacity: number,
+  const url = `/api/warehouse/search?city=${city}&total_capacity=${total_capacity}&State=${state}`;
+
+  try {
+    const response = await api.get<ApiRes<Warehouse[]>>(url, {
+      headers: {
+        Authorization: `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJkYXRhIjp7Il9pZCI6IjY3NTE3YTg3ZDczZTg0YTVmOTI5ZDc5YyIsImVtYWlsIjoicmF1bmFrbWFyMjAwNUBnbWFpbC5jb20iLCJyb2xlIjoiV2FyZWhvdXNlIG93bmVyIiwiZmlyc3ROYW1lIjoiUmF1bmFrIEt1bWFyICIsImxhc3ROYW1lIjoiU2luZ2gifSwiaWF0IjoxNzM4MjYyNDc4LCJleHAiOjE3MzgzNDg4Nzh9.OF5b7X7rDuDHOY6zPtpy1AA0FX0xtAJxCbcH7vOOTew`,
+      },
+    });
+    return response.data.data;
+  } catch (error: any) {
+    console.log(error.response?.data?.error || 'Error searching warehouses');
+    throw error;
+  }
+};
+
 const getallusers = async () => {
   const url = '/api/admin/getAll/users'
   const token = await getToken();
@@ -1818,5 +1846,6 @@ export {
   AddCommodityAdmin,
   getallCommodity,
   AddBagsizeAdmin,
+  searchWarehousesForFarmer,
   checkEmailExists
 };
