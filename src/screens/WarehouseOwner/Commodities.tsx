@@ -48,7 +48,6 @@ const CommodityDetails: React.FC<WeighbridgeDetailsProps> = ({
   const [error, setError] = useState<string | null>(null);
 
   type TempEntry = [string, string, string, string, string, string];
-
   type Tempy = TempEntry[];
 
   let heading = ['Commodity', 'Bags', 'Added By', 'Archived', 'Active'];
@@ -56,6 +55,7 @@ const CommodityDetails: React.FC<WeighbridgeDetailsProps> = ({
     (string | boolean | undefined)[][]
   >([]);
   const [data, setData] = useState<(string | boolean | undefined)[][]>([]);
+  const [filteredData, setFilteredData] = useState<(string | boolean | undefined)[][]>([]);
   const handleMenu = () => {
     setMenu(!menu);
   };
@@ -72,8 +72,6 @@ const CommodityDetails: React.FC<WeighbridgeDetailsProps> = ({
   setFront(end < dataSource.length);
 };
 
-
-const [filteredData, setFilteredData] = useState(Staticdata);
 
 const handleSearch = () => {
   if (!search || search.trim() === '') {
@@ -96,19 +94,19 @@ const handleSearch = () => {
   const source = Staticdata;
   if (max >= source.length) return;
 
-  const newMin = max;
-  const newMax = Math.min(max + 10, source.length);
-  updatePageData(newMin, newMax, source);
-};
+    const newMin = max;
+    const newMax = Math.min(max + 10, filteredData.length);
+    updatePageData(newMin, newMax, filteredData);
+  };
 
 const handlePrev = () => {
   const source = Staticdata;
   if (min === 0) return;
 
-  const newMax = min;
-  const newMin = Math.max(0, min - 10);
-  updatePageData(newMin, newMax, source);
-};
+    const newMax = min;
+    const newMin = Math.max(0, min - 10);
+    updatePageData(newMin, newMax, filteredData);
+  };
 
   const getData = async () => {
     setLoading(true);
@@ -133,12 +131,12 @@ const handlePrev = () => {
             ]);
           });
         });
-      const max = tempy.length >= 10 ? 10 : tempy.length;
-      const condition = tempy.length >= 10;
-      setFront(condition);
-      setMax(max);
       setStaticData(tempy);
-      setData(tempy.slice(min, max));
+      setFilteredData(tempy); // Sync filteredData with Staticdata
+      const max = tempy.length >= 10 ? 10 : tempy.length;
+      setMax(max);
+      setFront(tempy.length > 10);
+      setData(tempy.slice(0, max));
     } catch (error) {
       console.error(error);
       setError('Failed to fetch data');
@@ -147,6 +145,7 @@ const handlePrev = () => {
       setReload(false);
     }
   };
+
   useEffect(() => {
     getData();
   }, [route.params]);

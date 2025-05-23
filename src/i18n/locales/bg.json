@@ -565,5 +565,8 @@
 "To pay": "পরিশোধ করতে হবে",
 "Complete your Know Your Customer (KYC) to book your warehouse": "গুদাম বুক করতে আপনার KYC সম্পূর্ণ করুন",
 "Back": "ফিরে যান",
-"Insurance": "বীমা"
+"Insurance": "বীমা",
+  "Booking ID": "বুকিং আইডি",
+  "Transition History": "স্থানান্তর ইতিহাস",
+  "Bookings": "বুকিংস"
 }

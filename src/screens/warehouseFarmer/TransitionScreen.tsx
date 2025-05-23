@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View, SafeAreaView } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View, SafeAreaView, Dimensions } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types';
 import Commodity from '../../assets/Commodity';
@@ -10,6 +10,7 @@ import OrderTracking from '../../components/Transition';
 import { Booking } from '../../service/api';
 import { FarmerBooking } from '../../types/entities';
 import { RootStackParamList } from '../../types/navigationTypes';
+import { useTranslation } from 'react-i18next';
 
 type TransitionScreenProps = NativeStackScreenProps<
   RootStackParamList,
@@ -17,6 +18,8 @@ type TransitionScreenProps = NativeStackScreenProps<
 >;
 
 const TransitionScreen: React.FC<TransitionScreenProps> = () => {
+  const {t} = useTranslation();
+
   const [SelectedBooking, setSelectedBooking] = useState<FarmerBooking>();
   const [isClickedBooking, setIsClickedBooking] = useState<boolean | undefined>(false);
   const [bookings, setBookings] = useState<FarmerBooking[] | []>([]);
@@ -34,7 +37,7 @@ const TransitionScreen: React.FC<TransitionScreenProps> = () => {
 
   return (
     <SafeAreaView>
-      <HeaderComponent title="Transition History" />
+      <HeaderComponent title={t("Transition History")} />
       <TouchableOpacity
         style={{
           borderWidth: 0.5,
@@ -61,7 +64,7 @@ const TransitionScreen: React.FC<TransitionScreenProps> = () => {
         <View style={{ width: '90%' }}>
           {SelectedBooking === undefined ? null : (
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <Text style={textStyles.bodyB4}>Booking ID</Text>
+              <Text style={textStyles.bodyB4}>{t('Booking ID')}</Text>
               {/* <AntDesign name="down" size={20} style={{ position: 'absolute', right: 15, top: 10 }} /> */}
             </View>
           )}
@@ -72,7 +75,7 @@ const TransitionScreen: React.FC<TransitionScreenProps> = () => {
                   ? textStyles.bodyB3
                   : [textStyles.headingH8, { color: 'black' }]
               }>
-              {SelectedBooking === undefined ? 'Bookings' : SelectedBooking._id}
+              {SelectedBooking === undefined ? t('Bookings') : SelectedBooking._id}
             </Text>
             {/* <AntDesign name="down" size={20} style={{ position: 'absolute', right: 15 }} /> */}
           </View>
@@ -129,6 +132,7 @@ export default TransitionScreen;
 const styles = StyleSheet.create({
   commodityScrollView: {
     backgroundColor: 'white',
+    height: Dimensions.get('screen').height*0.4,
     width: '90%',
     alignSelf: 'center',
     zIndex: 1,

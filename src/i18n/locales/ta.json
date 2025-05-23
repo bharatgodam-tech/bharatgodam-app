@@ -590,5 +590,8 @@
 "To pay": "செலுத்த",
 "Complete your Know Your Customer (KYC) to book your warehouse": "உங்கள் கையிருப்பை பதிவு செய்ய உங்கள் KYC ஐ முடிக்கவும்",
 "Back": "பின்னால்",
-"Insurance": "காப்பீடு"
+"Insurance": "காப்பீடு",
+  "Booking ID": "புக்கிங் ஐடி",
+  "Transition History": "மாற்ற வரலாறு",
+  "Bookings": "புக்கிங்குகள்"
 }

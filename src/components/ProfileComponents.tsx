@@ -51,7 +51,8 @@ interface CameraModalProps {
 
 const CameraModal: React.FC<CameraModalProps> = props => {
   const [mainPhotos, setMainPhotos] = useState<FileType[]>([]);
-  const {t} = useTranslation();
+  
+const {t} = useTranslation();
 
   const pickImage = async (
     setImages: React.Dispatch<React.SetStateAction<FileType[]>>,
