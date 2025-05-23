@@ -72,8 +72,8 @@ const filterWarehousesByBagSize = (
 
 const SearchResult: React.FC<SearchScreenProps> = ({ route, navigation }) => {
   const { warehouses, addr, Bookingdata } = route?.params;
-  console.log(Bookingdata);
-
+  const [filteredWarehouses, setFilteredWarehouses] = useState([])
+ 
   const handleRating = (option: string) => {
     console.log(option);
     let sortedData;
@@ -131,11 +131,11 @@ const SearchResult: React.FC<SearchScreenProps> = ({ route, navigation }) => {
   }
 
   const today = new Date();
-  const filteredWarehouses = filterWarehousesByBagSize(
-    warehouses,
-    Bookingdata?.SelectedCommodity!,
-    Bookingdata?.SelectedBagsize!,
-  );
+  // const filteredWarehouses = filterWarehousesByBagSize(
+  //   warehouses,
+  //   Bookingdata?.SelectedCommodity!,
+  //   Bookingdata?.SelectedBagsize!,
+  // );
   const {t} = useTranslation();
   const [sortedWarehouses, setSortedWarehouses] = useState(filteredWarehouses);
   const [togglesort, settogglesort] = useState(false);
@@ -220,6 +220,15 @@ const SearchResult: React.FC<SearchScreenProps> = ({ route, navigation }) => {
     }
   };
   
+  useEffect(() => {
+    setFilteredWarehouses(warehouses)
+  }, [warehouses])
+
+  useEffect(() => {
+    setSortedWarehouses(filteredWarehouses)
+  }, [filteredWarehouses])
+  // console.log('[filteredWarehouses]', filteredWarehouses);
+  console.log('[sortedWarehouses]', JSON.stringify(sortedWarehouses));
 
   return (
     <Layout>
