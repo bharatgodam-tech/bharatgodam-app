@@ -88,10 +88,6 @@ const SearchWarehouse = () => {
 
   const minDate = startDate?.dateString || today;
 
-  useEffect(() => {
-    console.log('Min Date : ', minDate);
-  }, [startDate]);
-
   const GetNoOfBags = (bagsize: string, weight: string) => {
     const Bag = parseInt(bagsize.split(' ')[0]);
     const Weight = parseInt(weight);
@@ -122,13 +118,13 @@ const SearchWarehouse = () => {
       data.numberOfBags,
       data.State
     );
+    console.log('[warehouses]', JSON.stringify(warehouses))
 
     navigation.navigate('SearchResult', {
       warehouses,
       addr: `${addr.city}, ${addr.State}`,
       Bookingdata: data,
     });
-    console.log(JSON.stringify(warehouses))
     return warehouses;
   } catch (error) {
     const errorMessage = error.response?.data?.error || 'Failed to search warehouses. Please try again.';
@@ -251,18 +247,18 @@ const SearchWarehouse = () => {
     weight,
   ]);
 
-  useEffect(() => {
-    if (addr) {
-      const searchWarehouses = async () => {
-        const temp = await warehouseApi.searchWarehouses({
-          //city: addr.city,
-          commodity_name: SelectedCommodity,
-        });
-        setWarehouse(temp);
-      };
-      searchWarehouses();
-    }
-  }, [addr, SelectedCommodity]);
+  // useEffect(() => {
+  //   if (addr) {
+  //     const searchWarehouses = async () => {
+  //       const temp = await warehouseApi.searchWarehouses({
+  //         //city: addr.city,
+  //         commodity_name: SelectedCommodity,
+  //       });
+  //       // setWarehouse(temp);
+  //     };
+  //     searchWarehouses();
+  //   }
+  // }, [addr, SelectedCommodity]);
   return (
     <SafeAreaView style={styles.container}>
       <HomeHeader
