@@ -38,7 +38,7 @@ function calculateCostPerBagPerDay(
     commodity => commodity.name === bookingdata.SelectedCommodity,
   );
   if (!selectedCommodity) {
-    console.error('Commodity not found in the warehouse');
+    // console.error('Commodity not found in the warehouse');
     return 0;
   }
   const bagWeight = parseFloat(bookingdata.SelectedBagsize!.split(' ')[0]);

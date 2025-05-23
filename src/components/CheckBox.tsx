@@ -38,7 +38,7 @@ const CheckBox: React.FC<CheckBoxProps> = ({disabled, style, onPress}) => {
       onPress={() => {
         setSelected(!selected);
         if (onPress) {
-          onPress();
+          onPress(!selected);
         }
       }}>
       {selected ? (

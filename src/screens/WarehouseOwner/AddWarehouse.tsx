@@ -1,6 +1,6 @@
 import {NavigationProp, useNavigation} from '@react-navigation/native';
 import {AxiosError} from 'axios';
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {
   Dimensions,
@@ -51,6 +51,7 @@ interface Document {
 interface Errors {
   mobileError: string;
   pinError: string;
+  wError: string;
 }
 
 const AddWarehouse = ({route}: {route: any}) => {
@@ -91,8 +92,14 @@ const AddWarehouse = ({route}: {route: any}) => {
   const [errors, setErrors] = useState<Errors>({
     mobileError: '',
     pinError: '',
+    wError: '',
   });
-
+  const [facilities, setFacilities] = useState([])
+  const [coordinates, setCoordinates] = useState({
+    latitude: null,
+    longitude: null
+  })
+  const scrollRef = useRef(null)
   const toggleSwitch = () => setWDRARegister(previousState => !previousState);
 
   const Unit = [{unit: 'MT'}, {unit: 'QT'}];
@@ -152,20 +159,6 @@ const AddWarehouse = ({route}: {route: any}) => {
   }, [Address]);
   
  const handleAddWarehouse = async () => {   
-  const wError = validateWarehouseName(inputs.warehouse_name);
-  const mobError = validatePhone(inputs.mobile_number);
-  const pError = validatePinCode(inputs.pincode.length);
-
-  setErrors({
-    mobileError: mobError,
-    pinError: pError,
-  });
-
-  if (mobError || pError) {
-    return;
-  }
-
-  console.log('12==', inputs);
 
   try {
     const filteredInputs = Object.fromEntries(
@@ -176,8 +169,11 @@ const AddWarehouse = ({route}: {route: any}) => {
       ...filteredInputs,
       total_capacity: Number(filteredInputs.total_capacity),
       filled_capacity: Number(filteredInputs.filled_capacity),
+      Facilities: facilities,
+      latitude: coordinates.latitude,
+      longitude: coordinates.longitude
     };
-
+    console.log('[payload]', payload);
     const response = await warehouseApi.addWarehouse(payload);
 
     if (response.data) {
@@ -187,10 +183,11 @@ const AddWarehouse = ({route}: {route: any}) => {
       });
       setWarehouseId((response.data.data as Warehouse)._id);
       setMenu(1);
+      navigation.goBack()
     }
   } catch (error: any) {
     console.log('15==', error?.response?.data.error);
-
+    setMenu(0)
     if (error instanceof AxiosError) {
       Toast.show({
         type: 'error',
@@ -204,6 +201,36 @@ const AddWarehouse = ({route}: {route: any}) => {
     }
   }
 };
+
+  const handleContinue = () => {
+    const wError = validateWarehouseName(inputs.warehouse_name);
+    const mobError = validatePhone(inputs.mobile_number);
+    const pError = validatePinCode(inputs.pincode.length);
+    setErrors({
+      mobileError: mobError,
+      pinError: pError,
+      wError: wError,
+    });
+
+    if (mobError || pError) {
+      return;
+    } else if (wError) {
+      scrollRef.current?.scrollTo({y: 0});
+    } else {
+      setMenu(1);
+    }
+  };
+  const handleFacilitiesChange = value => {
+    setFacilities(prevFacilities => {
+      if (prevFacilities.includes(value)) {
+        // Remove the value
+        return prevFacilities.filter(item => item !== value);
+      } else {
+        // Add the value
+        return [...prevFacilities, value];
+      }
+    });
+  };
 
   const handleNavigation = () => {
     const temp = data;
@@ -255,7 +282,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                 ]}>
                 {t('Warehouse details')}
               </Text>
-              <ScrollView scrollEnabled={!isClicked} style={{marginBottom:5}}>
+              <ScrollView scrollEnabled={!isClicked} style={{marginBottom:5}} ref={scrollRef}>
                 <View style={{marginBottom: 12}}>
                   <View
                     style={{
@@ -264,12 +291,13 @@ const AddWarehouse = ({route}: {route: any}) => {
                       borderRadius: 7,
                     }}>
                     <CustomInputText
+                      txt={inputs?.warehouse_name || ''}
                       PlaceHolder={t("warehouse_name")}
                       onTextChange={handleTextChange('warehouse_name')}
                     />
                   </View>
-                  {errors.whnameError && (
-                    <Text style={styles.errorText}>{errors.whnameError}</Text>
+                  {errors.wError && (
+                    <Text style={styles.errorText}>{errors.wError}</Text>
                   )}
                   <View
                     style={{
@@ -278,6 +306,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                       borderRadius: 7,
                     }}>
                     <CustomInputText
+                      txt={inputs.warehouse_id || ''}
                       PlaceHolder={t("Warehouse_ID")}
                       onTextChange={handleTextChange('warehouse_id')}
                     />
@@ -292,8 +321,9 @@ const AddWarehouse = ({route}: {route: any}) => {
                       borderRadius: 7,
                     }}>
                     <MapComponent
-                      onAddressSelected={address => {
+                      onAddressSelected={(address, markerPos) => {
                         setAddress(address);
+                        setCoordinates(markerPos)
                       }}
                     />
                   </View>
@@ -317,6 +347,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                       borderRadius: 7,
                     }}>
                     <CustomInputText
+                       txt={inputs.landmark || ''}
                       PlaceHolder={t("Landmark")}
                       onTextChange={handleTextChange('landmark')}
                     />
@@ -441,6 +472,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                       onTextChange={handleTextChange('mobile_number')}
                       keyboard="phone-pad"
                       maxLength={10}
+                      txt={inputs.mobile_number || ''}
                     />
                   </View>
                   {errors.mobileError && (
@@ -459,6 +491,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                         onTextChange={handleTextChange('total_capacity', true)}
                         keyboard="numeric"
                         onSubmitEditing={() => Keyboard.dismiss()}
+                        txt={inputs.total_capacity || ''}
                       />
                     </View>
                     <TouchableOpacity
@@ -508,6 +541,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                         onTextChange={handleTextChange('filled_capacity', true)}
                         keyboard="numeric"
                         onSubmitEditing={() => Keyboard.dismiss()}
+                        txt={inputs.filled_capacity || ''}
                       />
                     </View>
                     <TouchableOpacity
@@ -585,7 +619,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                   bgcolor="#0C447D"
                   borderColor="#0C447D"
                   role="iButton"
-                  onPress={() => handleAddWarehouse()}
+                  onPress={() => handleContinue()}
                   // disabled={!allFieldsFilled}
                 />
               </ScrollView>
@@ -740,7 +774,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                       alignItems: 'center',
                       gap: 8,
                     }}>
-                    <CheckBox />
+                    <CheckBox onPress={() => handleFacilitiesChange('Security')} />
                     <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
                       24 x 7 {t("security")}
                     </Text>
@@ -751,7 +785,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                       alignItems: 'center',
                       gap: 8,
                     }}>
-                    <CheckBox />
+                    <CheckBox onPress={() => handleFacilitiesChange('Cold storage')} />
                     <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
                       {t("Cold_storage")}
                     </Text>
@@ -762,7 +796,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                       alignItems: 'center',
                       gap: 8,
                     }}>
-                    <CheckBox />
+                    <CheckBox  onPress={() => handleFacilitiesChange('Dry storage')} />
                     <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
                       {t("Dry_storage")}
                     </Text>
@@ -773,7 +807,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                       alignItems: 'center',
                       gap: 8,
                     }}>
-                    <CheckBox />
+                    <CheckBox onPress={() => handleFacilitiesChange('Bank Loan')} />
                     <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
                       {t("Bank_loan")}
                     </Text>
@@ -784,7 +818,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                       alignItems: 'center',
                       gap: 8,
                     }}>
-                    <CheckBox />
+                    <CheckBox  onPress={() => handleFacilitiesChange('license')} />
                     <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
                       {t("license")}
                     </Text>
@@ -795,7 +829,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                       alignItems: 'center',
                       gap: 8,
                     }}>
-                    <CheckBox />
+                    <CheckBox  onPress={() => handleFacilitiesChange('Logistics')} />
                     <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
                       {t("Logistics")}
                     </Text>
@@ -806,7 +840,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                       alignItems: 'center',
                       gap: 8,
                     }}>
-                    <CheckBox />
+                    <CheckBox  onPress={() => handleFacilitiesChange('Climate control')}/>
                     <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
                       {t("Climate_control")}
                     </Text>
@@ -817,7 +851,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                       alignItems: 'center',
                       gap: 8,
                     }}>
-                    <CheckBox />
+                    <CheckBox  onPress={() => handleFacilitiesChange('Fire safety')} />
                     <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
                       {t("Fire_safety")}
                     </Text>
@@ -831,8 +865,9 @@ const AddWarehouse = ({route}: {route: any}) => {
                 borderColor="#0C447D"
                 role="iButton"
                 onPress={() => {
-                  setMenu(0);
-                  handleNavigation();
+                  handleAddWarehouse()
+                  // setMenu(0);
+                  // handleNavigation();
                 }}
               />
             </>
