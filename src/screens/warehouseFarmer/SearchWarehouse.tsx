@@ -23,7 +23,7 @@ import HomeMenu from '../../components/HomeMenu';
 import HomeNotification from '../../components/HomeNotification';
 import NavBar from '../../components/NavBar';
 import textStyles from '../../components/textStyles';
-import {searchWarehousesForFarmer, warehouseApi} from '../../service/api';
+import {getallCommodity, searchWarehousesForFarmer, warehouseApi} from '../../service/api';
 import getAddressFromLocation from '../../utils/Location';
 //import { get } from '../../utils/auth';
 import {useTranslation} from 'react-i18next';
@@ -82,7 +82,7 @@ const SearchWarehouse = () => {
   const [notification, setNotification] = useState<boolean>(false);
   const [allFieldsFilled, setAllFieldsFilled] = useState<boolean>(false);
   const {t} = useTranslation();
-
+    const [commodities, setCommodities] = useState([])
   const handleMenu = () => {
     setMenu(!menu);
   };
@@ -250,6 +250,22 @@ const SearchWarehouse = () => {
     weight,
   ]);
 
+  const fetchCommodities =async () => {
+    try {
+      const response = await getallCommodity()
+      console.log('[response]', response);
+      if(response){
+        let temp = response?.map(commodity => commodity.name)
+        setCommodities(temp)
+      }
+    } catch (error) {
+      console.log('[getallCommodity-error]', error);
+      
+    }
+  }
+  useEffect(() => {
+    fetchCommodities()
+  }, [])
   // useEffect(() => {
   //   if (addr) {
   //     const searchWarehouses = async () => {
@@ -401,7 +417,7 @@ const SearchWarehouse = () => {
               <DropdownInput
                 selectedValue={SelectedCommodity}
                 setSelectedValue={setSelectedCommodity}
-                items={TranslatedCommodities.map(c => c.commodity)}
+                items={commodities}
                 label={t('Commodity')}
                 placeholder={t('Select_Commodity')}
                 icon={<Commodity />}
