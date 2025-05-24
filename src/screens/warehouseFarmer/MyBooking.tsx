@@ -1,5 +1,5 @@
-import {NavigationProp, useNavigation} from '@react-navigation/native';
-import React, {useEffect, useState} from 'react';
+import {NavigationProp, useFocusEffect, useNavigation} from '@react-navigation/native';
+import React, {useCallback, useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {
   Dimensions,
@@ -96,11 +96,12 @@ const MyBooking = () => {
     // console.log("bookings : ",response);
     setbookings(response);
   };
-
-  useEffect(() => {
-    fetchBookings();
-    console.log(bookings);
-  }, []);
+  
+  useFocusEffect(
+    useCallback(() => {
+      fetchBookings();
+    }, [])
+  );
 
   const handlePress = (button: boolean | ((prevState: boolean) => boolean)) => {
     setSelectedButton(button);

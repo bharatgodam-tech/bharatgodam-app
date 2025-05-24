@@ -106,7 +106,6 @@ const SearchResult: React.FC<SearchScreenProps> = ({ route, navigation }) => {
   };
 
   const renderDropdownOptions = (option: string) => {
-    console.log(option);
     return (
       <TouchableOpacity
         style={styles.dropDownOptions}
@@ -144,8 +143,8 @@ const SearchResult: React.FC<SearchScreenProps> = ({ route, navigation }) => {
   const [sortedWarehouses, setSortedWarehouses] = useState(filteredWarehouses);
   const [togglesort, settogglesort] = useState(false);
   const [Rating, setRating] = useState(false);
-  const [warehouses, setWarehouse]=useState([])
-const facilities = useSelector((state: RootState) => state.user.facilities);
+  const [warehouses, setWarehouse] = useState([]);
+  const facilities = useSelector((state: RootState) => state.user.facilities);
 
   const handleSort = (option: string) => {
     let sortedData;
@@ -173,33 +172,37 @@ const facilities = useSelector((state: RootState) => state.user.facilities);
   };
 
   const [favorites, setFavorites] = useState([]); // Store favorite warehouses
-  
-  const getWarehouses=async()=>{
-        try {
-    const warehouses = await searchWarehousesForFarmer(
-      Bookingdata.city,
-      Bookingdata?.numberOfBags,
-      Bookingdata?.State,
-      facilities.join(",")
-    );
-    console.log('res===',warehouses);
-    
-    setWarehouse(warehouses)
-  } catch (error:any) {
-    const errorMessage = error.response?.data?.error || 'Failed to search warehouses. Please try again.';
-    
-    Toast.show({
-      type: t('Error'),
-      text2: errorMessage,
-    });
+  const getWarehouses = async () => {
+    try {
+      const warehouses = await searchWarehousesForFarmer(
+        Bookingdata.city,
+        Bookingdata?.numberOfBags,
+        Bookingdata?.State,
+        facilities?.length > 0 ? facilities?.join(',') : null,
+      );
+      let temp = [...warehouses]
+      // temp = temp.filter(wh => wh.Commodity.filter(com => com.name === Bookingdata?.SelectedCommodity))
+      temp = temp.filter(wh =>
+        wh.Commodity?.some(com => com.name.toLowerCase() === Bookingdata?.SelectedCommodity?.toLowerCase())
+      );
+      setWarehouse(temp);
+    } catch (error: any) {
+      const errorMessage =
+        error.response?.data?.error ||
+        'Failed to search warehouses. Please try again.';
 
-    console.error('Search Error:', errorMessage, error);
-  }
-  }
+      Toast.show({
+        type: t('Error'),
+        text2: errorMessage,
+      });
+
+      console.error('Search Error:', errorMessage, error);
+    }
+  };
   useEffect(() => {
-    getWarehouses()
+    getWarehouses();
     getFavorites(); // Fetch favorites when component mounts
-  }, [facilities]);
+  }, [facilities, Bookingdata]);
 
   const handleToggleFavorite = async ( warehouse, Bookingdata, simmilarWarehouses) => {
     try {

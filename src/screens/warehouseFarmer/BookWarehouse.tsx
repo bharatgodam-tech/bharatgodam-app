@@ -101,7 +101,7 @@ const BookWarehouse: React.FC<SearchScreenProps> = ({navigation, route}) => {
         total_price: TotalCost,
         requestcapacity: Bookingdata.weight || '',
       });
-      console.log(booking, 100);
+      console.log('[response]', booking);
       Toast.show({
         type: 'success',
         text1: 'Success',
@@ -109,7 +109,7 @@ const BookWarehouse: React.FC<SearchScreenProps> = ({navigation, route}) => {
       });
       navigation.navigate('Dashboard');
     } catch (error) {
-      console.log('Error in booking : ', error);
+      console.log('Error in booking : ', error?.response?.data?.error);
       if (error instanceof AxiosError) {
         Toast.show({
           type: 'error',

@@ -51,7 +51,7 @@ api.interceptors.response.use(
   (error) => {
     console.log(error.response?.status);
 
-    if (error.response?.status === 401 || error.response?.status === 500) {
+    if (error.response?.status === 401 ) {
       performLogout();
     }
     return Promise.reject(error);
@@ -655,9 +655,9 @@ const warehouseApi = {
       const response = await api.put<ApiResponse>(url, {
         "bankAccount": banks
       });
-      return response.data.data;
+      return response?.data?.data;
     } catch (error: any) {
-      console.log(error.response.data);
+      console.log('[AddBank-error]',error?.response.data);
       throw error;
     }
   },
@@ -935,10 +935,10 @@ const Booking = {
     id: string,
     data: ICreateBooking,
   ): Promise<any> => {
-    console.log(data.bagSize);
 
     const url = `/api/booking/farmer/${id}`;
-    console.log(data)
+    console.log('[url]', url)
+    console.log('[payload]', data)
     try {
       const res = await api.post<ApiResponse>(url, data);
       return res.data.data;
