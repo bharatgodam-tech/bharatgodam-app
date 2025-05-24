@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -12,6 +12,11 @@ import CheckButton from '../../components/CheckButton';
 import HeaderComponent from '../../components/Header';
 import Slider from '../../components/Slider';
 import {RootStackParamList} from '../../types/navigationTypes';
+import textStyles from '../../components/textStyles';
+import {useTranslation} from 'react-i18next';
+import { useDispatch, useSelector } from 'react-redux';
+import { setFacilities } from '../../redux/slices/user';
+import { RootState } from '../../redux/store';
 
 type FilterProps = NativeStackScreenProps<RootStackParamList, 'Filter'>;
 
@@ -106,6 +111,8 @@ const Filter: React.FC<FilterProps> = ({navigation}) => {
       No: false,
     },
   });
+    const facilities = useSelector((state: RootState) => state.user.facilities);    
+    const Dispatch =useDispatch()
   // min max data should be changed based on the data from client
   const [filterNumericData, setFilterNumericData] = useState<filterNumericData>(
     {
@@ -113,6 +120,7 @@ const Filter: React.FC<FilterProps> = ({navigation}) => {
       'Distance from APMC point (km)': [0, 10],
     },
   );
+
   const handleTextFilter = (option: keyof filterTextData, value: AllKeys) => {
     const temp = filterTextData;
     temp[option][value] = !temp[option][value];
@@ -141,20 +149,6 @@ const Filter: React.FC<FilterProps> = ({navigation}) => {
         'Storage license',
       ],
     ],
-    [
-      'Ancillary Services',
-      [
-        'Warehouse Management',
-        'Finance',
-        'Quality Testing',
-        'Fumigation',
-        'Monitoring',
-        'Insurance',
-      ],
-    ],
-    ['Amenties', ['Pakka room', 'Kacha room']],
-    ['Booking Option', ['Full', 'Partial']],
-    ['Warehouse structure', ['RCC', 'PEB', 'Hybrid']],
   ];
   const filtersWithCheckButton: string[] = [
     'Seperate guard room',
@@ -164,7 +158,6 @@ const Filter: React.FC<FilterProps> = ({navigation}) => {
     'Distance from rake point (km)',
     'Distance from APMC point (km)',
   ];
-
   const renderFilterWithCheckBox = (
     filterHeader: string,
     filterContent: string[],
@@ -228,25 +221,106 @@ const Filter: React.FC<FilterProps> = ({navigation}) => {
       </View>
     );
   };
+  const {t} = useTranslation();
+  const [facilitiesArr, setFacilitiesArr] = useState<string[]>([])
+  console.log('[facilitiesArr]', facilitiesArr);
+
   // write search logic here for now it goes back to the search page
-  // filterTextData and filterNumericData contains all filter data for query
+  // facilitiesArr and filterNumericData contains all filter data for query
   const handleSearch = () => {
+    console.log('13== [filterNumericData]', filterNumericData);
+    console.log('13== [facilitiesArr]', facilitiesArr);
+        // console.log('13==',temp);
+    Dispatch(setFacilities(facilitiesArr))
+    // setFacilitiesArr(facilitiesArr)
+
+    // return
     navigation.goBack();
+  };
+
+useEffect(() => {
+  if (facilities && facilities.length > 0) {
+    setFacilitiesArr(facilities);
+  }
+}, [facilities]);
+  const handleFacilitiesChange = (value: string) => {    
+    setFacilitiesArr(prevFacilities => {
+      if (prevFacilities.includes(value)) {
+        // Remove the value
+        return prevFacilities.filter(item => item !== value);
+      } else {
+        // Add the value
+        return [...prevFacilities, value];
+      }
+    });
   };
   return (
     <View style={styles.container}>
       <HeaderComponent title={'Filters'} />
       <ScrollView contentContainerStyle={styles.filterContainer}>
-        {filtersWithCheckBox
-          .slice(0, 4)
-          .map(item => renderFilterWithCheckBox(item[0], item[1]))}
+        <View style={styles.filter}>
+          <Text style={styles.filterHeader}>{t('Facilities')}</Text>
 
-        {filtersWithCheckButton.map(item => renderFilterWithCheckButton(item))}
+          <View style={styles.filterOption}>
+            <CheckBox  onPress={() => handleFacilitiesChange('Security')}
+            defaultValue={facilitiesArr.includes('Security')}
+            />
+            <Text style={styles.filterOptionText}>24 x 7 {t('security')}</Text>
+          </View>
+          <View style={styles.filterOption}>
+            <CheckBox  onPress={() => handleFacilitiesChange('Cold storage')}
+            defaultValue={facilitiesArr.includes('Cold storage')}
+            />
+            <Text style={styles.filterOptionText}>{t('Cold_storage')}</Text>
+          </View>
+          <View style={styles.filterOption}>
+            <CheckBox  onPress={() => handleFacilitiesChange('Dry storage')}
+            defaultValue={facilitiesArr.includes('Dry storage')}
+            />
+            <Text style={styles.filterOptionText}>{t('Dry_storage')}</Text>
+          </View>
+          <View style={styles.filterOption}>
+            <CheckBox  onPress={() => handleFacilitiesChange('Bank Loan')}
+            defaultValue={facilitiesArr.includes('Bank Loan')}
+            />
+            <Text style={styles.filterOptionText}>{t('Bank_loan')}</Text>
+          </View>
+          <View style={styles.filterOption}>
+            <CheckBox  onPress={() => handleFacilitiesChange('license')}
+            defaultValue={facilitiesArr.includes('license')}
+            />
+            <Text style={styles.filterOptionText}>{t('license')}</Text>
+          </View>
+          <View style={styles.filterOption}>
+            <CheckBox  onPress={() => handleFacilitiesChange('Logistics')}
+            defaultValue={facilitiesArr.includes('Logistics')}
+            />
+            <Text style={styles.filterOptionText}>{t('Logistics')}</Text>
+          </View>
+          <View style={styles.filterOption}>
+            <CheckBox  onPress={() => handleFacilitiesChange('Climate control')}
+            defaultValue={facilitiesArr.includes('Climate control')}
+            />
+            <Text style={styles.filterOptionText}>{t('Climate_control')}</Text>
+          </View>
+          <View style={styles.filterOption}>
+            <CheckBox  onPress={() => handleFacilitiesChange('Fire safety')}
+            defaultValue={facilitiesArr.includes('Fire safety')}
+            />
+            <Text style={styles.filterOptionText}>{t('Fire_safety')}</Text>
+          </View>
+        </View>
+        {/* {filtersWithCheckBox
+          .slice(0, 4)
+          .filter(i => i !== undefined)
+          .map(item => renderFilterWithCheckBox(item[0], item[1]))} */}
+
+        {/* {filtersWithCheckButton.map(item => renderFilterWithCheckButton(item))}
 
         {renderFilterWithCheckBox(
-          filtersWithCheckBox[4][0],
-          filtersWithCheckBox[4][1],
-        )}
+          filtersWithCheckBox[0][0],
+          filtersWithCheckBox[0][1],
+        )} */}
         {filtersWithSilder.map(item => renderFilterWithSilder(item))}
         <TouchableOpacity style={styles.filterButton} onPress={handleSearch}>
           <Text style={styles.filterButtonText}>View 25 warehouses</Text>

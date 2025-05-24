@@ -51,7 +51,7 @@ api.interceptors.response.use(
   (error) => {
     console.log(error.response?.status);
 
-    if (error.response?.status === 401 || error.response?.status === 500) {
+    if (error.response?.status === 401 ) {
       performLogout();
     }
     return Promise.reject(error);
@@ -655,9 +655,9 @@ const warehouseApi = {
       const response = await api.put<ApiResponse>(url, {
         "bankAccount": banks
       });
-      return response.data.data;
+      return response?.data?.data;
     } catch (error: any) {
-      console.log(error.response.data);
+      console.log('[AddBank-error]',error?.response.data);
       throw error;
     }
   },
@@ -935,10 +935,10 @@ const Booking = {
     id: string,
     data: ICreateBooking,
   ): Promise<any> => {
-    console.log(data.bagSize);
 
     const url = `/api/booking/farmer/${id}`;
-    console.log(data)
+    console.log('[url]', url)
+    console.log('[payload]', data)
     try {
       const res = await api.post<ApiResponse>(url, data);
       return res.data.data;
@@ -1487,9 +1487,15 @@ const getallBookings = async () => {
 //   }
 // }
 
-const searchWarehousesForFarmer = async (city: string, total_capacity: number, state: string) => { // total_capacity: number,
-  const url = `/api/warehouse/search?city=${city}&total_capacity=${total_capacity}&State=${state}`;
+const searchWarehousesForFarmer = async (city: string, total_capacity: number, state: string, facilities:string) => { // total_capacity: number,
+  const params = new URLSearchParams();
 
+  if (city) params.append("city", city);
+  if (total_capacity) params.append("total_capacity", `${total_capacity}`);
+  if (state) params.append("State", state);
+  if (facilities) params.append("Facilities", facilities);
+
+  const url = `/api/warehouse/search?${params.toString()}`;
   try {
     const response = await api.get<ApiRes<Warehouse[]>>(url, {
       headers: {

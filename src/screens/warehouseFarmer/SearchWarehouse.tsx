@@ -23,7 +23,7 @@ import HomeMenu from '../../components/HomeMenu';
 import HomeNotification from '../../components/HomeNotification';
 import NavBar from '../../components/NavBar';
 import textStyles from '../../components/textStyles';
-import {searchWarehousesForFarmer, warehouseApi} from '../../service/api';
+import {getallCommodity, searchWarehousesForFarmer, warehouseApi} from '../../service/api';
 import getAddressFromLocation from '../../utils/Location';
 //import { get } from '../../utils/auth';
 import {useTranslation} from 'react-i18next';
@@ -31,6 +31,8 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import DropdownInput from '../../components/customDropdown';
 import {Warehouse} from '../../types/entities';
 import Toast from 'react-native-toast-message';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../redux/store';
 
 interface DateObject {
   dateString: string;
@@ -48,6 +50,8 @@ export interface NavigationData {
   startDate: DateObject | null;
   weight: string | null;
   numberOfBags?: number;
+  city?: string;
+  State?: string;
 }
 
 const today = new Date().toISOString().split('T')[0];
@@ -78,7 +82,7 @@ const SearchWarehouse = () => {
   const [notification, setNotification] = useState<boolean>(false);
   const [allFieldsFilled, setAllFieldsFilled] = useState<boolean>(false);
   const {t} = useTranslation();
-
+    const [commodities, setCommodities] = useState([])
   const handleMenu = () => {
     setMenu(!menu);
   };
@@ -87,10 +91,6 @@ const SearchWarehouse = () => {
   };
 
   const minDate = startDate?.dateString || today;
-
-  useEffect(() => {
-    console.log('Min Date : ', minDate);
-  }, [startDate]);
 
   const GetNoOfBags = (bagsize: string, weight: string) => {
     const Bag = parseInt(bagsize.split(' ')[0]);
@@ -122,13 +122,12 @@ const SearchWarehouse = () => {
       data.numberOfBags,
       data.State
     );
+    console.log('[warehouses]', JSON.stringify(warehouses))
 
     navigation.navigate('SearchResult', {
-      warehouses,
       addr: `${addr.city}, ${addr.State}`,
       Bookingdata: data,
     });
-    console.log(JSON.stringify(warehouses))
     return warehouses;
   } catch (error) {
     const errorMessage = error.response?.data?.error || 'Failed to search warehouses. Please try again.';
@@ -222,10 +221,10 @@ const SearchWarehouse = () => {
       : (setshowCalender(!showCalender), setModalType('END_DATE'));
   };
   useEffect(() => {
-    const callback = async (data: any) => {
+    const callback = async (data: any, coords) => {
       setAddr(data);
       console.log(data, 113);
-
+      console.log('[coords]', coords);
       // const temp = await warehouseApi.searchWarehouses(addr);
       // setWarehouse(temp);
     };
@@ -251,18 +250,34 @@ const SearchWarehouse = () => {
     weight,
   ]);
 
-  useEffect(() => {
-    if (addr) {
-      const searchWarehouses = async () => {
-        const temp = await warehouseApi.searchWarehouses({
-          //city: addr.city,
-          commodity_name: SelectedCommodity,
-        });
-        setWarehouse(temp);
-      };
-      searchWarehouses();
+  const fetchCommodities =async () => {
+    try {
+      const response = await getallCommodity()
+      console.log('[response]', response);
+      if(response){
+        let temp = response?.map(commodity => commodity.name)
+        setCommodities(temp)
+      }
+    } catch (error) {
+      console.log('[getallCommodity-error]', error);
+      
     }
-  }, [addr, SelectedCommodity]);
+  }
+  useEffect(() => {
+    fetchCommodities()
+  }, [])
+  // useEffect(() => {
+  //   if (addr) {
+  //     const searchWarehouses = async () => {
+  //       const temp = await warehouseApi.searchWarehouses({
+  //         //city: addr.city,
+  //         commodity_name: SelectedCommodity,
+  //       });
+  //       // setWarehouse(temp);
+  //     };
+  //     searchWarehouses();
+  //   }
+  // }, [addr, SelectedCommodity]);
   return (
     <SafeAreaView style={styles.container}>
       <HomeHeader
@@ -402,7 +417,7 @@ const SearchWarehouse = () => {
               <DropdownInput
                 selectedValue={SelectedCommodity}
                 setSelectedValue={setSelectedCommodity}
-                items={TranslatedCommodities.map(c => c.commodity)}
+                items={commodities}
                 label={t('Commodity')}
                 placeholder={t('Select_Commodity')}
                 icon={<Commodity />}

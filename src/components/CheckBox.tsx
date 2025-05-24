@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   DimensionValue,
   StyleProp,
@@ -13,10 +13,11 @@ type CheckBoxProps = {
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
   onPress?: () => void;
+  defaultValue?: boolean
   //value?:boolean
 };
 
-const CheckBox: React.FC<CheckBoxProps> = ({disabled, style, onPress}) => {
+const CheckBox: React.FC<CheckBoxProps> = ({disabled, style, onPress, defaultValue}) => {
   let width: DimensionValue | undefined = undefined;
   let height: DimensionValue | undefined = undefined;
   let [selected, setSelected] = useState<boolean>(false);
@@ -25,6 +26,13 @@ const CheckBox: React.FC<CheckBoxProps> = ({disabled, style, onPress}) => {
     width = w;
     height = h;
   }
+
+  useEffect(() => {
+    if(defaultValue !== undefined){
+      setSelected(defaultValue)
+    }
+  }, [defaultValue])
+
   return (
     <TouchableOpacity
       disabled={disabled}
@@ -38,7 +46,7 @@ const CheckBox: React.FC<CheckBoxProps> = ({disabled, style, onPress}) => {
       onPress={() => {
         setSelected(!selected);
         if (onPress) {
-          onPress();
+          onPress(!selected);
         }
       }}>
       {selected ? (

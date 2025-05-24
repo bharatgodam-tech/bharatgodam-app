@@ -43,7 +43,7 @@ const MapComponent: React.FC<MapComponentProps> = ({onAddressSelected}) => {
         console.log('User location:', location.latitude, location.longitude);
 
         setMarkerPosition(location);
-        onAddressSelected(address);
+        onAddressSelected(address, markerPosition);
 
         const newRegion = {
           latitude: location.latitude,

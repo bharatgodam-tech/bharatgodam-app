@@ -18,6 +18,10 @@ import HeartIcon from '../../assets/add-fav';
 import Star from '../../assets/Star';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useTranslation} from 'react-i18next';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../redux/store';
+import { searchWarehousesForFarmer } from '../../service/api';
+import Toast from 'react-native-toast-message';
 
 type SearchScreenProps = NativeStackScreenProps<
   RootStackParamList,
@@ -38,7 +42,7 @@ function calculateCostPerBagPerDay(
     commodity => commodity.name === bookingdata.SelectedCommodity,
   );
   if (!selectedCommodity) {
-    console.error('Commodity not found in the warehouse');
+    // console.error('Commodity not found in the warehouse');
     return 0;
   }
   const bagWeight = parseFloat(bookingdata.SelectedBagsize!.split(' ')[0]);
@@ -71,9 +75,9 @@ const filterWarehousesByBagSize = (
 };
 
 const SearchResult: React.FC<SearchScreenProps> = ({ route, navigation }) => {
-  const { warehouses, addr, Bookingdata } = route?.params;
-  console.log(Bookingdata);
-
+  const { addr, Bookingdata } = route?.params;
+  const [filteredWarehouses, setFilteredWarehouses] = useState([])
+ 
   const handleRating = (option: string) => {
     console.log(option);
     let sortedData;
@@ -102,7 +106,6 @@ const SearchResult: React.FC<SearchScreenProps> = ({ route, navigation }) => {
   };
 
   const renderDropdownOptions = (option: string) => {
-    console.log(option);
     return (
       <TouchableOpacity
         style={styles.dropDownOptions}
@@ -131,15 +134,17 @@ const SearchResult: React.FC<SearchScreenProps> = ({ route, navigation }) => {
   }
 
   const today = new Date();
-  const filteredWarehouses = filterWarehousesByBagSize(
-    warehouses,
-    Bookingdata?.SelectedCommodity!,
-    Bookingdata?.SelectedBagsize!,
-  );
+  // const filteredWarehouses = filterWarehousesByBagSize(
+  //   warehouses,
+  //   Bookingdata?.SelectedCommodity!,
+  //   Bookingdata?.SelectedBagsize!,
+  // );
   const {t} = useTranslation();
   const [sortedWarehouses, setSortedWarehouses] = useState(filteredWarehouses);
   const [togglesort, settogglesort] = useState(false);
   const [Rating, setRating] = useState(false);
+  const [warehouses, setWarehouse] = useState([]);
+  const facilities = useSelector((state: RootState) => state.user.facilities);
 
   const handleSort = (option: string) => {
     let sortedData;
@@ -167,10 +172,37 @@ const SearchResult: React.FC<SearchScreenProps> = ({ route, navigation }) => {
   };
 
   const [favorites, setFavorites] = useState([]); // Store favorite warehouses
+  const getWarehouses = async () => {
+    try {
+      const warehouses = await searchWarehousesForFarmer(
+        Bookingdata.city,
+        Bookingdata?.numberOfBags,
+        Bookingdata?.State,
+        facilities?.length > 0 ? facilities?.join(',') : null,
+      );
+      let temp = [...warehouses]
+      // temp = temp.filter(wh => wh.Commodity.filter(com => com.name === Bookingdata?.SelectedCommodity))
+      temp = temp.filter(wh =>
+        wh.Commodity?.some(com => com.name.toLowerCase() === Bookingdata?.SelectedCommodity?.toLowerCase())
+      );
+      setWarehouse(temp);
+    } catch (error: any) {
+      const errorMessage =
+        error.response?.data?.error ||
+        'Failed to search warehouses. Please try again.';
 
+      Toast.show({
+        type: t('Error'),
+        text2: errorMessage,
+      });
+
+      console.error('Search Error:', errorMessage, error);
+    }
+  };
   useEffect(() => {
+    getWarehouses();
     getFavorites(); // Fetch favorites when component mounts
-  }, []);
+  }, [facilities, Bookingdata]);
 
   const handleToggleFavorite = async ( warehouse, Bookingdata, simmilarWarehouses) => {
     try {
@@ -220,6 +252,15 @@ const SearchResult: React.FC<SearchScreenProps> = ({ route, navigation }) => {
     }
   };
   
+  useEffect(() => {
+    setFilteredWarehouses(warehouses)
+  }, [warehouses])
+
+  useEffect(() => {
+    setSortedWarehouses(filteredWarehouses)
+  }, [filteredWarehouses])
+  // console.log('[filteredWarehouses]', filteredWarehouses);
+  console.log('[sortedWarehouses]', JSON.stringify(sortedWarehouses));
 
   return (
     <Layout>
