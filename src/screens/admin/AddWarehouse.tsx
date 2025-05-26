@@ -95,6 +95,7 @@ const AddWarehouse = ({ route }) => {
     mobileError: '',
     pinError: '',
     capacityError: '',
+    emailError: '',
   });
 
   const toggleSwitch = () => setWDRARegister(previousState => !previousState);
@@ -159,22 +160,45 @@ const AddWarehouse = ({ route }) => {
   }, [Address]);
 
   const handleValidationsandMovetoNextMenu = async (inputs) => {
-    
+
     var emailError;
-    try {
-      const response = await checkEmailExists('m');
-      if (response.data.includes('not')) {
-        console.log('Email not exists.');
-       } else {
-        console.log('Email exist.');
+    // const checkEmail = async (email: string) => {
+    //   try {
+    //     const response = await checkEmailExists(email);
+    //     if (JSON.stringify(response.data.error.toLowerCase().includes('not'))) {
+    //       console.log('Email does not exist.');
+    //     } else {
+    //       console.log('Email exists.');
+    //     }
+    //   } catch (err: any) {
+    //     console.error('Error:', err.response?.data?.error || err.message || 'Something went wrong');
+    //   }
+    // };
+
+    // checkEmail('vaidehihari@gmail.com').catch(console.error);
+
+    const validateEmail = async (email: string): Promise<string> => {
+      try {
+        
+        const response = await checkEmailExists(email);
+        console.log(JSON.stringify(response.data));
+          if (JSON.stringify(response.data).toLowerCase().includes('not')) {
+            return 'Email does not exist.'; // or any appropriate error message
+          } else {
+            return '';
+          }
+      } catch (err: any) {
+        return err.response?.data?.error || err.message || 'Something went wrong';
       }
-    } catch (err: any) {
-      console.log(err.response?.data?.error || 'Something went wrong');
-    }
+    };
 
     const wError = validateWarehouseName(inputs.warehouse_name);
     const mobError = validatePhone(inputs.mobile_number);
     const pError = validatePinCode(inputs.pincode.length);
+    emailError = await validateEmail(inputs.email);
+
+    // console.log(emailError)
+
     var capaError;
     // console.log(inputs.total_capacity, inputs.filled_capacity)
     if (parseInt(inputs.total_capacity) < parseInt(inputs.filled_capacity) || parseInt(inputs.total_capacity) == 0) {
@@ -186,9 +210,11 @@ const AddWarehouse = ({ route }) => {
       mobileError: t(mobError),
       pinError: t(pError),
       capacityError: t(capaError),
+      emailError: t(emailError)
     });
 
-    if (wError || mobError || pError || capaError) {
+    if (wError || mobError || pError || capaError || emailError) {
+      // console.log('asd')
       return;
     }
 
@@ -314,6 +340,9 @@ const AddWarehouse = ({ route }) => {
                   onTextChange={handleTextChange('email')}
                 />
               </View>
+              {errors.emailError && (
+                      <Text style={styles.errorText}>{errors.emailError}</Text>
+                    )}
               <Text
                 style={[
                   textStyles.headingH6_5,
@@ -658,8 +687,8 @@ const AddWarehouse = ({ route }) => {
                       // setMenu(1);
                     }}
 
-                    // onPress={() => handleAddWarehouse(inputs)}
-                    // disabled={!allFieldsFilled}
+                  // onPress={() => handleAddWarehouse(inputs)}
+                  // disabled={!allFieldsFilled}
                   />
 
                   <View style={{ marginBottom: 12 }} />
