@@ -579,5 +579,8 @@
 "Insurance": "વીમા",
   "Booking ID": "બુકિંગ આઈડી",
   "Transition History": "ટ્રાન્ઝિશન ઇતિહાસ",
-  "Bookings": "બુકિંગ્સ"
+  "Bookings": "બુકિંગ્સ",
+    "User already exists": "વપરાશકર્તા પહેલેથી હાજર છે",
+  "User not exists": "વપરાશકર્તા હાજર નથી",
+  "Invalid email format": "અમાન્ય ઇમેઇલ ફોર્મેટ"
 }

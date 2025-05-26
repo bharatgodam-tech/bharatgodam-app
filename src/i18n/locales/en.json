@@ -544,5 +544,8 @@
     "Insurance": "Insurance",
       "Booking ID": "Booking ID",
   "Transition History": "Transition History",
-  "Bookings": "Bookings"
+  "Bookings": "Bookings",
+    "User already exists": "User already exists",
+  "User not exists": "User not exists",
+  "Invalid email format": "Invalid email format"
 }

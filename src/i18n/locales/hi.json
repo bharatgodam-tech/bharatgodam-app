@@ -674,5 +674,8 @@
 "Insurance": "बीमा",
   "Booking ID": "बुकिंग आईडी",
   "Transition History": "स्थानांतरण इतिहास",
-  "Bookings": "बुकिंग्स"
+  "Bookings": "बुकिंग्स",
+    "User already exists": "उपयोगकर्ता पहले से मौजूद है",
+  "User not exists": "उपयोगकर्ता मौजूद नहीं है",
+  "Invalid email format": "अमान्य ईमेल प्रारूप"
 }

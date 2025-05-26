@@ -188,7 +188,7 @@ const AddWarehouse = ({ route }) => {
             return '';
           }
       } catch (err: any) {
-        return err.response?.data?.error || err.message || 'Something went wrong';
+        return err.response?.data?.error || err.message || 'Oops! Something went wrong';
       }
     };
 

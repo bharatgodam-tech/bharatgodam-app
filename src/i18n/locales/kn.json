@@ -593,5 +593,8 @@
 "Insurance": "ವಿಮೆ",
   "Booking ID": "ಬುಕಿಂಗ್ ಐಡಿ",
   "Transition History": "ಸ೦ಕ್ರಮಣ ಇತಿಹಾಸ",
-  "Bookings": "ಬುಕಿಂಗ್‌ಗಳು"
+  "Bookings": "ಬುಕಿಂಗ್‌ಗಳು",
+   "User already exists": "ಬಳಕೆದಾರನು ಈಗಾಗಲೇ ಇದೆ",
+  "User not exists": "ಬಳಕೆದಾರನು ಇಲ್ಲ",
+  "Invalid email format": "ಅಮಾನ್ಯ ಇಮೇಲ್ ಸ್ವರೂಪ"
 }
