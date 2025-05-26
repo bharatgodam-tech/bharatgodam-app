@@ -279,7 +279,7 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
                   navigation.navigate('printInvoice', {invoice: item._id});
                 }
               }}>
-              <Text style={textStyles.buttonTextUnderline}>View</Text>
+              <Text style={textStyles.buttonTextUnderline}>{t("View")}</Text>
             </TouchableOpacity>,
             <TouchableOpacity
               onPress={() => handleDownloadPDF(item._id, item, user)}>
