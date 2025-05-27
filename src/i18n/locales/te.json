@@ -591,5 +591,8 @@
 "Insurance": "భీమా",
   "Booking ID": "బుకింగ్ ఐడి",
   "Transition History": "మార్పు చరిత్ర",
-  "Bookings": "బుకింగ్స్"
+  "Bookings": "బుకింగ్స్",
+    "User already exists": "వినియోగదారు ఇప్పటికే ఉన్నాడు",
+  "User not exists": "వినియోగదారు లేరు",
+  "Invalid email format": "చెల్లని ఇమెయిల్ ఫార్మాట్"
 }

@@ -643,5 +643,8 @@
 "Insurance": "ਬੀਮਾ",
   "Booking ID": "ਬੁਕਿੰਗ ਆਈਡੀ",
   "Transition History": "ਟ੍ਰਾਂਜ਼ਿਸ਼ਨ ਇਤਿਹਾਸ",
-  "Bookings": "ਬੁਕਿੰਗਜ਼"
+  "Bookings": "ਬੁਕਿੰਗਜ਼",
+    "User already exists": "ਉਪਭੋਗਤਾ ਪਹਿਲਾਂ ਤੋਂ ਮੌਜੂਦ ਹੈ",
+  "User not exists": "ਉਪਭੋਗਤਾ ਮੌਜੂਦ ਨਹੀਂ ਹੈ",
+  "Invalid email format": "ਗਲਤ ਈਮੇਲ ਫਾਰਮੈਟ"
 }

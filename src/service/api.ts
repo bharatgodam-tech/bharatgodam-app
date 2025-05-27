@@ -1709,13 +1709,19 @@ const updateBankById = async (id: string, userData: any): Promise<AxiosResponse<
 }
 
 const checkEmailExists = async (email: string): Promise<AxiosResponse<ApiResponse>> => {
-  console.log(email)
-  const url = `/api/admin/check-email/${email}`;
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if(email == null){
+    throw new Error( 'Email should not be empty'); 
+  } else if (!emailRegex.test(email)) {
+    throw new Error('Invalid email format');
+  }
+  const url = `/api/admin/check-email/${(email)}`;
+  // console.log(email)
   try {
     const response = await api.get<ApiResponse>(url);
-    return response; 
+    return response;
   } catch (error: any) {
-    console.log(error.response?.data?.error || error.message);
+    console.error('Error checking email:', error.response?.data?.error || error.message);
     throw error;
   }
 };
