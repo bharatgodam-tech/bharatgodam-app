@@ -43,7 +43,6 @@ const LoanRequest = () => {
   // };
   
   // console.log(getRelativeTime(createdAt));
-
   return (
     <SafeAreaView style={styles.safeArea}>
       <HeaderComponent title="Loan request" />
@@ -52,7 +51,7 @@ const LoanRequest = () => {
         <View style={styles.requestContainer}>
           <View style={styles.requestTextContainer}>
             <Text style={styles.desc}>Name</Text>
-            <Text style={styles.value}>{data?.item?.Name}</Text>
+            <Text style={styles.value}>{data?.item?.userName}</Text>
           </View>
           <View style={styles.requestTextContainer}>
             <Text style={styles.desc}>Warehouse name</Text>
@@ -60,7 +59,7 @@ const LoanRequest = () => {
           </View>
           <View style={styles.requestTextContainer}>
             <Text style={styles.desc}>Warehouse ID</Text>
-            <Text style={styles.value}>{data?.item?.warehouseId}</Text>
+            <Text style={[styles.value, {paddingRight: 4}]}>{data?.item?.bookingId?.warehouse?._id}</Text>
           </View>
           <View style={styles.requestTextContainer}>
             <Text style={styles.desc}>Commodity</Text>

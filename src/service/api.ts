@@ -1181,6 +1181,23 @@ const getLoansStatus = async () => {
   }
 };
 
+const getPendingLoanRequests = async () => {
+  try {
+    const url = '/api/loan/pending-loans';
+    const response = await api.get<ApiRes<any>>(url);
+    return response.data;
+  } catch (error) {
+      console.log('[error]', error);
+      if (error instanceof AxiosError) {
+      console.log(error.response?.data.error);
+      throw error.response?.data.error;
+    } else {
+      console.log(error);
+      console.log('An error occurred!');
+      throw 'An error occurred!';
+    }
+  }
+};
 const getLoanRequests = async () => {
   try {
     const url = '/api/loan/all-loans';
@@ -1337,6 +1354,7 @@ export {
   getLoansSummary,
   getLoansStatus,
   getLoanRequests,
+  getPendingLoanRequests,
   rejectLoanRequests,
   acceptLoanRequests,
   SendMlmessage,

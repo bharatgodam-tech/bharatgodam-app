@@ -38,10 +38,6 @@ const LoanRequestsTabel = () => {
   const fetchLoanRequests = async () => {
     try {
       const response = await getLoanRequests();
-      console.log(
-        '🚀 ~ fetchLoanRequests:',
-        JSON.stringify(response.data, null, 2),
-      );
       setData(response.data);
     } catch (error) {
       console.log('🚀 ~ fetchLoanRequests ~ error:', error);
@@ -114,16 +110,16 @@ const LoanRequestsTabel = () => {
       const tempy = [];
       for (const item of temp.data) {
         const data = [
-          item.Name,
+          item.userName,
           item.warehouseName,
-          item.warehouseId,
+          item.bookingId?.warehouse,
           item.bookingId?.Commodity?.map(commodity => commodity.name),
           formaLoanDate(item?.bookingId?.fromDate),
           formaLoanDate(item?.bookingId?.toDate),
           item?.bookingId?.totalWeight + ' MT',
           item?.bookingId?.noOfBags,
           item?.bookingId?.bagSize +' Bag',
-          '₹' + item.loanAmount.toLocaleString(),
+          '₹' + item.loanAmount?.toLocaleString(),
           <Dropdown_btn onSelect={(selectedOption) => {
             console.log(selectedOption, item._id);
           }} options={['Verify', 'Reject']} title={item.status.isLoanApproved

@@ -16,7 +16,7 @@ import {
   useFocusEffect,
   useNavigation,
 } from '@react-navigation/native';
-import {getLoanRequests} from '../../service/api';
+import {getLoanRequests, getPendingLoanRequests} from '../../service/api';
 import {removeToken} from '../../utils/auth';
 import {setRole, setToken, updateLoggedIn} from '../../redux/slices/user';
 import {useDispatch} from 'react-redux';
@@ -45,9 +45,10 @@ const LoanRequestsHomePage = () => {
     setNotification(!notification);
   };
 
+  console.log('ss', JSON.stringify(loanRequests));
   const fetchLoanRequests = async () => {
     try {
-      const response = await getLoanRequests();
+      const response = await getPendingLoanRequests();
       // console.log('[response]', JSON.stringify(response));
       // console.log(
       //   '🚀 ~ fetchLoanRequests ~ response:',
@@ -87,7 +88,7 @@ const LoanRequestsHomePage = () => {
             textStyles.bodyBoldB3,
             {color: '#1C1C1C', fontWeight: '800'},
           ]}>
-          {`${item.Name}`}
+          {`${item.userName}`}
         </Text>
         <TouchableOpacity
           onPress={() => navigation.navigate('LoanRequest', {item})}>
