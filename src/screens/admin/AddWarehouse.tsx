@@ -73,6 +73,10 @@ const AddWarehouse = ({ route }) => {
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
   const [warehouseId, setWarehouseId] = useState<string>('');
   const mappingFunction = (item: { name: any; id: any }) => `${item.name}`;
+    const [coordinates, setCoordinates] = useState({
+      latitude: null,
+      longitude: null
+  })
   const [inputs, setInputs] = useState<{ [key: string]: string | number }>({
     warehouse_name: '',
     warehouse_id: '',
@@ -82,6 +86,8 @@ const AddWarehouse = ({ route }) => {
     mobile_number: '',
     total_capacity: '',
     filled_capacity: '',
+          latitude: '',
+      longitude: ''
   });
   const [inputs1, setInputs1] = useState<{ [key: string]: string }>({
     managerName: '',
@@ -155,11 +161,16 @@ const AddWarehouse = ({ route }) => {
         pincode: Address.pincode,
         city: Address.city,
         state: Address.State,
+        latitude: coordinates.latitude,
+        longitude: coordinates.longitude
       }));
     }
-  }, [Address]);
+  }, [Address, coordinates]);
 
   const handleValidationsandMovetoNextMenu = async (inputs) => {
+
+        console.log(JSON.stringify(inputs))
+        console.log('inputs')
 
     var emailError;
     // const checkEmail = async (email: string) => {
@@ -213,13 +224,14 @@ const AddWarehouse = ({ route }) => {
       emailError: t(emailError)
     });
 
+
     if (wError || mobError || pError || capaError || emailError) {
       // console.log('asd')
       return;
     }
 
 
-
+    
     setMenu(1);
   }
 
@@ -255,7 +267,7 @@ const AddWarehouse = ({ route }) => {
         });
         console.log('Added_Warehouse : ', response.data.data);
         setWarehouseId((response.data.data as Warehouse)._id);
-        setMenu(1);
+        navigation.navigate('Warehouses');
       }
     } catch (error: any) {
       console.error(error);
@@ -393,10 +405,10 @@ const AddWarehouse = ({ route }) => {
                         borderRadius: 7,
                       }}>
                       <MapComponent
-                        onAddressSelected={address => {
-                          setAddress(address);
-                          console.log(address);
-                        }}
+                        onAddressSelected={(address, markerPos) => {
+                        setAddress(address);
+                        setCoordinates(markerPos)
+                      }}
                       />
                     </View>
 
