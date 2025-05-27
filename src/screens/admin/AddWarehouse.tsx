@@ -73,6 +73,10 @@ const AddWarehouse = ({ route }) => {
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
   const [warehouseId, setWarehouseId] = useState<string>('');
   const mappingFunction = (item: { name: any; id: any }) => `${item.name}`;
+    const [coordinates, setCoordinates] = useState({
+      latitude: null,
+      longitude: null
+  })
   const [inputs, setInputs] = useState<{ [key: string]: string | number }>({
     warehouse_name: '',
     warehouse_id: '',
@@ -82,6 +86,8 @@ const AddWarehouse = ({ route }) => {
     mobile_number: '',
     total_capacity: '',
     filled_capacity: '',
+          latitude: '',
+      longitude: ''
   });
   const [inputs1, setInputs1] = useState<{ [key: string]: string }>({
     managerName: '',
@@ -95,6 +101,7 @@ const AddWarehouse = ({ route }) => {
     mobileError: '',
     pinError: '',
     capacityError: '',
+    emailError: '',
   });
 
   const toggleSwitch = () => setWDRARegister(previousState => !previousState);
@@ -154,27 +161,55 @@ const AddWarehouse = ({ route }) => {
         pincode: Address.pincode,
         city: Address.city,
         state: Address.State,
+        latitude: coordinates.latitude,
+        longitude: coordinates.longitude
       }));
     }
-  }, [Address]);
+  }, [Address, coordinates]);
 
   const handleValidationsandMovetoNextMenu = async (inputs) => {
-    
+
+        console.log(JSON.stringify(inputs))
+        console.log('inputs')
+
     var emailError;
-    try {
-      const response = await checkEmailExists('m');
-      if (response.data.includes('not')) {
-        console.log('Email not exists.');
-       } else {
-        console.log('Email exist.');
+    // const checkEmail = async (email: string) => {
+    //   try {
+    //     const response = await checkEmailExists(email);
+    //     if (JSON.stringify(response.data.error.toLowerCase().includes('not'))) {
+    //       console.log('Email does not exist.');
+    //     } else {
+    //       console.log('Email exists.');
+    //     }
+    //   } catch (err: any) {
+    //     console.error('Error:', err.response?.data?.error || err.message || 'Something went wrong');
+    //   }
+    // };
+
+    // checkEmail('vaidehihari@gmail.com').catch(console.error);
+
+    const validateEmail = async (email: string): Promise<string> => {
+      try {
+        
+        const response = await checkEmailExists(email);
+        console.log(JSON.stringify(response.data));
+          if (JSON.stringify(response.data).toLowerCase().includes('not')) {
+            return 'Email does not exist.'; // or any appropriate error message
+          } else {
+            return '';
+          }
+      } catch (err: any) {
+        return err.response?.data?.error || err.message || 'Oops! Something went wrong';
       }
-    } catch (err: any) {
-      console.log(err.response?.data?.error || 'Something went wrong');
-    }
+    };
 
     const wError = validateWarehouseName(inputs.warehouse_name);
     const mobError = validatePhone(inputs.mobile_number);
     const pError = validatePinCode(inputs.pincode.length);
+    emailError = await validateEmail(inputs.email);
+
+    // console.log(emailError)
+
     var capaError;
     // console.log(inputs.total_capacity, inputs.filled_capacity)
     if (parseInt(inputs.total_capacity) < parseInt(inputs.filled_capacity) || parseInt(inputs.total_capacity) == 0) {
@@ -186,14 +221,17 @@ const AddWarehouse = ({ route }) => {
       mobileError: t(mobError),
       pinError: t(pError),
       capacityError: t(capaError),
+      emailError: t(emailError)
     });
 
-    if (wError || mobError || pError || capaError) {
+
+    if (wError || mobError || pError || capaError || emailError) {
+      // console.log('asd')
       return;
     }
 
 
-
+    
     setMenu(1);
   }
 
@@ -229,7 +267,7 @@ const AddWarehouse = ({ route }) => {
         });
         console.log('Added_Warehouse : ', response.data.data);
         setWarehouseId((response.data.data as Warehouse)._id);
-        setMenu(1);
+        navigation.navigate('Warehouses');
       }
     } catch (error: any) {
       console.error(error);
@@ -314,6 +352,9 @@ const AddWarehouse = ({ route }) => {
                   onTextChange={handleTextChange('email')}
                 />
               </View>
+              {errors.emailError && (
+                      <Text style={styles.errorText}>{errors.emailError}</Text>
+                    )}
               <Text
                 style={[
                   textStyles.headingH6_5,
@@ -364,10 +405,10 @@ const AddWarehouse = ({ route }) => {
                         borderRadius: 7,
                       }}>
                       <MapComponent
-                        onAddressSelected={address => {
-                          setAddress(address);
-                          console.log(address);
-                        }}
+                        onAddressSelected={(address, markerPos) => {
+                        setAddress(address);
+                        setCoordinates(markerPos)
+                      }}
                       />
                     </View>
 
@@ -658,8 +699,8 @@ const AddWarehouse = ({ route }) => {
                       // setMenu(1);
                     }}
 
-                    // onPress={() => handleAddWarehouse(inputs)}
-                    // disabled={!allFieldsFilled}
+                  // onPress={() => handleAddWarehouse(inputs)}
+                  // disabled={!allFieldsFilled}
                   />
 
                   <View style={{ marginBottom: 12 }} />

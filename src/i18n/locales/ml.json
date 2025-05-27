@@ -653,5 +653,8 @@
 "Insurance": "ഇൻഷുറൻസ്",
   "Booking ID": "ബുക്കിംഗ് ഐഡി",
   "Transition History": "മാറ്റത്തിന്റെ ചരിത്രം",
-  "Bookings": "ബുക്കിംഗുകൾ"
+  "Bookings": "ബുക്കിംഗുകൾ",
+    "User already exists": "ഉപയോക്താവ് ഇതിനകം നിലവിലുണ്ട്",
+  "User not exists": "ഉപയോക്താവ് നിലവിലില്ല",
+  "Invalid email format": "അസാധുവായ ഇമെയിൽ ഫോർമാറ്റ്"
 }

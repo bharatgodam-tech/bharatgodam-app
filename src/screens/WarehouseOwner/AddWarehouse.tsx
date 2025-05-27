@@ -251,7 +251,7 @@ const AddWarehouse = ({route}: {route: any}) => {
     <View style={{flex: 1, backgroundColor: '#ffffff'}}>
       <Layout>
         <HeaderComponent title={t('Add warehouse')} />
-        <KeyboardAvoidingView style={{flex: 1}} behavior={Platform.OS === 'ios'  ? 'padding' : 'padding'}>
+        <KeyboardAvoidingView style={{flex: 1}} behavior={Platform.OS === 'ios'  ? 'padding' : 'height'}>
 
         <View style={{marginHorizontal: 16, flex: 1}}>
           {menu == 0 ? (
