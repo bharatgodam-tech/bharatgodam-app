@@ -349,40 +349,31 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
   };
 const handleBulkAddCommodities = async () => {
   try {
+    let banksAdded = false;
+    let commoditiesAdded = false;
+    let priceMissing = false;
+
     if (selectedBank.length > 0) {
       for (const item of selectedBank) {
         await warehouseApi.AddBank(item, warehouse?._id!);
       }
+      banksAdded = true;
       Toast.show({
         type: 'success',
-        text1: 'Success',
-        text2: 'Bank added successfully',
+        text1: 'Banks Added',
+        text2: 'Selected banks added successfully.',
       });
     }
 
-    let priceMissing = false;
-
-    for (const wp of weightsAndPrices) {
-      if (!wp.price) {
-        priceMissing = true;
-        continue;
-      }
-
-      const payload = {
+    const allCommodities = [
+      {
         name: SelectedCommodity,
-        weight: wp.weight.toString(),
-        price_perday: parseFloat(wp.price),
-        isActive: true,
-        isArchived: false,
-      };
+        weightsAndPrices,
+      },
+      ...commodities,
+    ];
 
-      const response = await warehouseApi.updateItemsInWarehouse(payload, warehouse?._id || '');
-      if (response) {
-        console.log(`Added== ${SelectedCommodity} with weight ${wp.weight} and price ${wp.price}`);
-      }
-    }
-
-    for (const commodity of commodities) {
+    for (const commodity of allCommodities) {
       for (const wp of commodity.weightsAndPrices) {
         if (!wp.price) {
           priceMissing = true;
@@ -399,30 +390,43 @@ const handleBulkAddCommodities = async () => {
 
         const response = await warehouseApi.updateItemsInWarehouse(payload, warehouse?._id || '');
         if (response) {
-          console.log(`Added=1 ${commodity.name} with weight ${wp.weight} and price ${wp.price}`);
+          commoditiesAdded = true;
+          console.log(`Added ${commodity.name} - ${wp.weight}kg @ ₹${wp.price}`);
         }
       }
     }
 
-    if (priceMissing) {
-      Toast.show({
-        type: 'info',
-        text1: 'Alert',
-        text2: 'Please enter price for all kgs.',
-      });
-    } else {
+    if (commoditiesAdded) {
       Toast.show({
         type: 'success',
         text1: 'Success',
-        text2: 'Commodities added successfully',
+        text2: priceMissing
+          ? 'Some commodities added, but some prices were missing.'
+          : 'Commodities added successfully.',
       });
-      navigation.goBack();
+    } else if (priceMissing) {
+      Toast.show({
+        type: 'info',
+        text1: 'Partial Success',
+        text2: 'Prices missing for some items. Nothing was added.',
+      });
     }
+
+    if (banksAdded || commoditiesAdded) {
+      navigation.goBack();
+    }else{
+       navigation.goBack();
+      }
+
   } catch (error: any) {
     console.error('Error while adding commodities:', error?.response?.data?.error || error);
+    Toast.show({
+      type: 'error',
+      text1: 'Error',
+      text2: error?.response?.data?.error || 'Failed to process request.',
+    });
   }
 };
-
 
   const handleNotification = () => {
     setNotification(!notification);
