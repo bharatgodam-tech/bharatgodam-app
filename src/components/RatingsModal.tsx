@@ -42,9 +42,11 @@ const RatingModal: React.FC<RatingModalProps> = ({
           elevation: 1000000,
         }
       })
+
       setTimeout(() => {
+         setRating(0);
         setIsVisible(false);
-      }, 2000);
+      }, 100);
       // setRating(0);
     } catch (error: any) {
       Toast.show({
