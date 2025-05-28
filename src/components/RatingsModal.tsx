@@ -46,7 +46,7 @@ const RatingModal: React.FC<RatingModalProps> = ({
       setTimeout(() => {
          setRating(0);
         setIsVisible(false);
-      }, 100);
+      }, 2000);
       // setRating(0);
     } catch (error: any) {
       Toast.show({

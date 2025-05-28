@@ -485,7 +485,7 @@ const WarehouseDetails = ({route}: Props) => {
             </Text>
           </View>
           <View
-            style={{height: 168, width: 312, justifyContent: 'space-between'}}>
+            style={{ height: 168, width: 312, justifyContent: 'space-around'}}>
             <View style={{flexDirection: 'row'}}>
               <View
                 style={{
@@ -497,7 +497,9 @@ const WarehouseDetails = ({route}: Props) => {
                 <View>
                   <Security />
                 </View>
-                <View style={{width: 79, height: 34}}>
+                <View style={{width: 79, 
+                  // height: 34
+                  }}>
                   <Text style={[textStyles.bodyTable, {color: 'black'}]}>
                     {t('24x7 security')}
                   </Text>
@@ -508,12 +510,15 @@ const WarehouseDetails = ({route}: Props) => {
                   justifyContent: 'space-evenly',
                   alignItems: 'center',
                   width: 96,
-                  height: 80,
+                  // height: 80,
                 }}>
                 <View>
                   <BankLoan />
                 </View>
-                <View style={{width: 59, height: 34}}>
+                <View style={{
+                  width: 59, 
+                  // height: 34
+                  }}>
                   <Text style={[textStyles.bodyTable, {color: 'black'}]}>
                     {t('Bank loan')}
                   </Text>
@@ -524,12 +529,14 @@ const WarehouseDetails = ({route}: Props) => {
                   justifyContent: 'space-evenly',
                   alignItems: 'center',
                   width: 96,
-                  height: 80,
+                  // height: 80,
                 }}>
                 <View>
                   <Logistic />
                 </View>
-                <View style={{width: 79, height: 34}}>
+                <View style={{width: 79, 
+                  // height: 34
+                  }}>
                   <Text style={[textStyles.bodyTable, {color: 'black'}]}>
                     {t('Logistics')}
                   </Text>
@@ -542,12 +549,14 @@ const WarehouseDetails = ({route}: Props) => {
                   justifyContent: 'space-evenly',
                   alignItems: 'center',
                   width: 96,
-                  height: 80,
+                  // height: 80,
                 }}>
                 <View>
                   <WDRA />
                 </View>
-                <View style={{width: 79, height: 34}}>
+                <View style={{width: 89, 
+                  // height: 34
+                  }}>
                   <Text style={[textStyles.bodyTable, {color: 'black'}]}>
                     {t('WDRA_registered')}
                   </Text>
