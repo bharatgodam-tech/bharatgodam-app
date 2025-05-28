@@ -178,7 +178,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
     const calculatedWeight = GetWeight(SelectedBagsize,  GetNoOfBags(SelectedBagsize, weight));
 
     
-    if (Number(weight).toFixed(2) !== Number(calculatedWeight).toFixed(2)) {
+  if (startDate && endDate && new Date(startDate.dateString) > new Date(endDate.dateString)) {
       Toast.show({
         type: 'error',
         text1: 'Mismatch!',
@@ -236,14 +236,31 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
   ];
 
   const handleChangeDate = (date: DateObject) => {
-    setshowCalender(false);
-    if (ModalType === 'START_DATE') {
-      setStartDate(date);
-    } else {
-      setEndDate(date);
+  setshowCalender(false);
+  if (ModalType === 'START_DATE') {
+    if (endDate && new Date(date.dateString) > new Date(endDate.dateString)) {
+      Toast.show({
+        type: 'error',
+        text1: 'Invalid Date',
+        text2: 'Start date cannot be after end date',
+      });
+      return;
     }
-    setModalType('');
-  };
+    setStartDate(date);
+  } else {
+    if (startDate && new Date(date.dateString) > new Date(date.dateString)) {
+      Toast.show({
+        type: 'error',
+        text1: 'Invalid Date',
+        text2: 'End date cannot be before start date',
+      });
+      return;
+    }
+    setEndDate(date);
+  }
+  setModalType('');
+};
+
 
   const handlePressedStartDate = () => {
     setIsClickedUnit(false);
