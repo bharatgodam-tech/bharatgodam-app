@@ -187,7 +187,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
       return true
     }
     const totalDays = calculateDaysBetweenDates(
-      Bookingdata?.startDate?.dateString,
+      Bookingdata?.startDate?.dateString, 
       Bookingdata?.endDate?.dateString,
     );
     const totalCost =
