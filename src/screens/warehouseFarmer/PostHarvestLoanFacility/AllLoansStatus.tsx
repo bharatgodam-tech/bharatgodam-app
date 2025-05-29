@@ -61,12 +61,12 @@ const AllLoansStatus = () => {
             onPress={() =>
               navigateToLoanStatus({
                 status: item.status,
-                bookingId: item.bookingId,
+                bookingId: item.bookingId.bookingId,
                 loanId: item.loanId,
               })
             }>
             <Text style={styles.tabTitle}>{item.loanId}</Text>
-            <Text style={styles.bodyText}>{item.bookingId}</Text>
+            <Text style={styles.bodyText}>{item.bookingId.bookingId}</Text>
           </TouchableOpacity>
         )}
       />
