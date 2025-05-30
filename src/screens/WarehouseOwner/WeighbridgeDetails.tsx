@@ -247,7 +247,7 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
     const results = await Promise.all(
       temp.map(async (item, i) => {
         try {
-          const bookingId = item.booking_id?.warehouse;          
+          const bookingId = item.booking_id?.bookingId;          
           if (!bookingId) return null;
 
           const warehouse = await fetchWarehouse(bookingId);          
