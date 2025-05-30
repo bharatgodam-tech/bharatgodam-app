@@ -58,6 +58,7 @@ export default function Table(props: TableProps) {
       </View>
 
       {/* Render data rows */}
+      {/* {console.log(JSON.stringify())} */}
       {data.map((row, rowIndex) => (
         <View
           key={`row-${rowIndex}`}
@@ -106,7 +107,7 @@ export default function Table(props: TableProps) {
                         ? styles.grading
                         : styles.text1
                     }>
-                    {cell}
+                    {cell} 
                   </Text>
                 )}
               </View>

@@ -1430,6 +1430,27 @@ const AddCommodityAdmin = async (name: string, bagSize: string[]) => {
   }
 };
 
+const editCommodityAdmin = async (id: string, name: string, bagSize: string[]) => {
+  try {
+    console.log(id, name, bagSize)
+    const url = `/api/commodity/edit-commodity/${id}`;
+    const response = await api.patch<ApiRes<any>>(url, {
+      name: name,
+      bags: bagSize,
+    });
+    return response.data;
+  } catch (error) {
+    if (error instanceof AxiosError) {
+      console.log(error.response?.data.message);
+      throw error.response?.data.message;
+    } else {
+      console.log(error);
+      console.log('An error occurred!');
+      throw 'An error occurred!';
+    }
+  }
+};
+
 const AddBagsizeAdmin = async (id: string, bagSize: string[]) => {
   try {
     const url = `/api/commodity/add-bag/${id}`;
@@ -1856,6 +1877,7 @@ export {
   getliveWarehouse,
   UpdateBank,
   AddCommodityAdmin,
+  editCommodityAdmin,
   getallCommodity,
   AddBagsizeAdmin,
   searchWarehousesForFarmer,
