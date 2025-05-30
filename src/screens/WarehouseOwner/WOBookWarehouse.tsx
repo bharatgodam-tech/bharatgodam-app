@@ -78,6 +78,9 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
   const [noOfBags, setNoOfBags] = useState<string>('');
+const [BagSizeDropdownData, setBagSizeDropdownData] = useState([]);
+
+
   const handleMenu = () => {
     setMenu(!menu);
   };
@@ -173,12 +176,11 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
     return Math.abs(differenceInDays);
   }
   const { warehouse } = route.params;
+  console.log('para==',warehouse);
+  
   const [loading, setLoading] = useState(false)
   const handleBooking = async () => {    
     const calculatedWeight = GetWeight(SelectedBagsize,  GetNoOfBags(SelectedBagsize, weight));
-
-    console.log('12==',calculatedWeight);
-    
   if (startDate && endDate && new Date(startDate.dateString) > new Date(endDate.dateString)) {
       Toast.show({
         type: 'error',
@@ -227,14 +229,40 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
     { id: 2, color: '#FFE4F2' },
     { id: 3, color: '#C8FFF5' },
   ];
+const handleCommodityChange = (selectedCommodityName: string) => {
+  setSelectedCommodity(selectedCommodityName);
+
+  const selectedCommodity = warehouse?.Commodity?.find(
+    c => c.name === selectedCommodityName
+  );
+
+  if (selectedCommodity) {
+    const uniqueWeights = Array.from(
+      new Set(
+        selectedCommodity.price_perday?.map(item => item.weight)
+      )
+    )
+      .filter(Boolean)
+      .sort((a, b) => parseFloat(a) - parseFloat(b))
+      .map(weight => ({
+        BagSize: `${weight} kg bag`,
+      }));
+
+    setBagSizeDropdownData(uniqueWeights);
+  } else {
+    setBagSizeDropdownData([]);
+  }
+};
+
+
 
   const Unit = [{ unit: 'MT' }, { unit: 'QT' }];
-  const BagSize = [
-    { BagSize: '25 kg bag' },
-    { BagSize: '50 kg bag' },
-    { BagSize: '75 kg bag' },
-    { BagSize: '100 kg bag' },
-  ];
+  // const BagSize = [
+  //   { BagSize: '25 kg bag' },
+  //   { BagSize: '50 kg bag' },
+  //   { BagSize: '75 kg bag' },
+  //   { BagSize: '100 kg bag' },
+  // ];
 
   const handleChangeDate = (date: DateObject) => {
   setshowCalender(false);
@@ -446,7 +474,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
                 <View style={{zIndex: 9000}}>
                   <DropdownInput
                     selectedValue={SelectedCommodity}
-                    setSelectedValue={setSelectedCommodity}
+                    setSelectedValue={value => handleCommodityChange(value)}
                     items={warehouse?.Commodity?.map(c => c.name)}
                     label={t('Commodity')}
                     placeholder="Commodity"
@@ -526,7 +554,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
                   <DropdownInput
                     selectedValue={SelectedBagsize}
                     setSelectedValue={setSelectedBagsize}
-                    items={BagSize.map(b => b.BagSize)}
+                    items={BagSizeDropdownData.map(b => b.BagSize)}
                     label={t('Bag Size')}
                     placeholder={t('Bag Size')}
                     height="100%"

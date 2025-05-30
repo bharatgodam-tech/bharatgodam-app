@@ -112,94 +112,91 @@ const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
   };
 
   // handle sort logic here
-  const handleSort = (option: string) => {
-    let sortedData = [...allBookingsData];
+const handleSort = (option: string) => {
+  let sortedData = [...allBookingsData];
 
-    const customerNameIndex = variant === 'accepted' ? 2 : 1;
-    const totalWeightIndex = variant === 'accepted' ? 6 : 5;
-    const commodityTypeIndex = variant === 'accepted' ? 3 : 2;
-    const startDateIndex = variant === 'accepted' ? 4 : 3;
-    const endDateIndex = variant === 'accepted' ? 5 : 4;
-    //const weightIndex = variant === 'accepted' ? 5 : 4;
-    const statusIndex = variant === 'accepted' ? 6 : 7;
+  const customerNameIndex = variant === 'accepted' ? 2 : 1;
+  const totalWeightIndex = variant === 'accepted' ? 6 : 5;
+  const commodityTypeIndex = variant === 'accepted' ? 3 : 2;
+  const startDateIndex = variant === 'accepted' ? 4 : 3;
+  const endDateIndex = variant === 'accepted' ? 5 : 4;
+  const statusIndex = variant === 'accepted' ? 6 : 7;
 
-    switch (option) {
-      case 'Customer name : A to Z':
-        sortedData.sort((a, b) =>
-          String(a[customerNameIndex]).localeCompare(
-            String(b[customerNameIndex]),
-          ),
-        );
-        break;
+  if (option === 'Accepted' || option === 'Rejected') {
+    sortedData = allBookingsData.filter(
+      item => item[statusIndex] === option
+    );
 
-      case 'Customer name : Z to A':
-        sortedData.sort((a, b) =>
-          String(b[customerNameIndex]).localeCompare(
-            String(a[customerNameIndex]),
-          ),
-        );
-        break;
-
-      case 'Total weight : Low to high':
-        sortedData.sort(
-          (a, b) =>
-            parseFloat(String(a[totalWeightIndex]).replace(' MT', '')) -
-            parseFloat(String(b[totalWeightIndex]).replace(' MT', '')),
-        );
-        break;
-
-      case 'Total weight : High to low':
-        sortedData.sort(
-          (a, b) =>
-            parseFloat(String(b[totalWeightIndex]).replace(' MT', '')) -
-            parseFloat(String(a[totalWeightIndex]).replace(' MT', '')),
-        );
-        break;
-
-      case 'Start date':
-        sortedData.sort(
-          (a, b) =>
-            new Date(String(b[startDateIndex])).getTime() -
-            new Date(String(a[startDateIndex])).getTime(),
-        );
-        break;
-
-      case 'End date':
-        sortedData.sort(
-          (a, b) =>
-            new Date(String(a[endDateIndex])).getTime() -
-            new Date(String(b[endDateIndex])).getTime(),
-        );
-        break;
-
-      case 'commodity type':
-        sortedData.sort((a, b) =>
-          String(a[commodityTypeIndex]).localeCompare(
-            String(b[commodityTypeIndex]),
-          ),
-        );
-        break;
-
-      case 'Accepted':
-        sortedData = Staticdata.filter(
-          item => item[statusIndex] === 'Accepted',
-        );
-        break;
-
-      case 'Rejected':
-        sortedData = Staticdata.filter(
-          item => item[statusIndex] === 'Rejected',
-        );
-        break;
-
-      default:
-        sortedData = Staticdata;
+    if (sortedData.length === 0) {
+      console.warn(`No ${option} bookings found.`);
     }
 
     setStaticData(sortedData);
     setData(sortedData.slice(min, max));
     setToggleSort(false);
-  };
+    return;
+  }
+
+  switch (option) {
+    case 'Customer name : A to Z':
+      sortedData.sort((a, b) =>
+        String(a[customerNameIndex]).localeCompare(String(b[customerNameIndex]))
+      );
+      break;
+
+    case 'Customer name : Z to A':
+      sortedData.sort((a, b) =>
+        String(b[customerNameIndex]).localeCompare(String(a[customerNameIndex]))
+      );
+      break;
+
+    case 'Total weight : Low to high':
+      sortedData.sort(
+        (a, b) =>
+          parseFloat(String(a[totalWeightIndex]).replace(' MT', '')) -
+          parseFloat(String(b[totalWeightIndex]).replace(' MT', ''))
+      );
+      break;
+
+    case 'Total weight : High to low':
+      sortedData.sort(
+        (a, b) =>
+          parseFloat(String(b[totalWeightIndex]).replace(' MT', '')) -
+          parseFloat(String(a[totalWeightIndex]).replace(' MT', ''))
+      );
+      break;
+
+    case 'Start date':
+      sortedData.sort(
+        (a, b) =>
+          new Date(String(b[startDateIndex])).getTime() -
+          new Date(String(a[startDateIndex])).getTime()
+      );
+      break;
+
+    case 'End date':
+      sortedData.sort(
+        (a, b) =>
+          new Date(String(a[endDateIndex])).getTime() -
+          new Date(String(b[endDateIndex])).getTime()
+      );
+      break;
+
+    case 'commodity type':
+      sortedData.sort((a, b) =>
+        String(a[commodityTypeIndex]).localeCompare(String(b[commodityTypeIndex]))
+      );
+      break;
+
+    default:
+      sortedData = [...allBookingsData];
+  }
+
+  setStaticData(sortedData);
+  setData(sortedData.slice(min, max));
+  setToggleSort(false);
+};
+
 
   const handleToggleSort = () => {
     setToggleSort(!toggleSort);
@@ -256,7 +253,7 @@ const Bookings: React.FC<BookingsProps> = ({route, navigation}) => {
           ? t('Accepted')
           : t('Action');
 
-        let price = item.total_price ? item.total_price : 0;
+      let price = item.total_price ? Number(item.total_price).toFixed(2) : "0.00";
         // const user = await getUsername(item.user)
         const data = [
           item?.bookingId || item?._id,
