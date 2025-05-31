@@ -77,7 +77,7 @@ const InvoiceDropdown: React.FC<InvoiceDropdownProps> = ({onSelect}) => {
                   key={index}
                   onPress={() => handleSelect(option)}
                   style={styles.dropdownItem}>
-                  <Text style={styles.dropdownText}>{option}</Text>
+                  <Text style={styles.dropdownText}>{t(option)}</Text>
                 </TouchableOpacity>
               ))}
             </View>
@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
     width: '100%',
     borderBottomWidth: 0.5,
     borderBottomColor: '#ccc',
-    height: 50,
+    minHeight: 50,
     justifyContent: 'center',
     paddingHorizontal: 10, // Added padding for better touch area
   },

@@ -89,7 +89,7 @@ const GenerateInvoice: React.FC<InvoiceProps> = ({ navigation, route }) => {
         text1: 'Success',
         text2: 'Bill Generated Successfully',
       })
-      // navigation.goBack()
+      navigation.goBack()
     } catch (error : any) {
       console.log('12==', error.response?.data.error,
       );
@@ -105,7 +105,7 @@ const GenerateInvoice: React.FC<InvoiceProps> = ({ navigation, route }) => {
   const invoiceData = booking?[
     {
       key: 'Customer name',
-      value: 'Raunak',
+      value: `${booking?.user?.firstName} ${booking?.user?.lastName}`,
     },
     {
       key: 'Commodity',

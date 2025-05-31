@@ -597,5 +597,8 @@
    "User already exists": "ಬಳಕೆದಾರನು ಈಗಾಗಲೇ ಇದೆ",
   "User not exists": "ಬಳಕೆದಾರನು ಇಲ್ಲ",
   "Invalid email format": "ಅಮಾನ್ಯ ಇಮೇಲ್ ಸ್ವರೂಪ",
-    "User has not uploaded this data": "ಬಳಕೆದಾರರು ಈ ಡೇಟಾವನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿಲ್ಲ"
+    "User has not uploaded this data": "ಬಳಕೆದಾರರು ಈ ಡೇಟಾವನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿಲ್ಲ",
+  "Generate Bill": "ಬಿಲ್ ರಚಿಸಿ",
+  "Generate Invoice": "ಇನ್ವಾಯ್ಸ್ ರಚಿಸಿ",
+  "Download Invoice": "ಇನ್ವಾಯ್ಸ್ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ"
 }
