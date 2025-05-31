@@ -297,14 +297,14 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
           );
           const username = booking.bookingId?.user?.firstName;
           const data = [
-            booking.bookingId?._id || booking._id,
+            booking.bookingId?.bookingId || booking._id,
             booking?.invoice_no || '',
             username,
             booking.bookingId?.Commodity[0].name,
             warehouse?.warehouse_name || '',
             convertDate(booking.bookingId.toDate),
             '₹ ' + booking?.bookingId?.total_price,
-            '₹ ' + booking?.pending_payment || booking?.pending_payment,
+            '₹ ' + booking?.bookingId.pending_price || booking?.bookingId?.pending_payment,
             <InvoiceDropdown
               onSelect={selectedOption => {
                 handleInvoiceOptionSelect(selectedOption, booking);

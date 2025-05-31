@@ -96,8 +96,8 @@ const AddWarehouse = ({route}: {route: any}) => {
   });
   const [facilities, setFacilities] = useState([])
   const [coordinates, setCoordinates] = useState({
-    latitude: null,
-    longitude: null
+    latitude: 0,
+    longitude: 0
   })
   const scrollRef = useRef(null)
   const toggleSwitch = () => setWDRARegister(previousState => !previousState);
