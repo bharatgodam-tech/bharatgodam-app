@@ -42,7 +42,9 @@ const RatingModal: React.FC<RatingModalProps> = ({
           elevation: 1000000,
         }
       })
+
       setTimeout(() => {
+         setRating(0);
         setIsVisible(false);
       }, 2000);
       // setRating(0);

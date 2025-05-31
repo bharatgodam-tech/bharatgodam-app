@@ -299,7 +299,7 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
           );
           const data = [
             item.bookingId.bookingId,
-            item.bookingId._id,
+            item.invoice_no,
             // '',
             user.firstName,
             item.bookingId.Commodity[0].name,

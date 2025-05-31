@@ -22,6 +22,7 @@ import {Booking, GradeAndDeposit} from '../../service/api';
 import {RootStackParamList} from '../../types/navigationTypes';
 import {convertDate} from '../../utils/date';
 import { useTranslation } from 'react-i18next';
+import HeaderComponent from '../../components/Header';
 
 type GradingDetailsProps = NativeStackScreenProps<
   RootStackParamList,
@@ -210,7 +211,7 @@ const GradingDetails: React.FC<GradingDetailsProps> = ({navigation}) => {
       <ScrollView
         style={styles.container}
         contentContainerStyle={{alignItems: 'center'}}>
-        <View style={styles.header}>
+        {/* <View style={styles.header}>
           <TouchableOpacity onPress={() => navigation.goBack()}>
             <Back />
           </TouchableOpacity>
@@ -218,7 +219,9 @@ const GradingDetails: React.FC<GradingDetailsProps> = ({navigation}) => {
             translationKey={'Grading & expiry date\ndetails'}
             style={styles.heading}
           />
-        </View>
+        </View> */}
+        <HeaderComponent title={`${t('Grading & expiry date details')}`} />
+
         <View style={[styles.filterContainer, {zIndex: 8}]}>
           <View style={styles.searchContainer}>
             <Searching />

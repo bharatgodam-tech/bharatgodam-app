@@ -35,6 +35,7 @@ import VideoStreamModal from '../../components/OwnerDahboard/LiveStreamModal';
 import { useTranslation } from 'react-i18next';
 import Toast from 'react-native-toast-message';
 import moment from 'moment';
+import MobileLogo from '../../assets/MobileLogo';
 
 
 const height = Dimensions.get('window').height;
@@ -207,6 +208,7 @@ const OwnerDashboard = () => {
         <TouchableOpacity onPress={handleMenu}>
           <Menu />
         </TouchableOpacity>
+        <MobileLogo />
         <TouchableOpacity onPress={handleNotification}>
           <SvgComponent />
         </TouchableOpacity>

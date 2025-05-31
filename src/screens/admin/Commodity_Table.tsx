@@ -119,107 +119,29 @@ const Commodity_table = ({ route }) => {
       const commodities = await getallCommodity();
       const tempy = [];
 
-      const handleAddBag = async commodityName => {
-        console.error('asdas');
-        // Find the commodity based on the name
-        const updatedCommodities = commodities.map(item => {
-          if (item.name === commodityName) {
-            // Adding a new bag to the existing commodity bags
-            return {
-              ...item,
-              bags: [...item.bags, `New Bag ${item.bags.length + 1}`], // Update bags with new entry
-            };
-          }
-          return item;
-        });
-
-        // Set the updated commodities and rebuild the display data
-        setStaticData(updatedCommodities); // Update your static data here
-        const updatedTempData = updatedCommodities.map(item => {
-          return [
-            item.name, // Commodity name
-            <View
-              style={{
-                flexDirection: 'row',
-                gap: 5,
-                marginLeft: 100,
-              }}>
-              {(item.bags || []).map((bag, index) => (
-                <View
-                  key={index}
-                  style={{
-                    height: 25,
-                    width: 47,
-                    borderWidth: 1,
-                    borderColor: 'rgba(193, 196, 194, 1)',
-                    alignContent: 'center',
-                    justifyContent: 'center',
-                  }}>
-                  <Text
-                    style={{
-                      fontSize: 14,
-                      color: 'rgba(28, 28, 28, 1)',
-                      textAlign: 'center',
-                      fontFamily: 'NotoSerif-Regular',
-                    }}>
-                    {bag}
-                  </Text>
-                </View>
-              ))}
-              <TouchableOpacity
-                onPress={() => {
-                  handleAddBag(item.name); // Pass commodity name to the handler
-                }}
-                style={{
-                  flexDirection: 'row',
-                  width: 47,
-                  height: 25,
-                  borderWidth: 1,
-                  borderColor: 'rgba(193, 196, 194, 1)',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}>
-                <Plus color={'black'} />
-              </TouchableOpacity>
-            </View>,
-            '',
-            <View
-              style={{
-                height: 25,
-                width: 40,
-                backgroundColor: 'rgba(193, 196, 194, 1)',
-              }}>
-              <Text
-                style={{
-                  fontWeight: '600',
-                  fontSize: 14,
-                  color: 'white',
-                  textAlign: 'center',
-                }}>
-                Yes
-              </Text>
-            </View>,
-            item.name, // Adding the name again for the 5th column
-          ];
-        });
-
-        setData(updatedTempData.slice(0, max)); // Update your display data after modification
-      };
-
       const max = commodities.length >= 10 ? 10 : commodities.length;
       const condition = commodities.length >= 10;
       setFront(condition);
       setMax(max);
       setMin(0);
 
-      const tempyData = commodities.map(item => {
+      const tempyData = commodities.map((item, index: any) => {
         return [
           item.name, // Commodity name
+          <View
+          key={index}
+          style={{
+  // position: 'absolute'/, // or 'absolute' if needed
+  // backgroundColor: 'black',
+  zIndex: 100,
+}}
+            >
           <View
             style={{
               flexDirection: 'row',
               gap: 5,
               marginLeft: 100,
+              zIndex: 100,
             }}>
             {(item.bags || []).map(bag => (
               <View
@@ -243,22 +165,26 @@ const Commodity_table = ({ route }) => {
                 </Text>
               </View>
             ))}
-            <TouchableOpacity
-              onPress={() => {
-                handleAddBag(item.name); // Pass commodity name to the handler
-              }}
+          </View>
+
+          <TouchableOpacity
+              key={index}
+                onPress={() => {  
+                  navigation.navigate('Edit Commodity', { item, getData });
+                }}
               style={{
                 flexDirection: 'row',
                 width: 47,
                 height: 25,
                 borderWidth: 1,
+                zIndex: 100,
                 borderColor: 'rgba(193, 196, 194, 1)',
                 alignItems: 'center',
                 justifyContent: 'center',
               }}>
               <Plus color={'black'} />
             </TouchableOpacity>
-          </View>,
+            </View>,
           '',
           <View
             style={{
