@@ -73,9 +73,9 @@ const AddWarehouse = ({ route }) => {
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
   const [warehouseId, setWarehouseId] = useState<string>('');
   const mappingFunction = (item: { name: any; id: any }) => `${item.name}`;
-    const [coordinates, setCoordinates] = useState({
-      latitude: null,
-      longitude: null
+  const [coordinates, setCoordinates] = useState({
+      latitude: 0,
+      longitude: 0
   })
   const [inputs, setInputs] = useState<{ [key: string]: string | number }>({
     warehouse_name: '',

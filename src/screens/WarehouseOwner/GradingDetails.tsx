@@ -137,8 +137,6 @@ const GradingDetails: React.FC<GradingDetailsProps> = ({navigation}) => {
   };
 
   const fetchBooking = async (BookingId: string) => {
-    console.log(BookingId);
-
     let booking;
     try {
       booking = await Booking.get_bookings_by_booking_id(BookingId);
@@ -155,14 +153,10 @@ const GradingDetails: React.FC<GradingDetailsProps> = ({navigation}) => {
 
       try {
         let temp = await GradeAndDeposit.get_grading();
-        //console.log(temp);
-
         temp = temp.filter(
           item =>
             item && item.bookingId && item.depositDate && item.expiraryDate,
         );
-        //console.log(temp);
-
         const bookingPromises = temp.map(async item => {
           const booking = await fetchBooking(item.bookingId);
           return {
@@ -174,8 +168,6 @@ const GradingDetails: React.FC<GradingDetailsProps> = ({navigation}) => {
         const results = await Promise.all(bookingPromises);
 
         const tempy = results.map(({item, booking}) => {
-          //console.log(booking);
-
           return [
             item._id,
             booking?.Commodity[0]?.name || '',
