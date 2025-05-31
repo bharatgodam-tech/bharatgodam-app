@@ -596,5 +596,8 @@
   "Bookings": "ಬುಕಿಂಗ್‌ಗಳು",
    "User already exists": "ಬಳಕೆದಾರನು ಈಗಾಗಲೇ ಇದೆ",
   "User not exists": "ಬಳಕೆದಾರನು ಇಲ್ಲ",
-  "Invalid email format": "ಅಮಾನ್ಯ ಇಮೇಲ್ ಸ್ವರೂಪ"
+  "Invalid email format": "ಅಮಾನ್ಯ ಇಮೇಲ್ ಸ್ವರೂಪ",
+  "Generate Bill": "ಬಿಲ್ ರಚಿಸಿ",
+  "Generate Invoice": "ಇನ್ವಾಯ್ಸ್ ರಚಿಸಿ",
+  "Download Invoice": "ಇನ್ವಾಯ್ಸ್ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ"
 }

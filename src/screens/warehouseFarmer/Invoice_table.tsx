@@ -235,7 +235,6 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
       
       // let temp1 = await InvoiceApi.get_all_bills_farmer(); // Pending
       // console.log('temp', temp);
-      // console.log('temp1', temp1);
       let dataSource = [];
 
       if (variant === 'accepted') {

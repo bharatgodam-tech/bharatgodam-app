@@ -656,5 +656,10 @@
   "Bookings": "ബുക്കിംഗുകൾ",
     "User already exists": "ഉപയോക്താവ് ഇതിനകം നിലവിലുണ്ട്",
   "User not exists": "ഉപയോക്താവ് നിലവിലില്ല",
-  "Invalid email format": "അസാധുവായ ഇമെയിൽ ഫോർമാറ്റ്"
+  "Invalid email format": "അസാധുവായ ഇമെയിൽ ഫോർമാറ്റ്",
+  "Generate Bill": "ബിൽ സൃഷ്ടിക്കുക",
+  "Generate Invoice": "ഇൻവോയ്സ് സൃഷ്ടിക്കുക",
+  "Download Invoice": "ഇൻവോയ്സ് ഡൗൺലോഡ് ചെയ്യുക",
+  "Grading & expiry date\ndetails": "ഗ്രേഡിങ്ങും കാലഹരണപ്പെടുന്ന തീയതിയും\nവിശദാംശങ്ങൾ"
+
 }

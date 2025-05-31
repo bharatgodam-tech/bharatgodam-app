@@ -547,5 +547,10 @@
   "Bookings": "Bookings",
     "User already exists": "User already exists",
   "User not exists": "User not exists",
-  "Invalid email format": "Invalid email format"
+  "Invalid email format": "Invalid email format",
+  "Generate Bill": "Generate Bill",
+  "Generate Invoice": "Generate Invoice",
+  "Download Invoice": "Download Invoice",
+  "Grading & expiry date\ndetails": "Grading & expiry date\ndetails"
+
 }

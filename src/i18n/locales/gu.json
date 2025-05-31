@@ -582,5 +582,8 @@
   "Bookings": "બુકિંગ્સ",
     "User already exists": "વપરાશકર્તા પહેલેથી હાજર છે",
   "User not exists": "વપરાશકર્તા હાજર નથી",
-  "Invalid email format": "અમાન્ય ઇમેઇલ ફોર્મેટ"
+  "Invalid email format": "અમાન્ય ઇમેઇલ ફોર્મેટ",
+  "Generate Bill": "બિલ બનાવો",
+  "Generate Invoice": "ઇનવોઇસ બનાવો",
+  "Download Invoice": "ઇનવોઇસ ડાઉનલોડ કરો"
 }

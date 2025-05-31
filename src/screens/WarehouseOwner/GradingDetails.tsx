@@ -220,7 +220,7 @@ const GradingDetails: React.FC<GradingDetailsProps> = ({navigation}) => {
             style={styles.heading}
           />
         </View> */}
-        <HeaderComponent title={`${t('Grading & expiry date details')}`} />
+        <HeaderComponent title={`${t('Grading & expiry date\ndetails')}`} />
 
         <View style={[styles.filterContainer, {zIndex: 8}]}>
           <View style={styles.searchContainer}>

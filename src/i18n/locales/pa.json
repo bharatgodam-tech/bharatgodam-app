@@ -646,5 +646,10 @@
   "Bookings": "ਬੁਕਿੰਗਜ਼",
     "User already exists": "ਉਪਭੋਗਤਾ ਪਹਿਲਾਂ ਤੋਂ ਮੌਜੂਦ ਹੈ",
   "User not exists": "ਉਪਭੋਗਤਾ ਮੌਜੂਦ ਨਹੀਂ ਹੈ",
-  "Invalid email format": "ਗਲਤ ਈਮੇਲ ਫਾਰਮੈਟ"
+  "Invalid email format": "ਗਲਤ ਈਮੇਲ ਫਾਰਮੈਟ",
+  "Generate Bill": "ਬਿੱਲ ਤਿਆਰ ਕਰੋ",
+  "Generate Invoice": "ਚਾਲਾਨ ਤਿਆਰ ਕਰੋ",
+  "Download Invoice": "ਚਾਲਾਨ ਡਾਊਨਲੋਡ ਕਰੋ",
+  "Grading & expiry date\ndetails": "ਗ੍ਰੇਡਿੰਗ ਅਤੇ ਮਿਆਦ ਸਮਾਪਤੀ ਦੀ\nਵਿਸਥਾਰਿਤ ਜਾਣਕਾਰੀ"
+
 }

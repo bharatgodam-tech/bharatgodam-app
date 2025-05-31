@@ -571,5 +571,10 @@
   "Bookings": "বুকিংস",
     "User already exists": "ব্যবহারকারী ইতিমধ্যেই রয়েছে",
   "User not exists": "ব্যবহারকারী নেই",
-  "Invalid email format": "অবৈধ ইমেইল ফরম্যাট"
+  "Invalid email format": "অবৈধ ইমেইল ফরম্যাট",
+  "Generate Bill": "বিল তৈরি করুন",
+  "Generate Invoice": "চালান তৈরি করুন",
+  "Download Invoice": "চালান ডাউনলোড করুন",
+  "Grading & expiry date\ndetails": "গ্রেডিং এবং মেয়াদ উত্তীর্ণ তারিখের\nবিস্তারিত"
+
 }

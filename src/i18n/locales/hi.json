@@ -677,5 +677,8 @@
   "Bookings": "बुकिंग्स",
     "User already exists": "उपयोगकर्ता पहले से मौजूद है",
   "User not exists": "उपयोगकर्ता मौजूद नहीं है",
-  "Invalid email format": "अमान्य ईमेल प्रारूप"
+  "Invalid email format": "अमान्य ईमेल प्रारूप",
+  "Generate Bill": "बिल बनाएँ",
+  "Generate Invoice": "इनवॉइस बनाएँ",
+  "Download Invoice": "इनवॉइस डाउनलोड करें"
 }

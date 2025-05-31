@@ -596,5 +596,8 @@
   "Bookings": "புக்கிங்குகள்",
     "User already exists": "பயனர் ஏற்கனவே உள்ளது",
   "User not exists": "பயனர் இல்லை",
-  "Invalid email format": "தவறான மின்னஞ்சல் வடிவம்"
+  "Invalid email format": "தவறான மின்னஞ்சல் வடிவம்",
+  "Generate Bill": "பில்களை உருவாக்கவும்",
+  "Generate Invoice": "விலைப்பட்டியல் உருவாக்கவும்",
+  "Download Invoice": "விலைப்பட்டியலை பதிவிறக்கவும்"
 }

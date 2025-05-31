@@ -566,5 +566,9 @@
   "Bookings": "ବୁକିଂସ୍",
     "User already exists": "ବ୍ୟବହାରକାରୀ ପୂର୍ବରୁ ଅଛନ୍ତି",
   "User not exists": "ବ୍ୟବହାରକାରୀ ଅବିଦ୍ୟମାନ",
-  "Invalid email format": "ଅବୈଧ ଇମେଲ୍ ଫର୍ମାଟ୍"
+  "Invalid email format": "ଅବୈଧ ଇମେଲ୍ ଫର୍ମାଟ୍",
+  "Generate Bill": "ବିଲ୍ ତିଆରି କରନ୍ତୁ",
+  "Generate Invoice": "ଇନଭଏସ୍ ତିଆରି କରନ୍ତୁ",
+  "Download Invoice": "ଇନଭଏସ୍ ଡାଉନଲୋଡ୍ କରନ୍ତୁ",
+  "Grading & expiry date\ndetails": "ଗ୍ରେଡିଂ ଏବଂ ମেয়ାଦ ସମାପ୍ତି ତାରିଖ\nବିବରଣୀ"
 }
