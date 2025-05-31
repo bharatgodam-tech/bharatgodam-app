@@ -137,16 +137,83 @@ const handleSort = (option: string) => {
     return;
   }
 
+  const parseCustomDate = (dateStr) => {
+  try {
+    const parts = dateStr.split(/\s+/);
+    const [day, month, year] = parts;
+    
+    const monthMap = {
+      'jan': 0, 'feb': 1, 'mar': 2, 'apr': 3, 'may': 4, 'jun': 5,
+      'jul': 6, 'aug': 7, 'sep': 8, 'oct': 9, 'nov': 10, 'dec': 11
+    };
+    
+    const monthIndex = monthMap[month.toLowerCase()];
+    if (monthIndex === undefined) {
+      console.warn(`Invalid month in date: ${dateStr}`);
+      return new Date(0);
+    }
+
+    const dayNum = parseInt(day, 10);
+    const yearNum = parseInt(year, 10);
+    if (isNaN(dayNum) || isNaN(yearNum)) {
+      console.warn(`Invalid day or year in date: ${dateStr}`);
+      return new Date(0);
+    }
+
+    const date = new Date(yearNum, monthIndex, dayNum);
+    
+
+    if (isNaN(date.getTime())) {
+      console.warn(`Invalid date: ${dateStr}`);
+      return new Date(0);
+    }
+    
+    return date;
+  } catch (error) {
+    console.error(`Error parsing date ${dateStr}:`, error);
+    return new Date(0);
+  }
+};
+
   switch (option) {
-    case 'Customer name : A to Z':
+
+   case t('Start Date'):
+      sortedData.sort((a, b) => {
+        const dateA = parseCustomDate(String(a[startDateIndex]));
+        const dateB = parseCustomDate(String(b[startDateIndex]));
+        return dateA.getTime() - dateB.getTime();
+      });
+      break;
+
+  case t('End Date'):
+      sortedData.sort((a, b) => {
+        const dateA = parseCustomDate(String(a[endDateIndex]));
+        const dateB = parseCustomDate(String(b[endDateIndex]));
+        return dateA.getTime() - dateB.getTime();
+      });
+      break;
+
+    case t('Customer_nameA_Z'):
       sortedData.sort((a, b) =>
-        String(a[customerNameIndex]).localeCompare(String(b[customerNameIndex]))
+        String(a[customerNameIndex]).localeCompare(
+          String(b[customerNameIndex])
+        )
       );
       break;
 
-    case 'Customer name : Z to A':
+    case t('Customer_nameZ_A'):
       sortedData.sort((a, b) =>
-        String(b[customerNameIndex]).localeCompare(String(a[customerNameIndex]))
+        String(b[customerNameIndex]).localeCompare(
+          String(a[customerNameIndex])
+        )
+      );
+      break;
+
+    case t('commodity_type'):
+      sortedData.sort((a, b) =>
+        String(a[commodityTypeIndex]).localeCompare(
+          String(b[commodityTypeIndex])
+        )
       );
       break;
 
@@ -163,28 +230,6 @@ const handleSort = (option: string) => {
         (a, b) =>
           parseFloat(String(b[totalWeightIndex]).replace(' MT', '')) -
           parseFloat(String(a[totalWeightIndex]).replace(' MT', ''))
-      );
-      break;
-
-    case 'Start date':
-      sortedData.sort(
-        (a, b) =>
-          new Date(String(b[startDateIndex])).getTime() -
-          new Date(String(a[startDateIndex])).getTime()
-      );
-      break;
-
-    case 'End date':
-      sortedData.sort(
-        (a, b) =>
-          new Date(String(a[endDateIndex])).getTime() -
-          new Date(String(b[endDateIndex])).getTime()
-      );
-      break;
-
-    case 'commodity type':
-      sortedData.sort((a, b) =>
-        String(a[commodityTypeIndex]).localeCompare(String(b[commodityTypeIndex]))
       );
       break;
 
@@ -224,10 +269,10 @@ const handleSort = (option: string) => {
     });
   };
 
-  const renderDropdownOptions = (option: string) => {
+const renderDropdownOptions = (option: string) => {
     return (
       <TouchableOpacity
-        style={styles.dropDownOptions}
+        style={styles.dropDownOption}
         onPress={() => handleSort(option)}>
         <Text style={styles.dropDownText}>{option}</Text>
       </TouchableOpacity>
@@ -286,6 +331,7 @@ const handleSort = (option: string) => {
     }
   };
 
+  
   useEffect(() => {
     getData(variant);
     //setTimeout(getData(variant), 500);
@@ -359,7 +405,9 @@ const handleSort = (option: string) => {
     <SafeAreaView style={styles.container}>
       <ScrollView
         style={styles.container}
-        contentContainerStyle={{alignItems: 'center'}}>
+        contentContainerStyle={{alignItems: 'center', paddingBottom: 100}} // Add padding to ensure dropdown is visible
+        scrollEnabled={true}
+        showsVerticalScrollIndicator={true}>
         <HomeHeader
           menuCallBack={handleMenu}
           notificationCallBack={handleNotification}
@@ -410,6 +458,7 @@ const handleSort = (option: string) => {
             </Text>
           </TouchableOpacity>
         </View>
+
         <View style={styles.filterContainer}>
           <View style={styles.searchContainer}>
             <Searching />
@@ -426,14 +475,16 @@ const handleSort = (option: string) => {
             <Text style={styles.sortText}>{t('SortBy')}</Text>
             <Sort />
           </TouchableOpacity>
-          {/* <View style={{zIndex: 2}}> */}
-          {toggleSort && (
-            <View style={[styles.dropDownOptionsContainer]}>
-              {rangeOptions.map(option => renderDropdownOptions(option))}
-            </View>
-          )}
-          {/* </View> */}
         </View>
+
+        {toggleSort && (
+          <View style={styles.dropDownOptionsContainer}>
+            <ScrollView nestedScrollEnabled={true}>
+              {rangeOptions.map(option => renderDropdownOptions(option))}
+            </ScrollView>
+          </View>
+        )}
+
         <CustomModal isVisible={loading} setIsVisible={setLoading} />
         <Table
           height={height}
@@ -472,19 +523,17 @@ const handleSort = (option: string) => {
             <Next color={!front && '#C1C4C2'} />
           </TouchableOpacity>
         </View>
-        <Modal visible={menu} transparent={true}>
-          <HomeMenu exitCallBack={handleMenu} />
-        </Modal>
-        <Modal visible={notification} transparent={true}>
-          <HomeNotification exitCallBack={handleNotification} />
-        </Modal>
       </ScrollView>
+      <Modal visible={menu} transparent={true}>
+        <HomeMenu exitCallBack={handleMenu} />
+      </Modal>
+      <Modal visible={notification} transparent={true}>
+        <HomeNotification exitCallBack={handleNotification} />
+      </Modal>
       <NavBar current="Bookings" />
     </SafeAreaView>
   );
 };
-
-export default Bookings;
 
 const styles = StyleSheet.create({
   container: {
@@ -529,48 +578,13 @@ const styles = StyleSheet.create({
     color: '#989E9A',
     fontSize: 16,
   },
-  sortText: {
-    color: '#707371',
-    fontFamily: 'NotoSerif-Regular',
-    fontSize: 14,
-    marginRight: 5,
-    paddingHorizontal: 10,
-  },
-  dropDownOptions: {height: '10%', width: '80%', justifyContent: 'center'},
-  dropDownText: {
-    fontFamily: 'NotoSerif-Regular',
-    color: 'black',
-    fontSize: 14,
-    marginRight: 8,
-  },
-  dropDownOptionsContainer: {
-    backgroundColor: 'white',
-    width: '72%',
-    position: 'absolute',
-    zIndex: 2000,
-    top: '110%',
-    height: '850%',
-    right: 0,
-    marginRight: 10,
-    paddingVertical: '1%',
-    borderColor: '#989E9A',
-    borderWidth: 1,
-    borderRadius: 8,
-    shadowColor: '#000',
-    shadowOffset: {width: 5, height: 2},
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-    elevation: 5,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   filterContainer: {
-    zIndex: 2,
     height: height * 0.06,
     width: '90%',
     marginVertical: 14,
     flexDirection: 'row',
     justifyContent: 'space-between',
+    zIndex: 10, // Ensure filter container is above other elements
   },
   searchContainer: {
     width: '40%',
@@ -591,8 +605,6 @@ const styles = StyleSheet.create({
     color: '#707371',
   },
   sortby: {
-    // position: 'absolute',
-    // width: '30%',
     height: '100%',
     borderWidth: 1,
     borderRadius: 8,
@@ -601,6 +613,44 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     flexDirection: 'row',
     paddingRight: 6,
+  },
+  sortText: {
+    color: '#707371',
+    fontFamily: 'NotoSerif-Regular',
+    fontSize: 14,
+    marginRight: 5,
+    paddingHorizontal: 10,
+  },
+  dropDownOptionsContainer: {
+    top: Dimensions.get('screen').height*0.3,
+    right: '3%',
+    position: 'absolute',
+    backgroundColor: 'white',
+    width: '72%',
+    maxHeight: height * 0.3,
+    borderColor: '#989E9A',
+    borderWidth: 1,
+    borderRadius: 8,
+    shadowColor: '#000',
+    shadowOffset: {width: 5, height: 2},
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
+    zIndex: 20,
+    alignSelf: 'flex-end',
+    marginRight: 10,
+    marginTop: 2,
+  },
+  dropDownOption: {
+    height: 40,
+    width: '100%',
+    justifyContent: 'center',
+    paddingHorizontal: 10,
+  },
+  dropDownText: {
+    fontFamily: 'NotoSerif-Regular',
+    color: 'black',
+    fontSize: 14,
   },
   navigationContainer: {
     width: '90%',
@@ -622,3 +672,5 @@ const styles = StyleSheet.create({
     color: 'black',
   },
 });
+
+export default Bookings;

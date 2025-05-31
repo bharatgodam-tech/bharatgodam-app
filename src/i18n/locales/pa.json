@@ -646,5 +646,6 @@
   "Bookings": "ਬੁਕਿੰਗਜ਼",
     "User already exists": "ਉਪਭੋਗਤਾ ਪਹਿਲਾਂ ਤੋਂ ਮੌਜੂਦ ਹੈ",
   "User not exists": "ਉਪਭੋਗਤਾ ਮੌਜੂਦ ਨਹੀਂ ਹੈ",
-  "Invalid email format": "ਗਲਤ ਈਮੇਲ ਫਾਰਮੈਟ"
+  "Invalid email format": "ਗਲਤ ਈਮੇਲ ਫਾਰਮੈਟ",
+    "User has not uploaded this data": "ਵਰਤੋਂਕਾਰ ਨੇ ਇਹ ਡਾਟਾ ਅੱਪਲੋਡ ਨਹੀਂ ਕੀਤਾ ਹੈ"
 }

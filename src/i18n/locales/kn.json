@@ -596,5 +596,6 @@
   "Bookings": "ಬುಕಿಂಗ್‌ಗಳು",
    "User already exists": "ಬಳಕೆದಾರನು ಈಗಾಗಲೇ ಇದೆ",
   "User not exists": "ಬಳಕೆದಾರನು ಇಲ್ಲ",
-  "Invalid email format": "ಅಮಾನ್ಯ ಇಮೇಲ್ ಸ್ವರೂಪ"
+  "Invalid email format": "ಅಮಾನ್ಯ ಇಮೇಲ್ ಸ್ವರೂಪ",
+    "User has not uploaded this data": "ಬಳಕೆದಾರರು ಈ ಡೇಟಾವನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿಲ್ಲ"
 }

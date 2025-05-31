@@ -594,5 +594,6 @@
   "Bookings": "బుకింగ్స్",
     "User already exists": "వినియోగదారు ఇప్పటికే ఉన్నాడు",
   "User not exists": "వినియోగదారు లేరు",
-  "Invalid email format": "చెల్లని ఇమెయిల్ ఫార్మాట్"
+  "Invalid email format": "చెల్లని ఇమెయిల్ ఫార్మాట్",
+    "User has not uploaded this data": "వినియోగదారు ఈ డేటాను అప్‌లోడ్ చేయలేదు"
 }

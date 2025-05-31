@@ -582,5 +582,6 @@
   "Bookings": "બુકિંગ્સ",
     "User already exists": "વપરાશકર્તા પહેલેથી હાજર છે",
   "User not exists": "વપરાશકર્તા હાજર નથી",
-  "Invalid email format": "અમાન્ય ઇમેઇલ ફોર્મેટ"
+  "Invalid email format": "અમાન્ય ઇમેઇલ ફોર્મેટ",
+    "User has not uploaded this data": "વપરાશકર્તાએ આ ડેટા અપલોડ કર્યો નથી"
 }

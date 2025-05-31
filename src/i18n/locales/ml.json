@@ -656,5 +656,6 @@
   "Bookings": "ബുക്കിംഗുകൾ",
     "User already exists": "ഉപയോക്താവ് ഇതിനകം നിലവിലുണ്ട്",
   "User not exists": "ഉപയോക്താവ് നിലവിലില്ല",
-  "Invalid email format": "അസാധുവായ ഇമെയിൽ ഫോർമാറ്റ്"
+  "Invalid email format": "അസാധുവായ ഇമെയിൽ ഫോർമാറ്റ്",
+    "User has not uploaded this data": "ഉപയോക്താവ് ഈ ഡാറ്റ അപ്‌ലോഡ് ചെയ്തിട്ടില്ല"
 }

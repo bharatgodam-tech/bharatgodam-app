@@ -596,5 +596,6 @@
   "Bookings": "புக்கிங்குகள்",
     "User already exists": "பயனர் ஏற்கனவே உள்ளது",
   "User not exists": "பயனர் இல்லை",
-  "Invalid email format": "தவறான மின்னஞ்சல் வடிவம்"
+  "Invalid email format": "தவறான மின்னஞ்சல் வடிவம்",
+    "User has not uploaded this data": "பயனர் இந்த தரவை பதிவேற்றவில்லை"
 }

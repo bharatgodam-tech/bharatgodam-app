@@ -112,6 +112,11 @@ const User_table = ({ route }) => {
       await Linking.openURL(fileUrl);
     } catch (error) {
       console.error('Error opening file:', error);
+      Toast.show({
+          type: 'error',
+          text1: t('User has not uploaded this data')!,
+          text2: t(error),
+        });
     }
   };
 

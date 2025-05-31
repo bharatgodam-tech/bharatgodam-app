@@ -185,6 +185,7 @@ const SearchResult: React.FC<SearchScreenProps> = ({ route, navigation }) => {
       temp = temp.filter(wh =>
         wh.Commodity?.some(com => com.name.toLowerCase() === Bookingdata?.SelectedCommodity?.toLowerCase())
       );
+      console.log(JSON.stringify(temp))
       setWarehouse(temp);
     } catch (error: any) {
       const errorMessage =
