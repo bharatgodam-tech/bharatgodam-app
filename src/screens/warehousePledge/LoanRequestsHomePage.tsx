@@ -28,6 +28,7 @@ import HomeHeader from '../../components/HomeHeader';
 import HomeMenu from '../../components/HomeMenu';
 import HomeNotification from '../../components/HomeNotification';
 import {formatDate, timeAgo} from '../../utils/date';
+import { useTranslation } from 'react-i18next';
 
 const {width} = Dimensions.get('window');
 
@@ -37,6 +38,7 @@ const LoanRequestsHomePage = () => {
   const [loanRequests, setLoanRequests] = useState([]);
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
+  const {t} = useTranslation();
 
   const handleMenu = () => {
     setMenu(!menu);
@@ -92,7 +94,7 @@ const LoanRequestsHomePage = () => {
         </Text>
         <TouchableOpacity
           onPress={() => navigation.navigate('LoanRequest', {item})}>
-          <Text style={[textStyles.buttonTextUnderline]}>View details</Text>
+          <Text style={[textStyles.buttonTextUnderline]}>{t("View details")}</Text>
         </TouchableOpacity>
       </View>
       {/* <View style={styles.headerContainer}>
@@ -123,7 +125,7 @@ const LoanRequestsHomePage = () => {
               (item.status.isLoanApproved || item.status.isLoanRejected) &&
                 styles.disabledText,
             ]}>
-            Reject
+            {t("Reject")}
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -141,7 +143,7 @@ const LoanRequestsHomePage = () => {
               (item.status.isLoanApproved || item.status.isLoanRejected) &&
                 styles.disabledText,
             ]}>
-            Accept
+            {t("Accept")}
           </Text>
         </TouchableOpacity>
       </View>
@@ -183,7 +185,7 @@ const LoanRequestsHomePage = () => {
       <View style={{height: '7%'}}>
         <Text
           style={[textStyles.headingH6, {color: '#000', fontWeight: '700'}]}>
-          Loan requests
+          {t("Loan requests")}
         </Text>
       </View>
       <FlatList
