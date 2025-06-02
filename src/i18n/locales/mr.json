@@ -582,6 +582,7 @@
     "User already exists": "वापरकर्ता आधीच अस्तित्वात आहे",
   "User not exists": "वापरकर्ता अस्तित्वात नाही",
   "Invalid email format": "अवैध ईमेल स्वरूप",
+    "User has not uploaded this data": "वापरकर्त्याने हे डेटा अपलोड केलेले नाही",
   "Generate Bill": "बिल तयार करा",
   "Generate Invoice": "चलन तयार करा",
   "Download Invoice": "चलन डाउनलोड करा"

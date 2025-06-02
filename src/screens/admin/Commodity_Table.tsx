@@ -20,6 +20,7 @@ import CustomModal from '../../components/LoadingModal';
 import textStyles from '../../components/textStyles';
 import { getallCommodity } from '../../service/api';
 import { useTranslation } from 'react-i18next';
+import Commodity_CreateTable from '../../components/Commodity_CreateTable';
 
 const height = Dimensions.get('window').height;
 
@@ -40,7 +41,7 @@ const Commodity_table = ({ route }) => {
 
   const { t } = useTranslation();
 
-  let heading = ['Commodity', 'Bags', '', 'Active'];
+  let heading = ['Commodity', 'Bags', '', 'Edit', 'Active'];
   // if (variant === 'accepted') {
   //   heading.pop();
   //   heading = ['Booking ID', ...heading];
@@ -128,11 +129,13 @@ const Commodity_table = ({ route }) => {
       const tempyData = commodities.map((item, index: any) => {
         return [
           item.name, // Commodity name
+          ,
           <View
           key={index}
           style={{
   // position: 'absolute'/, // or 'absolute' if needed
   // backgroundColor: 'black',
+  paddingHorizontal: 4,
   zIndex: 100,
 }}
             >
@@ -167,6 +170,9 @@ const Commodity_table = ({ route }) => {
             ))}
           </View>
 
+          
+            </View>,
+          '',
           <TouchableOpacity
               key={index}
                 onPress={() => {  
@@ -184,8 +190,7 @@ const Commodity_table = ({ route }) => {
               }}>
               <Plus color={'black'} />
             </TouchableOpacity>
-            </View>,
-          '',
+            ,
           <View
             style={{
               height: 25,
@@ -250,7 +255,7 @@ const Commodity_table = ({ route }) => {
         </View>
 
         <CustomModal isVisible={loading} setIsVisible={setLoading} />
-        <Table
+        <Commodity_CreateTable
           height={height}
           heading={heading}
           data={data}
