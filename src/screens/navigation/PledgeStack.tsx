@@ -20,6 +20,8 @@ import PledgeLoanIcon from '../../assets/PledgeLoanIcon';
 import Profile from '../../assets/Profile';
 import { Profile as ProfileScreen } from '../warehouseFarmer/Profile';
 import KycOwner from '../WarehouseOwner/KycOwner';
+import Languages from '../warehouseFarmer/Languages';
+import { useTranslation } from 'react-i18next';
 
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -36,6 +38,8 @@ const HomeStack = () => {
       <Stack.Screen name="RejectLoan" component={RejectLoan} />
       <Stack.Screen name="LoanRequest" component={LoanRequest} />
       <Stack.Screen name="KycOwner" component={KycOwner} />
+      <Stack.Screen name="Language" component={Languages} />
+
     </Stack.Navigator>
   );
 };
@@ -43,6 +47,7 @@ const HomeStack = () => {
 const PledgeStack = () => {
   const dispatch = useDispatch();
   const [isLoading, setIsLoading] = useState(true);
+  const {t} = useTranslation();
 
   useEffect(() => {
     const fetchData = async () => {
@@ -110,18 +115,19 @@ const PledgeStack = () => {
       <Tab.Screen
         name="LoanRequestsHomePage"
         component={HomeStack}
-        options={{tabBarLabel: 'Home'}}
+        options={{tabBarLabel: t('Home')}}
       />
       <Tab.Screen
         name="LoanRequestsTabel"
         component={LoanRequestsTabel}
-        options={{tabBarLabel: 'Loan'}}
+        options={{tabBarLabel: t('Loan')}}
       />
       <Tab.Screen
         name="Profile"
         component={ProfileScreen}
-        options={{tabBarLabel: 'Profile'}}
+        options={{tabBarLabel: t('Profile')}}
       />
+      
     </Tab.Navigator>
   );
 };
