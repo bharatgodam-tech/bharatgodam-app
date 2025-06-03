@@ -166,10 +166,11 @@ const GradingDetails: React.FC<GradingDetailsProps> = ({navigation}) => {
         });
 
         const results = await Promise.all(bookingPromises);
+console.log('12==',results);
 
         const tempy = results.map(({item, booking}) => {
           return [
-            item._id,
+            item.depositId || 'NA',
             booking?.Commodity[0]?.name || '',
             convertDate(item.depositDate.replaceAll('-', '').slice(0, 8)),
             item.slotNumber,
