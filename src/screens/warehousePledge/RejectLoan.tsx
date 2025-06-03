@@ -13,10 +13,12 @@ import textStyles from '../../components/textStyles';
 import {useNavigation, useRoute} from '@react-navigation/native';
 import {rejectLoanRequests} from '../../service/api';
 import Toast from 'react-native-toast-message';
+import { useTranslation } from 'react-i18next';
 
 const {width, height} = Dimensions.get('window');
 
 const RejectLoan = () => {
+    const {t} = useTranslation();
   const navigation = useNavigation();
   const route = useRoute();
   const [rejectReason, setRejectReason] = useState('');
@@ -49,7 +51,7 @@ const RejectLoan = () => {
           <View style={styles.row}>
             <View style={styles.columnLeft}>
               <Text style={[textStyles.bodyTable, styles.textColor]}>
-                Booking ID
+                {t("Booking ID")}
               </Text>
             </View>
             <View style={styles.columnRight}>
@@ -62,7 +64,7 @@ const RejectLoan = () => {
           <View style={styles.row}>
             <View style={styles.columnLeft}>
               <Text style={[textStyles.bodyTable, styles.textColor]}>
-                Date of booking
+                
               </Text>
             </View>
             <View style={styles.columnRight}>
@@ -93,7 +95,7 @@ const RejectLoan = () => {
             onPress={() => navigation.goBack()}
             style={[styles.reject, {borderColor: '#07294B'}]}
             activeOpacity={0.7}>
-            <Text style={[styles.rejectText, {color: '#07294B'}]}>Back</Text>
+            <Text style={[styles.rejectText, {color: '#07294B'}]}>{t("Back")}</Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={onClickRejectLoanRequest}
@@ -110,7 +112,7 @@ const RejectLoan = () => {
                 {color: '#FFFFFF'},
                 !allFieldsFilled && styles.disabledText,
               ]}>
-              Reject loan
+              {t("Reject loan")}
             </Text>
           </TouchableOpacity>
         </View>

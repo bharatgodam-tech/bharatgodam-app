@@ -14,10 +14,12 @@ import {useNavigation, useRoute} from '@react-navigation/native';
 import CustomInputText from '../../components/CustomInputText';
 import {acceptLoanRequests} from '../../service/api';
 import Toast from 'react-native-toast-message';
+import { useTranslation } from 'react-i18next';
 
 const {width, height} = Dimensions.get('window');
 
 const AcceptLoan = () => {
+      const {t} = useTranslation();
   const navigation = useNavigation();
   const route = useRoute();
   const [loanAmount, setLoanAmount] = useState('');
@@ -58,7 +60,7 @@ const AcceptLoan = () => {
           <View style={{flexDirection: 'row', marginVertical: 8}}>
             <View style={{width: '50%', alignItems: 'flex-start'}}>
               <Text style={[textStyles.bodyTable, {color: '#1C1C1C'}]}>
-                Booking ID
+                {t("booking_id")}
               </Text>
             </View>
             <View style={{width: '50%', alignItems: 'flex-start'}}>
@@ -70,19 +72,18 @@ const AcceptLoan = () => {
           <View style={{flexDirection: 'row', marginVertical: 8}}>
             <View style={{width: '50%', alignItems: 'flex-start'}}>
               <Text style={[textStyles.bodyTable, {color: '#1C1C1C'}]}>
-                Date of booking
+                {t("Date of booking")}
               </Text>
             </View>
             <View style={{width: '50%', alignItems: 'flex-start'}}>
               <Text style={[textStyles.headingH8, {color: '#1C1C1C'}]}>
-                20 Mar, Wed
+                {t("20 Mar, Wed")}
               </Text>
             </View>
           </View>
         </View>
         <Text style={[textStyles.bodyB3, {color: '#1C1C1C'}]}>
-          Please specify the loan amount, interest rate, and repayment terms
-          that you are approving.
+          {t("loanInfo")}
         </Text>
         
         <View style={styles.inputWrapper}>
@@ -131,7 +132,7 @@ const AcceptLoan = () => {
                 {color: '#FFFFFF'},
                 !allFieldsFilled && styles.disabledText,
               ]}>
-              Accept loan
+              {t("Accept loan")}
             </Text>
           </TouchableOpacity>
         </View>
