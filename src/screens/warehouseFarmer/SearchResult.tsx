@@ -183,17 +183,19 @@ const SearchResult: React.FC<SearchScreenProps> = ({ route, navigation }) => {
       let temp = [...warehouses]
       // temp = temp.filter(wh => wh.Commodity.filter(com => com.name === Bookingdata?.SelectedCommodity))
       temp = temp.filter(wh =>
-        wh.Commodity?.some(com => com.name.toLowerCase() === Bookingdata?.SelectedCommodity?.toLowerCase())
+        wh.Commodity?.some(com => com?.name?.toLowerCase() === Bookingdata?.SelectedCommodity?.toLowerCase())
       );
-      console.log(JSON.stringify(temp))
+      // temp = temp.filter(item => item?.bags?.includes(SelectedBagsize))
+    
+      // console.log('[whs]' ,JSON.stringify(temp))
       setWarehouse(temp);
     } catch (error: any) {
       const errorMessage =
         error.response?.data?.error ||
-        'Failed to search warehouses. Please try again.';
+        'No warehouses found.';
 
       Toast.show({
-        type: t('Error'),
+        type: 'error',
         text2: errorMessage,
       });
 
