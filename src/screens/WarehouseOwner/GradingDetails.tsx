@@ -169,7 +169,7 @@ const GradingDetails: React.FC<GradingDetailsProps> = ({navigation}) => {
 
         const tempy = results.map(({item, booking}) => {
           return [
-            item.depositId ||item._id,
+            item.depositId || 'NA',
             booking?.Commodity[0]?.name || '',
             convertDate(item.depositDate.replaceAll('-', '').slice(0, 8)),
             item.slotNumber,
