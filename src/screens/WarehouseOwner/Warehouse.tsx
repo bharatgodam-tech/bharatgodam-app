@@ -61,6 +61,8 @@ const Warehouse = ({route}) => {
       } else {
         temp = await warehouseApi.getAllWarehousesForOwner();
       }
+      console.log('1===',temp);
+      
       setBooking(temp);
       const user = await authApi.getUserProfile();
       setKycStatus(user.isKycDone);
