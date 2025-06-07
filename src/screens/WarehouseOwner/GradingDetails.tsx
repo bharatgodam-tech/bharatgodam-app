@@ -125,8 +125,8 @@ const GradingDetails: React.FC<GradingDetailsProps> = ({ navigation }) => {
   };
 
   // Handle search logic
-  const handleSearch = (searchText: string) => {
-    if (!searchText.trim()) {
+  const handleSearch = () => {
+    if (!search.trim()) {
       setData(Staticdata.slice(0, Math.min(Staticdata.length, 10)));
       setMin(0);
       setMax(Math.min(Staticdata.length, 10));
@@ -340,126 +340,99 @@ const GradingDetails: React.FC<GradingDetailsProps> = ({ navigation }) => {
   }, []);
 
   return (
-    <SafeAreaView style={styles.container}>
-      <ScrollView
-        style={styles.container}
-        contentContainerStyle={{ alignItems: 'center' }}
-      >
-        <HeaderComponent title={`${t('Grading & expiry date\ndetails')}`} />
-        <View style={[styles.filterContainer, { zIndex: 8 }]}>
-          <View style={styles.searchContainer}>
-            <Searching />
-            <TextInput
-              style={styles.search}
-              placeholder={t('Search')}
-              placeholderTextColor={'#707371'}
-              onChangeText={text => setSearch(text)}
-              onSubmitEditing={handleSearch}
-            />
-          </View>
-          <TouchableOpacity style={styles.sortby} onPress={handleToggleSort}>
-            <Text style={styles.sortText}>{t('SortBy')}</Text>
-            <Sort />
-          </TouchableOpacity>
-          {toggleSort && (
-            <View style={[styles.dropDownOptionsContainer, { zIndex: 10 }]}>
-              <ScrollView
-  showsVerticalScrollIndicator={true}
-  keyboardShouldPersistTaps="handled"
-  nestedScrollEnabled={true}
->
-  {rangeOptions.map(option => renderDropdownOptions(option))}
-</ScrollView>
-            </View>
-          )}
-        </View>
-        <CustomModal isVisible={loading} setIsVisible={setLoading} />
-        <Table
-          height={height}
-          heading={heading}
-          data={data}
-          expiry={5}
-          grading={12}
+<SafeAreaView style={styles.container}>
+  <ScrollView
+    style={styles.container}
+    contentContainerStyle={{ alignItems: 'center' }}
+    nestedScrollEnabled={true} // Add this to support nested scrolling
+  >
+    <HeaderComponent title={`${t('Grading & expiry date\ndetails')}`} />
+    <View style={[styles.filterContainer, { zIndex: 8 }]}>
+      <View style={styles.searchContainer}>
+        <Searching />
+        <TextInput
+          style={styles.search}
+          placeholder={t('Search')}
+          placeholderTextColor={'#707371'}
+          onChangeText={text => setSearch(text)}
+          // onSubmitEditing={handleSearch}
+          onSubmitEditing={(event) => handleSearch(event.nativeEvent.text)}
         />
-        <View style={styles.navigationContainer}>
-          <TouchableOpacity
-            style={[
-              {
-                backgroundColor: back ? '#0C447D' : '#E0E1E1',
-              },
-              styles.navButton,
-            ]}
-            disabled={!back}
-            onPress={handlePrev}
+      </View>
+      <TouchableOpacity style={styles.sortby} onPress={handleToggleSort}>
+        <Text style={styles.sortText}>{t('SortBy')}</Text>
+        <Sort />
+      </TouchableOpacity>
+      {toggleSort && (
+        <View style={[styles.dropDownOptionsContainer, { zIndex: 10 }]}>
+          <ScrollView
+            showsVerticalScrollIndicator={true}
+            keyboardShouldPersistTaps="handled"
+            nestedScrollEnabled={true}
+            style={{ maxHeight: height * 0.3 }}
           >
-            <Prev color={back && 'white'} />
-          </TouchableOpacity>
-          <Text style={styles.navText}>
-            {t('Showing')} {min + 1} {t('to')} {max} {t('of')} {Staticdata.length}
-          </Text>
-          <TouchableOpacity
-            style={[
-              {
-                backgroundColor: front ? '#0C447D' : '#E0E1E1',
-              },
-              styles.navButton,
-            ]}
-            disabled={!front}
-            onPress={handleNext}
-          >
-            <Next color={!front && '#C1C4C2'} />
-          </TouchableOpacity>
+            {rangeOptions.map(option => renderDropdownOptions(option))}
+          </ScrollView>
         </View>
-      </ScrollView>
-    </SafeAreaView>
+      )}
+    </View>
+    <CustomModal isVisible={loading} setIsVisible={setLoading} />
+    <Table
+      height={height}
+      heading={heading}
+      data={data}
+      expiry={5}
+      grading={12}
+    />
+    <View style={styles.navigationContainer}>
+      <TouchableOpacity
+        style={[
+          {
+            backgroundColor: back ? '#0C447D' : '#E0E1E1',
+          },
+          styles.navButton,
+        ]}
+        disabled={!back}
+        onPress={handlePrev}
+      >
+        <Prev color={back && 'white'} />
+      </TouchableOpacity>
+      <Text style={styles.navText}>
+        {t('Showing')} {min + 1} {t('to')} {max} {t('of')} {Staticdata.length}
+      </Text>
+      <TouchableOpacity
+        style={[
+          {
+            backgroundColor: front ? '#0C447D' : '#E0E1E1',
+          },
+          styles.navButton,
+        ]}
+        disabled={!front}
+        onPress={handleNext}
+      >
+        <Next color={!front && '#C1C4C2'} />
+      </TouchableOpacity>
+    </View>
+  </ScrollView>
+</SafeAreaView>
   );
 };
 
 export default GradingDetails;
 
-// Styles remain unchanged
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: 'white',
   },
-  header: {
-    height: height * 0.1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: '3%',
-    marginBottom: 24,
-  },
-  heading: {
-    color: 'black',
-    fontFamily: 'Poppins-SemiBold',
-    fontSize: 20,
-    flexGrow: 1,
-    textAlign: 'center',
-  },
-  sortText: {
-    color: '#707371',
-    fontFamily: 'NotoSerif-Regular',
-    fontSize: 14,
-    marginRight: 5,
-  },
-  dropDownOptions: { height: '10%', width: '80%', justifyContent: 'center' },
-  dropDownText: {
-    fontFamily: 'NotoSerif-Regular',
-    color: 'black',
-    fontSize: 14,
-    marginRight: 8,
-  },
   dropDownOptionsContainer: {
     padding: 11,
-        backgroundColor: 'white',
+    backgroundColor: 'white',
     width: '72%',
-    maxHeight: height * 1, // Limit height to 30% of screen height
+    maxHeight: height * 0.3, // Ensure container supports scrolling
     position: 'absolute',
     top: '110%',
     right: 0,
-    marginRight: 10,
     borderColor: '#989E9A',
     borderWidth: 1,
     borderRadius: 8,
@@ -469,6 +442,17 @@ const styles = StyleSheet.create({
     shadowRadius: 3.84,
     elevation: 5,
     zIndex: 10,
+  },
+  dropDownOptions: {
+    height: 40, // Fixed height for each option to ensure content size
+    width: '80%',
+    justifyContent: 'center',
+  },
+  dropDownText: {
+    fontFamily: 'NotoSerif-Regular',
+    color: 'black',
+    fontSize: 14,
+    marginRight: 8,
   },
   filterContainer: {
     height: height * 0.06,
@@ -523,5 +507,11 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     textAlign: 'center',
     color: 'black',
+  },
+  sortText: {
+    color: '#707371',
+    fontFamily: 'NotoSerif-Regular',
+    fontSize: 14,
+    marginRight: 5,
   },
 });

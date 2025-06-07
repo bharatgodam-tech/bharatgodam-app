@@ -10,7 +10,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import {RadioButton} from 'react-native-paper';
+import {PaperProvider, RadioButton} from 'react-native-paper';
 import Toast from 'react-native-toast-message';
 import Calender from '../../assets/Calender';
 import CalendarModal from '../../components/Calendar';
@@ -259,8 +259,10 @@ const NewDeposit = () => {
   };
 
   return (
-    <Layout>
-      <View style={{flex: 1, backgroundColor: '#FFFFFF'}}>
+    // <Layout>
+    <PaperProvider>
+    <View style={{flex: 1, backgroundColor: '#FFFFFF'}}>
+      <View >
         <HeaderComponent title={'New deposit'} />
         <ScrollView scrollEnabled={true}>
           <View style={{gap: 16, paddingHorizontal: 16}}>
@@ -514,7 +516,7 @@ const NewDeposit = () => {
               </TouchableOpacity>
             </View>
             <View style={{gap: -5}}>
-              <View style={styles.radioButton}>
+              {/* <View style={styles.radioButton}>
                 <RadioButton
                   value="Pledge"
                   status={
@@ -539,7 +541,9 @@ const NewDeposit = () => {
                 <Text style={styles.radioButtonText}>
                   {t('Non-exchange commodity')}
                 </Text>
-              </View>
+              </View> */}
+
+              
             </View>
             <View>
               <Text
@@ -552,7 +556,7 @@ const NewDeposit = () => {
               </Text>
             </View>
 
-            <View>
+            <View style={styles.radioButtonsContainer}>
               <View style={styles.radioButton}>
                 <RadioButton
                   value="Pledge"
@@ -561,6 +565,7 @@ const NewDeposit = () => {
                 />
                 <Text style={styles.radioButtonText}>{t('Yes')}</Text>
               </View>
+
               <View style={styles.radioButton}>
                 <RadioButton
                   value="Pledge"
@@ -594,7 +599,9 @@ const NewDeposit = () => {
         }
         handleToggleCalendar={() => setshowCalender(false)}
       />
-    </Layout>
+    </View>
+    {/* // </Layout> */}
+    </PaperProvider>
   );
 };
 
@@ -632,14 +639,27 @@ const styles = StyleSheet.create({
     shadowRadius: 3.84,
     elevation: 5,
   },
+  radioButtonsContainer: {
+    padding: 4,
+    zIndex: 10,
+  },
   radioButton: {
     flexDirection: 'row',
     alignItems: 'center',
   },
   radioButtonText: {
-    ...textStyles.bodyB3,
+    fontSize: 18,
+    fontWeight: '600',
     color: '#1C1C1C',
   },
+  // radioButton: {
+  //   flexDirection: 'row',
+  //   alignItems: 'center',
+  // },
+  // radioButtonText: {
+  //   ...textStyles.bodyB3,
+  //   color: '#1C1C1C',
+  // },
   requestContainer: {
     width: '100%',
     height: 'auto',

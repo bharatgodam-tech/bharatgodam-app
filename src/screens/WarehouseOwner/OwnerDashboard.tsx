@@ -381,7 +381,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   navButton: {
-    width: 24,
+    // width: 24,
     aspectRatio: 1,
     borderRadius: 100,
     alignItems: 'center',
@@ -390,7 +390,8 @@ const styles = StyleSheet.create({
   },
   searchContainer: {
     width: '80%',
-    height: '100%',
+    // height: '100%',
+    paddingVertical: 10,
     borderWidth: 1,
     borderColor: '#707371',
     borderRadius: 8,

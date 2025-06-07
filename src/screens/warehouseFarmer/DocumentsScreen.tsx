@@ -19,6 +19,7 @@ import { RootState } from '../../redux/store';
 import { authApi } from '../../service/api';
 import { Verified, NotVerified } from '../../components/ProfileComponents';
 import HeaderComponent from '../../components/Header';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 type Documents = [string, string, React.ReactNode, string | null];
 
@@ -104,6 +105,7 @@ const DocumentsScreen: React.FC = () => {
 
   return (
     <View style={styles.container}>
+      <SafeAreaView>
       <HeaderComponent title={t('Documents')} />
       {loading ? (
         <View style={styles.loaderContainer}>
@@ -120,6 +122,7 @@ const DocumentsScreen: React.FC = () => {
           {documents.map(renderDocuments)}
         </ScrollView>
       )}
+      </SafeAreaView>
     </View>
   );
 };
