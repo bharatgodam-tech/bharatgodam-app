@@ -38,9 +38,8 @@ type DeleteBoxProps = {
   onCancel: () => void;
 };
 
-const Warehouse = ({route}) => {
+const Warehouse = ({route}:any) => {
   const data = route.params && route.params.data ? route.params.data : [];
-  const [items, setItems] = useState(data);
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
   const [isVisible, setIsVisible] = useState<boolean | undefined>(false);
@@ -61,6 +60,8 @@ const Warehouse = ({route}) => {
       } else {
         temp = await warehouseApi.getAllWarehousesForOwner();
       }
+      console.log('1===',temp);
+      
       setBooking(temp);
       const user = await authApi.getUserProfile();
       setKycStatus(user.isKycDone);
