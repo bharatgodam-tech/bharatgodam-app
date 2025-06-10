@@ -38,9 +38,8 @@ type DeleteBoxProps = {
   onCancel: () => void;
 };
 
-const Warehouse = ({route}) => {
+const Warehouse = ({route}:any) => {
   const data = route.params && route.params.data ? route.params.data : [];
-  const [items, setItems] = useState(data);
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
   const [isVisible, setIsVisible] = useState<boolean | undefined>(false);
