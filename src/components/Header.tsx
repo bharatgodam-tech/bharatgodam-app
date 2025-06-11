@@ -3,6 +3,7 @@ import {View, Text, TouchableOpacity, StyleSheet, Image} from 'react-native';
 import {NavigationProp, useNavigation} from '@react-navigation/native';
 import CustomText from './Customtext';
 import Back from '../assets/Back';
+import MobileLogo from '../assets/MobileLogo';
 
 interface HeaderComponentProps {
   component?: React.FC;
@@ -34,10 +35,7 @@ const HeaderComponent: React.FC<HeaderComponentProps> = ({
       </View>
 
       <View style={styles.centerContainer}>
-        <Image
-          source={require('../assets/bharatGodam.png')}
-          style={styles.centerImage}
-        />
+       <MobileLogo/>
       </View>
 
       <View style={styles.sideContainerRight}>
