@@ -1,6 +1,6 @@
 import React from 'react';
-import {View, Text, TouchableOpacity, StyleSheet, Image} from 'react-native';
-import {NavigationProp, useNavigation} from '@react-navigation/native';
+import { View, TouchableOpacity, StyleSheet, Dimensions } from 'react-native';
+import { NavigationProp, useNavigation } from '@react-navigation/native';
 import CustomText from './Customtext';
 import Back from '../assets/Back';
 import MobileLogo from '../assets/MobileLogo';
@@ -19,27 +19,23 @@ const HeaderComponent: React.FC<HeaderComponentProps> = ({
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
 
   return (
-    <View style={styles.container}>
-      <View style={styles.sideContainer}>
+    <View style={styles.wrapper}>
+      <View style={styles.topRow}>
         <TouchableOpacity
           style={styles.backButton}
-          onPress={() => {
-            if (onPressBack) {
-              onPressBack();
-            } else {
-              navigation.goBack();
-            }
-          }}>
+          onPress={() => (onPressBack ? onPressBack() : navigation.goBack())}>
           <Back />
         </TouchableOpacity>
+
+        <View style={styles.logoContainer}>
+          <MobileLogo />
+        </View>
       </View>
 
-      <View style={styles.centerContainer}>
-       <MobileLogo/>
-      </View>
-
-      <View style={styles.sideContainerRight}>
-        {Component ? <Component /> : (
+      <View style={styles.titleContainer}>
+        {Component ? (
+          <Component />
+        ) : (
           <CustomText translationKey={title} style={styles.title} />
         )}
       </View>
@@ -47,45 +43,40 @@ const HeaderComponent: React.FC<HeaderComponentProps> = ({
   );
 };
 
+const { width } = Dimensions.get('window');
+
 const styles = StyleSheet.create({
-  container: {
+  wrapper: {
+    width: '100%',
+    backgroundColor: '#fff',
+  },
+  topRow: {
     flexDirection: 'row',
     alignItems: 'center',
     height: 60,
-    width: '100%',
-    paddingHorizontal: 4,
-  },
-  sideContainer: {
-    width: '25%',
-    alignItems: 'flex-start',
-    justifyContent: 'center',
+    paddingHorizontal: 10,
   },
   backButton: {
-    height: 40,
     width: 40,
+    height: 40,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  centerContainer: {
-    marginLeft:'12%'
+  logoContainer: {
+    flex: 1,
+    alignItems: 'center',
+    marginRight: 40, 
   },
-  centerImage: {
-    width: 100,
-    height: 100,
-    resizeMode: 'contain',
-    
-  },
-  sideContainerRight: {
-    width: '36%',
-    alignItems: 'flex-end',
-
+  titleContainer: {
+    paddingVertical: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   title: {
-    fontSize: 16,
+    fontSize: 20,
     color: '#1C1C1C',
     fontWeight: 'bold',
-    textAlign: 'left',  
-    flexWrap: 'wrap', 
+    textAlign: 'center',
   },
 });
 

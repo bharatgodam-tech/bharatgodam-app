@@ -255,6 +255,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.02,
     textAlign: 'left',
     color: '#1C1C1C',
+    paddingVertical:3
   },
   bodyText: {
     fontFamily: 'NotoSerif-Regular',

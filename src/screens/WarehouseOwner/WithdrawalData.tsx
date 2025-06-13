@@ -792,6 +792,7 @@ const styles = StyleSheet.create({
     height: height * 0.08,
     backgroundColor: '#989E9A',
     marginTop: 24,
+    marginBottom:20,
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',

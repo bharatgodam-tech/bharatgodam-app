@@ -55,41 +55,40 @@ export default function HomeNotification(props: HomeMenuProps) {
     setCurrentPage('Read');
   };
 
-  const handleNotificationPress = async (notification: Notification) => {
-    // setBookingId('BK-7964');
-    // setModalVisible(true);
+ const handleNotificationPress = async (notification: Notification) => {
+  const bookingIdRegex = /BK-[0-9]+/;
+  const match = notification.message.match(bookingIdRegex);
+  const bookingId = match?.[0];
 
+  try {
     if (notification.messageStatus === 'unread') {
-      try {
-        const response = await Mark_as_read(notification._id);
-        await fetchNotifications();
-      } catch (error) {
-        console.error(error);
-      }
+      await Mark_as_read(notification._id);
+      await fetchNotifications();
     }
 
     if (
-      notification.message.includes(
-        'Grading and expiry date confirmation for your booking',
-      )
+      notification.message.includes('Grading and expiry date confirmation for your booking') &&
+      bookingId
     ) {
-      const bookingIdRegex = /BK-[0-9]+/;
-      const match = notification.message.match(bookingIdRegex);
-      if (match) {
-        navigation.navigate('AcceptWithdrawal', {bookingId: match[0]});
-        props.exitCallBack();
-      }
+      navigation.navigate('AcceptWithdrawal', { bookingId });
+      props.exitCallBack();
+      return;
     }
 
-    if (notification.message.includes('Withdrawl')) {
-      const bookingIdRegex = /BK-[0-9]+/;
-      const match = notification.message.match(bookingIdRegex);
-      if (match) {
-        setBookingId(match[0]); 
-        setModalVisible(true);
-      }
+    if (notification.message.includes('Withdrawl') && bookingId) {
+      console.log('12==',bookingId);
+      
+      setBookingId(bookingId);
+      setModalVisible(true);
+      return;
     }
-  };
+
+    // Default fallback
+    setModalVisible(true);
+  } catch (error) {
+    console.error('Error handling notification press:', error);
+  }
+};
 
   useEffect(() => {
     fetchNotifications();
@@ -98,6 +97,8 @@ export default function HomeNotification(props: HomeMenuProps) {
   const fetchNotifications = async () => {
     try {
       const response = await getNotification();
+      console.log('12======',response);
+      
       setNotificationAll(response);
     } catch (error: any) {
       console.error('Failed to fetch notifications', error);

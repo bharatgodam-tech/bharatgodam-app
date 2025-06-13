@@ -669,7 +669,8 @@ const handleBulkAddCommodities = async () => {
                           style={{
                             marginTop: 4,
                             fontSize: 10,
-                            color: 'white',
+                            color: 'white'
+                            
                           }}>
                           {t("Add_more_photos")}
                         </Text>
@@ -697,7 +698,7 @@ const handleBulkAddCommodities = async () => {
                     style={[
                       textStyles.headingH7,
                       {
-                        color: 'black',
+                        color: 'black'
                       },
                     ]}>
                     {t('Main photos')}
@@ -789,7 +790,7 @@ const handleBulkAddCommodities = async () => {
                     style={[
                       textStyles.headingH7,
                       {
-                        color: 'black',
+                        color: 'black'
                       },
                     ]}>
                     {t('Other photos')}
@@ -956,203 +957,43 @@ const handleBulkAddCommodities = async () => {
               />
             </View>
 
-            {/* <View style={{ gap: 4 }}>
-              <View
-                style={{
-                  borderBottomWidth: 1,
-                  borderColor: '#E0E1E1',
-                  flexDirection: 'row',
-                  height: 62,
-                }}>
-                <View
-                  style={{
-                    paddingHorizontal: 8,
-                    paddingVertical: 25,
-                    gap: 16,
-                    width: 80,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}>
-                  <CustomCheckBox
-                    value={selectAll}
-                    onPress={() => handleSelectAll(!selectAll)}
-                  />
-                </View>
-                <View
-                  style={{
-                    paddingHorizontal: 8,
-                    paddingVertical: 25,
-                    gap: 16,
-                    width: 164,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}>
-                  <Text
-                    style={[
-                      textStyles.headingH7,
-                      {
-                        color: '#000000',
-                        width: 92,
-                        height: 38,
-                        paddingVertical:2,
-                        textAlign: 'center',
-                      },
-                    ]}>
-                    {t('Available options')}
-                  </Text>
-                </View>
-                <View
-                  style={{
-                    paddingHorizontal: 8,
-                    paddingVertical: 25,
-                    gap: 16,
-                    width: 164,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}>
-                  <Text
-                    style={[
-                      textStyles.headingH7,
-                      {
-                        color: '#000000',
-                        width: 90,
-                        height: 41,
-                        textAlign: 'center',
-                      },
-                    ]}>
-                    {t('Set price per day')}
-                  </Text>
-                </View>
-              </View>
-              {(SelectedCommodity
-                ? SelectedCommodityObject.bags.map((bag: any) =>
-                  parseInt(bag.replace('kg', '')),
-                )
-                : [25, 50, 75, 100]
-              ).map((weight: any) => {
-                const isChecked = weightsAndPrices.some(
-                  wp => wp.weight == weight,
-                );
-                return (
-                  <View
-                    key={weight}
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      borderBottomWidth: 1,
-                      borderColor: '#E0E1E1',
-                      height: 62,
-                    }}>
-                    <View
-                      style={{
-                        paddingHorizontal: 8,
-                        paddingVertical: 25,
-                        gap: 16,
-                        width: 80,
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}>
-                      <CustomCheckBox
-                        value={isChecked}
-                        disabled={!SelectedCommodity}
-                        onPress={() => {
-                          setSelectedWeight(weight);
-                          handleWeightChange(weight, !isChecked);
-                        }}
-                      />
-                    </View>
-                    <View
-                      style={{
-                        paddingHorizontal: 8,
-                        paddingVertical: 25,
-                        gap: 16,
-                        width: 124,
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}>
-                      <Text
-                        style={{
-                          color: '#000000',
-                          width: '100%',
-                          height: 21,
-                          textAlign: 'center',
-                        }}>
-                        {weight} kg
-                      </Text>
-                    </View>
-                    <View
-                      style={{
-                        paddingHorizontal: 8,
-                        paddingVertical: 25,
-                        gap: 16,
-                        width: 124,
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        marginLeft: 10,
-                      }}>
-                      <TextInput
-                        keyboardType="decimal-pad"
-                        value={
-                          weightsAndPrices
-                            .find(wp => wp.weight == weight)
-                            ?.price.toString() || ''
-                        }
-                        onChangeText={text => {
-                          handlePriceChange(weight, text);
-                        }}
-                        readOnly={!isChecked}
-                        style={{
-                          borderWidth: 2,
-                          width: 56,
-                          height: 40,
-                          borderRadius: 4,
-                          borderColor: '#86A2BE',
-                          textAlign: 'center',
-                          color: 'black',
-                        }}
-                      />
-                    </View>
-                  </View>
-                );
-              })}
-            </View> */}
+           
             <View style={{ gap: 4 }}>
-  {/* Table Header */}
-  <View
-    style={{
-      borderBottomWidth: 1,
-      borderColor: '#E0E1E1',
-      flexDirection: 'row',
-      paddingVertical: 10,
-      paddingHorizontal: 8,
-      alignItems: 'center',
-      backgroundColor: '#F9F9F9',
-    }}>
-    <View style={{ flex: 1, alignItems: 'center' }}>
-      <CustomCheckBox
-        value={selectAll}
-        onPress={() => handleSelectAll(!selectAll)}
-      />
-    </View>
-    <View style={{ flex: 3, alignItems: 'center' }}>
-      <Text
-        style={[
-          textStyles.headingH7,
-          { color: '#000000', textAlign: 'center' },
-        ]}>
-        {t('Available options')}
-      </Text>
-    </View>
-    <View style={{ flex: 3, alignItems: 'center' }}>
-      <Text
-        style={[
-          textStyles.headingH7,
-          { color: '#000000', textAlign: 'center' },
-        ]}>
-        {t('Set price per day')}
-      </Text>
-    </View>
-  </View>
+          <View
+            style={{
+              borderBottomWidth: 1,
+              borderColor: '#E0E1E1',
+              flexDirection: 'row',
+              paddingVertical: 10,
+              paddingHorizontal: 8,
+              alignItems: 'center',
+              backgroundColor: '#F9F9F9',
+            }}>
+            <View style={{ flex: 1, alignItems: 'center' }}>
+              <CustomCheckBox
+                value={selectAll}
+                onPress={() => handleSelectAll(!selectAll)}
+              />
+            </View>
+            <View style={{ flex: 3, alignItems: 'center' }}>
+              <Text
+                style={[
+                  textStyles.headingH7,
+                  { color: '#000000', textAlign: 'center' },
+                ]}>
+                {t('Available options')}
+              </Text>
+            </View>
+            <View style={{ flex: 3, alignItems: 'center' }}>
+              <Text
+                style={[
+                  textStyles.headingH7,
+                  { color: '#000000', textAlign: 'center' },
+                ]}>
+                {t('Set price per day')}
+              </Text>
+            </View>
+          </View>
 
   {/* Table Rows */}
   {(SelectedCommodity
