@@ -575,7 +575,7 @@ const handleCommodityChange = (selectedCommodityName: string) => {
                         textStyles.headingH6_5,
                         {marginTop: 24, color: 'black'},
                       ]}>
-                      Booking payment details
+                      {t("Booking payment details")}
                     </Text>
                     <View
                       style={{

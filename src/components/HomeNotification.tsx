@@ -55,12 +55,13 @@ export default function HomeNotification(props: HomeMenuProps) {
     setCurrentPage('Read');
   };
 
- const handleNotificationPress = async (notification: Notification) => {
-  const bookingIdRegex = /BK-[0-9]+/;
+const handleNotificationPress = async (notification: Notification) => {
+  const bookingIdRegex = /BK-\d+/;
   const match = notification.message.match(bookingIdRegex);
   const bookingId = match?.[0];
 
   try {
+    console.log('Notification Message:', notification.message);
     if (notification.messageStatus === 'unread') {
       await Mark_as_read(notification._id);
       await fetchNotifications();
@@ -71,24 +72,23 @@ export default function HomeNotification(props: HomeMenuProps) {
       bookingId
     ) {
       navigation.navigate('AcceptWithdrawal', { bookingId });
-      props.exitCallBack();
+      props.exitCallBack?.(); 
       return;
     }
 
-    if (notification.message.includes('Withdrawl') && bookingId) {
-      console.log('12==',bookingId);
-      
+    if (notification.message.toLowerCase().includes('withdrawl') && bookingId) {
+      console.log('Withdrawl Booking ID:', bookingId);
       setBookingId(bookingId);
       setModalVisible(true);
       return;
     }
 
-    // Default fallback
-    setModalVisible(true);
+
   } catch (error) {
     console.error('Error handling notification press:', error);
   }
 };
+
 
   useEffect(() => {
     fetchNotifications();
@@ -97,9 +97,10 @@ export default function HomeNotification(props: HomeMenuProps) {
   const fetchNotifications = async () => {
     try {
       const response = await getNotification();
-      console.log('12======',response);
-      
-      setNotificationAll(response);
+      const sortedResponse = response.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());   
+      console.log('12====',sortedResponse);
+         
+      setNotificationAll(sortedResponse);
     } catch (error: any) {
       console.error('Failed to fetch notifications', error);
     }
