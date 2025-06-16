@@ -43,7 +43,8 @@ const textStyles = StyleSheet.create({
         lineHeight: 19.2,
         letterSpacing: -0.03,
         textAlign: 'left',
-        color:"#696969"
+        color:"#696969",
+        paddingVertical:3
 
     },
     headingH8: {

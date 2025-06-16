@@ -268,7 +268,7 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
             user.firstName,
             item.bookingId.Commodity[0].name,
             warehouse?.warehouse_name || '',
-            convertDate(item.bookingId.toDate),
+            convertDate(item.bookingId.updatedAt),
             '₹ ' + item.bookingId.total_price,
             '₹ ' + item?.pending_payment,
             <TouchableOpacity

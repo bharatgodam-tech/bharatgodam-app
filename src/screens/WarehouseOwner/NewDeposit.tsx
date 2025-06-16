@@ -263,77 +263,14 @@ const NewDeposit = () => {
       <View style={{flex: 1, backgroundColor: '#FFFFFF'}}>
         <HeaderComponent title={'New deposit'} />
         <ScrollView scrollEnabled={true}>
-          <View style={{gap: 16, paddingHorizontal: 16}}>
+          <View style={{gap: 16, paddingHorizontal: 16,marginBottom:20}}>
             <DropdownInput
               selectedValue={SelectedCommodity}
               setSelectedValue={handleSelected}
               items={booking}
               label={t('Commodity')}
               placeholder="Commodity"
-              // icon={<Commodity />}
             />
-            {/* <View style={{zIndex:2}}>
-              <TouchableOpacity
-                style={{
-                  borderWidth: 0.5,
-                  width: '100%',
-                  borderRadius: 8,
-                  height: 56,
-                  paddingLeft: 9.5,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                }}
-                onPress={() => {
-                  setIsClickedCommodity(!isClickedCommodity);
-                }}>
-                <View>
-                  {SelectedCommodity == '' ? null : (
-                    <Text style={textStyles.bodyB4}>{t('Booking ID')}</Text>
-                  )}
-                  <Text
-                    style={
-                      SelectedCommodity == ''
-                        ? textStyles.bodyB3
-                        : [textStyles.headingH8, {color: 'black'}]
-                    }>
-                    {SelectedCommodity == ''
-                      ? t('Booking ID')
-                      : SelectedCommodity}
-                  </Text>
-                </View>
-              </TouchableOpacity>
-              {isClickedCommodity ? (
-                <ScrollView
-                scrollEnabled={true}
-                  showsVerticalScrollIndicator={false}
-                  style={styles.commodityScrollView}>
-                  {booking.map((item, index) => (
-                    <TouchableOpacity
-                      key={index}
-                      style={{
-                        width: '100%',
-                        borderRadius: 8,
-                        height: 50,
-                        justifyContent: 'center',
-                      }}
-                      onPress={() => {
-                        handleSelected(item);
-                      }}>
-                      <Text
-                        style={{
-                          fontWeight: 'bold',
-                          paddingLeft: 20,
-                          color: 'black',
-                        }}>
-                        {item}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
-                </ScrollView>
-              ) : (
-                <></>
-              )}
-            </View> */}
             {bookingDetails.length > 0 && (
               <View style={styles.requestContainer}>
                 {heading.map((item, index) => renderText(item, index))}
@@ -500,7 +437,7 @@ const NewDeposit = () => {
                 </View>
                 <View>
                   {ExpiryDate == '' ? null : (
-                    <Text style={textStyles.bodyB4}>{t('Expiry date')}</Text>
+                    <Text style={textStyles.bodyB4}>{t('Expiry date')}12</Text>
                   )}
                   <Text
                     style={
