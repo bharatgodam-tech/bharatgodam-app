@@ -552,6 +552,13 @@
   "Generate Bill": "Generate Bill",
   "Generate Invoice": "Generate Invoice",
   "Download Invoice": "Download Invoice",
-  "Grading & expiry date\ndetails": "Grading & expiry date\ndetails"
-
+  "Grading & expiry date\ndetails": "Grading & expiry date\ndetails",
+  "Upload": "Upload",
+  "Booking payment details": "Booking payment details",
+  "Grading and expiry date confirmation": "Grading and expiry date confirmation",
+  "pls_accept": "Please accept or reject this request for",
+  "Photo": "Photo",
+  "Overall grade": "Overall grade",
+  "Accept": "Accept",
+  "AreYouSure": "Are you sure you want to reject the request for grading & expiry date?"
 }

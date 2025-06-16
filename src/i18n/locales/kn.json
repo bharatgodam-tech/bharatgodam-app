@@ -600,5 +600,13 @@
     "User has not uploaded this data": "ಬಳಕೆದಾರರು ಈ ಡೇಟಾವನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿಲ್ಲ",
   "Generate Bill": "ಬಿಲ್ ರಚಿಸಿ",
   "Generate Invoice": "ಇನ್ವಾಯ್ಸ್ ರಚಿಸಿ",
-  "Download Invoice": "ಇನ್ವಾಯ್ಸ್ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ"
+  "Download Invoice": "ಇನ್ವಾಯ್ಸ್ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ",
+   "Upload": "ಅಪ್‌ಲೋಡ್ ಮಾಡಿ",
+  "Booking payment details": "ಬುಕಿಂಗ್ ಪಾವತಿ ವಿವರಗಳು",
+  "Grading and expiry date confirmation": "ಗ್ರೇಡಿಂಗ್ ಮತ್ತು ಅವಧಿಯ ತಾರೀಖಿನ ದೃಢೀಕರಣ",
+  "pls_accept": "ದಯವಿಟ್ಟು ಈ ವಿನಂತಿಯನ್ನು ಅಂಗೀಕರಿಸುವುದು ಅಥವಾ ತಿರಸ್ಕರಿಸಿ",
+  "Photo": "ಫೋಟೋ",
+  "Overall grade": "ಒಟ್ಟು ಗ್ರೇಡ್",
+  "Accept": "ಒಪ್ಪಿಸಿ",
+  "AreYouSure": "ಗ್ರೇಡಿಂಗ್ ಮತ್ತು ಅವಧಿಯ ದಿನಾಂಕದ ವಿನಂತಿಯನ್ನು ನೀವು ಖಂಡಿತವಾಗಿ ತಿರಸ್ಕರಿಸಲು ಇಚ್ಛಿಸುತ್ತೀರಾ?"
 }

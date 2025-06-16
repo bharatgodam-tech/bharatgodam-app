@@ -598,5 +598,13 @@
     "User has not uploaded this data": "వినియోగదారు ఈ డేటాను అప్‌లోడ్ చేయలేదు",
   "Generate Bill": "బిల్ రూపొందించండి",
   "Generate Invoice": "ఇన్వాయిస్ రూపొందించండి",
-  "Download Invoice": "ఇన్వాయిస్ డౌన్‌లోడ్ చేయండి"
+  "Download Invoice": "ఇన్వాయిస్ డౌన్‌లోడ్ చేయండి",
+   "Upload": "అప్‌లోడ్ చేయండి",
+  "Booking payment details": "బుకింగ్ చెల్లింపు వివరాలు",
+  "Grading and expiry date confirmation": "గ్రేడింగ్ మరియు గడువు తేది ధృవీకరణ",
+  "pls_accept": "దయచేసి ఈ అభ్యర్థనను అంగీకరించండి లేదా తిరస్కరించండి",
+  "Photo": "ఫోటో",
+  "Overall grade": "మొత్తం గ్రేడ్",
+  "Accept": "అంగీకరించండి",
+  "AreYouSure": "గ్రేడింగ్ & గడువు తేదీ అభ్యర్థనను మీరు నిజంగా తిరస్కరించాలని నిశ్చయమా?"
 }

@@ -608,7 +608,7 @@ const handleBulkAddCommodities = async () => {
                   </Text>
                   <View style={{ width: '42%' }}>
                     <ButtonWithAutoWidth
-                      text="  Upload"
+                      text={t("Upload")}
                       role="iButton"
                       component={() => <ArrowUpload />}
                       txtcolor="#FFFFFF"
@@ -714,7 +714,7 @@ const handleBulkAddCommodities = async () => {
                   </Text>
                   <View style={{ width: '42%' }}>
                     <ButtonWithAutoWidth
-                      text="  Upload"
+                      text={t("Upload")}
                       role="iButton"
                       component={() => <ArrowUpload />}
                       txtcolor="#FFFFFF"
@@ -806,7 +806,7 @@ const handleBulkAddCommodities = async () => {
                   </Text>
                   <View style={{ width: '42%' }}>
                     <ButtonWithAutoWidth
-                      text="  Upload"
+                      text={t("Upload")}
                       role="iButton"
                       component={() => <ArrowUpload />}
                       txtcolor="#FFFFFF"
@@ -858,7 +858,7 @@ const handleBulkAddCommodities = async () => {
           </View>
           <View style={{ width: '95%', marginTop: '3%' }}>
             <ButtonWithAutoWidth
-              text="  Upload"
+              text={t("Upload")}
               role="iButton"
               component={() => <ArrowUpload />}
               txtcolor="#FFFFFF"
