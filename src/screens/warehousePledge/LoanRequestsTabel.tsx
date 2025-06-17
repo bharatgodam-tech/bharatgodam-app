@@ -19,10 +19,12 @@ import Table from '../../components/Admin_Table';
 import Prev from '../../assets/Prev';
 import Next from '../../assets/Next';
 import { convertDate, formaLoanDate } from '../../utils/date';
+import { useTranslation } from 'react-i18next';
 
 const height = Dimensions.get('window').height;
 
 const LoanRequestsTabel = () => {
+  const {t} = useTranslation();  
   const [search, setSearch] = useState('');
   const [data, setData] = useState<(string | boolean)[][]>([]);
   const [Staticdata, setStaticData] = useState<(string | boolean)[][]>([]);
@@ -197,7 +199,7 @@ const LoanRequestsTabel = () => {
             <Prev color={back && 'white'} />
           </TouchableOpacity>
           <Text style={styles.navText}>
-            Showing {min + 1} to {max} of {Staticdata.length}
+            {t("Showing")} {min + 1} {t("to")} {max} {t("of")} {Staticdata.length}
           </Text>
           <TouchableOpacity
             style={[

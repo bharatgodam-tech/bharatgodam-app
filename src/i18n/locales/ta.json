@@ -608,5 +608,7 @@
   "Accept": "ஏற்கவும்",
   "Loan requests": "கடன் கோரிக்கைகள்",
   "Please mention the reasons to reject the loan.": "கடனை நிராகரிக்கும் காரணங்களை குறிப்பிடவும்.",
-  "Reject loan": "கடனை நிராகரிக்கவும்"
+  "Reject loan": "கடனை நிராகரிக்கவும்",
+    "Pleasementionreasons": "கடனை நிராகரிக்க காரணங்களை குறிப்பிடவும்."
+
 }

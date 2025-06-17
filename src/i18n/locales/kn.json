@@ -607,5 +607,7 @@
   "Accept": "ಅಂಗೀಕರಿಸಿ",
   "Loan requests": "ಸಾಲದ ವಿನಂತಿಗಳು",
   "Please mention the reasons to reject the loan.": "ದಯವಿಟ್ಟು ಸಾಲವನ್ನು ನಿರಾಕರಿಸುವ ಕಾರಣಗಳನ್ನು ಉಲ್ಲೇಖಿಸಿ.",
-  "Reject loan": "ಸಾಲವನ್ನು ನಿರಾಕರಿಸಿ"
+  "Reject loan": "ಸಾಲವನ್ನು ನಿರಾಕರಿಸಿ",
+    "Pleasementionreasons": "ದಯವಿಟ್ಟು ಸಾಲ ನಿರಾಕರಿಸುವ ಕಾರಣಗಳನ್ನು ಉಲ್ಲೇಖಿಸಿ."
+
 }
