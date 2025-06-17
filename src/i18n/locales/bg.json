@@ -576,6 +576,13 @@
   "Generate Bill": "বিল তৈরি করুন",
   "Generate Invoice": "চালান তৈরি করুন",
   "Download Invoice": "চালান ডাউনলোড করুন",
-  "Grading & expiry date\ndetails": "গ্রেডিং এবং মেয়াদ উত্তীর্ণ তারিখের\nবিস্তারিত"
-
+  "Grading & expiry date\ndetails": "গ্রেডিং এবং মেয়াদ উত্তীর্ণ তারিখের\nবিস্তারিত",
+"Upload": "আপলোড করুন",
+  "Booking payment details": "বুকিং পেমেন্ট বিবরণ",
+  "Grading and expiry date confirmation": "গ্রেডিং এবং মেয়াদ শেষের তারিখ নিশ্চিতকরণ",
+  "pls_accept": "অনুগ্রহ করে এই অনুরোধটি গ্রহণ বা প্রত্যাখ্যান করুন",
+  "Photo": "ছবি",
+  "Overall grade": "সর্বমোট গ্রেড",
+  "Accept": "গ্রহণ করুন",
+  "AreYouSure": "আপনি কি নিশ্চিতভাবে গ্রেডিং ও মেয়াদ শেষের তারিখের জন্য এই অনুরোধ প্রত্যাখ্যান করতে চান?"
 }

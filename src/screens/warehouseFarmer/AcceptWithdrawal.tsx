@@ -19,6 +19,7 @@ import Toast from 'react-native-toast-message';
 import { Booking, shippingApi } from '../../service/api';
 import { FarmerBooking } from '../../types/entities';
 import { formatDate } from '../../utils/date';
+import { useTranslation } from 'react-i18next';
 //import Arrow from '../Assets/arrow.svg';
 
 type AcceptWithdrawalScreenProps = NativeStackScreenProps<
@@ -35,6 +36,7 @@ const AcceptWithdrawal: React.FC<AcceptWithdrawalScreenProps> = ({ navigation, r
     const [booking, setBooking] = useState<FarmerBooking | null>(null)
     const { bookingId } = route.params
     const [loading, setLoading] = useState<boolean>(true);
+  const {t} = useTranslation();
 
     useEffect(() => {
         const fetchData = async () => {
@@ -42,10 +44,11 @@ const AcceptWithdrawal: React.FC<AcceptWithdrawalScreenProps> = ({ navigation, r
             console.log('bookasdadingId', bookingId)
             try {
                 const response = await Booking.get_bookings_by_bookingid(bookingId);
-                console.log('response', response);
+                console.log('response==', response.Commodity);
 
+                console.log('12===',response.gradeDetails);
                 setBooking(response);
-                console.log('response.shippingDetails', response.shippingDetails);
+                console.log('response.shippingDetails==', response.shippingDetails);
             } catch (error) {
                 console.log('Error fetching booking:', error);
                 Toast.show({
@@ -62,9 +65,10 @@ const AcceptWithdrawal: React.FC<AcceptWithdrawalScreenProps> = ({ navigation, r
 
 
     if (loading) {
+        
         return (
             <View style={styles.loadingContainer}>
-                <Text style={{ color: '#333'}}>>Loading...</Text>
+                <Text style={{ color: '#333'}}>Loading...</Text>
             </View>
         );
     }
@@ -135,7 +139,7 @@ const AcceptWithdrawal: React.FC<AcceptWithdrawalScreenProps> = ({ navigation, r
                                 fontFamily: 'Poppins-Regular',
                                 marginLeft: 20,
                             }}>
-                            Please accept or reject this request for
+                            {t("pls_accept")}
                         </Text>
                         <Text
                             style={{
@@ -144,7 +148,7 @@ const AcceptWithdrawal: React.FC<AcceptWithdrawalScreenProps> = ({ navigation, r
                                 fontFamily: 'Poppins-SemiBold',
                                 marginLeft: 20,
                             }}>
-                            booking ID {bookingId}
+                            {t("booking ID")} {bookingId}
                         </Text>
                     </View>
                     <View style={{ marginLeft: 20, flexDirection: 'row', marginTop: 20 }}>
@@ -154,7 +158,7 @@ const AcceptWithdrawal: React.FC<AcceptWithdrawalScreenProps> = ({ navigation, r
                                 fontSize: 15,
                                 fontFamily: 'Poppins-Regular',
                             }}>
-                            Commodity :
+                            {t("Commodity")} :
                         </Text>
                         <Text
                             style={{
@@ -184,7 +188,7 @@ const AcceptWithdrawal: React.FC<AcceptWithdrawalScreenProps> = ({ navigation, r
                                         fontSize: 15,
                                         fontFamily: 'Poppins-Medium',
                                     }}>
-                                    Photo
+                                    {t("Photo")}
                                 </Text>
                                 <Text
                                     style={{
@@ -206,7 +210,7 @@ const AcceptWithdrawal: React.FC<AcceptWithdrawalScreenProps> = ({ navigation, r
                         />
                         <DetailItem label="Weevilled grains (% by weight)" value={booking.gradeDetails.weevilledGrain} />
                         <View style={styles.gradeContainer}>
-                            <Text style={styles.gradeLabel}>Overall grade</Text>
+                            <Text style={styles.gradeLabel}>{t("Overall grade")}</Text>
                             <View style={styles.gradeBox}>
                                 <Text style={styles.gradeText}>{booking.gradeDetails.grade}</Text>
                             </View>
@@ -234,7 +238,7 @@ const AcceptWithdrawal: React.FC<AcceptWithdrawalScreenProps> = ({ navigation, r
                                 setModalVisible(true)
                             }}>
                             <Text style={{ fontSize: 18, color: '#07294B', fontWeight: '600' }}>
-                                Reject{' '}
+                                {t("Reject")}{' '}
                             </Text>
                         </TouchableOpacity>
                         <TouchableOpacity
@@ -248,7 +252,7 @@ const AcceptWithdrawal: React.FC<AcceptWithdrawalScreenProps> = ({ navigation, r
                             }}
                             onPress={() => handleAccept()}>
                             <Text style={{ fontSize: 18, color: '#FFFFFF', fontWeight: '600' }}>
-                                Accept
+                                {t("Accept")}
                             </Text>
                         </TouchableOpacity>
                     </View>
@@ -269,7 +273,7 @@ const AcceptWithdrawal: React.FC<AcceptWithdrawalScreenProps> = ({ navigation, r
                     <View style={styles.optionPosition1}>
                         <View style={styles.modalTitle1}>
                             <Text style={styles.modalText1}>
-                                Are you sure you want to reject the the request for grading & expiry date?
+                                {t("AreYouSure")}
                             </Text>
                             <View style={styles.buttonRow1}>
                                 <View style={styles.buttonHalf1}>
