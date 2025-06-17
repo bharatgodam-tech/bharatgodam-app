@@ -88,7 +88,7 @@ const AcceptLoan = () => {
         
         <View style={styles.inputWrapper}>
           <CustomInputText
-            PlaceHolder="Enter loan amount"
+            PlaceHolder={t("Enter loan amount")}
             txt={loanAmount}
             onTextChange={setLoanAmount}
             keyboard="numeric"
