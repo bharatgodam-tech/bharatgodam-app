@@ -21,6 +21,7 @@ interface PhoneInputProps extends TextInputProps {
   metric?: string;
   triggerClear?: boolean;
   readonly?: boolean;
+  limit?:number;
 }
 
 const CustomInputText: React.FC<PhoneInputProps> = ({
@@ -33,6 +34,7 @@ const CustomInputText: React.FC<PhoneInputProps> = ({
   metric,
   readonly = false,
   triggerClear,
+  limit,
   ...props
 }) => {
   const metrics = metric ? metric : '';
@@ -71,6 +73,7 @@ const CustomInputText: React.FC<PhoneInputProps> = ({
           autoCorrect={false}
           readOnly={readonly}
           ref={inputRef}
+          maxLength={limit}
           style={[
             text === '' ? textStyles.bodyB3 : textStyles.headingH8,
             {color: 'black'},

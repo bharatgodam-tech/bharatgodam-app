@@ -31,7 +31,6 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
   const {warehouse} = route?.params;
 
   const {t} = useTranslation();
-  //console.log(warehouse?.Commodity[0].price_perday);
 
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
@@ -45,7 +44,6 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
   const getManager = async () => {
     try {
       const res = await warehouseApi.getWarehouseManager(warehouse?._id);
-      console.log('res of 123435', res);
       setManager(res);
     } catch (error) {
       console.error(error);
@@ -98,10 +96,9 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
               <View>
                 <Text
                   style={[
-                    textStyles.headingH6_5,
                     {color: 'black', textAlign: 'center'},
                   ]}>
-                  Warehouse ID:{warehouse?._id}
+                  {t("Warehouse_ID")}:{warehouse?.warehouse_id}
                 </Text>
               </View>
               <View style={{flexDirection: 'row', alignItems: 'center'}}>

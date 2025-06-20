@@ -330,6 +330,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                     PlaceHolder={t("Mobile")}
                     onTextChange={handleTextChange('phone')}
                     txt={userData.phone}
+                    limit={12}
                   />
                 </View>
                 {errors.mobileError && (

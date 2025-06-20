@@ -347,7 +347,7 @@ const handleCommodityChange = (selectedCommodityName: string) => {
       <HeaderComponent title={t('Book warehouse')} />
       <ScrollView>
         <TouchableWithoutFeedback onPress={handlePressOutside}>
-          <View style={{backgroundColor: '#FFFFFF', flex: 1}}>
+          <View style={{backgroundColor: '#FFFFFF', flex: 1, marginBottom:30}}>
             <View
               style={{alignItems: 'center', justifyContent: 'space-between'}}>
               <View>
