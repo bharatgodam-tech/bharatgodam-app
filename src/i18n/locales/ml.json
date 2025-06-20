@@ -668,5 +668,7 @@
   "Accept": "സ്വീകരിക്കുക",
   "Loan requests": "വായ്പ അഭ്യർത്ഥനകൾ",
   "Please mention the reasons to reject the loan.": "വായ്പ നിരസിക്കുന്നതിനുള്ള കാരണങ്ങൾ വ്യക്തമാക്കുക.",
-  "Reject loan": "വായ്പ നിരസിക്കുക"
+  "Reject loan": "വായ്പ നിരസിക്കുക",
+    "Pleasementionreasons": "ദയവായി വായ്പ നിഷേധിക്കുന്നതിന് കാരണം എഴുതുക."
+
 }

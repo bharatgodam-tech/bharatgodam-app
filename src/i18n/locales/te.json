@@ -606,5 +606,7 @@
   "Accept": "అంగీకరించండి",
   "Loan requests": "లోన్ అభ్యర్థనలు",
   "Please mention the reasons to reject the loan.": "దయచేసి లోన్‌ను తిరస్కరించే కారణాలను పేర్కొనండి.",
-  "Reject loan": "లోన్‌ను తిరస్కరించండి"
+  "Reject loan": "లోన్‌ను తిరస్కరించండి",
+    "Pleasementionreasons": "దయచేసి రుణాన్ని తిరస్కరించే కారణాలను పేర్కొనండి."
+
 }

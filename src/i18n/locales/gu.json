@@ -594,5 +594,7 @@
   "Accept": "સ્વીકારો",
   "Loan requests": "લોનની વિનંતીઓ",
   "Please mention the reasons to reject the loan.": "કૃપા કરીને લોન નકારવાના કારણો ઉલ્લેખ કરો.",
-  "Reject loan": "લોન નકારો"
+  "Reject loan": "લોન નકારો",
+    "Pleasementionreasons": "કૃપા કરીને લોન નકારવાના કારણો ઉલ્લેખ કરો."
+
 }

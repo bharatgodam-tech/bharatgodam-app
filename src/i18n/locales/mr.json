@@ -593,5 +593,7 @@
   "Accept": "स्वीकारा",
   "Loan requests": "कर्जाच्या विनंत्या",
   "Please mention the reasons to reject the loan.": "कृपया कर्ज नाकारण्याची कारणे नमूद करा.",
-  "Reject loan": "कर्ज नाकार"
+  "Reject loan": "कर्ज नाकार",
+    "Pleasementionreasons": "कृपया कर्ज नाकारण्याची कारणे नमूद करा."
+
 }

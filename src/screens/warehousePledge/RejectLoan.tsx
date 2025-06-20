@@ -76,7 +76,7 @@ const RejectLoan = () => {
         </View>
 
         <Text style={[textStyles.bodyB3, styles.textColor]}>
-          Please mention the reasons to reject the loan.
+          {t("Pleasementionreasons")}
         </Text>
 
         <TextInput
@@ -146,6 +146,7 @@ const styles = StyleSheet.create({
   },
   textColor: {
     color: '#1C1C1C',
+    paddingVertical:3
   },
   textInput: {
     width: '100%',

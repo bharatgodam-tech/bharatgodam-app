@@ -88,7 +88,7 @@ const AcceptLoan = () => {
         
         <View style={styles.inputWrapper}>
           <CustomInputText
-            PlaceHolder="Enter loan amount"
+            PlaceHolder={t("Enter loan amount")}
             txt={loanAmount}
             onTextChange={setLoanAmount}
             keyboard="numeric"
@@ -96,7 +96,7 @@ const AcceptLoan = () => {
         </View>
         <View style={styles.inputWrapper}>
           <CustomInputText
-            PlaceHolder="Enter interest rate"
+            PlaceHolder={t("Enter interest rate")}
             txt={interestRate}
             onTextChange={setInterestRate}
             keyboard="numeric"
@@ -104,7 +104,7 @@ const AcceptLoan = () => {
         </View>
         <View style={styles.inputWrapper}>
           <CustomInputText
-            PlaceHolder="Enter repayment terms"
+            PlaceHolder={t("Enter repayment terms")}
             txt={repayTermsInMonths}
             onTextChange={setRepayTermsInMonths}
             keyboard="numeric"
@@ -115,7 +115,7 @@ const AcceptLoan = () => {
             onPress={() => navigation.goBack()}
             style={[styles.reject, {borderColor: '#07294B'}]}
             activeOpacity={0.7}>
-            <Text style={[styles.rejectText, {color: '#07294B'}]}>Back</Text>
+            <Text style={[styles.rejectText, {color: '#07294B'}]}>{t("Back")}</Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={onClickAcceptLoanRequest}
