@@ -51,9 +51,7 @@ const Warehouse = ({route}:any) => {
   );
   const [loading, setLoading] = useState<boolean>(false);
   const role = useSelector((state: RootState) => state.user.role);
-
-  useEffect(() => {
-    const getData = async () => {
+const getData = async () => {
       let temp = null;
       if (role === 'manager') {
         temp = await warehouseApi.getAllWarehousesForManager();
@@ -66,6 +64,8 @@ const Warehouse = ({route}:any) => {
       const user = await authApi.getUserProfile();
       setKycStatus(user.isKycDone);
     };
+  useEffect(() => {
+    
     getData();
   }, [booking]);
 
@@ -78,6 +78,7 @@ const Warehouse = ({route}:any) => {
           type: 'success',
           text1: 'Warehouse deleted successfully',
         });
+            getData();
       } else {
         Toast.show({
           type: 'error',
@@ -334,11 +335,11 @@ const Warehouse = ({route}:any) => {
                         text="View details"
                         borderColor="#07294B"
                         txtcolor="#07294B"
-                        onPress={() =>
+                        onPress={() =>{
                           navigation.navigate('ViewDetails', {
                             warehouse: item as warehouse,
                           })
-                        }
+                        }}
                       />
                     </View>
                     <View style={{width: '46%'}}>

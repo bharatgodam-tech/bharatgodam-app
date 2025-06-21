@@ -118,9 +118,9 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
   };
   const handleSearch = async (option: string) => {
     setToggleDeposite(!toggleDeposite);
-    setSearchID(option);
+    setSearchID(option);    
     const tempy:WithdrawalDetails = StaticData[depositId.indexOf(option)]
-    const temp:WithdrawalDetails = await Booking.get_bookings_by_booking_id(tempy.bookingId._id)    
+    const temp:WithdrawalDetails = await Booking.get_bookings_by_booking_id(tempy.bookingId._id)        
     const user_id = tempy.bookingId.user
     setCondition(user_id === tempy.User)
     const userDetails = await authApi.getUser(user_id)
@@ -341,6 +341,8 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
       temp = temp.filter(
         item=> !item.bookingId.isBookingWithdrawn
       )
+      console.log('21===',temp);
+      
       setDepositId(temp.map((item) => item._id))
       setStaticData(temp)
     };
