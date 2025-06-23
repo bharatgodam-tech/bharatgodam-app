@@ -343,7 +343,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
       )
       console.log('21===',temp);
       
-      setDepositId(temp.map((item) => item._id))
+      setDepositId(temp.map((item) => item.depositId))
       setStaticData(temp)
     };
     getData();
