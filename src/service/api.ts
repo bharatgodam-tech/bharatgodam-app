@@ -781,9 +781,6 @@ const GradeAndDeposit = {
     try {
       const url = `/api/deposit/`;
       const response = await api.get<ApiResponse>(url);
-      console.log(response.data.data, 100)
-      console.log(response);
-
       return response.data.data;
     } catch (error) {
       console.log(11)
@@ -987,7 +984,7 @@ const Weighbridge = {
         truck_number: 'MH 47A\n2345',
         driver_name: 'Arjun',
       });
-      console.log(response.data);
+      console.log('12==wre',response.data);
     } catch (error) {
       if (error instanceof AxiosError) {
         console.error("Axios error: ", error.message);

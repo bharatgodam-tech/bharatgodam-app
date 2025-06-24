@@ -43,6 +43,10 @@ export default function HomeNotification(props: HomeMenuProps) {
       setTimeout(() => {
         setBookingId(bookingId);
         setModalVisible(true);
+        setTimeout(()=>{
+            Mark_as_read(notification._id);
+       fetchNotifications();
+        },2000)
       }, 100);
       return;
     }

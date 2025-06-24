@@ -26,7 +26,7 @@ const TransitionScreen: React.FC<TransitionScreenProps> = () => {
 
   const fetchBookings = async () => {
     const response = await Booking.get_all_bookings_farmer();
-    // console.log("bookings : ",response);
+    console.log("bookings : ==",response);
     setBookings(response);
   };
 
@@ -75,7 +75,7 @@ const TransitionScreen: React.FC<TransitionScreenProps> = () => {
                   ? textStyles.bodyB3
                   : [textStyles.headingH8, { color: 'black' }]
               }>
-              {SelectedBooking === undefined ? t('Bookings') : SelectedBooking._id}
+              {SelectedBooking === undefined ? t('Bookings') : SelectedBooking.bookingId}
             </Text>
             {/* <AntDesign name="down" size={20} style={{ position: 'absolute', right: 15 }} /> */}
           </View>
@@ -101,7 +101,7 @@ const TransitionScreen: React.FC<TransitionScreenProps> = () => {
                 setIsClickedBooking(!isClickedBooking);
               }}>
               <Text style={{ fontWeight: 'bold', paddingLeft: 20, color: "#696969" }}>
-                {item._id}
+                {item.bookingId}
               </Text>
             </TouchableOpacity>
           ))}

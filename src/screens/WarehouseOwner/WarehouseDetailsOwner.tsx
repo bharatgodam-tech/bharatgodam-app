@@ -176,13 +176,11 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
     const removedImage = imageUris[index];
     const updatedUris = imageUris.filter((_, i) => i !== index);
     setImageUris(updatedUris);
-
-    setImageDelete((prev) => [...prev, removedImage]); // accumulate deleted images
-    console.log('Updated imageUris:', updatedUris);
-    console.log('Removed image:', removedImage);
+    setImageDelete((prev) => [...prev, removedImage]); 
+    handleUpload('remove')
   };
   
-  const handleUpload = async () => {
+  const handleUpload = async (str:string) => {
     setLoader(true);
     if (!warehouse?._id) {
       console.error('Warehouse ID is missing.');
@@ -203,9 +201,15 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
     );
     try {
       const response = await UploadMultipleFiles(warehouse._id, filteredFiles, t);
+
       if (!response || response.status === 500) {
         throw new Error('Upload failed: No valid response from server');
       }
+        Toast.show({
+      type: "success",
+      text1: t ? t("Success!") : "Success!",
+      text2: str=='remove' ? t("File Deleted successfully") : "File uploaded successfully",
+    });
       setLoader(false);
       setMainPhotos([]);
       setOtherPhotos([]);

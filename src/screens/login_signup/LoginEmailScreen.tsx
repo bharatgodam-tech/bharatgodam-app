@@ -27,6 +27,7 @@ import {
 import {authApi} from '../../service/api';
 import {storeName, storeRole, storeToken} from '../../utils/auth';
 import { useTranslation } from 'react-i18next';
+import HomeHeader from '../../components/HomeHeader';
 
 const Home = () => {
   const {width, height} = Dimensions.get('window');
@@ -109,9 +110,9 @@ const Home = () => {
 
   return (
     <Layout>
+          <HeaderComponent title={t("Login")} />
       <View style={styles.container}>
         <SafeAreaProvider>
-          <HeaderComponent title={t("Login")} />
           <View style={{gap: 24, marginHorizontal: 10}}>
             <View>
               <View
