@@ -11,6 +11,9 @@ interface HeaderComponentProps {
   onPressBack?: () => void;
 }
 
+const { width } = Dimensions.get('window');
+const isTablet = width >= 800; 
+
 const HeaderComponent: React.FC<HeaderComponentProps> = ({
   title,
   onPressBack,
@@ -19,16 +22,23 @@ const HeaderComponent: React.FC<HeaderComponentProps> = ({
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
 
   return (
-    <View style={styles.wrapper}>
-      <View style={styles.topRow}>
+    <View style={[styles.wrapper, isTablet && styles.wrapperTablet]}>
+      <View style={[styles.topRow, isTablet && styles.topRowTablet]}>
         <TouchableOpacity
-          style={styles.backButton}
-          onPress={() => (onPressBack ? onPressBack() : navigation.goBack())}>
-          <Back />
+          style={[styles.backButton, isTablet && styles.backButtonTablet]}
+          onPress={() => (onPressBack ? onPressBack() : navigation.goBack())}
+        >
+          <Back
+            width={isTablet ? 36 : 20}
+            height={isTablet ? 36 : 20}
+          />
         </TouchableOpacity>
 
         <View style={styles.logoContainer}>
-          <MobileLogo />
+          <MobileLogo
+            width={isTablet ? 180 : 80}
+            height={isTablet ? 60 : 30}
+          />
         </View>
       </View>
 
@@ -36,19 +46,23 @@ const HeaderComponent: React.FC<HeaderComponentProps> = ({
         {Component ? (
           <Component />
         ) : (
-          <CustomText translationKey={title} style={styles.title} />
+          <CustomText
+            translationKey={title}
+            style={[styles.title, isTablet && styles.titleTablet]}
+          />
         )}
       </View>
     </View>
   );
 };
 
-const { width } = Dimensions.get('window');
-
 const styles = StyleSheet.create({
   wrapper: {
     width: '100%',
     backgroundColor: '#fff',
+  },
+  wrapperTablet: {
+    paddingBottom: 8,
   },
   topRow: {
     flexDirection: 'row',
@@ -56,16 +70,24 @@ const styles = StyleSheet.create({
     height: 60,
     paddingHorizontal: 10,
   },
+  topRowTablet: {
+    height: 90,
+    paddingHorizontal: 20,
+  },
   backButton: {
     width: 40,
     height: 40,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  backButtonTablet: {
+    width: 60,
+    height: 60,
+  },
   logoContainer: {
     flex: 1,
     alignItems: 'center',
-    marginRight: 40, 
+    marginRight: 40,
   },
   titleContainer: {
     paddingVertical: 6,
@@ -77,6 +99,9 @@ const styles = StyleSheet.create({
     color: '#1C1C1C',
     fontWeight: 'bold',
     textAlign: 'center',
+  },
+  titleTablet: {
+    fontSize: 28,
   },
 });
 

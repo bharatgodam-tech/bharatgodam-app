@@ -1,17 +1,16 @@
-import {useNavigation} from '@react-navigation/native';
-import {AxiosError} from 'axios';
-import React, {useEffect, useState} from 'react';
-import {StyleSheet, Text, View} from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { AxiosError } from 'axios';
+import React, { useEffect, useState } from 'react';
+import { StyleSheet, Text, View, SafeAreaView } from 'react-native';
 import Toast from 'react-native-toast-message';
 import CustomButton from '../../components/CustomButton';
 import DropdownInput from '../../components/customDropdown';
 import CustomInputText from '../../components/CustomInputText';
 import HeaderComponent from '../../components/Header';
-import {authApi, Booking, SendMlmessage} from '../../service/api';
-import {FarmerBooking} from '../../types/entities';
-import {convertDate} from '../../utils/date';
+import { authApi, Booking, SendMlmessage } from '../../service/api';
+import { FarmerBooking } from '../../types/entities';
+import { convertDate } from '../../utils/date';
 import { t } from 'i18next';
-import { SafeAreaView } from 'react-native';
 
 const WeightVerification = () => {
   const navigation = useNavigation();
@@ -19,18 +18,13 @@ const WeightVerification = () => {
   const [selectedBooking, setselectedBooking] = useState('');
   const [StaticData, setStaticData] = useState<FarmerBooking[]>([]);
   const [bookingDetails, setBookingDetails] = useState<string[]>([]);
-  const [isClickedCommodity, setIsClickedCommodity] = useState<
-    boolean | undefined
-  >(false);
-
+  const [isClickedCommodity, setIsClickedCommodity] = useState(false);
   const [lot, setLot] = useState('');
 
   useEffect(() => {
     const getData = async () => {
       let temp = await Booking.get_all_bookings_farmer();
-      temp = temp.filter(item => item.isAccepted);
-      temp = temp.filter(item => !item.isBookingDeposited);
-      temp = temp.filter(item => item.bookingId);
+      temp = temp.filter(item => item.isAccepted && !item.isBookingDeposited && item.bookingId);
       setBooking(temp.map(item => item.bookingId));
       setStaticData(temp);
     };
@@ -62,130 +56,123 @@ const WeightVerification = () => {
       temp.Commodity[0].name,
       convertDate(temp.fromDate),
       convertDate(temp.toDate),
-      temp.totalWeight + 'MT',
-      temp.totalWeight + 'MT',
-      temp.noOfBags,
+      `${temp.totalWeight} MT`,
+      `${temp.totalWeight} MT`,
+      `${temp.noOfBags}`,
       temp.bagSize,
     ]);
-    setIsClickedCommodity(!isClickedCommodity);
+    setIsClickedCommodity(prev => !prev);
   };
 
-  const renderText = (item: string, index: number) => {
-    return (
-      <View style={styles.requestTextContainer}>
-        <Text style={styles.desc}>{item}</Text>
-        <Text style={styles.value}>{bookingDetails[index]}</Text>
-      </View>
-    );
-  };
+  const renderText = (item: string, index: number) => (
+    <View key={index} style={styles.requestTextContainer}>
+      <Text style={styles.desc}>{item}</Text>
+      <Text style={styles.value}>{bookingDetails[index]}</Text>
+    </View>
+  );
 
   const handleSendmessage = async () => {
     try {
-      const res = await SendMlmessage(selectedBooking);
+      await SendMlmessage(selectedBooking);
       Toast.show({
         text1: 'Message sent successfully',
         type: 'success',
       });
       navigation.goBack();
     } catch (error) {
-      if (error instanceof AxiosError) {
-        Toast.show({
-          type: 'error',
-          text1: 'Error',
-          text2: error?.response?.data.message,
-        });
-      } else {
-        Toast.show({
-          type: 'error',
-          text1: 'An error occurred',
-        });
-      }
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: error instanceof AxiosError ? error?.response?.data.message : 'An error occurred',
+      });
     }
   };
 
-    return (
-        <SafeAreaView style={{ flex: 1, zIndex: 8 }}>
-            <HeaderComponent title={t('Weight Verification')} />
-            <View style={{
-                width:'90%',
-                justifyContent: 'center',
-                alignItems: 'center',
-                marginLeft:15,
-                zIndex: 10
-            }}>
-            <DropdownInput label='BookingId' placeholder={t('booking_id')} items={booking} selectedValue={selectedBooking} setSelectedValue={handleSelected} />
-            </View>
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <HeaderComponent title={t('Weight Verification')} />
 
-        <View style={styles.content}>
-            {bookingDetails.length > 0 && (
-                <View style={styles.requestContainer}>
-                    {heading.map((item, index) => renderText(item, index))}
-                </View>
-            )}
-            <View
-                style={styles.inputContainer}>
-                <CustomInputText
-                    placeholder={t("Lot_number")}
-                    onTextChange={setLot}
-                />
-            </View>
-            </View>
+      <View style={styles.dropdownContainer}>
+        <DropdownInput
+          label="BookingId"
+          placeholder={t('booking_id')}
+          items={booking}
+          selectedValue={selectedBooking}
+          setSelectedValue={handleSelected}
+        />
+      </View>
 
-            <View  style={{marginLeft:15, marginHorizontal:'3%'}}>
-            <CustomButton
-              role="iButton"
-              disabled={selectedBooking===''}
-              text="Verifysend"
-              txtcolor="#FFFFFF"
-              bgcolor="#0C447D"
-              borderColor="#0C447D"
-              onPress={handleSendmessage}
-            />
-            </View>
-            
-        </SafeAreaView>
-    )
-}
+      <View style={styles.content}>
+        {bookingDetails.length > 0 && (
+          <View style={styles.requestContainer}>
+            {heading.map((item, index) => renderText(item, index))}
+          </View>
+        )}
+
+        <View style={styles.inputContainer}>
+          <CustomInputText
+            placeholder={t('Lot_number')}
+            onTextChange={setLot}
+          />
+        </View>
+        <View style={{alignItems:'center'}}>
+        <CustomButton
+          role="iButton"
+          disabled={selectedBooking === ''}
+          text="Verifysend"
+          txtcolor="#FFFFFF"
+          bgcolor="#0C447D"
+          borderColor="#0C447D"
+          onPress={handleSendmessage}
+        /></View>
+      </View>
+    </SafeAreaView>
+  );
+};
 
 export default WeightVerification;
 
 const styles = StyleSheet.create({
-    requestContainer: {
-        width: '100%',
-        height: '60%',
-        alignSelf: 'center',
-        borderColor: '#C1C4C2',
-        borderWidth: 1,
-        borderRadius: 8,
-        paddingLeft: '5%',
-        paddingVertical: '5%',
-        // marginTop: 24,
-    },
-    inputContainer: {
-        borderWidth: 1,
-        borderRadius: 7,
-        marginHorizontal: 2,
-        marginVertical: 12,
-    },
-    content:{
-        paddingHorizontal: 16, 
-        marginTop: 16,
-        paddingRight: 24
-    },
-    requestTextContainer: {
-        height: 24,
-        flexDirection: 'row',
-    },
-    desc: {
-        fontFamily: 'NotoSerif-Regular',
-        color: 'black',
-        fontSize: 12,
-        flex: 1,
-    },
-    value: {
-        fontFamily: 'Poppins-SemiBold',
-        color: 'black',
-        fontSize: 11,
-        flex: 1,
-    },
-})
+  safeArea: {
+    flex: 1,
+    backgroundColor: '#fff',
+  },
+  dropdownContainer: {
+    paddingHorizontal: 16,
+    marginTop: 12,
+    zIndex: 10,
+  },
+  content: {
+    paddingHorizontal: 16,
+    marginTop: 16,
+  },
+  requestContainer: {
+    width: '100%',
+    borderColor: '#C1C4C2',
+    borderWidth: 1,
+    borderRadius: 8,
+    padding: 16,
+    marginBottom: 16,
+  },
+  inputContainer: {
+    borderWidth: 1,
+    borderRadius: 7,
+    marginBottom: 16,
+  },
+  requestTextContainer: {
+    flexDirection: 'row',
+    marginBottom: 8,
+  },
+  desc: {
+    fontFamily: 'NotoSerif-Regular',
+    color: 'black',
+    fontSize: 12,
+    flex: 1,
+  },
+  value: {
+    fontFamily: 'Poppins-SemiBold',
+    color: 'black',
+    fontSize: 11,
+    flex: 1,
+  },
+});
