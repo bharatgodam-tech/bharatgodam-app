@@ -156,7 +156,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
      Toast.show({
       type: 'error',
       text1: 'Mismatched',
-      text2: 'booking weight and gross weight mismatched',
+      text2: 'booking weight and net weight mismatched',
     });
   }
   } catch (error: any) {
