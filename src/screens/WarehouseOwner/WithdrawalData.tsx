@@ -505,85 +505,87 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
           handleToggleCalendar={handleToggleCalendar}
           setDate={setTentative}
         />
-        <Modal transparent={true} visible={otp}>
-          <TouchableOpacity
-            style={styles.modalContainer}
-            onPress={() => setOtp(!otp)}>
-            <View style={styles.modalInnerContainer}>
-              <TouchableOpacity
-                style={{alignItems: 'flex-end'}}
-                onPress={() => setOtp(!otp)}>
-                <Cross />
-              </TouchableOpacity>
-              <Text style={[styles.selectedText, {textAlign: 'center'}]}>
-                Verify the OTP sent to the farmer/{'\n'}trader/FPOs
-              </Text>
-              <View style={styles.buttonModalContainer}>
-                <TouchableOpacity
-                  style={styles.reject}
-                  onPress={() => setOtp(!otp)}>
-                  <Text style={styles.rejectText}>Back</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.accept}>
-                  <Text
-                    style={styles.acceptText}
-                    onPress={() => handleverify()}>
-                    {t('verify_otp')}
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-          </TouchableOpacity>
-        </Modal>
-        <Modal transparent={true} visible={verifyOtp}>
-          <TouchableOpacity
-            style={styles.modalContainer}
-            onPress={() => setVerifyOtp(!verifyOtp)}>
-            <View style={[styles.modalInnerContainer, {height: '40%'}]}>
-              <TouchableOpacity
-                style={{alignItems: 'flex-end'}}
-                onPress={() => setVerifyOtp(!verifyOtp)}>
-                <Cross />
-              </TouchableOpacity>
-              <Text style={[styles.selectedText, {textAlign: 'center'}]}>
-                {t('verify_otp')}
-              </Text>
-              <Text style={styles.otpPrompt}>{t('enter_otp')}</Text>
-              <CodeField
-                ref={ref}
-                {...props}
-                value={code}
-                onChangeText={setCode}
-                cellCount={4}
-                rootStyle={styles.codeFieldRoot}
-                keyboardType="number-pad"
-                textContentType="oneTimeCode"
-                renderCell={({index, symbol, isFocused}) => (
-                  <Text
-                    key={index}
-                    style={[styles.cell, isFocused && styles.focusCell]}
-                    onLayout={getCellOnLayoutHandler(index)}>
-                    {symbol || (isFocused ? <Cursor /> : null)}
-                  </Text>
-                )}
-              />
-              {code.length === 4 ? (
-                <TouchableOpacity style={styles.OTPButton}>
-                  <Text style={styles.acceptText} onPress={handleverifyotp}>
-                    {t('verify_otp')}
-                  </Text>
-                </TouchableOpacity>
-              ) : (
-                <TouchableOpacity
-                  style={[styles.OTPButton, {backgroundColor: '#989E9A'}]}>
-                  <Text style={[styles.rejectText, {color: 'black'}]} disabled>
-                    {t('verify_otp')}
-                  </Text>
-                </TouchableOpacity>
-              )}
-            </View>
-          </TouchableOpacity>
-        </Modal>
+      <Modal transparent visible={otp} animationType="fade">
+  <View style={styles.modalBackdrop}>
+    <View style={styles.modalContainer}>
+      <TouchableOpacity
+        style={styles.closeButton}
+        onPress={() => setOtp(false)}>
+        <Cross />
+      </TouchableOpacity>
+
+      <Text style={styles.modalTitle}>
+        {t('verify_otp_sent')}
+      </Text>
+
+      <View style={styles.buttonModalContainer}>
+        <TouchableOpacity
+          style={styles.reject}
+          onPress={() => setOtp(false)}>
+          <Text style={styles.rejectText}>Back</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.accept}
+          onPress={handleverify}>
+          <Text style={styles.acceptText}>{t('verify_otp')}</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  </View>
+</Modal>
+
+       <Modal transparent visible={verifyOtp} animationType="fade">
+  <View style={styles.modalBackdrop}>
+    <View style={[styles.modalContainer, { paddingVertical: 24 }]}>
+      <TouchableOpacity
+        style={styles.closeButton}
+        onPress={() => setVerifyOtp(false)}>
+        <Cross />
+      </TouchableOpacity>
+
+      <Text style={styles.modalTitle}>{t('verify_otp')}</Text>
+
+      <Text style={styles.otpPrompt}>{t('enter_otp')}</Text>
+
+      <CodeField
+        ref={ref}
+        {...props}
+        value={code}
+        onChangeText={setCode}
+        cellCount={4}
+        rootStyle={styles.codeFieldRoot}
+        keyboardType="number-pad"
+        textContentType="oneTimeCode"
+        renderCell={({ index, symbol, isFocused }) => (
+          <Text
+            key={index}
+            style={[styles.cell, isFocused && styles.focusCell]}
+            onLayout={getCellOnLayoutHandler(index)}>
+            {symbol || (isFocused ? <Cursor /> : null)}
+          </Text>
+        )}
+      />
+
+      <TouchableOpacity
+        style={[
+          styles.OTPButton,
+          { backgroundColor: code.length === 4 ? '#0C447D' : '#989E9A' },
+        ]}
+        disabled={code.length !== 4}
+        onPress={handleverifyotp}>
+        <Text
+          style={[
+            styles.acceptText,
+            { color: code.length === 4 ? 'white' : 'black' },
+          ]}>
+          {t('verify_otp')}
+        </Text>
+      </TouchableOpacity>
+    </View>
+  </View>
+</Modal>
+
       </ScrollView>
       </KeyboardAvoidingView>
     </Layout>
@@ -724,31 +726,31 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  buttonModalContainer: {
-    height: '35%',
+ buttonModalContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginTop: 24,
+    marginTop: 20,
+    width: '100%',
   },
   reject: {
-    width: '47%',
-    borderColor: '#07294B',
-    borderWidth: 1,
+    flex: 1,
+    marginRight: 10,
+    paddingVertical: 10,
+    backgroundColor: '#ccc',
     borderRadius: 8,
     alignItems: 'center',
-    justifyContent: 'center',
   },
   rejectText: {
-    color: '#07294B',
-    fontFamily: 'Poppins-SemiBold',
-    fontSize: 16,
+    color: '#333',
+    fontWeight: '600',
   },
   accept: {
-    width: '47%',
-    backgroundColor: '#07294B',
+    flex: 1,
+    marginLeft: 10,
+    paddingVertical: 10,
+    backgroundColor: '#0C447D',
     borderRadius: 8,
     alignItems: 'center',
-    justifyContent: 'center',
   },
   acceptText: {
     color: 'white',
@@ -757,6 +759,7 @@ const styles = StyleSheet.create({
   },
   codeFieldRoot: {
     marginTop: 20,
+    
   },
   cell: {
     width: 64,
@@ -767,6 +770,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     backgroundColor: '#CEDAE5',
     borderRadius: 10,
+    margin:10
   },
   focusCell: {
     borderColor: '#000',
@@ -791,6 +795,31 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+   modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContainer: {
+    width: '85%',
+    backgroundColor: 'white',
+    borderRadius: 10,
+    padding: 20,
+    alignItems: 'center',
+    elevation: 5,
+  },
+  closeButton: {
+    alignSelf: 'flex-end',
+  },
+  modalTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    marginVertical: 20,
+    textAlign: 'center',
+    color: '#333',
+  },
+  
   withdrawButtonIdle: {
     width: '80%',
     height: height * 0.08,
@@ -801,12 +830,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  modalContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-  },
+  // modalContainer: {
+  //   alignItems: 'center',
+  //   justifyContent: 'center',
+  //   flex: 1,
+  //   backgroundColor: 'rgba(0,0,0,0.5)',
+  // },
   modalInnerContainer: {
     width: '90%',
     height: '25%',

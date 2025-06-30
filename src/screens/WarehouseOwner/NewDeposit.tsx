@@ -268,8 +268,8 @@ const NewDeposit = () => {
               selectedValue={SelectedCommodity}
               setSelectedValue={handleSelected}
               items={booking}
-              label={t('Commodity')}
-              placeholder="Commodity"
+              label={t('Booking ID')}
+              placeholder="Booking ID"
             />
             {bookingDetails.length > 0 && (
               <View style={styles.requestContainer}>
