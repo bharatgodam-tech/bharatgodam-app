@@ -309,7 +309,7 @@ const ApplyLoan = () => {
 )}
 
 
-        <View>
+        <View style={{alignItems:'center'}}>
           <CustomButton
             role="iButton"
             text={t("send Request")}

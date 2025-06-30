@@ -138,7 +138,7 @@ const Otp = ({route}) => {
       <HeaderComponent title="Verify OTP" />
       <View style={styles.content}>
         <Text style={[textStyles.bodyB3, styles.infoText]}>
-          Enter the 4 digit code sent in sms
+          Enter the 4 digit code sent in sms.
         </Text>
         <CodeField
           ref={ref}
@@ -174,6 +174,7 @@ const Otp = ({route}) => {
             <Text>{`Resend in ${seconds} secs`}</Text>
           )}
         </Text>
+        <View style={{alignItems:'center'}}>
         <CustomButton
           role="iButton"
           text="Verify OTP"
@@ -183,6 +184,7 @@ const Otp = ({route}) => {
           onPress={handleVerifyPhone}
           disabled={code.length !== 4}
         />
+        </View>
       </View>
       <CustomModal isVisible={isVisible} setIsVisible={setisVisible} />
     </View>
