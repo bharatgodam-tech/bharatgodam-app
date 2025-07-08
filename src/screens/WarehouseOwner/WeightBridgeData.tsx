@@ -136,9 +136,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
   
   const saveData = async () => {     
   try {
-    if (bookingDetails[3]==Txt) {
-      console.log('12===',SelectedCommodity);
-      
+  if (Number(bookingDetails[3]) === Number(Txt) - Number(Txt1)) {  
       const response = await Weighbridge.add_details(
         SelectedCommodity,
         Txt,
@@ -158,7 +156,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
      Toast.show({
       type: 'error',
       text1: 'Mismatched',
-      text2: 'booking weight and gross weight mismatched',
+      text2: 'booking weight and net weight mismatched',
     });
   }
   } catch (error: any) {
@@ -224,7 +222,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
     const day = selectedDate.getDate();
     const year = selectedDate.getFullYear();
     setDepositDate(`${day} ${month} ${year}`);
-  });
+  },[]);
 
   const {t} = useTranslation();
   return (

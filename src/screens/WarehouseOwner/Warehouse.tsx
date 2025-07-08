@@ -38,9 +38,8 @@ type DeleteBoxProps = {
   onCancel: () => void;
 };
 
-const Warehouse = ({route}) => {
+const Warehouse = ({route}:any) => {
   const data = route.params && route.params.data ? route.params.data : [];
-  const [items, setItems] = useState(data);
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
   const [isVisible, setIsVisible] = useState<boolean | undefined>(false);
@@ -52,19 +51,21 @@ const Warehouse = ({route}) => {
   );
   const [loading, setLoading] = useState<boolean>(false);
   const role = useSelector((state: RootState) => state.user.role);
-
-  useEffect(() => {
-    const getData = async () => {
+const getData = async () => {
       let temp = null;
       if (role === 'manager') {
         temp = await warehouseApi.getAllWarehousesForManager();
       } else {
         temp = await warehouseApi.getAllWarehousesForOwner();
       }
+      console.log('1===',temp);
+      
       setBooking(temp);
       const user = await authApi.getUserProfile();
       setKycStatus(user.isKycDone);
     };
+  useEffect(() => {
+    
     getData();
   }, [booking]);
 
@@ -77,6 +78,7 @@ const Warehouse = ({route}) => {
           type: 'success',
           text1: 'Warehouse deleted successfully',
         });
+            getData();
       } else {
         Toast.show({
           type: 'error',
@@ -108,7 +110,7 @@ const Warehouse = ({route}) => {
           menuCallBack={handleMenu}
           notificationCallBack={handleNotification}
         />
-        {booking == null || booking?.length === 0 ? (
+        {booking && booking?.length === 0 ? (
           <View style={{marginHorizontal: 16}}>
             <View
               style={{
@@ -333,11 +335,11 @@ const Warehouse = ({route}) => {
                         text="View details"
                         borderColor="#07294B"
                         txtcolor="#07294B"
-                        onPress={() =>
+                        onPress={() =>{
                           navigation.navigate('ViewDetails', {
                             warehouse: item as warehouse,
                           })
-                        }
+                        }}
                       />
                     </View>
                     <View style={{width: '46%'}}>

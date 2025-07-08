@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 import React, {useState} from 'react';
 import {
   Alert,
@@ -41,7 +42,7 @@ export default function WeightVerification() {
           style={{height: 30, width: 30}}
           source={require('../../assets/left-arrow.png')}></Image>
       </Pressable>
-      <Text style={styles.header}>Weight Verification</Text>
+      <Text style={styles.header}>{t("Weight Verification")}12</Text>
       <ScrollView style={{width: '90%'}}>
         <TextInput
           style={styles.input}

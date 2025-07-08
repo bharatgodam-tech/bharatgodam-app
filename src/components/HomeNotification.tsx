@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Dimensions, FlatList, Text, TouchableOpacity, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Cross from '../assets/Cross';
@@ -20,8 +20,9 @@ interface HomeMenuProps {
 export default function HomeNotification(props: HomeMenuProps) {
   const { t } = useTranslation();
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
+
   const [notificationAll, setNotificationAll] = useState<Notification[]>([]);
-  const [currentPage, setCurrentPage] = useState<string>('All');
+  const [currentPage, setCurrentPage] = useState<'All' | 'UnRead' | 'Read'>('All');
   const [modalVisible, setModalVisible] = useState<boolean>(false);
   const [bookingId, setBookingId] = useState('');
 
@@ -48,43 +49,46 @@ export default function HomeNotification(props: HomeMenuProps) {
   };
 
   const handleNotificationPress = async (notification: Notification) => {
-    console.log('Notification ID:', notification._id);
-    console.log('Message Status:', notification.messageStatus);
-
-    if (notification.messageStatus?.toLowerCase() === 'unread') {
-      try {
-        const response = await Mark_as_read(notification._id);
-        console.log('Mark_as_read response:', response);
-        await fetchNotifications();
-      } catch (error) {
-        console.error('Failed to mark notification as read:', error);
-      }
-    }
-
-    if (
-      notification.message.includes(
-        'Grading and expiry date confirmation for your booking'
-      )
-    ) {
-      const bookingIdRegex = /BK-[0-9]+/;
-      const match = notification.message.match(bookingIdRegex);
-      console.log('Booking ID match:', match);
-      if (match) {
-        navigation.navigate('AcceptWithdrawal', { bookingId: match[0] });
-        props.exitCallBack();
-      }
-    }
-
-    if (notification.message.includes('Withdrawal')) {
-      const bookingIdRegex = /BK-[0-9]+/;
-      const match = notification.message.match(bookingIdRegex);
-      console.log('Withdrawal booking ID match:', match);
-      if (match) {
-        setBookingId(match[0]);
+  const bookingIdRegex = /\b(?:BK-\d+|A\d+)\b/;
+  const match = notification.message.match(bookingIdRegex);
+  const bookingId = match?.[0];
+  if (
+    notification.message.toLowerCase().includes('withdrawal') ||
+    notification.message.toLowerCase().includes('successful')
+  ) {
+    if (bookingId) {
+      setBookingId('');
+      setModalVisible(false);
+      setTimeout(() => {
+        setBookingId(bookingId);
         setModalVisible(true);
-      }
+        setTimeout(()=>{
+            Mark_as_read(notification._id);
+       fetchNotifications();
+        },2000)
+      }, 100);
+      return;
     }
-  };
+  }
+   if (
+      notification.message.includes('Grading and expiry date confirmation for your booking') &&
+      bookingId
+    ) {
+      navigation.navigate('AcceptWithdrawal', { bookingId });
+      props.exitCallBack?.(); 
+      return;
+    }
+
+  if (notification.messageStatus === 'unread') {
+    try {
+      await Mark_as_read(notification._id);
+      await fetchNotifications();
+    } catch (e) {
+      console.error('Error marking as read:', e);
+    }
+  }
+};
+
 
   const fetchNotifications = async () => {
     try {
@@ -101,103 +105,73 @@ export default function HomeNotification(props: HomeMenuProps) {
 
   useEffect(() => {
     fetchNotifications();
-    console.log(
-      'Notification statuses:',
-      notificationAll.map(n => n.messageStatus)
-    );
   }, []);
+
+  const renderNotificationItem = ({ item }: { item: Notification }) => (
+    <TouchableOpacity
+      style={item.messageStatus === 'read' ? styles.notificationRead : styles.notificationUnRead}
+      onPress={() => handleNotificationPress(item)}
+    >
+      <Text style={styles.notificationTitle}>{item.message}</Text>
+      <Text style={styles.notificationsTime}>{timeAgo(new Date(item.createdAt))}</Text>
+    </TouchableOpacity>
+  );
+
+  const getCurrentData = () => {
+    switch (currentPage) {
+      case 'Read':
+        return notificationRead;
+      case 'UnRead':
+        return notificationUnRead;
+      default:
+        return notificationAll;
+    }
+  };
 
   return (
     <View style={styles.notificationContainer}>
       <View style={styles.notification}>
         <View style={styles.notificationHeader}>
           <View style={styles.notificationHeaderTextContainer}>
-            <Text style={styles.notificationHeaderText}>
-              {t('Notification')}
-            </Text>
+            <Text style={styles.notificationHeaderText}>{t('Notification')}</Text>
           </View>
-          <TouchableOpacity
-            style={styles.headerButton}
-            onPress={props.exitCallBack}>
+          <TouchableOpacity style={styles.headerButton} onPress={props.exitCallBack}>
             <Cross />
           </TouchableOpacity>
         </View>
+
         <View style={styles.notificationOptionsContainer}>
-          <TouchableOpacity
-            style={styles.notificationOptions}
-            onPress={handleAll}>
-            <Text
-              style={
-                currentPage == 'All'
-                  ? styles.notificationOptionsTextActive
-                  : styles.notificationOptionsTextIdle
-              }>
-              {t('All')}
-            </Text>
-            {notificationUnRead.length > 0 && (
-              <View style={styles.notificationOptionCountContainer}>
-                <Text style={styles.notificationOptionCount}>
-                  {notificationUnRead.length}
-                </Text>
-              </View>
-            )}
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.notificationOptions}
-            onPress={handleUnRead}>
-            <Text
-              style={
-                currentPage == 'UnRead'
-                  ? styles.notificationOptionsTextActive
-                  : styles.notificationOptionsTextIdle
-              }>
-              {t('Unread')}
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.notificationOptions}
-            onPress={handleRead}>
-            <Text
-              style={
-                currentPage == 'Read'
-                  ? styles.notificationOptionsTextActive
-                  : styles.notificationOptionsTextIdle
-              }>
-              {t('Read')}
-            </Text>
-          </TouchableOpacity>
-        </View>
-        {notificationAll.length > 0 && (
-          <FlatList
-            data={
-              currentPage === 'All'
-                ? notificationAll
-                : currentPage === 'UnRead'
-                ? notificationUnRead
-                : notificationRead
-            }
-            keyExtractor={item => item._id}
-            renderItem={({ item }) => (
-              <TouchableOpacity
+          {['All', 'UnRead', 'Read'].map(type => (
+            <TouchableOpacity
+              key={type}
+              style={styles.notificationOptions}
+              onPress={() => setCurrentPage(type as any)}
+            >
+              <Text
                 style={
-                  item.messageStatus === 'read'
-                    ? styles.notificationRead
-                    : styles.notificationUnRead
+                  currentPage === type
+                    ? styles.notificationOptionsTextActive
+                    : styles.notificationOptionsTextIdle
                 }
-                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                onPress={() => {
-                  console.log('Pressed notification:', item._id);
-                  handleNotificationPress(item);
-                }}>
-                <Text style={styles.notificationTitle}>{item.message}</Text>
-                <Text style={styles.notificationsTime}>
-                  {timeAgo(new Date(item.createdAt))}
-                </Text>
-              </TouchableOpacity>
-            )}
-          />
-        )}
+              >
+                {t(type)}
+              </Text>
+              {type === 'All' && notificationUnRead.length > 0 && (
+                <View style={styles.notificationOptionCountContainer}>
+                  <Text style={styles.notificationOptionCount}>{notificationUnRead.length}</Text>
+                </View>
+              )}
+            </TouchableOpacity>
+          ))}
+        </View>
+
+        <FlatList
+          data={getCurrentData()}
+          keyExtractor={item => item._id}
+          renderItem={renderNotificationItem}
+        />
       </View>
+
       <RatingModal
         isVisible={modalVisible}
         setIsVisible={setModalVisible}
@@ -207,6 +181,7 @@ export default function HomeNotification(props: HomeMenuProps) {
     </View>
   );
 }
+
 
 const styles = EStyleSheet.create({
   notificationContainer: {

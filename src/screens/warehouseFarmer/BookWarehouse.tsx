@@ -457,7 +457,7 @@ const BookWarehouse: React.FC<SearchScreenProps> = ({navigation, route}) => {
           <View style={{width: '89%'}}>
             <Text
               style={[textStyles.headingH6_5, {marginTop: 24, color: 'black'}]}>
-              Booking payment details
+              {t("Booking payment details")}
             </Text>
             <View
               style={{

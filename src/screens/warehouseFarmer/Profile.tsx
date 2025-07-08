@@ -207,7 +207,7 @@ export const Profile: React.FC<ProfileProps> = ({navigation}) => {
           <View>
             <Text style={styles.headerText}>{user.firstName}</Text>
             <Text style={styles.detailsMail}>{user.email}</Text>
-            <Text style={styles.detailsNumber}>+91 {user.phone}</Text>
+            <Text style={styles.detailsNumber}>+{user.phone}</Text>
           </View>
 
           <TouchableOpacity

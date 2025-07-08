@@ -347,7 +347,7 @@ const handleCommodityChange = (selectedCommodityName: string) => {
       <HeaderComponent title={t('Book warehouse')} />
       <ScrollView>
         <TouchableWithoutFeedback onPress={handlePressOutside}>
-          <View style={{backgroundColor: '#FFFFFF', flex: 1}}>
+          <View style={{backgroundColor: '#FFFFFF', flex: 1, marginBottom:30}}>
             <View
               style={{alignItems: 'center', justifyContent: 'space-between'}}>
               <View>
@@ -575,7 +575,7 @@ const handleCommodityChange = (selectedCommodityName: string) => {
                         textStyles.headingH6_5,
                         {marginTop: 24, color: 'black'},
                       ]}>
-                      Booking payment details
+                      {t("Booking payment details")}
                     </Text>
                     <View
                       style={{

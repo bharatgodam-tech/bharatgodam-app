@@ -6,8 +6,8 @@ import MobileLogo from '../assets/MobileLogo';
 import SvgComponent from '../assets/Notification';
 
 interface HeaderProps {
-  menuCallBack: () => void;
-  notificationCallBack: () => void;
+  menuCallBack?: () => void;
+  notificationCallBack?: () => void;
   occupy?: true;
 }
 const HomeHeader = (props: HeaderProps) => {

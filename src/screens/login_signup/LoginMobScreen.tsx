@@ -55,9 +55,9 @@ const Home = () => {
 
   return (
     <Layout>
+          <HeaderComponent title={t("Login")} />
       <View style={styles.container}>
         <SafeAreaProvider>
-          <HeaderComponent title={t("Login")} />
           <View style={styles.phoneInputWrapper}>
             <PhoneInput onPhoneNumberChange={text => setMobile(text)} />
           </View>

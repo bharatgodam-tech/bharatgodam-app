@@ -246,13 +246,15 @@ const AddWarehouse = ({route}: {route: any}) => {
     inputs.mobile_number !== '' &&
     selectedItem !== null &&
     SelectedUnit !== '';
-
-  return (
-    <View style={{flex: 1, backgroundColor: '#ffffff'}}>
-      <Layout>
-        <HeaderComponent title={t('Add warehouse')} />
-        <KeyboardAvoidingView style={{flex: 1}} behavior={Platform.OS === 'ios'  ? 'padding' : 'height'}>
-
+return (
+  <View style={{flex: 1, backgroundColor: '#ffffff'}}>
+    <Layout>
+      <HeaderComponent title={t('Add warehouse')} />
+      <KeyboardAvoidingView 
+        style={{flex: 1}} 
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 64 : 0}
+      >
         <View style={{marginHorizontal: 16, flex: 1}}>
           {menu == 0 ? (
             <>
@@ -282,7 +284,14 @@ const AddWarehouse = ({route}: {route: any}) => {
                 ]}>
                 {t('Warehouse details')}
               </Text>
-              <ScrollView scrollEnabled={!isClicked} style={{marginBottom:5}} ref={scrollRef}>
+              
+              <ScrollView 
+                style={{flex: 1, marginBottom: 5}} 
+                ref={scrollRef}
+                showsVerticalScrollIndicator={true}
+                keyboardShouldPersistTaps="handled"
+                contentContainerStyle={{paddingBottom: 20}}
+              >
                 <View style={{marginBottom: 12}}>
                   <View
                     style={{
@@ -299,6 +308,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                   {errors.wError && (
                     <Text style={styles.errorText}>{errors.wError}</Text>
                   )}
+                  
                   <View
                     style={{
                       marginVertical: '2%',
@@ -316,7 +326,6 @@ const AddWarehouse = ({route}: {route: any}) => {
                     style={{
                       marginVertical: '2%',
                       height: 250,
-                      zIndex: 1,
                       borderWidth: 1,
                       borderRadius: 7,
                     }}>
@@ -340,6 +349,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                       onTextChange={handleTextChange('locality_area')}
                     />
                   </View>
+                  
                   <View
                     style={{
                       marginVertical: '2%',
@@ -352,12 +362,12 @@ const AddWarehouse = ({route}: {route: any}) => {
                       onTextChange={handleTextChange('landmark')}
                     />
                   </View>
+                  
                   <View
                     style={{
                       marginVertical: '2%',
                       borderWidth: 1,
                       borderRadius: 7,
-                      zIndex: -1,
                     }}>
                     <CustomInputText
                       PlaceHolder={t("Pin_code")}
@@ -369,6 +379,7 @@ const AddWarehouse = ({route}: {route: any}) => {
                   {errors.pinError && (
                     <Text style={styles.errorText}>{errors.pinError}</Text>
                   )}
+                  
                   <View
                     style={{
                       marginVertical: '2%',
@@ -381,69 +392,29 @@ const AddWarehouse = ({route}: {route: any}) => {
                       onTextChange={handleTextChange('city')}
                     />
                   </View>
-                  {isClicked ? (
-                    <View>
-                      <ScrollView
-                        showsVerticalScrollIndicator={false}
-                        style={styles.ScrollView}>
-                        {statesOfIndia?.map((item, index) => (
-                          <TouchableOpacity
-                            key={index}
-                            style={{
-                              width: '100%',
-                              borderRadius: 8,
-                              height: 50,
-                              justifyContent: 'center',
-                            }}
-                            onPress={() => {
-                              setSelectedItem(item);
-                              setInputs(prevInputs => ({
-                                ...prevInputs,
-                                State: item.name,
-                              }));
-                              setIsClicked(false);
-                            }}>
-                            <Text
-                              style={{
-                                fontWeight: 'bold',
-                                paddingLeft: 20,
-                                color: 'black',
-                              }}>
-                              {mappingFunction(item)}
-                            </Text>
-                          </TouchableOpacity>
-                        ))}
-                      </ScrollView>
-                    </View>
-                  ) : null}
-                  <TouchableOpacity
-                    style={{
-                      width: '100%',
-                      marginVertical: '2%',
-                      height: 55,
-                      justifyContent: 'center',
-                      borderWidth: 1,
-                      borderRadius: 7,
-                    }}
-                    onPress={() => {
-                      setIsClicked(!isClicked);
-                    }}>
-                    <View
+                  
+                  {/* State Dropdown */}
+                  <View style={{marginVertical: '2%', position: 'relative'}}>
+                    <TouchableOpacity
                       style={{
-                        height: '100%',
-                        justifyContent: 'space-evenly',
+                        width: '100%',
+                        height: 55,
+                        justifyContent: 'center',
+                        borderWidth: 1,
+                        borderRadius: 7,
                         paddingHorizontal: 12,
-                        position: 'absolute',
+                      }}
+                      onPress={() => {
+                        setIsClicked(!isClicked);
                       }}>
                       <View
                         style={{
                           flexDirection: 'row',
                           justifyContent: 'space-between',
                           alignItems: 'center',
-                          width: '100%',
                         }}>
                         <View>
-                          {selectedItem == null ? null : (
+                          {selectedItem != null && (
                             <Text style={textStyles.bodyB4}>{t("State")}</Text>
                           )}
                           <Text
@@ -453,14 +424,53 @@ const AddWarehouse = ({route}: {route: any}) => {
                                 : [textStyles.headingH8, {color: 'black'}]
                             }>
                             {selectedItem == null
-                            ? `${t('State')}`
+                              ? `${t('State')}`
                               : mappingFunction(selectedItem)}
                           </Text>
                         </View>
                         <DropdownArrow />
                       </View>
-                    </View>
-                  </TouchableOpacity>
+                    </TouchableOpacity>
+                    
+                    {isClicked && (
+                      <View style={styles.stateDropdown}>
+                        <ScrollView
+                          showsVerticalScrollIndicator={false}
+                          style={{maxHeight: 200}}
+                          nestedScrollEnabled={true}
+                        >
+                          {statesOfIndia?.map((item, index) => (
+                            <TouchableOpacity
+                              key={index}
+                              style={{
+                                width: '100%',
+                                borderRadius: 8,
+                                height: 50,
+                                justifyContent: 'center',
+                              }}
+                              onPress={() => {
+                                setSelectedItem(item);
+                                setInputs(prevInputs => ({
+                                  ...prevInputs,
+                                  State: item.name,
+                                }));
+                                setIsClicked(false);
+                              }}>
+                              <Text
+                                style={{
+                                  fontWeight: 'bold',
+                                  paddingLeft: 20,
+                                  color: 'black',
+                                }}>
+                                {mappingFunction(item)}
+                              </Text>
+                            </TouchableOpacity>
+                          ))}
+                        </ScrollView>
+                      </View>
+                    )}
+                  </View>
+                  
                   <View
                     style={{
                       marginVertical: '2%',
@@ -478,6 +488,8 @@ const AddWarehouse = ({route}: {route: any}) => {
                   {errors.mobileError && (
                     <Text style={styles.errorText}>{errors.mobileError}</Text>
                   )}
+                  
+                  {/* Capacity and Unit Fields */}
                   <View
                     style={{
                       marginVertical: '2%',
@@ -494,40 +506,79 @@ const AddWarehouse = ({route}: {route: any}) => {
                         txt={inputs.total_capacity || ''}
                       />
                     </View>
-                    <TouchableOpacity
-                      style={{
-                        width: '35%',
-                        borderWidth: 1,
-                        borderRadius: 8,
-                        paddingLeft: 12,
-                        justifyContent: 'center',
-                      }}
-                      onPress={() => setIsClickedUnit(!isClickedUnit)}>
-                      <View
+                    <View style={{width: '35%', position: 'relative'}}>
+                      <TouchableOpacity
                         style={{
-                          flexDirection: 'row',
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                        }}>
-                        <View>
-                          {SelectedUnit == '' ? null : (
-                            <Text style={textStyles.bodyB4}>{t("Unit")}</Text>
-                          )}
-                          <Text
-                            style={
-                              SelectedUnit == ''
-                                ? textStyles.bodyB3
-                                : [textStyles.headingH8, {color: 'black'}]
-                            }>
-                            {SelectedUnit == '' ? t('Unit') : SelectedUnit}
-                          </Text>
+                          width: '100%',
+                          borderWidth: 1,
+                          borderRadius: 8,
+                          paddingLeft: 12,
+                          justifyContent: 'center',
+                          height: 55,
+                        }}
+                        onPress={() => setIsClickedUnit(!isClickedUnit)}>
+                        <View
+                          style={{
+                            flexDirection: 'row',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                          }}>
+                          <View>
+                            {SelectedUnit !== '' && (
+                              <Text style={textStyles.bodyB4}>{t("Unit")}</Text>
+                            )}
+                            <Text
+                              style={
+                                SelectedUnit == ''
+                                  ? textStyles.bodyB3
+                                  : [textStyles.headingH8, {color: 'black'}]
+                              }>
+                              {SelectedUnit == '' ? t('Unit') : SelectedUnit}
+                            </Text>
+                          </View>
+                          <View style={{marginRight: 12}}>
+                            <DropdownArrow />
+                          </View>
                         </View>
-                        <View style={{marginRight: 12}}>
-                          <DropdownArrow />
+                      </TouchableOpacity>
+                      
+                      {isClickedUnit && (
+                        <View style={styles.unitDropdown}>
+                          <ScrollView
+                            showsVerticalScrollIndicator={false}
+                            style={{maxHeight: 150}}
+                            nestedScrollEnabled={true}
+                          >
+                            {Unit.map((item, index) => (
+                              <TouchableOpacity
+                                key={index}
+                                style={{
+                                  width: '100%',
+                                  borderRadius: 8,
+                                  height: 31,
+                                  marginVertical: 9,
+                                  justifyContent: 'center',
+                                }}
+                                onPress={() => {
+                                  setSelectedUnit(item.unit);
+                                  setIsClickedUnit(false);
+                                }}>
+                                <Text
+                                  style={{
+                                    fontWeight: 'bold',
+                                    paddingLeft: 20,
+                                    color: 'black',
+                                  }}>
+                                  {item.unit}
+                                </Text>
+                              </TouchableOpacity>
+                            ))}
+                          </ScrollView>
                         </View>
-                      </View>
-                    </TouchableOpacity>
+                      )}
+                    </View>
                   </View>
+                  
                   <View
                     style={{
                       marginVertical: '2%',
@@ -544,89 +595,60 @@ const AddWarehouse = ({route}: {route: any}) => {
                         txt={inputs.filled_capacity || ''}
                       />
                     </View>
-                    <TouchableOpacity
-                      style={{
-                        width: '35%',
-                        borderWidth: 1,
-                        borderRadius: 8,
-                        paddingLeft: 12,
-                        justifyContent: 'center',
-                      }}
-                      onPress={() => setIsClickedUnit(!isClickedUnit)}>
-                      <View
+                    <View style={{width: '35%', position: 'relative'}}>
+                      <TouchableOpacity
                         style={{
-                          flexDirection: 'row',
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                        }}>
-                        <View>
-                          {SelectedUnit == '' ? null : (
-                            <Text style={textStyles.bodyB4}>{t("Unit")}</Text>
-                          )}
-                          <Text
-                            style={
-                              SelectedUnit == ''
-                                ? textStyles.bodyB3
-                                : [textStyles.headingH8, {color: 'black'}]
-                            }>
-                            {SelectedUnit == '' ? t('Unit') : SelectedUnit}
-                          </Text>
-                        </View>
-                        <View style={{marginRight: 12}}>
-                          <DropdownArrow />
-                        </View>
-                      </View>
-                    </TouchableOpacity>
-                  </View>
-                  {isClickedUnit ? (
-                    <ScrollView
-                      showsVerticalScrollIndicator={false}
-                      style={styles.UnitScrollView}>
-                      {Unit.map((item, index) => (
-                        <TouchableOpacity
-                          key={index}
+                          width: '100%',
+                          borderWidth: 1,
+                          borderRadius: 8,
+                          paddingLeft: 12,
+                          justifyContent: 'center',
+                          height: 55,
+                        }}
+                        onPress={() => setIsClickedUnit(!isClickedUnit)}>
+                        <View
                           style={{
-                            width: '100%',
-                            borderRadius: 8,
-                            height: 31,
-                            marginVertical: 9,
-                            justifyContent: 'center',
-                          }}
-                          onPress={() => {
-                            setSelectedUnit(item.unit);
-                            setIsClickedUnit(!isClickedUnit);
+                            flexDirection: 'row',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
                           }}>
-                          <Text
-                            style={{
-                              fontWeight: 'bold',
-                              paddingLeft: 20,
-                              color: 'black',
-                            }}>
-                            {item.unit}
-                          </Text>
-                        </TouchableOpacity>
-                      ))}
-                    </ScrollView>
-                  ) : (
-                    <></>
-                  )}
+                          <View>
+                            {SelectedUnit !== '' && (
+                              <Text style={textStyles.bodyB4}>{t("Unit")}</Text>
+                            )}
+                            <Text
+                              style={
+                                SelectedUnit == ''
+                                  ? textStyles.bodyB3
+                                  : [textStyles.headingH8, {color: 'black'}]
+                              }>
+                              {SelectedUnit == '' ? t('Unit') : SelectedUnit}
+                            </Text>
+                          </View>
+                          <View style={{marginRight: 12}}>
+                            <DropdownArrow />
+                          </View>
+                        </View>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
                 </View>
 
-
-                <CustomButton
-                  text={`${t('save_countinue')}`}
-                  txtcolor="#FFFFFF"
-                  bgcolor="#0C447D"
-                  borderColor="#0C447D"
-                  role="iButton"
-                  onPress={() => handleContinue()}
-                  // disabled={!allFieldsFilled}
-                />
+                <View style={{marginTop: 20}}>
+                  <CustomButton
+                    text={`${t('save_countinue')}`}
+                    txtcolor="#FFFFFF"
+                    bgcolor="#0C447D"
+                    borderColor="#0C447D"
+                    role="iButton"
+                    onPress={() => handleContinue()}
+                    // disabled={!allFieldsFilled}
+                  />
+                </View>
               </ScrollView>
             </>
-          ) : (
-            <></>
-          )}
+          ) : null}
+          
           {menu == 1 ? (
             <>
               <View
@@ -655,267 +677,271 @@ const AddWarehouse = ({route}: {route: any}) => {
                 ]}>
                 {t("WDRA_facilities")}
               </Text>
-              <View
-                style={{
-                  flexDirection: 'row',
-                  marginBottom: 17,
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                }}>
-                <Text style={[textStyles.headingH7, {color: '#1c1c1c'}]}>
-                  {t("WDRA_registered")}
-                </Text>
-                <Switch
-                  value={WDRARegister}
-                  onValueChange={toggleSwitch}
-                  trackColor={{false: '#E6E6E6', true: '#E6E6E6'}}
-                  thumbColor={WDRARegister ? '#0C447D' : '#707371'}
-                />
-              </View>
-              {selectedDoc == null ? (
+              
+              <ScrollView 
+                style={{flex: 1}}
+                showsVerticalScrollIndicator={true}
+                contentContainerStyle={{paddingBottom: 20}}
+              >
                 <View
                   style={{
-                    alignItems: 'center',
-                    // height: 137,
-                    gap: 12,
-                    paddingHorizontal: 12,
-                    paddingVertical: 26,
-                    borderStyle: 'dashed',
-                    borderWidth: 1,
-                    borderColor: '#86A2BE',
-                    borderRadius: 8,
-                    backgroundColor: '#F7F7F7',
-                  }}>
-                  <Text
-                    style={[
-                      textStyles.headingH7,
-                      {
-                        color: 'black',
-                      },
-                    ]}>
-                    {t("WDRA_certificate")}
-                  </Text>
-                  <Text
-                    style={[
-                      textStyles.bodyB3,
-                      {
-                        color: '#707371',
-                      },
-                    ]}>
-                    {t("File_format")} : Pdf
-                  </Text>
-                  <View style={{width: '42%'}}>
-                    <ButtonWithAutoWidth
-                      text="  Upload"
-                      role="iButton"
-                      component={() => <ArrowUpload />}
-                      txtcolor="#FFFFFF"
-                      bgcolor="#0C447D"
-                      borderColor="#0C447D"
-                      disabled={!WDRARegister}
-                      onPress={handleSelectDoc}
-                    />
-                  </View>
-                </View>
-              ) : (
-                <View
-                  style={{
-                    // marginHorizontal: '5%',
                     flexDirection: 'row',
-                    alignItems: 'center',
+                    marginBottom: 17,
                     justifyContent: 'space-between',
-                    marginBottom: 16,
+                    alignItems: 'center',
                   }}>
+                  <Text style={[textStyles.headingH7, {color: '#1c1c1c'}]}>
+                    {t("WDRA_registered")}
+                  </Text>
+                  <Switch
+                    value={WDRARegister}
+                    onValueChange={toggleSwitch}
+                    trackColor={{false: '#E6E6E6', true: '#E6E6E6'}}
+                    thumbColor={WDRARegister ? '#0C447D' : '#707371'}
+                  />
+                </View>
+                
+                {selectedDoc == null ? (
+                  <View
+                    style={{
+                      alignItems: 'center',
+                      gap: 12,
+                      paddingHorizontal: 12,
+                      paddingVertical: 26,
+                      borderStyle: 'dashed',
+                      borderWidth: 1,
+                      borderColor: '#86A2BE',
+                      borderRadius: 8,
+                      backgroundColor: '#F7F7F7',
+                      marginBottom: 16,
+                    }}>
+                    <Text
+                      style={[
+                        textStyles.headingH7,
+                        {
+                          color: 'black',
+                        },
+                      ]}>
+                      {t("WDRA_certificate")}
+                    </Text>
+                    <Text
+                      style={[
+                        textStyles.bodyB3,
+                        {
+                          color: '#707371',
+                        },
+                      ]}>
+                      {t("File_format")} : Pdf
+                    </Text>
+                    <View style={{width: '42%'}}>
+                      <ButtonWithAutoWidth
+                        text="  Upload"
+                        role="iButton"
+                        component={() => <ArrowUpload />}
+                        txtcolor="#FFFFFF"
+                        bgcolor="#0C447D"
+                        borderColor="#0C447D"
+                        disabled={!WDRARegister}
+                        onPress={handleSelectDoc}
+                      />
+                    </View>
+                  </View>
+                ) : (
                   <View
                     style={{
                       flexDirection: 'row',
-                      gap: 12,
                       alignItems: 'center',
+                      justifyContent: 'space-between',
+                      marginBottom: 16,
                     }}>
-                    
-                    <WDRA height={72} width={72} />
-                    <View style={{gap: 8}}>
-                      <Text
-                        style={{
-                          fontWeight: '500',
-                          color: 'black',
-                          fontSize: 16,
-                          lineHeight: 19.2,
-                        }}>
-                        {t("WDRA_certificate")}
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        gap: 12,
+                        alignItems: 'center',
+                      }}>
+                      <WDRA height={72} width={72} />
+                      <View style={{gap: 8}}>
+                        <Text
+                          style={{
+                            fontWeight: '500',
+                            color: 'black',
+                            fontSize: 16,
+                            lineHeight: 19.2,
+                          }}>
+                          {t("WDRA_certificate")}
+                        </Text>
+                      </View>
+                    </View>
+                    <TouchableOpacity
+                      onPress={() => setSelectedDoc(null)}
+                      style={{
+                        width: 26,
+                        height: 26,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        backgroundColor: '#C1C4C2',
+                        borderRadius: 12,
+                      }}>
+                      <Dissmiss />
+                    </TouchableOpacity>
+                  </View>
+                )}
+                
+                <View style={{gap: 8, marginVertical: 16}}>
+                  <Text style={[textStyles.headingH7, {color: '#1c1c1c'}]}>
+                    {t("Facilities")}
+                  </Text>
+                  <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
+                    {t("Add_facilities")}
+                  </Text>
+                  <View style={{gap: 10}}>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: 8,
+                      }}>
+                      <CheckBox onPress={() => handleFacilitiesChange('Security')} />
+                      <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
+                        24 x 7 {t("security")}
+                      </Text>
+                    </View>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: 8,
+                      }}>
+                      <CheckBox onPress={() => handleFacilitiesChange('Cold storage')} />
+                      <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
+                        {t("Cold_storage")}
+                      </Text>
+                    </View>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: 8,
+                      }}>
+                      <CheckBox onPress={() => handleFacilitiesChange('Dry storage')} />
+                      <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
+                        {t("Dry_storage")}
+                      </Text>
+                    </View>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: 8,
+                      }}>
+                      <CheckBox onPress={() => handleFacilitiesChange('Bank Loan')} />
+                      <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
+                        {t("Bank_loan")}
+                      </Text>
+                    </View>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: 8,
+                      }}>
+                      <CheckBox onPress={() => handleFacilitiesChange('license')} />
+                      <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
+                        {t("license")}
+                      </Text>
+                    </View>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: 8,
+                      }}>
+                      <CheckBox onPress={() => handleFacilitiesChange('Logistics')} />
+                      <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
+                        {t("Logistics")}
+                      </Text>
+                    </View>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: 8,
+                      }}>
+                      <CheckBox onPress={() => handleFacilitiesChange('Climate control')}/>
+                      <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
+                        {t("Climate_control")}
+                      </Text>
+                    </View>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: 8,
+                      }}>
+                      <CheckBox onPress={() => handleFacilitiesChange('Fire safety')} />
+                      <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
+                        {t("Fire_safety")}
                       </Text>
                     </View>
                   </View>
-                  <TouchableOpacity
-                    onPress={() => setSelectedDoc(null)}
-                    style={{
-                      width: 26,
-                      height: 26,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      backgroundColor: '#C1C4C2',
-                      borderRadius: 12,
-                    }}>
-                    <Dissmiss />
-                  </TouchableOpacity>
                 </View>
-              )}
-              <View style={{gap: 8, marginVertical: 16}}>
-                <Text style={[textStyles.headingH7, {color: '#1c1c1c'}]}>
-                  {t("Facilities")}
-                </Text>
-                <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
-                  {t("Add_facilities")}
-                </Text>
-                <View style={{gap: 10}}>
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 8,
-                    }}>
-                    <CheckBox onPress={() => handleFacilitiesChange('Security')} />
-                    <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
-                      24 x 7 {t("security")}
-                    </Text>
-                  </View>
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 8,
-                    }}>
-                    <CheckBox onPress={() => handleFacilitiesChange('Cold storage')} />
-                    <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
-                      {t("Cold_storage")}
-                    </Text>
-                  </View>
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 8,
-                    }}>
-                    <CheckBox  onPress={() => handleFacilitiesChange('Dry storage')} />
-                    <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
-                      {t("Dry_storage")}
-                    </Text>
-                  </View>
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 8,
-                    }}>
-                    <CheckBox onPress={() => handleFacilitiesChange('Bank Loan')} />
-                    <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
-                      {t("Bank_loan")}
-                    </Text>
-                  </View>
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 8,
-                    }}>
-                    <CheckBox  onPress={() => handleFacilitiesChange('license')} />
-                    <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
-                      {t("license")}
-                    </Text>
-                  </View>
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 8,
-                    }}>
-                    <CheckBox  onPress={() => handleFacilitiesChange('Logistics')} />
-                    <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
-                      {t("Logistics")}
-                    </Text>
-                  </View>
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 8,
-                    }}>
-                    <CheckBox  onPress={() => handleFacilitiesChange('Climate control')}/>
-                    <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
-                      {t("Climate_control")}
-                    </Text>
-                  </View>
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 8,
-                    }}>
-                    <CheckBox  onPress={() => handleFacilitiesChange('Fire safety')} />
-                    <Text style={[textStyles.bodyB3, {color: '#1c1c1c'}]}>
-                      {t("Fire_safety")}
-                    </Text>
-                  </View>
-                </View>
-              </View>
-              <CustomButton
-                text={`${t('save_countinue')}`}
-                txtcolor="#FFFFFF"
-                bgcolor="#0C447D"
-                borderColor="#0C447D"
-                role="iButton"
-                onPress={() => {
-                  handleAddWarehouse()
-                  // setMenu(0);
-                  // handleNavigation();
-                }}
-              />
-            </>
-          ) : (
-            <></>
-          )}
-        </View>
-        </KeyboardAvoidingView>
 
-      </Layout>
-    </View>
-  );
-};
+                <View style={{marginTop: 20}}>
+                  <CustomButton
+                    text={`${t('save_countinue')}`}
+                    txtcolor="#FFFFFF"
+                    bgcolor="#0C447D"
+                    borderColor="#0C447D"
+                    role="iButton"
+                    onPress={() => {
+                      handleAddWarehouse()
+                    }}
+                  />
+                </View>
+              </ScrollView>
+            </>
+          ) : null}
+        </View>
+      </KeyboardAvoidingView>
+    </Layout>
+  </View>
+);
+}
 
 export default AddWarehouse;
-
 const styles = StyleSheet.create({
-  ScrollView: {
-    backgroundColor: 'white',
-    width: '100%',
-    zIndex: 2,
+  stateDropdown: {
     position: 'absolute',
-    top: -300,
-    // left: '5%',
-    height: 300,
-    borderWidth: 0.5,
+    top: 55,
+    left: 0,
+    right: 0,
+    backgroundColor: 'white',
+    borderWidth: 1,
+    borderColor: '#E0E0E0',
     borderRadius: 8,
     shadowColor: '#000',
-    shadowOffset: {width: 5, height: 2},
+    shadowOffset: {width: 0, height: 2},
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 5,
+    zIndex: 1000,
   },
-  UnitScrollView: {
-    backgroundColor: 'white',
-    width: '35%',
-    zIndex: 1,
+  unitDropdown: {
     position: 'absolute',
-    top: '86%',
-    left: '65%',
-    height: 'auto',
-    borderWidth: 0.5,
+    top: 55,
+    left: 0,
+    right: 0,
+    backgroundColor: 'white',
+    borderWidth: 1,
+    borderColor: '#E0E0E0',
     borderRadius: 8,
     shadowColor: '#000',
-    shadowOffset: {width: 5, height: 2},
+    shadowOffset: {width: 0, height: 2},
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 5,
+    zIndex: 999,
   },
   errorText: {
     color: '#CC0000',

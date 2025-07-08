@@ -212,27 +212,44 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
     setData(Staticdata.slice(max, max + 10));
   };
   const handlePrev = () => {
-    if (max % 10 > 1) {
-      setMax(max - (max % 10));
-      setMin(min - 10);
-      setData(Staticdata.slice(min - 10, max - (max % 10)));
-      setBack(true);
-      setFront(true);
-      return;
-    }
-    if (min - 10 === 0) {
-      setMax(max - 10);
-      setMin(min - 10);
-      setData(Staticdata.slice(min - 10, max - 10));
-      setBack(false);
-      setFront(true);
-      return;
-    }
+  if (min <= 0) {
+    setBack(false);
+    return;
+  }
 
-    setMax(max - 10);
-    setMin(min - 10);
-    setData(Staticdata.slice(min - 10, max - 10));
-  };
+  const newMin = Math.max(min - 10, 0);
+  const newMax = newMin + 10;
+
+  setMin(newMin);
+  setMax(newMax);
+  setData(Staticdata.slice(newMin, newMax));
+
+  setBack(newMin > 0);
+  setFront(true);
+};
+
+  // const handlePrev = () => {
+  //   if (max % 10 > 1) {
+  //     setMax(max - (max % 10));
+  //     setMin(min - 10);
+  //     setData(Staticdata.slice(min - 10, max - (max % 10)));
+  //     setBack(true);
+  //     setFront(true);
+  //     return;
+  //   }
+  //   if (min - 10 === 0) {
+  //     setMax(max - 10);
+  //     setMin(min - 10);
+  //     setData(Staticdata.slice(min - 10, max - 10));
+  //     setBack(false);
+  //     setFront(true);
+  //     return;
+  //   }
+
+  //   setMax(max - 10);
+  //   setMin(min - 10);
+  //   setData(Staticdata.slice(min - 10, max - 10));
+  // };
   const handleNavigation = () => {
     navigation.navigate('Invoices', {
       variant: variant === 'accepted' ? 'requests' : 'accepted',
@@ -268,9 +285,9 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
             user.firstName,
             item.bookingId.Commodity[0].name,
             warehouse?.warehouse_name || '',
-            convertDate(item.bookingId.toDate),
-            '₹ ' + item.bookingId.total_price,
-            '₹ ' + item?.pending_payment,
+            convertDate(item.bookingId.updatedAt),
+            '₹ ' + Number(item.bookingId.total_price).toFixed(2),
+            '₹ ' + Number(item?.pending_payment).toFixed(2),
             <TouchableOpacity
               onPress={() => {
                 if (item.invoice_type === 'bill') {
@@ -303,8 +320,8 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
             booking.bookingId?.Commodity[0].name,
             warehouse?.warehouse_name || '',
             convertDate(booking.bookingId.toDate),
-            '₹ ' + booking?.bookingId?.total_price,
-            '₹ ' + booking?.bookingId.pending_price || booking?.bookingId?.pending_payment,
+            '₹ ' + Number(booking?.bookingId?.total_price).toFixed(2),
+            '₹ ' + Number(booking?.bookingId.pending_price).toFixed(2) || Number(booking?.bookingId?.pending_payment).toFixed(2),
             <InvoiceDropdown
               onSelect={selectedOption => {
                 handleInvoiceOptionSelect(selectedOption, booking);

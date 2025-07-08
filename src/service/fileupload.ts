@@ -68,8 +68,6 @@ export const UploadMultipleFiles = async (id: string, files: { [key: string]: Fi
     return null;
   }
 
-  console.log("Multiple files:", files);
-
   const formData = new FormData();
   const fields = ["main_photo", "other_photo", "logo"];
 
@@ -94,22 +92,11 @@ export const UploadMultipleFiles = async (id: string, files: { [key: string]: Fi
     });
   }
 
-  console.log("Final FormData:", formData);
-  console.log(`/api/upload/${id}`);
-
   try {
     const response = await api.post(`/api/upload/${id}`, formData);
-    console.log("Upload Success", response.data.data);
-    Toast.show({
-      type: "success",
-      text1: t ? t("Success!") : "Success!",
-      text2: t ? t("File uploaded successfully") : "File uploaded successfully",
-    });
-
-    return response.data;
+      return response.data;
   } catch (error: any) {
     console.error("Upload Error2:", error?.response?.data || error.message || error);
-    console.log(error?.response?.status === 413);
     let message = error?.response?.data?.message || (t ? t("An error occurred while uploading the files") : "An error occurred while uploading the files");
     if (parseInt(error?.response?.status) === 413) {
       message = t ? t("File size too large, failed to upload") : "File size too large, failed to upload";
