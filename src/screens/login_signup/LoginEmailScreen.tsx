@@ -94,6 +94,7 @@ const Home = () => {
         dispatch(setName(name));
       }
     } catch (error) {
+      console.log(error)
       if (error instanceof AxiosError) {
         Toast.show({
           type: 'error',
