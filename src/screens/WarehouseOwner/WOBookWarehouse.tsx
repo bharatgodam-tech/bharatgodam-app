@@ -558,7 +558,7 @@ const handleCommodityChange = (selectedCommodityName: string) => {
                     label={t('Bag Size')}
                     placeholder={t('Bag Size')}
                     height="100%"
-                    width="35%"
+                    width="36%"
                   />
                 </View>
               </View>

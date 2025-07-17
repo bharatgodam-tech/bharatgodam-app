@@ -4,6 +4,7 @@ import React, {useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {
   Dimensions,
+  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
@@ -261,7 +262,7 @@ const NewDeposit = () => {
   return (
     // <Layout>
     <PaperProvider>
-    <View style={{flex: 1, backgroundColor: '#FFFFFF'}}>
+    <SafeAreaView style={{flex: 1, backgroundColor: '#FFFFFF'}}>
       <View >
         <HeaderComponent title={'New deposit'} />
         <ScrollView scrollEnabled={true}>
@@ -536,7 +537,7 @@ const NewDeposit = () => {
         }
         handleToggleCalendar={() => setshowCalender(false)}
       />
-    </View>
+    </SafeAreaView>
     {/* // </Layout> */}
     </PaperProvider>
   );

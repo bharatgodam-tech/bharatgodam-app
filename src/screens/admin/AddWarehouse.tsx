@@ -106,7 +106,7 @@ const AddWarehouse = ({ route }) => {
 
   const toggleSwitch = () => setWDRARegister(previousState => !previousState);
 
-  const Unit = [{ unit: 'MT' }, { unit: 'QT' }];
+  const Unit = [{ unit: 'MssT' }, { unit: 'QT' }];
 
   const selectDoc = async (
     setDoc: React.Dispatch<React.SetStateAction<Document | null>>,
@@ -996,12 +996,13 @@ const styles = StyleSheet.create({
   ScrollView: {
     backgroundColor: 'white',
     width: '100%',
-    zIndex: 2,
+    zIndex: 100,
     position: 'absolute',
     top: -300,
     // left: '5%',
     height: 300,
-    borderWidth: 0.5,
+    borderWidth: 2,
+    borderColor: 'red', // Debug border
     borderRadius: 8,
     shadowColor: '#000',
     shadowOffset: { width: 5, height: 2 },

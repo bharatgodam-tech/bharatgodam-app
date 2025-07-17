@@ -149,14 +149,13 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
 
       {isClicked && dropdownPosition && (
         <Modal
-          transparent={true}
+          transparent={true} // <-- Fix: make modal background transparent
           animationType="fade"
           visible={isClicked}
           onRequestClose={handleClose}
         >
           <TouchableWithoutFeedback onPress={handleClose}>
-            <View style={{ flex: 1,  }}> 
-            {/* backgroundColor: 'rgba(0,0,0,0.2)' */}
+            <View style={{ flex: 1 }}>
               <ScrollView
                 showsVerticalScrollIndicator={false}
                 style={[
@@ -165,9 +164,10 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
                   {
                     position: 'absolute',
                     top: dropdownPosition.y + dropdownPosition.height,
-                    left: leftt ?? dropdownPosition.x,
+                    left: typeof leftt === 'number' ? leftt : dropdownPosition.x,
                     width: dropdownPosition.width,
                     zIndex: 1002,
+                    backgroundColor: 'white', 
                   },
                 ]}
               >

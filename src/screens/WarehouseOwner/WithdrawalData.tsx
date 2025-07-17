@@ -10,6 +10,7 @@ import {
   Alert,
   View,
   KeyboardAvoidingView,
+  Platform
 } from 'react-native';
 import {
   CodeField,
@@ -336,15 +337,11 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
         return;
       }
       let temp = await GradeAndDeposit.get_deposit();
-      console.log('12==1',temp);
-      
-      temp = temp.filter(
-        item=> !item.bookingId.isBookingWithdrawn
-      )
-      console.log('21===',temp);
-      
-      setDepositId(temp.map((item) => item.depositId))
-      setStaticData(temp)
+      // Use bookingId.bookingId (string) for dropdown options
+      const filtered = temp.filter(item => item && item.bookingId && typeof item.bookingId === 'object' && item.bookingId.bookingId);
+      const depositIds = filtered.map(item => item.bookingId.bookingId || 'N/A');
+      setDepositId(depositIds);
+      setStaticData(filtered);
     };
     getData();
   }, []);

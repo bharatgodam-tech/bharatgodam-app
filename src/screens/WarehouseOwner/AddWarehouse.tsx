@@ -912,8 +912,8 @@ return (
 export default AddWarehouse;
 const styles = StyleSheet.create({
   stateDropdown: {
-    position: 'absolute',
-    top: 55,
+    position: 'relative',
+    top: 5,
     left: 0,
     right: 0,
     backgroundColor: 'white',
@@ -928,8 +928,8 @@ const styles = StyleSheet.create({
     zIndex: 1000,
   },
   unitDropdown: {
-    position: 'absolute',
-    top: 55,
+    position: 'relative',
+    top: 5,
     left: 0,
     right: 0,
     backgroundColor: 'white',
