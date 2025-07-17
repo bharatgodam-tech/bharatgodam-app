@@ -106,7 +106,7 @@ const AddWarehouse = ({ route }) => {
 
   const toggleSwitch = () => setWDRARegister(previousState => !previousState);
 
-  const Unit = [{ unit: 'MssT' }, { unit: 'QT' }];
+  const Unit = [{ unit: 'MT' }, { unit: 'QT' }];
 
   const selectDoc = async (
     setDoc: React.Dispatch<React.SetStateAction<Document | null>>,
