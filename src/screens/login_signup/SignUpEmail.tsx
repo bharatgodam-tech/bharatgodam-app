@@ -1,7 +1,7 @@
 import { NavigationProp, useNavigation } from '@react-navigation/native';
 import { AxiosError } from 'axios';
 import React, { useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import Google from '../../assets/Google';
@@ -69,7 +69,7 @@ const Home = () => {
   };
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <SafeAreaProvider>
         <View style={styles.innerContainer}>
           <HeaderComponent title={t("Create Account")}/>
@@ -91,7 +91,7 @@ const Home = () => {
                 { color: err == null || err == '' ? 'black' : '#CC0000' },
               ]}>
               {err == null || err == ''
-                ? t('Verification code will be sent to confirm your mobile number')
+                ? t('Verification code will be sent to confirm your email address')
                 : err}
             </Text>
           </View>
@@ -142,7 +142,7 @@ const Home = () => {
           <CustomModal isVisible={isVisible} setIsVisible={setisVisible} />
         </View>
       </SafeAreaProvider>
-    </View>
+    </SafeAreaView>
   );
 };
 

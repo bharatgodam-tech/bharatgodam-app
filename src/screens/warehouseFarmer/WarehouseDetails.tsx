@@ -22,7 +22,7 @@ import Share from '../../assets/Share';
 import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth';
 import HeaderComponent from '../../components/Header';
 import textStyles from '../../components/textStyles';
-//import Commodity from '../../assets/Commodity';
+import Commodity from '../../assets/Commodity';
 //import { Calendar } from 'react-native-calendars';
 import Bag from '../../assets/Bag';
 import BankLoan from '../../assets/BankLoan';
@@ -33,7 +33,7 @@ import Tick from '../../assets/Tick';
 import WDRA from '../../assets/WDRA';
 import Weight from '../../assets/Weight';
 // import { RootStackParamList } from '../../../App'
-import Commodity from '../../assets/Commodity';
+import Commodities from '../../assets/Commodities';
 import Crop from '../../assets/Crop';
 import Dropdown from '../../assets/Dropdown';
 import Dropup from '../../assets/Dropup';
@@ -355,14 +355,17 @@ const WarehouseDetails = ({route}: Props) => {
               style={{
                 width: '90%',
                 gap: 16,
+                backgroundColor: '#F5F7FA',
+
               }}
               >
               <View
-                style={{flexDirection: 'row', alignItems: 'flex-end',}}>
-                <Text style={[textStyles.bodyB2, {color: '#1C1C1C'}]}>
-                  {t(Commodity)} :
-                </Text>
-                <Text style={[textStyles.headingH7, {paddingLeft: 2, color: '#1C1C1C'}]}>
+                style={{flexDirection: 'row', alignItems: 'flex-end', paddingTop: 30,  paddingLeft: 30}}>
+                {/* <Text style={[textStyles.bodyB2, {color: '#1C1C1C'}]}>
+                  {t(Commodities)} :
+                </Text> */}
+                <Commodity/>
+                <Text style={[textStyles.headingH7, {paddingLeft: 9, color: '#1C1C1C'}]}>
                   {commodity?.name}
                 </Text>
               </View>

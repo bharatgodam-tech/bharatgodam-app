@@ -1,6 +1,6 @@
 import {NavigationProp, useNavigation} from '@react-navigation/native';
 import React, {useState} from 'react';
-import {StyleSheet, Text, View} from 'react-native';
+import {SafeAreaView, StyleSheet, Text, View} from 'react-native';
 import {RadioButton} from 'react-native-paper';
 import Toast from 'react-native-toast-message';
 import {useDispatch} from 'react-redux';
@@ -77,7 +77,7 @@ const Register = ({route}) => {
   };
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <HeaderComponent title="Finish creating account" />
       <View style={styles.inputContainer}>
         <CustomInputText
@@ -143,7 +143,7 @@ const Register = ({route}) => {
         </View>
       </View>
       <CustomModal isVisible={isVisible} setIsVisible={setisVisible} />
-    </View>
+    </SafeAreaView>
   );
 };
 

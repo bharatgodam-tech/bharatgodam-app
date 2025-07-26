@@ -1,7 +1,7 @@
 import {NavigationProp, useNavigation} from '@react-navigation/native';
 import {AxiosError} from 'axios';
 import React, {useEffect, useState} from 'react';
-import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {SafeAreaView, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {SafeAreaProvider} from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import {
@@ -67,7 +67,7 @@ const Home = () => {
   };
 
   return (
-    <View style={styles.wrapper}>
+    <SafeAreaView style={styles.wrapper}>
       <SafeAreaProvider>
         <View style={styles.container}>
           <HeaderComponent title="Create Account" />
@@ -128,7 +128,7 @@ const Home = () => {
           <CustomModal isVisible={isVisible} setIsVisible={setisVisible} />
         </View>
       </SafeAreaProvider>
-    </View>
+    </SafeAreaView>
   );
 };
 

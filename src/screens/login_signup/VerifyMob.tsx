@@ -1,7 +1,7 @@
 import {NavigationProp, useNavigation} from '@react-navigation/native';
 import {AxiosError} from 'axios';
 import React, {useState} from 'react';
-import {StyleSheet, Text, View} from 'react-native';
+import {SafeAreaView, StyleSheet, Text, View} from 'react-native';
 import {
   CodeField,
   Cursor,
@@ -63,7 +63,7 @@ const VerifyMob = ({route}) => {
   };
 
   return (
-    <View style={styles.wrapper}>
+    <SafeAreaView style={styles.wrapper}>
       <HeaderComponent title="Verify OTP" />
       <View style={styles.container}>
         <Text style={[textStyles.bodyB3, styles.instructionText]}>
@@ -101,7 +101,7 @@ const VerifyMob = ({route}) => {
         />
         <CustomModal isVisible={isVisible} setIsVisible={setisVisible} />
       </View>
-    </View>
+    </SafeAreaView>
   );
 };
 

@@ -1,7 +1,7 @@
 import {NavigationProp, useNavigation} from '@react-navigation/native';
 import {AxiosError} from 'axios';
 import React, {useCallback, useEffect, useState} from 'react';
-import {StyleSheet, Text, View} from 'react-native';
+import {SafeAreaView, StyleSheet, Text, View} from 'react-native';
 import {
   CodeField,
   Cursor,
@@ -112,7 +112,7 @@ const VerifyEmail = ({route}) => {
   }, [seconds]);
 
   return (
-    <View style={styles.wrapper}>
+    <SafeAreaView style={styles.wrapper}>
       <HeaderComponent title="Verify email" />
       <View style={styles.container}>
         <Text style={[textStyles.bodyB3, styles.instructionText]}>
@@ -164,7 +164,7 @@ const VerifyEmail = ({route}) => {
         />
         <CustomModal isVisible={isVisible} setIsVisible={setisVisible} />
       </View>
-    </View>
+    </SafeAreaView>
   );
 };
 
