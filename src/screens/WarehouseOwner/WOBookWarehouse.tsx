@@ -37,6 +37,8 @@ import CustomInput from '../../components/CustomInputText';
 import { Dimensions } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useTouchOutside } from '../../context/TouchContext';
+import Cross from '../../assets/Cross';
+import Warn from '../../assets/warn';
 
 interface DateObject {
   dateString: string;
@@ -55,15 +57,9 @@ const { width, height } = Dimensions.get('window');
 const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) => {
   const { t } = useTranslation();
 
-  const [isClickedCommodity, setIsClickedCommodity] = useState<
-    boolean | undefined
-  >(false);
-  const [isClickedUnit, setIsClickedUnit] = useState<boolean | undefined>(
-    false,
-  );
-  const [isClickedBagsize, setIsClickedBagsize] = useState<boolean | undefined>(
-    false,
-  );
+  const [isClickedCommodity, setIsClickedCommodity] = useState<boolean | undefined>(false);
+  const [isClickedUnit, setIsClickedUnit] = useState<boolean | undefined>(false);
+  const [isClickedBagsize, setIsClickedBagsize] = useState<boolean | undefined>(false);
   const [showCalender, setshowCalender] = useState<boolean>(false);
   const [ModalType, setModalType] = useState<string>('');
   const [SelectedCommodity, setSelectedCommodity] = useState<string>('');
@@ -73,12 +69,13 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
   const [startDate, setStartDate] = useState<DateObject | null>(null);
   const [endDate, setEndDate] = useState<DateObject | null>(null);
   const [isVisible, setIsVisible] = useState<boolean | undefined>(false);
+  const [isEditDetailsVisible, setIsEditDetailsVisible] = useState<boolean>(false);
   const [allFieldsFilled, setAllFieldsFilled] = useState<boolean>(false);
   const [withZero, setWithZero] = useState<boolean>(false);
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
   const [noOfBags, setNoOfBags] = useState<string>('');
-const [BagSizeDropdownData, setBagSizeDropdownData] = useState([]);
+  const [BagSizeDropdownData, setBagSizeDropdownData] = useState([]);
 
 
   const handleMenu = () => {
@@ -479,6 +476,11 @@ const handleCommodityChange = (selectedCommodityName: string) => {
                     label={t('Commodity')}
                     placeholder="Commodity"
                     icon={<Commodity />}
+                    onpress={() => {
+                      if (!warehouse?.Commodity || warehouse?.Commodity.length === 0) {
+                        setIsEditDetailsVisible(true);
+                      }
+                    }}
                   />
                 </View>
                 <View
@@ -711,9 +713,34 @@ const handleCommodityChange = (selectedCommodityName: string) => {
             </TouchableOpacity>
             <View style={styles.optionPosition}>
               <View style={styles.modalTitle}>
-                <BookingTick height={56} width={56} />
-                <Text style={[textStyles.headingH7, styles.modalText]}>
+                <BookingTick height={56} width={56} color="#FF3B30" />
+                <Text style={[textStyles.headingH9, styles.modalText]}>
                   {t('The warehouse booking has been confirmed')}
+                </Text>
+              </View>
+            </View>
+          </View>
+        </Modal>
+
+        {/* Edit Details First Modal */}
+
+        <Modal
+          animationType="fade"
+          transparent={true}
+          visible={isEditDetailsVisible}
+          onRequestClose={() => setIsEditDetailsVisible(false)}>
+          <View style={styles.modalOverlay} />
+          <View style={styles.modalContainer}>
+            <TouchableOpacity
+              onPress={() => setIsEditDetailsVisible(false)}
+              style={styles.DissmissBotton}>
+              <Dissmiss />
+            </TouchableOpacity>
+            <View style={styles.optionPosition}>
+              <View style={styles.modalTitle}>
+                <Warn height={56} width={56} />
+                <Text style={[textStyles.headingH8, styles.modalText]}>
+                  {t('No Commodities found for warehouse')}
                 </Text>
               </View>
             </View>

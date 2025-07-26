@@ -109,6 +109,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
     const hours = timestamp.getHours();
     const minutes = String(timestamp.getMinutes()).padStart(2, '0');
     setTime(`${hours}:${minutes}`);
+    setTimeToggle(false); // Close the time picker popup
   };
   const Unit = [{unit: 'MT'}, {unit: 'QT'}];
 

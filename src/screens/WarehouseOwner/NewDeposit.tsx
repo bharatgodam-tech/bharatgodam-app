@@ -24,6 +24,7 @@ import {Booking, GradeAndDeposit, authApi} from '../../service/api';
 import {WithdrawalDetails, addDeposit} from '../../types/entities';
 import {convertDate} from '../../utils/date';
 import DropdownInput from '../../components/customDropdown';
+import ContentLoader from 'react-native-easy-content-loader';
 
 interface DateObject {
   dateString: string;
@@ -166,7 +167,7 @@ const NewDeposit = () => {
     ExpiryDate !== '' &&
     (checked === 'non-exchangeCommodity' ? RevalidationDate !== '' : true);
 
-  console.log(bookingDetails, 868);
+  console.log(bookingDetails,  868);
   const heading = [
     'Name',
     'Email id',
@@ -266,14 +267,24 @@ const NewDeposit = () => {
       <View >
         <HeaderComponent title={'New deposit'} />
         <ScrollView scrollEnabled={true}>
-          <View style={{gap: 16, paddingHorizontal: 16,marginBottom:20}}>
-            <DropdownInput
-              selectedValue={SelectedCommodity}
-              setSelectedValue={handleSelected}
-              items={booking}
-              label={t('Booking ID')}
-              placeholder="Booking ID"
-            />
+          <View style={{gap: 16, paddingHorizontal: 16, marginBottom: 20, paddingBottom: 80}}>
+            {booking.length === 0 ? (
+              <ContentLoader
+                active
+                pRows={1}
+                pHeight={[40]}
+                pWidth={["100%"]}
+                containerStyles={{ width: '100%', height: 50, borderRadius: 8, marginBottom: 8 }}
+              />
+            ) : (
+              <DropdownInput
+                selectedValue={SelectedCommodity}
+                setSelectedValue={handleSelected}
+                items={booking}
+                label={t('Booking ID')}
+                placeholder="Booking ID"
+              />
+            )}
             {bookingDetails.length > 0 && (
               <View style={styles.requestContainer}>
                 {heading.map((item, index) => renderText(item, index))}
