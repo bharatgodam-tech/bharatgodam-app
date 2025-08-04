@@ -171,40 +171,72 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
                   },
                 ]}
               >
-                {items?.map((item, index) => (
-                  <TouchableOpacity
-                    key={index}
-                    style={{
-                      width: '100%',
-                      borderRadius: 8,
-                      height: 50,
-                      justifyContent: 'flex-start',
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      paddingLeft: 8,
-                    }}
-                    onPress={() => {
-                      if (checkbox) {
-                        handleCheckboxPress(item);
-                      } else {
-                        setSelectedValue(item);
-                        handleClose();
-                      }
-                    }}
-                  >
-                    {checkbox && (
-                      <CustomCheckBox
-                        style={{ marginRight: 8 }}
-                        value={selectedValues.includes(item)}
-                        onPress={() => handleCheckboxPress(item)}
-                      />
-                    )}
-                    <CustomText
-                      translationKey={item}
-                      style={{ fontWeight: 'bold', color: 'black' }}
+                {items.length === 0 ? (
+                  <View style={{ padding: 16 }}>
+                    <View
+                      style={{
+                        width: '100%',
+                        height: 50,
+                        borderRadius: 8,
+                        backgroundColor: '#E0E0E0',
+                        marginBottom: 8,
+                      }}
                     />
-                  </TouchableOpacity>
-                ))}
+                    <View
+                      style={{
+                        width: '100%',
+                        height: 50,
+                        borderRadius: 8,
+                        backgroundColor: '#E0E0E0',
+                        marginBottom: 8,
+                      }}
+                    />
+                    <View
+                      style={{
+                        width: '100%',
+                        height: 50,
+                        borderRadius: 8,
+                        backgroundColor: '#E0E0E0',
+                        marginBottom: 8,
+                      }}
+                    />
+                  </View>
+                ) : (
+                  items?.map((item, index) => (
+                    <TouchableOpacity
+                      key={index}
+                      style={{
+                        width: '100%',
+                        borderRadius: 8,
+                        height: 50,
+                        justifyContent: 'flex-start',
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        paddingLeft: 8,
+                      }}
+                      onPress={() => {
+                        if (checkbox) {
+                          handleCheckboxPress(item);
+                        } else {
+                          setSelectedValue(item);
+                          handleClose();
+                        }
+                      }}
+                    >
+                      {checkbox && (
+                        <CustomCheckBox
+                          style={{ marginRight: 8 }}
+                          value={selectedValues.includes(item)}
+                          onPress={() => handleCheckboxPress(item)}
+                        />
+                      )}
+                      <CustomText
+                        translationKey={item}
+                        style={{ fontWeight: 'bold', color: 'black' }}
+                      />
+                    </TouchableOpacity>
+                  ))
+                )}
               </ScrollView>
             </View>
           </TouchableWithoutFeedback>
