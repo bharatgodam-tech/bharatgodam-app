@@ -4,6 +4,7 @@ import {
   Dimensions,
   Image,
   Modal,
+  SafeAreaView,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -256,7 +257,7 @@ const Warehouse_table = ({route}) => {
   );
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <ScrollView
         style={styles.container}
         contentContainerStyle={{alignItems: 'center'}}>
@@ -350,7 +351,7 @@ const Warehouse_table = ({route}) => {
           />
         </Modal>
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 };
 

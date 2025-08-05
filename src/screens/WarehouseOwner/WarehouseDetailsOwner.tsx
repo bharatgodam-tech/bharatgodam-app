@@ -508,7 +508,7 @@ const handleBulkAddCommodities = async () => {
               style={{
                 borderRadius: 8,
                 gap: 8,
-                paddingHorizontal: 12,
+                paddingHorizontal: 18,
                 paddingVertical: 8,
                 backgroundColor: '#FFE4F2',
                 alignItems: 'center',
@@ -525,7 +525,7 @@ const handleBulkAddCommodities = async () => {
               style={{
                 borderRadius: 8,
                 gap: 8,
-                paddingHorizontal: 12,
+                paddingHorizontal: 18,
                 paddingVertical: 8,
                 backgroundColor: '#C8FFF5',
                 alignItems: 'center',
@@ -542,7 +542,7 @@ const handleBulkAddCommodities = async () => {
               style={{
                 borderRadius: 8,
                 gap: 8,
-                paddingHorizontal: 2,
+                paddingHorizontal: 18,
                 paddingVertical: 8,
                 backgroundColor: '#FFE3AC',
                 alignItems: 'center',

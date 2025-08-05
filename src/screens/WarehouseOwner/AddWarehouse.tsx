@@ -38,6 +38,7 @@ import {
   validatePinCode,
   validateWarehouseName,
 } from '../../utils/ValidateFunctions';
+import DropdownInput from '../../components/customDropdown';
 const {width, height} = Dimensions.get('window');
 
 interface Document {
@@ -497,85 +498,30 @@ return (
                       justifyContent: 'space-between',
                     }}>
                     <View
-                      style={{width: '60%', borderWidth: 1, borderRadius: 7}}>
+                      style={{ width: '60%', borderWidth: 1, borderRadius: 7 }}>
                       <CustomInputText
-                        PlaceHolder={t("Total capacity")}
+                        PlaceHolder={t('Total capacity')}
                         onTextChange={handleTextChange('total_capacity', true)}
                         keyboard="numeric"
                         onSubmitEditing={() => Keyboard.dismiss()}
                         txt={inputs.total_capacity || ''}
                       />
                     </View>
-                    <View style={{width: '35%', position: 'relative'}}>
-                      <TouchableOpacity
-                        style={{
-                          width: '100%',
-                          borderWidth: 1,
-                          borderRadius: 8,
-                          paddingLeft: 12,
-                          justifyContent: 'center',
-                          height: 55,
-                        }}
-                        onPress={() => setIsClickedUnit(!isClickedUnit)}>
-                        <View
-                          style={{
-                            flexDirection: 'row',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                          }}>
-                          <View>
-                            {SelectedUnit !== '' && (
-                              <Text style={textStyles.bodyB4}>{t("Unit")}</Text>
-                            )}
-                            <Text
-                              style={
-                                SelectedUnit == ''
-                                  ? textStyles.bodyB3
-                                  : [textStyles.headingH8, {color: 'black'}]
-                              }>
-                              {SelectedUnit == '' ? t('Unit') : SelectedUnit}
-                            </Text>
-                          </View>
-                          <View style={{marginRight: 12}}>
-                            <DropdownArrow />
-                          </View>
-                        </View>
-                      </TouchableOpacity>
-                      
-                      {isClickedUnit && (
-                        <View style={styles.unitDropdown}>
-                          <ScrollView
-                            showsVerticalScrollIndicator={false}
-                            style={{maxHeight: 150}}
-                            nestedScrollEnabled={true}
-                          >
-                            {Unit.map((item, index) => (
-                              <TouchableOpacity
-                                key={index}
-                                style={{
-                                  width: '100%',
-                                  borderRadius: 8,
-                                  height: 31,
-                                  marginVertical: 9,
-                                  justifyContent: 'center',
-                                }}
-                                onPress={() => {
-                                  setSelectedUnit(item.unit);
-                                  setIsClickedUnit(false);
-                                }}>
-                                <Text
-                                  style={{
-                                    fontWeight: 'bold',
-                                    paddingLeft: 20,
-                                    color: 'black',
-                                  }}>
-                                  {item.unit}
-                                </Text>
-                              </TouchableOpacity>
-                            ))}
-                          </ScrollView>
-                        </View>
-                      )}
+                    <View
+                      style={{
+                        width: '35%',
+                        height: 55, // Ensure consistent height
+                        justifyContent: 'center',
+                      }}>
+                      <DropdownInput
+                        selectedValue={SelectedUnit}
+                        setSelectedValue={setSelectedUnit}
+                        items={Unit.map(u => u.unit)}
+                        label="Unit"
+                        placeholder={t('Unit')}
+                        height="100%"
+                        width="100%" // Adjust width to fit container
+                      />
                     </View>
                   </View>
                   
@@ -584,52 +530,38 @@ return (
                       marginVertical: '2%',
                       flexDirection: 'row',
                       justifyContent: 'space-between',
+                      alignItems: 'center',
                     }}>
                     <View
-                      style={{width: '60%', borderWidth: 1, borderRadius: 7}}>
+                      style={{
+                        width: '60%',
+                        borderWidth: 1,
+                        borderRadius: 7,
+                        padding: 8,
+                      }}>
                       <CustomInputText
-                        PlaceHolder={t("Filled capacity")}
+                        PlaceHolder={t('Filled capacity')}
                         onTextChange={handleTextChange('filled_capacity', true)}
                         keyboard="numeric"
                         onSubmitEditing={() => Keyboard.dismiss()}
                         txt={inputs.filled_capacity || ''}
                       />
                     </View>
-                    <View style={{width: '35%', position: 'relative'}}>
-                      <TouchableOpacity
-                        style={{
-                          width: '100%',
-                          borderWidth: 1,
-                          borderRadius: 8,
-                          paddingLeft: 12,
-                          justifyContent: 'center',
-                          height: 55,
-                        }}
-                        onPress={() => setIsClickedUnit(!isClickedUnit)}>
-                        <View
-                          style={{
-                            flexDirection: 'row',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                          }}>
-                          <View>
-                            {SelectedUnit !== '' && (
-                              <Text style={textStyles.bodyB4}>{t("Unit")}</Text>
-                            )}
-                            <Text
-                              style={
-                                SelectedUnit == ''
-                                  ? textStyles.bodyB3
-                                  : [textStyles.headingH8, {color: 'black'}]
-                              }>
-                              {SelectedUnit == '' ? t('Unit') : SelectedUnit}
-                            </Text>
-                          </View>
-                          <View style={{marginRight: 12}}>
-                            <DropdownArrow />
-                          </View>
-                        </View>
-                      </TouchableOpacity>
+                    <View
+                      style={{
+                        width: '35%',
+                        height: 55,
+                        justifyContent: 'center',
+                      }}>
+                      <DropdownInput
+                        selectedValue={SelectedUnit}
+                        setSelectedValue={setSelectedUnit}
+                        items={Unit.map(u => u.unit)}
+                        label="Unit"
+                        placeholder={t('Unit')}
+                        height="100%"
+                        width="100%"
+                      />
                     </View>
                   </View>
                 </View>

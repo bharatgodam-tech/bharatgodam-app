@@ -1,5 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import {
+  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
@@ -255,7 +256,7 @@ useEffect(() => {
     });
   };
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <HeaderComponent title={'Filters'} />
       <ScrollView contentContainerStyle={styles.filterContainer}>
         <View style={styles.filter}>
@@ -326,7 +327,7 @@ useEffect(() => {
           <Text style={styles.filterButtonText}>View 25 warehouses</Text>
         </TouchableOpacity>
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 };
 

@@ -62,8 +62,8 @@ const ResetPassword = ({route}) => {
     <Layout>
     <View style={styles.container}>
       <SafeAreaProvider>
-        <HeaderComponent title="Reset password" />
         <View style={styles.wraping}>
+        <HeaderComponent title="Reset password" />
           <View style={styles.descriptionContainer}>
             <Text style={[textStyles.bodyB3, styles.descriptionText]}>
               Enter your email address, we will send you a confirmation code.
@@ -129,6 +129,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'flex-start',
     marginBottom: 24,
+    marginTop: 16,
   },
   descriptionText: {
     color: '#1C1C1C',

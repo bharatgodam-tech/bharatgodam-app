@@ -170,7 +170,8 @@ const GenerateInvoice: React.FC<InvoiceProps> = ({ navigation, route }) => {
 
   if (isLoading) {
     return (
-      <CustomModal isVisible={isLoading} setIsVisible={setIsLoading} />
+console.log("Loading...")
+      // <CustomModal isVisible={isLoading} setIsVisible={setIsLoading} />
     )
   }
 
