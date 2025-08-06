@@ -55,6 +55,14 @@ interface Errors {
   wError: string;
 }
 
+// Extend imported Address type to include latitude and longitude
+interface ExtendedAddress extends Address {
+  latitude: number;
+  longitude: number;
+}
+
+// Update Address state to use ExtendedAddress
+type AddressState = ExtendedAddress | null | undefined;
 const AddWarehouse = ({route}: {route: any}) => {
   const statesOfIndia = useTranslatedStates();
   const data = route.params ? route.params.data : [];
@@ -68,11 +76,11 @@ const AddWarehouse = ({route}: {route: any}) => {
   const [menu, setMenu] = useState<number>(0);
   const [doc3, setDoc3] = useState<Document | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [Address, setAddress] = useState<Address | null | undefined>(null);
+  const [Address, setAddress] = useState<AddressState>(null);
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
   const [warehouseId, setWarehouseId] = useState<string>('');
   const mappingFunction = (item: {name: any; id: any}) => `${item.name}`;
-  const [inputs, setInputs] = useState<{[key: string]: string | number}>({
+  const [inputs, setInputs] = useState<{[key: string]: string}>({
     warehouse_name: '',
     warehouse_id: '',
     locality_area: '',
@@ -95,15 +103,16 @@ const AddWarehouse = ({route}: {route: any}) => {
     pinError: '',
     wError: '',
   });
-  const [facilities, setFacilities] = useState([])
+  const [facilities, setFacilities] = useState<string[]>([])
   const [coordinates, setCoordinates] = useState({
     latitude: 0,
     longitude: 0
   })
-  const scrollRef = useRef(null)
+  const scrollRef = useRef<ScrollView | null>(null)
   const toggleSwitch = () => setWDRARegister(previousState => !previousState);
 
   const Unit = [{unit: 'MT'}, {unit: 'QT'}];
+  const [SelectedTotalCapacityUnit, setSelectedTotalCapacityUnit] = useState<string>('');
 
   const selectDoc = async (
     setDoc: React.Dispatch<React.SetStateAction<Document | null>>,
@@ -133,10 +142,11 @@ const AddWarehouse = ({route}: {route: any}) => {
     selectDoc(setSelectedDoc, setErrorMessage);
   };
 
-  const handleTextChange = (key: string) => (text: string, num?: boolean) => {
+  // Refine handleTextChange to accept optional numeric flag
+  const handleTextChange = (key: string, isNumeric: boolean = false) => (text: string) => {
     setInputs(prevInputs => ({
       ...prevInputs,
-      [key]: num ? Number(text) : text,
+      [key]: isNumeric ? String(Number(text)) : text,
     }));
   };
   const handleTextChange1 = (key: string) => (text: string) => {
@@ -221,13 +231,11 @@ const AddWarehouse = ({route}: {route: any}) => {
       setMenu(1);
     }
   };
-  const handleFacilitiesChange = value => {
-    setFacilities(prevFacilities => {
+  const handleFacilitiesChange = (value: string) => {
+    setFacilities((prevFacilities: string[]) => {
       if (prevFacilities.includes(value)) {
-        // Remove the value
-        return prevFacilities.filter(item => item !== value);
+        return prevFacilities.filter((item) => item !== value);
       } else {
-        // Add the value
         return [...prevFacilities, value];
       }
     });
@@ -247,6 +255,14 @@ const AddWarehouse = ({route}: {route: any}) => {
     inputs.mobile_number !== '' &&
     selectedItem !== null &&
     SelectedUnit !== '';
+    
+  // Refine DropdownInput's setSelectedValue type
+  const handleSetSelectedValue = (setter: React.Dispatch<React.SetStateAction<string>>) => (value: string | string[]) => {
+    if (typeof value === 'string') {
+      setter(value);
+    }
+  };
+
 return (
   <View style={{flex: 1, backgroundColor: '#ffffff'}}>
     <Layout>
@@ -331,9 +347,12 @@ return (
                       borderRadius: 7,
                     }}>
                     <MapComponent
-                      onAddressSelected={(address, markerPos) => {
-                        setAddress(address);
-                        setCoordinates(markerPos)
+                      onAddressSelected={(address: Address) => {
+                        if (address) {
+                          const extendedAddress = address as ExtendedAddress;
+                          setAddress(extendedAddress);
+                          setCoordinates({ latitude: extendedAddress.latitude, longitude: extendedAddress.longitude });
+                        }
                       }}
                     />
                   </View>
@@ -514,8 +533,8 @@ return (
                         justifyContent: 'center',
                       }}>
                       <DropdownInput
-                        selectedValue={SelectedUnit}
-                        setSelectedValue={setSelectedUnit}
+                        selectedValue={SelectedTotalCapacityUnit}
+                        setSelectedValue={handleSetSelectedValue(setSelectedTotalCapacityUnit)}
                         items={Unit.map(u => u.unit)}
                         label="Unit"
                         placeholder={t('Unit')}
@@ -555,7 +574,7 @@ return (
                       }}>
                       <DropdownInput
                         selectedValue={SelectedUnit}
-                        setSelectedValue={setSelectedUnit}
+                        setSelectedValue={handleSetSelectedValue(setSelectedUnit)}
                         items={Unit.map(u => u.unit)}
                         label="Unit"
                         placeholder={t('Unit')}

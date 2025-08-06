@@ -52,6 +52,7 @@ interface Errors {
   mobileError: string;
   pinError: string;
   capacityError: string;
+  emailError: string;
 }
 
 const AddWarehouse = ({ route }) => {
@@ -60,10 +61,10 @@ const AddWarehouse = ({ route }) => {
   // console.log(data, 44);
   const { t } = useTranslation();
 
-  const [isClickedUnit, setIsClickedUnit] = useState<boolean | undefined>(
-    false,
-  );
-  const [SelectedUnit, setSelectedUnit] = useState<string>('');
+  // Separate state for each unit dropdown
+  const [isClickedTotalCapacityUnit, setIsClickedTotalCapacityUnit] = useState<boolean>(false);
+  const [isClickedFilledCapacityUnit, setIsClickedFilledCapacityUnit] = useState<boolean>(false);
+  const [SelectedTotalCapacityUnit, setSelectedTotalCapacityUnit] = useState<string>('');
   const [isClicked, setIsClicked] = useState<boolean | undefined>(false);
   const [selectedItem, setSelectedItem] = useState<any>(null);
   const [menu, setMenu] = useState<number>(0);
@@ -103,10 +104,11 @@ const AddWarehouse = ({ route }) => {
     capacityError: '',
     emailError: '',
   });
+  const [SelectedFilledCapacityUnit, setSelectedFilledCapacityUnit] = useState<string>('');
 
   const toggleSwitch = () => setWDRARegister(previousState => !previousState);
 
-  const Unit = [{ unit: 'aaaMT' }, { unit: 'QT' }];
+  const Unit = [{ unit: 'MT' }, { unit: 'QT' }];
 
   const selectDoc = async (
     setDoc: React.Dispatch<React.SetStateAction<Document | null>>,
@@ -138,11 +140,15 @@ const AddWarehouse = ({ route }) => {
     selectDoc(setSelectedDoc, setErrorMessage);
   };
 
-  const handleTextChange = (key: string) => (text: string, num?: boolean) => {
-    // console.log(text)
+  // Wrap validation functions to handle string | number
+  const validatePhoneWrapper = (value: string | number) => validatePhone(String(value));
+  const validatePinCodeWrapper = (value: string | number) => validatePinCode(String(value).length);
+
+  // Adjust handleTextChange to accept optional numeric flag
+  const handleTextChange = (key: string, isNumeric: boolean = false) => (text: string) => {
     setInputs(prevInputs => ({
       ...prevInputs,
-      [key]: num ? Number(text) : text,
+      [key]: isNumeric ? String(Number(text)) : text,
     }));
   };
   const handleTextChange1 = (key: string) => (text: string) => {
@@ -167,7 +173,7 @@ const AddWarehouse = ({ route }) => {
     }
   }, [Address, coordinates]);
 
-  const handleValidationsandMovetoNextMenu = async (inputs) => {
+  const handleValidationsandMovetoNextMenu = async (inputs: { [key: string]: string | number }) => {
 
         console.log(JSON.stringify(inputs))
         console.log('inputs')
@@ -204,8 +210,8 @@ const AddWarehouse = ({ route }) => {
     };
 
     const wError = validateWarehouseName(inputs.warehouse_name);
-    const mobError = validatePhone(inputs.mobile_number);
-    const pError = validatePinCode(inputs.pincode.length);
+    const mobError = validatePhoneWrapper(inputs.mobile_number);
+    const pError = validatePinCodeWrapper(inputs.pincode);
     emailError = await validateEmail(inputs.email);
 
     // console.log(emailError)
@@ -221,7 +227,7 @@ const AddWarehouse = ({ route }) => {
       mobileError: t(mobError),
       pinError: t(pError),
       capacityError: t(capaError),
-      emailError: t(emailError)
+      emailError: t(emailError || '')
     });
 
 
@@ -235,7 +241,7 @@ const AddWarehouse = ({ route }) => {
     setMenu(1);
   }
 
-  const handleAddWarehouse = async (inputs) => {
+  const handleAddWarehouse = async (inputs: { [key: string]: string | number }) => {
     const wError = validateWarehouseName(inputs.warehouse_name);
     const mobError = validatePhone(inputs.mobile_number);
     const pError = validatePinCode(inputs.pincode.length);
@@ -305,7 +311,7 @@ const AddWarehouse = ({ route }) => {
     inputs.city !== '' &&
     inputs.mobile_number !== '' &&
     selectedItem !== null &&
-    SelectedUnit !== '';
+    SelectedTotalCapacityUnit !== '';
 
   return (
     <View style={{ flex: 1, backgroundColor: '#ffffff' }}>
@@ -405,9 +411,11 @@ const AddWarehouse = ({ route }) => {
                         borderRadius: 7,
                       }}>
                       <MapComponent
-                        onAddressSelected={(address, markerPos) => {
-                        setAddress(address);
-                        setCoordinates(markerPos)
+                        onAddressSelected={(address: Address | undefined, markerPos: { latitude: number; longitude: number }) => {
+                        if (address) {
+                          setAddress(address);
+                          setCoordinates(markerPos);
+                        }
                       }}
                       />
                     </View>
@@ -575,7 +583,7 @@ const AddWarehouse = ({ route }) => {
                           paddingLeft: 12,
                           justifyContent: 'center',
                         }}
-                        onPress={() => setIsClickedUnit(!isClickedUnit)}>
+                        onPress={() => setIsClickedTotalCapacityUnit(!isClickedTotalCapacityUnit)}>
                         <View
                           style={{
                             flexDirection: 'row',
@@ -583,16 +591,16 @@ const AddWarehouse = ({ route }) => {
                             alignItems: 'center',
                           }}>
                           <View>
-                            {SelectedUnit == '' ? null : (
+                            {SelectedTotalCapacityUnit == '' ? null : (
                               <Text style={textStyles.bodyB4}>{t("Unit")}</Text>
                             )}
                             <Text
                               style={
-                                SelectedUnit == ''
+                                SelectedTotalCapacityUnit == ''
                                   ? textStyles.bodyB3
                                   : [textStyles.headingH8, { color: 'black' }]
                               }>
-                              {SelectedUnit == '' ? t('Unit') : SelectedUnit}
+                              {SelectedTotalCapacityUnit == '' ? t('Unit') : SelectedTotalCapacityUnit}
                             </Text>
                           </View>
                           <View style={{ marginRight: 12 }}>
@@ -601,6 +609,36 @@ const AddWarehouse = ({ route }) => {
                         </View>
                       </TouchableOpacity>
                     </View>
+                    {isClickedTotalCapacityUnit ? (
+                      <ScrollView
+                        showsVerticalScrollIndicator={false}
+                        style={styles.UnitScrollView}>
+                        {Unit.map((item, index) => (
+                          <TouchableOpacity
+                            key={index}
+                            style={{
+                              width: '100%',
+                              borderRadius: 8,
+                              height: 31,
+                              marginVertical: 9,
+                              justifyContent: 'center',
+                            }}
+                            onPress={() => {
+                              setSelectedTotalCapacityUnit(item.unit);
+                              setIsClickedTotalCapacityUnit(false);
+                            }}>
+                            <Text
+                              style={{
+                                fontWeight: 'bold',
+                                paddingLeft: 20,
+                                color: 'black',
+                              }}>
+                              {item.unit}
+                            </Text>
+                          </TouchableOpacity>
+                        ))}
+                      </ScrollView>
+                    ) : null}
                     <View
                       style={{
                         marginVertical: '2%',
@@ -623,7 +661,7 @@ const AddWarehouse = ({ route }) => {
                           paddingLeft: 12,
                           justifyContent: 'center',
                         }}
-                        onPress={() => setIsClickedUnit(!isClickedUnit)}>
+                        onPress={() => setIsClickedFilledCapacityUnit(!isClickedFilledCapacityUnit)}>
                         <View
                           style={{
                             flexDirection: 'row',
@@ -631,17 +669,16 @@ const AddWarehouse = ({ route }) => {
                             alignItems: 'center',
                           }}>
                           <View>
-                            {SelectedUnit == '' ? null : (
+                            {SelectedFilledCapacityUnit == '' ? null : (
                               <Text style={textStyles.bodyB4}>{t('Unit')}</Text>
-                              // <Text style={textStyles.bodyB4}>{t("Unit")}</Text>
                             )}
                             <Text
                               style={
-                                SelectedUnit == ''
+                                SelectedFilledCapacityUnit == ''
                                   ? textStyles.bodyB3
                                   : [textStyles.headingH8, { color: 'black' }]
                               }>
-                              {SelectedUnit == '' ? t('Unit') : SelectedUnit}
+                              {SelectedFilledCapacityUnit == '' ? t('Unit') : SelectedFilledCapacityUnit}
                             </Text>
                           </View>
                           <View style={{ marginRight: 12 }}>
@@ -650,11 +687,7 @@ const AddWarehouse = ({ route }) => {
                         </View>
                       </TouchableOpacity>
                     </View>
-                    {errors.capacityError && (
-                      <Text style={styles.errorText}>{errors.capacityError}</Text>
-                    )}
-
-                    {isClickedUnit ? (
+                    {isClickedFilledCapacityUnit ? (
                       <ScrollView
                         showsVerticalScrollIndicator={false}
                         style={styles.UnitScrollView}>
@@ -669,8 +702,8 @@ const AddWarehouse = ({ route }) => {
                               justifyContent: 'center',
                             }}
                             onPress={() => {
-                              setSelectedUnit(item.unit);
-                              setIsClickedUnit(!isClickedUnit);
+                              setSelectedFilledCapacityUnit(item.unit);
+                              setIsClickedFilledCapacityUnit(false);
                             }}>
                             <Text
                               style={{
@@ -683,9 +716,7 @@ const AddWarehouse = ({ route }) => {
                           </TouchableOpacity>
                         ))}
                       </ScrollView>
-                    ) : (
-                      <></>
-                    )}
+                    ) : null}
                   </View>
 
                   <CustomButton
@@ -1001,8 +1032,9 @@ const styles = StyleSheet.create({
     top: -300,
     // left: '5%',
     height: 300,
-    borderWidth: 2,
-    borderColor: 'red', // Debug border
+    borderWidth: 0.6
+    ,
+    // borderColor: 'red', // Debug border
     borderRadius: 8,
     shadowColor: '#000',
     shadowOffset: { width: 5, height: 2 },
