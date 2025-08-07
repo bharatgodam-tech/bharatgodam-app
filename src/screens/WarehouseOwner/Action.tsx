@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import {Modal, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {Modal, SafeAreaView, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import Back from '../../assets/Back';
 import Cross from '../../assets/Cross';
 
@@ -97,7 +97,7 @@ const Action: React.FC<ActionProps> = ({route, navigation}) => {
     navigation.navigate('Reasons', {id: data.at(-1)});
   };
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <Back />
@@ -141,7 +141,7 @@ const Action: React.FC<ActionProps> = ({route, navigation}) => {
           </View>
         </TouchableOpacity>
       </Modal>
-    </View>
+    </SafeAreaView>
   );
 };
 

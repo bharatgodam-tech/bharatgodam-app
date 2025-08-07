@@ -1,7 +1,7 @@
 import {NavigationProp, useNavigation} from '@react-navigation/native';
 import {AxiosError} from 'axios';
 import React, {useCallback, useEffect, useState} from 'react';
-import {StyleSheet, Text, View} from 'react-native';
+import {SafeAreaView, StyleSheet, Text, View} from 'react-native';
 import {
   CodeField,
   Cursor,
@@ -104,7 +104,7 @@ const ResetOtp = ({route}) => {
   };
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <SafeAreaProvider>
       {/* <HeaderComponent title="Reset password" /> */}
       <View style={styles.content}>
@@ -159,7 +159,7 @@ const ResetOtp = ({route}) => {
       </View>
       <CustomModal isVisible={isVisible} setIsVisible={setisVisible} />
       </SafeAreaProvider>
-    </View>
+    </SafeAreaView>
   );
 };
 

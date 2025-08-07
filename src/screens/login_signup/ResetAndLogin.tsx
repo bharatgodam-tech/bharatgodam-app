@@ -1,7 +1,7 @@
 import {NavigationProp, useNavigation} from '@react-navigation/native';
 import {AxiosError} from 'axios';
 import React, {useState} from 'react';
-import {StyleSheet, Text, View} from 'react-native';
+import {SafeAreaView, StyleSheet, Text, View} from 'react-native';
 import {SafeAreaProvider} from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import {useDispatch} from 'react-redux';
@@ -103,7 +103,7 @@ const ResetAndLogin = ({route}) => {
   };
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <SafeAreaProvider>
         <HeaderComponent title="Reset password and login" />
         <View style={styles.inputContainer}>
@@ -151,7 +151,7 @@ const ResetAndLogin = ({route}) => {
         </View>
         <CustomModal isVisible={isVisible} setIsVisible={setisVisible} />
       </SafeAreaProvider>
-    </View>
+    </SafeAreaView>
   );
 };
 

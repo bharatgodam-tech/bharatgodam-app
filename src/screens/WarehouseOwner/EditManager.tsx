@@ -79,21 +79,22 @@ const EditManager: React.FC<EditmanagerScreenProps> = ({navigation}) => {
   // };
 
   return (
-    <SafeAreaView style={{marginHorizontal: 16, flex: 1}}>
+    <SafeAreaView style={{backgroundColor: '#FFFFFF', flex: 1}}>
       <HeaderComponent title={`${t('Add Manager')}`} />
-      <Text
+      <View style={{paddingHorizontal: 16, flex: 1}}>
+        <Text
         style={[
           textStyles.headingH6_5,
-          {color: '#1c1c1c', marginTop: 24, marginBottom: 14},
+          {color: '#1c1c1c', marginTop: 24, marginBottom: 14,},
         ]}>
         {t('managerDetails')}
-      </Text>
-      <View style={{marginVertical: '2%', borderWidth: 1, borderRadius: 7}}>
+        </Text>
+        <View style={{marginVertical: '2%', borderWidth: 1, borderRadius: 7}}>
         <CustomInputText
           PlaceHolder={t('managerName')}
           onTextChange={handleTextChange1('managerName')}
         />
-      </View>
+        </View>
       {errors.nameError && (
         <Text style={styles.errorText}>{errors.nameError}</Text>
       )}
@@ -127,6 +128,7 @@ const EditManager: React.FC<EditmanagerScreenProps> = ({navigation}) => {
         }}
         disabled={!allFieldsFilled1}
       />
+      </View>
     </SafeAreaView>
   );
 };

@@ -1,6 +1,7 @@
 import {NavigationProp, useNavigation} from '@react-navigation/native';
 import React, {useState} from 'react';
 import {
+  SafeAreaView,
   StyleSheet,
   Text,
   TextInput,
@@ -28,13 +29,14 @@ export default function Reasons({route}) {
     navigation.navigate('Bookings', {variant: 'requests'});
   };
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <HeaderComponent title="Reasons to Reject" />
-      <Text style={styles.desc}>
-        Please select a reason or mention the reasons to reject the booking.
-      </Text>
-      <View>
-        {[
+      <View style={styles.contentContainer}>
+        <Text style={styles.desc}>
+          Please select a reason or mention the reasons to reject the booking.
+        </Text>
+        <View>
+          {[
           'Missing Information',
           'Incomplete application',
           'Duplicate application',
@@ -58,6 +60,8 @@ export default function Reasons({route}) {
           placeholder="eg. missing information"
           placeholderTextColor={'#989E9A'}
           textAlignVertical="top"
+          multiline={true}
+          numberOfLines={4}
           onChangeText={text => setOther(text)}
         />
       )}
@@ -71,7 +75,8 @@ export default function Reasons({route}) {
           <Text style={styles.SendText}>Send</Text>
         </TouchableOpacity>
       </View>
-    </View>
+      </View>
+    </SafeAreaView>
   );
 }
 
@@ -79,7 +84,10 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: 'white',
-    padding: '5%',
+  },
+  contentContainer: {
+    paddingHorizontal: 16,
+    flex: 1,
   },
   header: {
     height: '10%',
@@ -116,8 +124,11 @@ const styles = StyleSheet.create({
     borderColor: '#989E9A',
     borderWidth: 1,
     borderRadius: 8,
-    padding: '2%',
+    paddingTop: 12,
+    paddingHorizontal: 10,
     color: 'black',
+    textAlignVertical: 'top',
+    marginTop: 10,
   },
   buttonContainer: {
     height: '7%',

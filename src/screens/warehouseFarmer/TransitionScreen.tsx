@@ -36,7 +36,7 @@ const TransitionScreen: React.FC<TransitionScreenProps> = () => {
   }, []);
 
   return (
-    <SafeAreaView>
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#ffffff' }}>
       <HeaderComponent title={t("Transition History")} />
       <TouchableOpacity
         style={{
@@ -47,6 +47,7 @@ const TransitionScreen: React.FC<TransitionScreenProps> = () => {
           height: 60,
           flexDirection: 'row',
           alignItems: 'center',
+          backgroundColor: 'white',
         }}
         onPress={() => {
           setIsClickedBooking(!isClickedBooking);
@@ -57,11 +58,12 @@ const TransitionScreen: React.FC<TransitionScreenProps> = () => {
             justifyContent: 'center',
             alignSelf: 'center',
             marginLeft: 14,
+          backgroundColor: 'white',
             marginRight: 9.5,
           }}>
           <Commodity />
         </View>
-        <View style={{ width: '90%' }}>
+        <View style={{ width: '90%', }}>
           {SelectedBooking === undefined ? null : (
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
               <Text style={textStyles.bodyB4}>{t('Booking ID')}</Text>
@@ -111,7 +113,7 @@ const TransitionScreen: React.FC<TransitionScreenProps> = () => {
       )}
 
       {SelectedBooking && (
-        <View style={{ width: '90%', alignSelf: 'center' }}>
+        <View style={{ width: '90%', alignSelf: 'center', backgroundColor: 'white' }}>
           <BookingDetails booking={SelectedBooking} />
           <OrderTracking
             isBookingAccepted={SelectedBooking.isAccepted}

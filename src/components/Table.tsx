@@ -198,7 +198,10 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     backgroundColor: '#FFE4F2',
     padding: 4,
-    borderRadius: 10,
+    borderRadius:8,
+    overflow: 'hidden',
+    borderWidth: 0.5,
+    borderColor: '#E0E1E1',
   },
   weight: {
     fontFamily: 'NotoSerif-Regular',
@@ -250,6 +253,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFE3AC',
     padding: 4,
     borderRadius: 10,
+    overflow: 'hidden',
+    borderWidth: 0.5,
+    borderColor: '#E0E1E1',
   },
   grading: {
     fontFamily: 'NotoSerif-Regular',
@@ -259,5 +265,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#C8FFF5',
     padding: 4,
     borderRadius: 6,
+    overflow: 'hidden',
+    borderWidth: 0.5,
+    borderColor: '#E0E1E1',
   },
 });

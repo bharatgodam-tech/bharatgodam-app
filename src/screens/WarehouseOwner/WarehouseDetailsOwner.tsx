@@ -448,7 +448,7 @@ const handleBulkAddCommodities = async () => {
   const role = useSelector((state: RootState) => state.user.role);
 
   return (
-    <SafeAreaView style={{ flex: 1 }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#ffffff' }}>
       <HeaderComponent title={t('Add warehouse details')} />
       <ScrollView scrollEnabled={!isClickedCommodity}>
         <View style={{ marginHorizontal: 16, height: '100%' }}>
@@ -1259,7 +1259,6 @@ export default WarehouseDetailsOwner;
 
 const styles = StyleSheet.create({
   DissmissBotton: {
-    // backgroundColor: 'pink',
     position: 'absolute',
     width: 24,
     height: 24,
@@ -1269,14 +1268,16 @@ const styles = StyleSheet.create({
     top: 24,
   },
   modalContainer: {
-    width: 312,
+    width: '90%',
+    maxWidth: 372,
     height: 232,
-    top: 257,
-    left: 24,
     borderRadius: 8,
     backgroundColor: '#FFFFFF',
-    // alignItems: 'center',
     position: 'absolute',
+    top: '50%',
+    left: '50%',
+    transform: [{ translateX: -0.5 * 372 }, { translateY: -0.5 * 232 }],
+    alignSelf: 'center',
   },
   imageContainer: {
     position: 'relative',
@@ -1300,11 +1301,13 @@ const styles = StyleSheet.create({
     height: 24,
     justifyContent: 'center',
     alignItems: 'center',
-    left: 65,
+    left: '50%',
+    marginLeft: -90.5,
     top: 24,
   },
   optionPosition: {
     top: 70,
+    left: 0,
     marginHorizontal: '10%',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1313,10 +1316,8 @@ const styles = StyleSheet.create({
     width: '100%',
     borderRadius: 8,
     height: 55,
-    //justifyContent: 'center',
     alignItems: 'center',
     flexDirection: 'row',
-    // backgroundColor: 'pink',
   },
   commodityScrollView: {
     backgroundColor: 'white',
@@ -1324,7 +1325,6 @@ const styles = StyleSheet.create({
     zIndex: 1,
     position: 'absolute',
     top: '105%',
-    // left: '5%',
     height: 253,
     borderWidth: 0.5,
     borderRadius: 8,
@@ -1341,13 +1341,16 @@ const styles = StyleSheet.create({
     marginBottom: 4,
     width: 56,
     height: 56,
-    backgroundColor: 'gray', // Or your preferred color
+    backgroundColor: 'gray',
     borderRadius: 4,
   },
   modalOverlay: {
     backgroundColor: '#5E5E5EB2',
     width: '100%',
     height: '100%',
+    position: 'absolute',
+    top: 0,
+    left: 0,
   },
   modalText: {
     fontWeight: '500',
@@ -1360,15 +1363,21 @@ const styles = StyleSheet.create({
     backgroundColor: '#5E5E5EB2',
     width: '100%',
     height: '100%',
+    position: 'absolute',
+    top: 0,
+    left: 0,
   },
   modalContainer1: {
-    width: 330,
+    width: '90%',
+    maxWidth: 330,
     height: 222,
-    top: 257,
-    left: 16,
     borderRadius: 8,
     backgroundColor: '#FFFFFF',
     position: 'absolute',
+    top: '50%',
+    left: '50%',
+    transform: [{ translateX: -0.5 * 330 }, { translateY: -0.5 * 222 }],
+    alignSelf: 'center',
   },
   DissmissBotton1: {
     position: 'absolute',
@@ -1392,10 +1401,12 @@ const styles = StyleSheet.create({
     height: 38,
     justifyContent: 'center',
     alignItems: 'center',
+    left: '50%',
+    marginLeft: -142.5,
   },
   modalText1: {
     fontWeight: '500',
-    fontSize: 16,
+    fontSize: 14.1,
     lineHeight: 19.2,
     color: '#1C1C1C',
     textAlign: 'center',

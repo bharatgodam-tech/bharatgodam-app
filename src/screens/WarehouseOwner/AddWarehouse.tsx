@@ -39,6 +39,7 @@ import {
   validateWarehouseName,
 } from '../../utils/ValidateFunctions';
 import DropdownInput from '../../components/customDropdown';
+import ArrowUploadBlack from '../../assets/ArrowUploadBlack';
 const {width, height} = Dimensions.get('window');
 
 interface Document {
@@ -556,7 +557,6 @@ return (
                         width: '60%',
                         borderWidth: 1,
                         borderRadius: 7,
-                        padding: 8,
                       }}>
                       <CustomInputText
                         PlaceHolder={t('Filled capacity')}
@@ -688,8 +688,8 @@ return (
                       <ButtonWithAutoWidth
                         text="  Upload"
                         role="iButton"
-                        component={() => <ArrowUpload />}
-                        txtcolor="#FFFFFF"
+                        component={WDRARegister ? ArrowUpload : ArrowUploadBlack}
+                        txtcolor={WDRARegister ? "#FFFFFF" : "#000000"}
                         bgcolor="#0C447D"
                         borderColor="#0C447D"
                         disabled={!WDRARegister}
@@ -840,7 +840,7 @@ return (
 
                 <View style={{marginTop: 20}}>
                   <CustomButton
-                    text={`${t('save_countinue')}`}
+                    text={`${t('Add warehouse')}`}
                     txtcolor="#FFFFFF"
                     bgcolor="#0C447D"
                     borderColor="#0C447D"

@@ -19,4 +19,4 @@ function ArrowUpload(props) {
     )
 }
 
-export default ArrowUpload
+export default ArrowUpload;

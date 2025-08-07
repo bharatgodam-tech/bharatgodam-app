@@ -28,6 +28,8 @@ import {authApi} from '../../service/api';
 import {storeName, storeRole, storeToken} from '../../utils/auth';
 import { useTranslation } from 'react-i18next';
 import HomeHeader from '../../components/HomeHeader';
+import Google from '../../assets/Google';
+import IPhone from '../../assets/Phone';
 
 const Home = () => {
   const {width, height} = Dimensions.get('window');
@@ -164,7 +166,7 @@ const Home = () => {
           </View>
           <View style={styles.signUpContainer}>
             <Text style={[styles.signUpText, textStyles.bodyB3]}>
-              {t('Don’t have an account?')}{' '}
+              {t('Don’t have an account?')}{''}
             </Text>
             <TouchableOpacity
               onPress={() => navigation.navigate('SignupEmail', {})}>
@@ -187,12 +189,14 @@ const Home = () => {
               borderColor="#0A3664"
               txtcolor="#1C1C1C"
               onPress={() => navigation.navigate('LoginMob', {})}
+              component={() => <IPhone />}
             />
             <CustomButton
               role="iButton"
               text={t("Google")}
               borderColor="#0A3664"
               txtcolor="#1C1C1C"
+              component={() => <Google />}
             />
           </View>
           <CustomModal isVisible={isVisible} setIsVisible={setisVisible} />
@@ -231,6 +235,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
     marginTop: 5,
     marginLeft: 7,
+    alignItems: 'center',
   },
   signUpText: {
     fontSize: 14,

@@ -160,6 +160,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
     marginTop: 8,
     marginLeft: 16,
+    alignItems: 'center',
   },
   loginText: {
     color: '#1C1C1C',

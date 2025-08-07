@@ -10,6 +10,10 @@ import {
   View,
   Image,
   SafeAreaView,
+  KeyboardAvoidingView,
+  Platform,
+  TouchableWithoutFeedback,
+  Keyboard,
 } from 'react-native';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
@@ -230,10 +234,11 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
     <SafeAreaView style={{backgroundColor: '#FFFFFF', flex: 1}}>
       <HeaderComponent title={'Enter weighbridge data'} />
       <ScrollView 
-    contentContainerStyle={{ flexGrow: 1, paddingBottom: 10 }}
-    keyboardShouldPersistTaps="handled"
-    showsVerticalScrollIndicator={false}
-  >
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: 200 }}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={true}
+        keyboardDismissMode="on-drag"
+      >
       <View style={styles.navigationButtonContainer}>
   <TouchableOpacity
     style={[
@@ -559,7 +564,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
             </View>
             {showTare &&
         <View >
-           <Image source={imageUrlTare} style={{height:height*0.2, width:width*0.5, position:'absolute', bottom:-15,left:-width*0.18}} />
+           <Image source={imageUrlTare} style={{height:height*0.2, width:width*0.5, position:'absolute', bottom:-15,left:-width*0.18, opacity: 1}} />
         </View>
       }
             <TouchableOpacity
@@ -786,7 +791,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingHorizontal: '5%',
-    marginTop: 16,
+    marginTop: 30,
+    marginBottom: 50,
     zIndex: 1,
   },
   reject: {
@@ -804,7 +810,7 @@ const styles = StyleSheet.create({
   },
   accept: {
     width: '47%',
-    backgroundColor: '#07294B',
+    backgroundColor: '#0C447D',
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
@@ -844,7 +850,7 @@ const styles = StyleSheet.create({
   requestContainer: {
     width: '100%',
     height: '25%',
-    backgroundColor: '#C1C4C2',
+    backgroundColor: '#F7F7F7',
     alignSelf: 'center',
     borderColor: '#C1C4C2',
     borderWidth: 1,
@@ -957,7 +963,7 @@ const styles = StyleSheet.create({
   },
   buttonTextIdle: {
     fontFamily: 'Poppins-Regular',
-    color: 'black',
+    color: 'grey',
     fontSize: 16,
   },
 });

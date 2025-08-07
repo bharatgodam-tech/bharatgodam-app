@@ -59,7 +59,7 @@ const WelcomeBGScreen: React.FC = () => {
       fontWeight: 'bold',
       lineHeight: 24,
       textAlign: 'center',
-      color: '#626262',
+      color: '#000000',
     } as TextStyle,
     DissmissBotton: {
       position: 'absolute',

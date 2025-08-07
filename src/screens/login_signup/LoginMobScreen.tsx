@@ -79,7 +79,7 @@ const Home = () => {
           </View>
           <View style={styles.signUpContainer}>
             <Text style={[textStyles.bodyB3, styles.signUpText]}>
-              {t('Don’t have an account?')}{' '}
+              {t('Don’t have an account?')}{''}
             </Text>
             <TouchableOpacity
               onPress={() => navigation.navigate('SignupMob', {})}>
@@ -137,6 +137,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
     marginTop: 5,
     marginLeft: 7,
+    alignItems: 'center',
   },
   signUpText: {
     color: '#1C1C1C',

@@ -133,7 +133,7 @@ export default function HomeNotification(props: HomeMenuProps) {
       <View style={styles.notification}>
         <View style={styles.notificationHeader}>
           <View style={styles.notificationHeaderTextContainer}>
-            <Text style={styles.notificationHeaderText}>{t('Notification')}</Text>
+            <Text style={styles.notificationHeaderText}>{t('Notifications')}</Text>
           </View>
           <TouchableOpacity style={styles.headerButton} onPress={props.exitCallBack}>
             <Cross />
@@ -141,7 +141,7 @@ export default function HomeNotification(props: HomeMenuProps) {
         </View>
 
         <View style={styles.notificationOptionsContainer}>
-          {['All', 'UnRead', 'Read'].map(type => (
+          {['All', 'Unread', 'Read'].map(type => (
             <TouchableOpacity
               key={type}
               style={styles.notificationOptions}

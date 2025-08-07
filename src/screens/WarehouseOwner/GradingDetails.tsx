@@ -26,7 +26,7 @@ import HeaderComponent from '../../components/Header';
 
 type GradingDetailsProps = NativeStackScreenProps<
   RootStackParamList,
-  'Grading and expiry details'
+  'Grading and expiry detaidddls'
 >;
 
 const height = Dimensions.get('window').height;

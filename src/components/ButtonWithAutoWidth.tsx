@@ -19,7 +19,7 @@ interface CustomButtonProps {
   marginT?: number;
   marginB?: number;
   role?: string;
-  component?: React.FC;
+  component?: React.ComponentType<any>;
   disabled?: boolean;
 }
 

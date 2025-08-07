@@ -405,7 +405,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
                 height: '70%',
                 width: '75%',
               }}>
-              <Text style={styles.sortText1}>{t('initial_date')}</Text>
+              <Text style={styles.sortText1}>{t('Initiation date')}</Text>
               <Text style={styles.selectedText}>{date}</Text>
             </View>
           </View>
@@ -733,12 +733,14 @@ const styles = StyleSheet.create({
     flex: 1,
     marginRight: 10,
     paddingVertical: 10,
-    backgroundColor: '#ccc',
+    backgroundColor: 'transparent',
     borderRadius: 8,
     alignItems: 'center',
+    borderColor: '#07294C',
+    borderWidth: 1,
   },
   rejectText: {
-    color: '#333',
+    color: '#07294C',
     fontWeight: '600',
   },
   accept: {
