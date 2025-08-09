@@ -49,25 +49,91 @@ const Warehouse = ({route}:any) => {
   const [selectedToDelete, setSelectedToDelete] = useState<warehouse | null>(
     null,
   );
-  const [loading, setLoading] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(true); 
+  const [loadingMore, setLoadingMore] = useState<boolean>(false); 
+  const [error, setError] = useState<string | null>(null);
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
   const role = useSelector((state: RootState) => state.user.role);
-const getData = async () => {
+  
+  // Add cache state to reduce API calls
+  const [lastFetchTime, setLastFetchTime] = useState<number>(0);
+  const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes cache
+
+  const getData = async (isRefresh = false, forceRefresh = false) => {
+    setLoadingMore(true);
+    
+    // We still use the refreshing state for pull-to-refresh
+    if (isRefresh) {
+      setLoading(true);
+    }
+    
+    setError(null);
+    
+    // Check if we can use cached data (unless force refresh is requested)
+    const now = Date.now();
+    if (!forceRefresh && booking && booking.length > 0 && (now - lastFetchTime < CACHE_DURATION)) {
+      console.log('Using cached warehouse data');
+      setLoading(false);
+      setLoadingMore(false);
+      return;
+    }
+    
+    try {
+      console.log('Fetching warehouse data... (start time:', new Date().toISOString(), ')');
+      const startTime = performance.now();
+      
       let temp = null;
       if (role === 'manager') {
         temp = await warehouseApi.getAllWarehousesForManager();
       } else {
         temp = await warehouseApi.getAllWarehousesForOwner();
       }
-      console.log('1===',temp);
       
-      setBooking(temp);
-      const user = await authApi.getUserProfile();
-      setKycStatus(user.isKycDone);
-    };
+      const fetchTime = performance.now() - startTime;
+      console.log(`Warehouse data received in ${fetchTime.toFixed(2)}ms:`, temp ? temp.length : 0, 'items');
+      
+      // Only update if we got valid data
+      if (temp && Array.isArray(temp)) {
+        setBooking(temp);
+        setLastFetchTime(now);
+      } else {
+        console.error('Invalid data format received:', temp);
+        setError('Received invalid data format from server');
+      }
+      
+      // Get user profile separately - only if we don't have it yet or on force refresh
+      if (!kycStatus || forceRefresh) {
+        try {
+          const user = await authApi.getUserProfile();
+          setKycStatus(user.isKycDone);
+        } catch (profileError) {
+          console.error('Failed to fetch user profile:', profileError);
+          // Don't block main data if profile fails
+        }
+      }
+    } catch (error) {
+      console.error('Failed to fetch warehouse data:', error);
+      setError('Failed to load warehouses. Server response is slow. Please try again.');
+      // Keep previous data if available
+      Toast.show({
+        type: 'error',
+        text1: 'Failed to load warehouses',
+        text2: 'Server response is slow. Please try again later.',
+        visibilityTime: 4000
+      });
+    } finally {
+      setLoading(false);
+      setLoadingMore(false);
+    }
+  };
   useEffect(() => {
+    // Add a small delay on initial load to allow UI to render first
+    const timer = setTimeout(() => {
+      getData(false, false); // Initial load, not a refresh, not forced
+    }, 100);
     
-    getData();
-  }, [booking]);
+    return () => clearTimeout(timer);
+  }, [refreshTrigger]);
 
   const deleteWarehouse = async (id: any) => {
     try {
@@ -78,7 +144,8 @@ const getData = async () => {
           type: 'success',
           text1: 'Warehouse deleted successfully',
         });
-            getData();
+        // Refresh data after deletion (force refresh to get accurate data)
+        getData(true, true);
       } else {
         Toast.show({
           type: 'error',
@@ -110,7 +177,9 @@ const getData = async () => {
           menuCallBack={handleMenu}
           notificationCallBack={handleNotification}
         />
-        {booking && booking?.length === 0 ? (
+        
+        {/* Empty State */}
+        {!error && booking && booking.length === 0 ? (
           <View style={{marginHorizontal: 16}}>
             <View
               style={{
@@ -178,8 +247,59 @@ const getData = async () => {
             </View>
             <FlatList
               scrollEnabled
-              data={booking}
-              keyExtractor={(item, index) => index.toString()}
+              data={booking || []} 
+              keyExtractor={(item, index) => item?._id || index.toString()}
+              ListEmptyComponent={
+                !loading && !loadingMore && !error && booking && booking.length === 0 ? (
+                  <View style={{padding: 20, alignItems: 'center'}}>
+                    <Text style={{color: '#1C1C1C'}}>No warehouses found</Text>
+                  </View>
+                ) : null
+              }
+              ListFooterComponent={
+                loading || loadingMore ? (
+                  <View style={{padding: 20, alignItems: 'center'}}>
+                    <ActivityIndicator color="#0C447D" size="large" />
+                  </View>
+                ) : error ? (
+                  <View style={{padding: 20, alignItems: 'center'}}>
+                    <Text style={{color: 'red', marginBottom: 16, textAlign: 'center'}}>{error}</Text>
+                    <View style={{flexDirection: 'row', justifyContent: 'space-around', width: '80%'}}>
+                      <TouchableOpacity 
+                        style={{
+                          backgroundColor: '#E0E0E0',
+                          padding: 12,
+                          borderRadius: 8,
+                          width: '45%',
+                          alignItems: 'center'
+                        }}
+                        onPress={() => {
+                          // Try with cached version if available
+                          if (booking && booking.length > 0) {
+                            setError(null);
+                          } else {
+                            getData(true, false);
+                          }
+                        }}>
+                        <Text style={{color: '#0C447D'}}>Use Cached</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity 
+                        style={{
+                          backgroundColor: '#0C447D',
+                          padding: 12,
+                          borderRadius: 8,
+                          width: '45%',
+                          alignItems: 'center'
+                        }}
+                        onPress={() => getData(true, true)}>
+                        <Text style={{color: 'white'}}>Force Refresh</Text>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                ) : null
+              }
+              onRefresh={() => getData(true, false)}
+              refreshing={loading}
               renderItem={({item}) => (
                 <View style={{alignItems: 'center'}}>
                   <Modal
