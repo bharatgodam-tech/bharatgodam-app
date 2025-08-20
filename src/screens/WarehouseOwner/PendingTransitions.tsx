@@ -48,10 +48,20 @@ const PendingTransitions = () => {
     const year = date.getUTCFullYear();
     return `${day} ${month} ${year}`;
   };
+  
+  // Format deposit ID to show a shorter numeric representation
+  const formatDepositId = (id: string): string => {
+    // Extract the timestamp portion from MongoDB ObjectId (first 4 bytes / 8 hex chars)
+    // and convert to a number, then take last 4 digits for a user-friendly ID
+    if (!id) return '0000';
+    const timestampHex = id.substring(0, 8);
+    const timestamp = parseInt(timestampHex, 16);
+    return String(timestamp % 10000).padStart(4, '0');
+  };
   const {t} = useTranslation();
   return (
     <SafeAreaView style={styles.container}>
-      <HeaderComponent title={'Pending transitions'} />
+      <HeaderComponent title={'Pending transitions'} backgroundColor="#F7F7F7" />
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.instructionText}>
         {t("deposit_complete")}
@@ -65,8 +75,8 @@ const PendingTransitions = () => {
                   <Text style={styles.labelText}>{t('deposit_id')}</Text>
                 </View>
                 <View style={styles.valueContainer}>
-                  <Text style={[styles.valueText, {fontSize: 9.25}]}>
-                    {item._id}
+                  <Text style={styles.valueText}>
+                    {formatDepositId(item._id)}
                   </Text>
                 </View>
               </View>
@@ -144,13 +154,14 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingHorizontal: 14.5,
-    paddingBottom: 16, // Extra padding at the bottom for better scrolling experience
+    paddingBottom: 16,
   },
   instructionText: {
     ...textStyles.bodyB3,
     color: '#1C1C1C',
     textAlign: 'left',
-    marginBottom: 16, // Add margin to create space below the text
+    marginBottom: 16,
+    marginTop: 16,
   },
   transitionCard: {
     padding: 24,

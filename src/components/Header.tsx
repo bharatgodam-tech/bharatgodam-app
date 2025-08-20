@@ -9,6 +9,7 @@ interface HeaderComponentProps {
   component?: React.FC;
   title: string;
   onPressBack?: () => void;
+  backgroundColor?: string;
 }
 
 const { width } = Dimensions.get('window');
@@ -18,11 +19,12 @@ const HeaderComponent: React.FC<HeaderComponentProps> = ({
   title,
   onPressBack,
   component: Component,
+  backgroundColor,
 }) => {
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
 
   return (
-    <View style={[styles.wrapper, isTablet && styles.wrapperTablet]}>
+    <View style={[styles.wrapper, isTablet && styles.wrapperTablet, backgroundColor ? { backgroundColor } : null]}>
       <View style={[styles.topRow, isTablet && styles.topRowTablet]}>
         <TouchableOpacity
           style={[styles.backButton, isTablet && styles.backButtonTablet]}

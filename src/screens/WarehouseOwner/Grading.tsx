@@ -54,12 +54,28 @@ const Grading = ({route}) => {
   const { t } = useTranslation();
 
   const {id} = route?.params;
+  
+  // Format deposit ID to show a shorter numeric representation
+  const formatDepositId = (id: string): string => {
+    // Extract the timestamp portion from MongoDB ObjectId (first 4 bytes / 8 hex chars)
+    // and convert to a number, then take last 4 digits for a user-friendly ID
+    if (!id) return '0000';
+    const timestampHex = id.substring(0, 8);
+    const timestamp = parseInt(timestampHex, 16);
+    return String(timestamp % 10000).padStart(4, '0');
+  };
   const [isClickedCommodity, setIsClickedCommodity] = useState<
     boolean | undefined
   >(false);
   const [SelectedCommodity, setSelectedCommodity] = useState<string>('');
   const [SelectedGrade, setSelectedGrade] = useState<string>('');
-  const [Data, setData] = useState([]);
+  const [Data, setData] = useState<{
+    _id: string, 
+    commodityName?: string, 
+    bookingId?: {
+      Commodity?: Array<{name: string}>
+    }
+  }>({_id: ''});
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [ExpiryDate, setExpiryDate] = useState<DateObject | null>(null);
   const [doc1, setDoc1] = useState<Document | null>(null);
@@ -74,7 +90,7 @@ const Grading = ({route}) => {
     'Immature and shrivelled grains (% by  weight)': '',
     'Weevilled grains (% by  weight)': '',
   });
-  const layoutRef = useRef();
+  const layoutRef = useRef<ScrollView>(null);
 
   const [errors, setErrors] = useState<Errors>({
     nameError: '',
@@ -121,7 +137,7 @@ const Grading = ({route}) => {
       await GradeAndDeposit.add_grade(
         id,
         inputs['Assayer name'],
-        ExpiryDate?.dateString,
+        ExpiryDate?.dateString || '',
         inputs['Foreign matter (%  by weight)'],
         inputs['Other food grains (% by  weight)'],
         inputs['Other wheat (% by  weight)'],
@@ -147,6 +163,7 @@ const Grading = ({route}) => {
       try {
         const response = await GradeAndDeposit.get_deposit_by_deposit_Id(id);
         if (response.data) {
+          console.log('Deposit data:', JSON.stringify(response.data.data, null, 2));
           setData(response.data.data);
         }
       } catch (error: any) {
@@ -164,7 +181,7 @@ const Grading = ({route}) => {
         type: [DocumentPicker.types.images, DocumentPicker.types.pdf], // You can add more types if needed
       });
       const maxSizeInBytes = 10 * 1024 * 1024; // 10 MB in bytes
-      if (doc.size > maxSizeInBytes) {
+      if (doc.size && doc.size > maxSizeInBytes) {
         setErrorMessage('Document size exceeds the limit (10 MB)');
         return;
       } else {
@@ -186,16 +203,20 @@ const Grading = ({route}) => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <HeaderComponent title={'Grading'} />
+      <HeaderComponent title={'Grading'} backgroundColor="#FFFFFF" />
       <ScrollView ref={layoutRef}>
         <View style={styles.content}>
           <Text style={[textStyles.bodyB3, {color: '#1C1C1C'}]}>
             {t('Enter grading information for the')}{' '}
-            <Text style={[textStyles.headingH7]}>{t('deposit ID')} {Data._id}</Text>
+            <Text style={[textStyles.headingH7, {color: '#000000'}]}>{t('deposit ID')} {formatDepositId(Data._id)}</Text>
           </Text>
           <Text style={[textStyles.bodyB2, {color: '#1C1C1C'}]}>
             {t('Commodity')} :{' '}
-            <Text style={[textStyles.headingH7]}>{Data.commodityName}</Text>
+            <Text style={[textStyles.headingH7, {color: '#000000'}]}>
+              {Data.commodityName || 
+               (Data.bookingId?.Commodity && Data.bookingId.Commodity[0]?.name) || 
+               t('Not available')}
+            </Text>
           </Text>
           <View
             style={{borderWidth: 1, borderRadius: 7, borderColor: '#707371'}}>
@@ -507,7 +528,7 @@ const Grading = ({route}) => {
             {t('The above mentioned information will be sent to the farmer/trader/FPOs for acknowledgement.')}
           </Text>
           <CustomButton
-            text={t("Send Acknowledgement")}
+            text={t("Send For Acknowledgement")}
             txtcolor="#FFFFFF"
             bgcolor="#0C447D"
             borderColor="#0C447D"
@@ -526,7 +547,7 @@ export default Grading;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F7F7F7',
+    backgroundColor: '#FFFFFF',
   },
   content: {
     paddingHorizontal: 14.5,

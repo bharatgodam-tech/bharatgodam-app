@@ -26,7 +26,7 @@ import Dissmiss from '../../assets/Dissmiss';
 import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types';
 import { RootStackParamList } from '../../types/navigationTypes';
 import Toast from 'react-native-toast-message';
-import { Booking } from '../../service/api';
+import { Booking, api } from '../../service/api';
 import { Warehouse } from '../../types/entities';
 import { NavigationData } from '../warehouseFarmer/SearchWarehouse';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -75,7 +75,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
   const [noOfBags, setNoOfBags] = useState<string>('');
-  const [BagSizeDropdownData, setBagSizeDropdownData] = useState([]);
+  const [BagSizeDropdownData, setBagSizeDropdownData] = useState<Array<{BagSize: string}>>([]);
 
 
   const handleMenu = () => {
@@ -139,9 +139,14 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
   }
 
   function calculateCostPerBagPerDay(
-    warehouse: Warehouse,
+    warehouse: Warehouse | undefined,
     bookingdata: NavigationData,
   ): number | null {
+    if (!warehouse || !warehouse.Commodity) {
+      console.error('Warehouse or Commodity is undefined');
+      return null;
+    }
+    
     const selectedCommodity = warehouse.Commodity.find(
       commodity => commodity.name === bookingdata.SelectedCommodity,
     );
@@ -150,7 +155,13 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
       return null;
     }
 
-    const bagWeight = parseFloat(bookingdata.SelectedBagsize);
+    if (!selectedCommodity.price_perday) {
+      console.error('Price per day is undefined for the selected commodity');
+      return null;
+    }
+
+    // Ensure SelectedBagsize is not null before trying to parse it
+    const bagWeight = parseFloat(bookingdata.SelectedBagsize || '0');
     const pricePerDay = selectedCommodity.price_perday.find(
       price => parseFloat(price.weight) === bagWeight,
     );
@@ -172,31 +183,113 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
     const differenceInDays = differenceInTime / (1000 * 3600 * 24);
     return Math.abs(differenceInDays);
   }
-  const { warehouse } = route.params;
-  console.log('para==',warehouse);
+  // Extract warehouse ID from route params 
+  const { warehouse: routeWarehouse } = route.params || {};
+  const warehouseId = routeWarehouse?._id;
+  
+  // State to hold the complete warehouse data
+  const [warehouse, setWarehouse] = useState<Warehouse | undefined>(routeWarehouse as Warehouse);
+  const [isLoading, setIsLoading] = useState(true);
+  
+  // Fetch complete warehouse data on mount
+  useEffect(() => {
+    const fetchCompleteWarehouseData = async () => {
+      if (!warehouseId) {
+        console.error('No warehouse ID available');
+        Toast.show({
+          type: 'error',
+          text1: 'Error',
+          text2: 'No warehouse ID available',
+        });
+        setIsLoading(false);
+        return;
+      }
+      
+      try {
+        setIsLoading(true);
+        console.log('Fetching complete warehouse data for ID:', warehouseId);
+        const response = await api.get(`/api/warehouse/${warehouseId}`);
+        
+        if (response.data && response.data.data) {
+          console.log('Successfully fetched complete warehouse data');
+          setWarehouse(response.data.data as Warehouse);
+        } else {
+          console.error('API returned empty data');
+          Toast.show({
+            type: 'error',
+            text1: 'Error',
+            text2: 'Failed to load warehouse data',
+          });
+        }
+      } catch (error: any) {
+        console.error('Error fetching warehouse data:', error);
+        Toast.show({
+          type: 'error',
+          text1: 'Error',
+          text2: error.message || 'Failed to load warehouse data',
+        });
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    
+    fetchCompleteWarehouseData();
+  }, [warehouseId]);
   
   const [loading, setLoading] = useState(false)
   const handleBooking = async () => {    
-    const calculatedWeight = GetWeight(SelectedBagsize,  GetNoOfBags(SelectedBagsize, weight));
-  if (startDate && endDate && new Date(startDate.dateString) > new Date(endDate.dateString)) {
+    // Check if warehouse exists
+    if (!warehouse || !warehouse._id) {
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Warehouse data is missing or invalid',
+      });
+      return;
+    }
+
+    // Check dates
+    if (startDate && endDate && new Date(startDate.dateString) > new Date(endDate.dateString)) {
       Toast.show({
         type: 'error',
         text1: 'Mismatch!',
         text2: 'Weight should match the calculated weight!',
       });
-      return true
+      return;
     }
+
+    // Calculate total cost
     const totalDays = calculateDaysBetweenDates(
       Bookingdata?.startDate?.dateString, 
       Bookingdata?.endDate?.dateString,
     );
-    const totalCost =
-      calculateCostPerBagPerDay(warehouse, Bookingdata) *
-      totalDays *
-      Bookingdata?.numberOfBags;
+    
+    // Make sure we have a fully populated warehouse before calculation
+    if (!warehouse || !warehouse.Commodity || warehouse.Commodity.length === 0) {
+      console.log('Warehouse data incomplete for calculation');
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Warehouse data is incomplete. Please try again.',
+      });
+      return;
+    }
+    
+    const costPerBagPerDay = calculateCostPerBagPerDay(warehouse as Warehouse, Bookingdata);
+    if (costPerBagPerDay === null) {
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Could not calculate cost for the selected options',
+      });
+      return;
+    }
+    
+    const totalCost = costPerBagPerDay * totalDays * Bookingdata?.numberOfBags;
+
     try {
       setLoading(true);
-      const booking = await Booking.create_booking(warehouse?._id || '', {
+      const booking = await Booking.create_booking(warehouse._id, {
         fromDate: convertDateStringToFormattedString(
           Bookingdata.startDate?.dateString || '20240720',
         ),
@@ -229,14 +322,21 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
 const handleCommodityChange = (selectedCommodityName: string) => {
   setSelectedCommodity(selectedCommodityName);
 
-  const selectedCommodity = warehouse?.Commodity?.find(
+  // Safety check for warehouse and Commodity array
+  if (!warehouse || !warehouse.Commodity) {
+    console.log('Warehouse or Commodity data is undefined');
+    setBagSizeDropdownData([]);
+    return;
+  }
+
+  const selectedCommodity = warehouse.Commodity.find(
     c => c.name === selectedCommodityName
   );
 
-  if (selectedCommodity) {
+  if (selectedCommodity && selectedCommodity.price_perday) {
     const uniqueWeights = Array.from(
       new Set(
-        selectedCommodity.price_perday?.map(item => item.weight)
+        selectedCommodity.price_perday.map(item => item.weight)
       )
     )
       .filter(Boolean)
@@ -247,6 +347,7 @@ const handleCommodityChange = (selectedCommodityName: string) => {
 
     setBagSizeDropdownData(uniqueWeights);
   } else {
+    console.log('Selected commodity or price_perday data is undefined');
     setBagSizeDropdownData([]);
   }
 };
@@ -310,6 +411,74 @@ const handleCommodityChange = (selectedCommodityName: string) => {
   const minDate =
     ModalType === 'START_DATE' ? today : startDate?.dateString || today;
 
+  // Check if warehouse data is properly loaded
+  useEffect(() => {
+    if (!warehouse) {
+      console.error('Warehouse data is undefined or null');
+      // Alert user about missing warehouse data
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Warehouse data is missing or invalid',
+      });
+    } else if (!warehouse.Commodity || warehouse.Commodity.length === 0) {
+      console.warn('Warehouse has no commodities defined');
+      
+      // If we have a warehouse ID, try to fetch directly from API to check backend data
+      if (warehouse._id) {
+        console.log('Attempting to fetch warehouse data directly from API...');
+        fetchWarehouseDirectly(warehouse._id);
+      }
+    }
+  }, [warehouse]);
+
+  // Function to fetch warehouse data directly from API for debugging
+  const fetchWarehouseDirectly = async (warehouseId: string) => {
+    try {
+      // Use the actual API instance from your project
+      console.log('Fetching warehouse data for ID:', warehouseId);
+      const response = await api.get(`/api/warehouse/${warehouseId}`);
+      console.log('API Response Status:', response.status);
+      console.log('Direct API fetch result:', JSON.stringify(response.data, null, 2));
+      
+      if (!response.data || !response.data.Commodity || response.data.Commodity.length === 0) {
+        console.error('Backend returned warehouse without Commodity data');
+        return null;
+      }
+      
+      // Compare with what we got through route params
+      console.log('COMPARISON: Route params vs Direct API fetch:');
+      console.log('Route params warehouse has Commodity?', warehouse?.Commodity ? 'Yes' : 'No');
+      console.log('API fetch warehouse has Commodity?', response.data.Commodity ? 'Yes' : 'No');
+      console.log('Route params Commodity length:', warehouse?.Commodity?.length || 0);
+      console.log('API fetch Commodity length:', response.data.Commodity?.length || 0);
+      
+      return response.data;
+    } catch (error: any) {
+      console.error('Error fetching warehouse directly:', error);
+      if (error.response) {
+        console.error('Error status:', error.response.status);
+        console.error('Error data:', JSON.stringify(error.response.data, null, 2));
+      }
+      return null;
+    }
+  };
+
+  // State for the commodity dropdown data
+  const [commodityOptions, setCommodityOptions] = useState<string[]>([]);
+  
+  // Update commodity options when warehouse data is loaded
+  useEffect(() => {
+    if (warehouse && warehouse.Commodity && warehouse.Commodity.length > 0) {
+      // Extract commodity names for dropdown
+      const commodityNames = warehouse.Commodity.map(c => c.name);
+      setCommodityOptions(commodityNames);
+      console.log('Set commodity options:', commodityNames);
+    }
+  }, [warehouse]);
+
+  // Update commodity options when warehouse data is loaded
+  // Find selected commodity
   const selected_commodity = warehouse?.Commodity?.find(item => {
     return item.name === SelectedCommodity;
   });
@@ -349,7 +518,7 @@ const handleCommodityChange = (selectedCommodityName: string) => {
               style={{alignItems: 'center', justifyContent: 'space-between'}}>
               <View>
                 <Text style={[textStyles.headingH6_5, {color: 'black'}]}>
-                  {warehouse?.warehouse_name}
+                  {warehouse?.warehouse_name || 'Warehouse Name Unavailable'}
                 </Text>
               </View>
               <View style={{flexDirection: 'row', alignItems: 'center'}}>
@@ -361,8 +530,8 @@ const handleCommodityChange = (selectedCommodityName: string) => {
                     style={[
                       textStyles.bodyB3,
                       {width: 'auto', color: 'black'},
-                    ]}>{`${warehouse?.city} ${
-                    warehouse?.State || warehouse?.locality_area
+                    ]}>{`${warehouse?.city || 'City N/A'} ${
+                    warehouse?.State || warehouse?.locality_area || 'Location N/A'
                   }`}</Text>
                 </View>
               </View>
@@ -471,8 +640,12 @@ const handleCommodityChange = (selectedCommodityName: string) => {
                 <View style={{zIndex: 9000}}>
                   <DropdownInput
                     selectedValue={SelectedCommodity}
-                    setSelectedValue={value => handleCommodityChange(value)}
-                    items={warehouse?.Commodity?.map(c => c.name)}
+                    setSelectedValue={(value) => {
+                      if (typeof value === 'string') {
+                        handleCommodityChange(value);
+                      }
+                    }}
+                    items={commodityOptions}
                     label={t('Commodity')}
                     placeholder="Commodity"
                     icon={<Commodity />}
@@ -512,7 +685,11 @@ const handleCommodityChange = (selectedCommodityName: string) => {
                   </View>
                   <DropdownInput
                     selectedValue={SelectedUnit}
-                    setSelectedValue={setSelectedUnit}
+                    setSelectedValue={(value) => {
+                      if (typeof value === 'string') {
+                        setSelectedUnit(value);
+                      }
+                    }}
                     items={Unit.map(u => u.unit)}
                     label="Unit"
                     placeholder={t('Unit')}
@@ -555,7 +732,11 @@ const handleCommodityChange = (selectedCommodityName: string) => {
                   </View>
                   <DropdownInput
                     selectedValue={SelectedBagsize}
-                    setSelectedValue={setSelectedBagsize}
+                    setSelectedValue={(value) => {
+                      if (typeof value === 'string') {
+                        setSelectedBagsize(value);
+                      }
+                    }}
                     items={BagSizeDropdownData.map(b => b.BagSize)}
                     label={t('Bag Size')}
                     placeholder={t('Bag Size')}
@@ -606,13 +787,20 @@ const handleCommodityChange = (selectedCommodityName: string) => {
                       <Text style={[textStyles.bodyB2, {color: 'black'}]}>
                         ₹{' '}
                         {(() => {
-                          const total =
-                            calculateCostPerBagPerDay(warehouse, Bookingdata) *
-                            calculateDaysBetweenDates(
-                              Bookingdata?.startDate?.dateString,
-                              Bookingdata?.endDate?.dateString,
-                            ) *
-                            parseInt(Bookingdata?.numberOfBags, 10);
+                          // Make sure we have a fully populated warehouse before calculation
+                          if (!warehouse || !warehouse.Commodity || warehouse.Commodity.length === 0) {
+                            console.log('Warehouse data incomplete for calculation');
+                            return '0.00';
+                          }
+                          
+                          const costPerBagPerDay = calculateCostPerBagPerDay(warehouse as Warehouse, Bookingdata);
+                          const days = calculateDaysBetweenDates(
+                            Bookingdata?.startDate?.dateString,
+                            Bookingdata?.endDate?.dateString,
+                          );
+                          const bags = parseInt(String(Bookingdata?.numberOfBags || '0'), 10);
+                          
+                          const total = costPerBagPerDay ? costPerBagPerDay * days * bags : 0;
                           return total > 0 ? total.toFixed(2) : '3500';
                         })()}
                       </Text>
@@ -654,15 +842,24 @@ const handleCommodityChange = (selectedCommodityName: string) => {
                       </Text>
                       <Text style={[textStyles.headingH6_5, {color: 'black'}]}>
                         ₹{' '}
-                        {(
-                          calculateCostPerBagPerDay(warehouse, Bookingdata) *
-                            calculateDaysBetweenDates(
-                              Bookingdata?.startDate?.dateString,
-                              Bookingdata?.endDate?.dateString,
-                            ) *
-                            Bookingdata?.numberOfBags +
-                          100
-                        ).toFixed(2)}
+                        {(() => {
+                          // Make sure we have a fully populated warehouse before calculation
+                          if (!warehouse || !warehouse.Commodity || warehouse.Commodity.length === 0) {
+                            console.log('Warehouse data incomplete for calculation');
+                            return '0.00';
+                          }
+                          
+                          const costPerBagPerDay = calculateCostPerBagPerDay(warehouse as Warehouse, Bookingdata);
+                          const days = calculateDaysBetweenDates(
+                            Bookingdata?.startDate?.dateString,
+                            Bookingdata?.endDate?.dateString,
+                          );
+                          const bags = parseInt(String(Bookingdata?.numberOfBags || '0'), 10);
+                          
+                          const subtotal = costPerBagPerDay ? costPerBagPerDay * days * bags : 0;
+                          const total = subtotal + 100; // Adding transport charge
+                          return total > 0 ? total.toFixed(2) : '3600';
+                        })()}
                       </Text>
                     </View>
                     <View
@@ -714,7 +911,7 @@ const handleCommodityChange = (selectedCommodityName: string) => {
             <View style={styles.optionPosition}>
               <View style={styles.modalTitle}>
                 <BookingTick height={56} width={56} color="#FF3B30" />
-                <Text style={[textStyles.headingH9, styles.modalText]}>
+                <Text style={[textStyles.headingH8, styles.modalText]}>
                   {t('The warehouse booking has been confirmed')}
                 </Text>
               </View>

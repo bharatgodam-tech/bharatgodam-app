@@ -1,5 +1,5 @@
-import { useNavigation } from '@react-navigation/native';
-import React, { useEffect, useState } from 'react';
+import {useFocusEffect, useNavigation} from '@react-navigation/native';
+import React, {useCallback, useEffect, useState} from 'react';
 import {
   Dimensions,
   Modal,
@@ -7,8 +7,11 @@ import {
   Text,
   TouchableOpacity,
   View,
+  SafeAreaView,
+  ActivityIndicator,
+  Alert,
 } from 'react-native';
-import { ScrollView } from 'react-native-gesture-handler';
+import {ScrollView} from 'react-native-gesture-handler';
 import Next from '../../assets/Next';
 import Plus from '../../assets/Plus';
 import Prev from '../../assets/Prev';
@@ -18,14 +21,13 @@ import HomeMenu from '../../components/HomeMenu';
 import HomeNotification from '../../components/HomeNotification';
 import CustomModal from '../../components/LoadingModal';
 import textStyles from '../../components/textStyles';
-import { getallCommodity } from '../../service/api';
-import { useTranslation } from 'react-i18next';
+import {getallCommodity} from '../../service/api';
+import {useTranslation} from 'react-i18next';
 import Commodity_CreateTable from '../../components/Commodity_CreateTable';
 
 const height = Dimensions.get('window').height;
 
-const Commodity_table = ({ route }) => {
-  //const { variant } = route.params;
+const Commodity_table = ({route}) => {
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
   const [search, setSearch] = useState('');
@@ -34,12 +36,18 @@ const Commodity_table = ({ route }) => {
   const [front, setFront] = useState(true);
   const [min, setMin] = useState(0);
   const [max, setMax] = useState(10);
-  const [reload, setReload] = useState(true);
-  const [loading, setLoading] = useState(true);
-  const navigation = useNavigation();
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [lastFetchTime, setLastFetchTime] = useState<number | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes in milliseconds
+  
+  const navigation = useNavigation<any>();
   //const SortcontainerHeight = variant === 'accepted' ? '650%' : '850%';
 
-  const { t } = useTranslation();
+  const {t} = useTranslation();
 
   let heading = ['Commodity', 'Bags', '', 'Edit', 'Active'];
   // if (variant === 'accepted') {
@@ -114,11 +122,36 @@ const Commodity_table = ({ route }) => {
   //     </TouchableOpacity>
   //   );
   // };
-  const getData = async () => {
+  const getData = async (forceRefresh = false) => {
     try {
-      setLoading(true);
+      // If we have data that's less than 5 minutes old and we're not forcing a refresh
+      const currentTime = Date.now();
+      if (
+        !forceRefresh &&
+        lastFetchTime &&
+        currentTime - lastFetchTime < CACHE_DURATION &&
+        Staticdata.length > 0
+      ) {
+        console.log('Using cached commodity data');
+        setInitialLoading(false);
+        return;
+      }
+
+      // If this is the initial load, show the full screen loader
+      // Otherwise, show a bottom loading indicator for refreshing
+      if (!lastFetchTime || Staticdata.length === 0) {
+        setInitialLoading(true);
+      } else {
+        setLoadingMore(true);
+      }
+      
+      setError(null);
+      
+      // Track API performance
+      const startTime = Date.now();
       const commodities = await getallCommodity();
-      const tempy = [];
+      const endTime = Date.now();
+      console.log(`Commodity data fetched in ${endTime - startTime}ms`);
 
       const max = commodities.length >= 10 ? 10 : commodities.length;
       const condition = commodities.length >= 10;
@@ -131,66 +164,62 @@ const Commodity_table = ({ route }) => {
           item.name, // Commodity name
           ,
           <View
-          key={index}
-          style={{
-  // position: 'absolute'/, // or 'absolute' if needed
-  // backgroundColor: 'black',
-  paddingHorizontal: 4,
-  zIndex: 100,
-}}
-            >
-          <View
+            key={index}
             style={{
-              flexDirection: 'row',
-              gap: 5,
-              marginLeft: 100,
+              // position: 'absolute'/, // or 'absolute' if needed
+              // backgroundColor: 'black',
+              paddingHorizontal: 4,
               zIndex: 100,
             }}>
-            {(item.bags || []).map(bag => (
-              <View
-                key={bag}
-                style={{
-                  height: 25,
-                  width: 47,
-                  borderWidth: 1,
-                  borderColor: 'rgba(193, 196, 194, 1)',
-                  alignContent: 'center',
-                  justifyContent: 'center',
-                }}>
-                <Text
-                  style={{
-                    fontSize: 14,
-                    color: 'rgba(28, 28, 28, 1)',
-                    textAlign: 'center',
-                    fontFamily: 'NotoSerif-Regular',
-                  }}>
-                  {bag}
-                </Text>
-              </View>
-            ))}
-          </View>
-
-          
-            </View>,
-          '',
-          <TouchableOpacity
-              key={index}
-                onPress={() => {  
-                  navigation.navigate('Edit Commodity', { item, getData });
-                }}
+            <View
               style={{
                 flexDirection: 'row',
-                width: 47,
-                height: 25,
-                borderWidth: 1,
+                gap: 5,
+                marginLeft: 100,
                 zIndex: 100,
-                borderColor: 'rgba(193, 196, 194, 1)',
-                alignItems: 'center',
-                justifyContent: 'center',
               }}>
-              <Plus color={'black'} />
-            </TouchableOpacity>
-            ,
+              {(item.bags || []).map(bag => (
+                <View
+                  key={bag}
+                  style={{
+                    height: 25,
+                    width: 47,
+                    borderWidth: 1,
+                    borderColor: 'rgba(193, 196, 194, 1)',
+                    alignContent: 'center',
+                    justifyContent: 'center',
+                  }}>
+                  <Text
+                    style={{
+                      fontSize: 14,
+                      color: 'rgba(28, 28, 28, 1)',
+                      textAlign: 'center',
+                      fontFamily: 'NotoSerif-Regular',
+                    }}>
+                    {bag}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          </View>,
+          '',
+          <TouchableOpacity
+            key={index}
+            onPress={() => {
+              navigation.navigate('Edit Commodity', {item, getData});
+            }}
+            style={{
+              flexDirection: 'row',
+              width: 47,
+              height: 25,
+              borderWidth: 1,
+              zIndex: 100,
+              borderColor: 'rgba(193, 196, 194, 1)',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}>
+            <Plus color={'black'} />
+          </TouchableOpacity>,
           <View
             style={{
               height: 25,
@@ -211,29 +240,78 @@ const Commodity_table = ({ route }) => {
         ];
       });
 
+      setLastFetchTime(currentTime);
       setStaticData(tempyData); // Update the static data with the initial data
       setData(tempyData.slice(0, max)); // Set the initial data for display
-      setReload(false);
     } catch (error) {
-      console.error(error);
+      console.error('Error fetching commodity data:', error);
+      setError('Failed to load commodity data. Please try again.');
     } finally {
       setLoading(false);
+      setInitialLoading(false);
+      setLoadingMore(false);
     }
   };
 
+  // Only fetch data when route.params changes (like after adding/editing a commodity)
   useEffect(() => {
-    getData();
+    if (route.params) {
+      // Force refresh when coming back from Add/Edit Commodity
+      getData(true);
+    }
   }, [route.params]);
 
+  // Use useFocusEffect to load data when screen comes into focus
+  useFocusEffect(
+    useCallback(() => {
+      // Debug loading states
+      console.log('Commodity Table: Focus effect triggered. Loading states:', {
+        initialLoading,
+        loadingMore,
+        lastFetchTime,
+        dataLength: Staticdata.length
+      });
+      
+      // Only make the initial API call if we don't have cached data
+      if (!lastFetchTime || Staticdata.length === 0) {
+        getData();
+      } else {
+        setInitialLoading(false); // Ensure we're not stuck in loading state
+      }
+    }, [lastFetchTime, Staticdata, initialLoading, loadingMore])
+  );
+  
+  // Add a safety mechanism to prevent infinite loading
   useEffect(() => {
-    getData();
-  }, []);
+    if (Staticdata.length > 0 && initialLoading) {
+      console.log('Commodity Table: Safety mechanism - Data loaded but initialLoading still true. Fixing...');
+      setInitialLoading(false);
+    }
+    
+    // Fail-safe: Never show loading for more than 30 seconds
+    let loadingTimeout: any = null;
+    if (initialLoading) {
+      loadingTimeout = setTimeout(() => {
+        console.log('Commodity Table: Loading timeout reached. Force resetting loading state.');
+        setInitialLoading(false);
+      }, 30000);
+    }
+    
+    return () => {
+      if (loadingTimeout) clearTimeout(loadingTimeout);
+    };
+  }, [Staticdata, initialLoading]);
+
+  // Pull-to-refresh functionality
+  const handleRefresh = () => {
+    getData(true); // Force a refresh
+  };
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <ScrollView
         style={styles.container}
-        contentContainerStyle={{ alignItems: 'center' }}>
+        contentContainerStyle={{alignItems: 'center'}}>
         <HomeHeader
           menuCallBack={handleMenu}
           notificationCallBack={handleNotification}
@@ -246,62 +324,93 @@ const Commodity_table = ({ route }) => {
           <Text style={textStyles.headingH6_5}>{t('Commodities')}</Text>
           <TouchableOpacity
             style={styles.sortContainer}
-            onPress={() => navigation.navigate('Add Commodity', { getData })}
-          >
-            <Text style={[textStyles.headingH8, { color: 'white' }]}>
+            onPress={() => navigation.navigate('Add Commodity', {getData})}>
+            <Text style={[textStyles.headingH8, {color: 'white'}]}>
               {t('Add Commodity')}
             </Text>
           </TouchableOpacity>
         </View>
 
         <CustomModal isVisible={loading} setIsVisible={setLoading} />
-        <Commodity_CreateTable
-          height={height}
-          heading={heading}
-          data={data}
-
-        //componentIndexes={[0,3]}
-        //action={true}
-        />
-
-        <View style={styles.navigationContainer}>
-          <TouchableOpacity
-            style={[
-              {
-                backgroundColor: back ? '#0C447D' : '#E0E1E1',
-              },
-              styles.navButton,
-            ]}
-            disabled={!back}
-            onPress={handlePrev}>
-            <Prev color={back && 'white'} />
-          </TouchableOpacity>
-          <Text style={styles.navText}>
-            {t('Showing')} {min + 1} {t('to')} {max} {t('of')} {Staticdata.length}
-          </Text>
-          <TouchableOpacity
-            style={[
-              {
-                backgroundColor: front ? '#0C447D' : '#E0E1E1',
-              },
-              styles.navButton,
-            ]}
-            disabled={!front}
-            onPress={handleNext}>
-            <Next color={!front && '#C1C4C2'} />
-          </TouchableOpacity>
-        </View>
+        
+        {Staticdata.length === 0 && initialLoading ? (
+          <View style={styles.loadingContainer}>
+            <ActivityIndicator size="large" color="#0C447D" />
+            <Text style={styles.loadingText}>Loading commodities...</Text>
+          </View>
+        ) : error ? (
+          <View style={styles.errorContainer}>
+            <Text style={styles.errorText}>{error}</Text>
+            <TouchableOpacity 
+              style={styles.retryButton}
+              onPress={() => getData(true)}>
+              <Text style={styles.retryButtonText}>Try Again</Text>
+            </TouchableOpacity>
+          </View>
+        ) : (
+          <>
+            <Commodity_CreateTable
+              height={height}
+              heading={heading}
+              data={data}
+              //componentIndexes={[0,3]}
+              //action={true}
+            />
+            
+            {loadingMore && (
+              <View style={styles.bottomLoader}>
+                <ActivityIndicator size="small" color="#0C447D" />
+                <Text style={styles.loadingText}>Refreshing data...</Text>
+              </View>
+            )}
+            
+            <View style={styles.navigationContainer}>
+              <TouchableOpacity
+                style={[
+                  {
+                    backgroundColor: back ? '#0C447D' : '#E0E1E1',
+                  },
+                  styles.navButton,
+                ]}
+                disabled={!back}
+                onPress={handlePrev}>
+                <Prev color={back && 'white'} />
+              </TouchableOpacity>
+              <Text style={styles.navText}>
+                {t('Showing')} {min + 1} {t('to')} {max} {t('of')}{' '}
+                {Staticdata.length}
+              </Text>
+              <TouchableOpacity
+                style={[
+                  {
+                    backgroundColor: front ? '#0C447D' : '#E0E1E1',
+                  },
+                  styles.navButton,
+                ]}
+                disabled={!front}
+                onPress={handleNext}>
+                <Next color={!front && '#C1C4C2'} />
+              </TouchableOpacity>
+            </View>
+            
+            <TouchableOpacity 
+              style={styles.refreshButton}
+              onPress={handleRefresh}>
+              <Text style={styles.refreshButtonText}>Refresh Data</Text>
+            </TouchableOpacity>
+          </>
+        )}
         <Modal visible={menu} transparent={true}>
           <HomeMenu exitCallBack={handleMenu} />
         </Modal>
         <Modal visible={notification} transparent={true}>
           <HomeNotification
             exitCallBack={handleNotification}
-          //Notification={[]}
+            //Notification={[]}
           />
         </Modal>
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 };
 
@@ -356,7 +465,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     marginRight: 5,
   },
-  dropDownOptions: { height: '10%', width: '80%', justifyContent: 'center' },
+  dropDownOptions: {height: '10%', width: '80%', justifyContent: 'center'},
   dropDownText: {
     fontFamily: 'NotoSerif-Regular',
     color: 'black',
@@ -377,7 +486,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 8,
     shadowColor: '#000',
-    shadowOffset: { width: 5, height: 2 },
+    shadowOffset: {width: 5, height: 2},
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 5,
@@ -433,7 +542,7 @@ const styles = StyleSheet.create({
   },
   navigationContainer: {
     width: '90%',
-    height: height * 0.15,
+    height: height * 0.08,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -462,9 +571,60 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-
     width: '90%',
     marginTop: 10,
     marginBottom: 16,
+  },
+  // New styles for loading and error UI
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginVertical: 50,
+  },
+  loadingText: {
+    marginTop: 10,
+    fontSize: 16,
+    color: '#666',
+  },
+  errorContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginVertical: 50,
+  },
+  errorText: {
+    fontSize: 16,
+    color: '#c00',
+    marginBottom: 15,
+    textAlign: 'center',
+  },
+  retryButton: {
+    backgroundColor: '#0C447D',
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 5,
+  },
+  retryButtonText: {
+    color: 'white',
+    fontSize: 16,
+  },
+  bottomLoader: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 10,
+  },
+  refreshButton: {
+    backgroundColor: '#0C447D',
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 5,
+    marginVertical: 15,
+    alignSelf: 'center',
+  },
+  refreshButtonText: {
+    color: 'white',
+    fontSize: 16,
   },
 });

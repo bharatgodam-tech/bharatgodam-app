@@ -51,6 +51,8 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
   const [max, setMax] = useState(10);
   const [reload, setReload] = useState(true);
   const [loading, setLoading] = useState(true);
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [totalPages, setTotalPages] = useState<number>(1);
   const {t, i18n} = useTranslation();
   const [downloadingInvoice, setDownloadingInvoice] = useState('');
   const [completedInvoice, setCompletedInvoice] = useState<string[]>([]);
@@ -80,7 +82,7 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
     user: User,
   ) => {
     try {
-      console.log('invoice==', invoice);
+      // console.log('invoice==', invoice);
       setDownloadingInvoice(invoiceId);
       const htmlContent = generateHTMLContent(invoice.bookingId, user);
       const options = {
@@ -185,8 +187,11 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
     setData(filteredData.slice(min, max));
   };
 
+  // Modify handleNext to use pagination
   const handleNext = () => {
-    if (max + 10 > Staticdata.length) {
+    if (currentPage < totalPages) {
+      setCurrentPage(currentPage + 1);
+    } else if (max + 10 > Staticdata.length) {
       if (max + 1 <= Staticdata.length) {
         setMin(max);
         setMax(max + (Staticdata.length % 10));
@@ -251,6 +256,8 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
   //   setData(Staticdata.slice(min - 10, max - 10));
   // };
   const handleNavigation = () => {
+    // Reset pagination when switching tabs
+    setCurrentPage(1);
     navigation.navigate('Invoices', {
       variant: variant === 'accepted' ? 'requests' : 'accepted',
     });
@@ -258,20 +265,43 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
   const getData = async (variant: string) => {
     try {
       setLoading(true);
-      const invoices = await InvoiceApi.get_all_invoice();
+      
+      // When changing between tabs, make sure we start from page 1
+      if (variant !== 'accepted' && currentPage > 1) {
+        setCurrentPage(1);
+        return; // useFocusEffect will trigger this function again with page 1
+      }
+      // Add specific params for different tabs
+      const params = variant === 'accepted' ? { status: 'Accepted' } : { status: 'Pending' };
+      console.log('Fetching invoices with params:', params);
+      
+      // Fetch invoices with pagination and status filter
+      const invoiceResponse = await InvoiceApi.get_all_invoice_and_bill(params, currentPage, 10);
+      console.log('Invoice API Response:', JSON.stringify(invoiceResponse, null, 2));
+      
+      // We're already filtering by status with API parameters, 
+      // so we don't need to filter again
+      const invoices = invoiceResponse.data || [];
+      console.log('Invoices data length:', invoices.length);
+      
+      // Update pagination metadata
+      setTotalPages(invoiceResponse.meta?.totalPages || 1);
+      
       const users = await Promise.all(
         invoices.map(item =>
           authApi.getUser(item.User).catch(() => ({firstName: 'Unknown User'})),
         ),
       );
 
-      let temp1 = await Booking.get_all_bookings();
-      temp1 = temp1.filter(item => item.isBookingDeposited);
+      const bookingResponse = await Booking.get_all_bookings(1, 20);
+      console.log('Booking Response data length:', bookingResponse.data.length);
+      
+      const temp1 = bookingResponse.data.filter(item => item.isBookingDeposited);
+      console.log('Filtered deposited bookings:', temp1.length);
+      
       let dataSource = [];
-      let pendingInvoices = invoices.filter(
-        invoice => invoice.status === 'Pending',
-      );
-      console.log('[invoices]', JSON.stringify(pendingInvoices));
+      // We're already filtering by status in the API request
+      console.log('Current variant:', variant);
       if (variant === 'accepted') {
         for (const [index, item] of invoices.entries()) {
           const user = users[index];
@@ -307,7 +337,8 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
           dataSource.push(data);
         }
       } else {
-        for (const booking of pendingInvoices) {
+        // For the requests tab, use the filtered data directly
+        for (const booking of invoices) {
           const action = 'Action';
           const warehouse = await warehouseApi.getWarehouseById(
             booking.bookingId.warehouse,
@@ -335,12 +366,27 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
       }
 
       const max = dataSource.length >= 10 ? 10 : dataSource.length;
-      const condition = dataSource.length >= 10;
+      const condition = dataSource.length >= 10 || currentPage < totalPages;
+      console.log('Data source length:', dataSource.length);
+      console.log('Setting max to:', max);
+      console.log('Current page/total pages:', currentPage, '/', totalPages);
+      
+      // Update UI pagination indicators
       setFront(condition);
       setMax(max);
       setMin(0);
-      setStaticData(dataSource);
-      setData(dataSource.slice(0, max));
+      
+      // When we get a new page of data
+      if (currentPage > 1) {
+        // Append to existing data for infinite scrolling effect
+        setStaticData(prev => [...prev, ...dataSource]);
+        setData(prev => [...prev, ...dataSource]);
+      } else {
+        // First page - replace data
+        setStaticData(dataSource);
+        setData(dataSource.slice(0, max));
+      }
+      
       setReload(false);
     } catch (error) {
       console.error('Error fetching data:', error);
@@ -351,9 +397,20 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
 
   useFocusEffect(
     useCallback(() => {
+      // Reset to page 1 when screen is focused or variant changes
+      if (route.params?.variant !== variant) {
+        setCurrentPage(1);
+      }
       getData(variant);
-    }, [route.params, variant]),
+    }, [route.params, variant, currentPage]),
   );
+  
+  // Handle load more function
+  const handleLoadMore = () => {
+    if (!loading && currentPage < totalPages) {
+      setCurrentPage(prevPage => prevPage + 1);
+    }
+  };
 
   return (
     <SafeAreaView style={styles.container}>

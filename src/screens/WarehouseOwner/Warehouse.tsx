@@ -30,6 +30,7 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import Icons from 'react-native-vector-icons/MaterialCommunityIcons';
 import Toast from 'react-native-toast-message';
 import {Dimensions} from 'react-native';
+import logger from '../../utils/logger';
 
 const {width: screenWidth, height: screenHeight} = Dimensions.get('window');
 
@@ -55,72 +56,287 @@ const Warehouse = ({route}:any) => {
   const [refreshTrigger, setRefreshTrigger] = useState(0);
   const role = useSelector((state: RootState) => state.user.role);
   
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [totalPages, setTotalPages] = useState<number>(1);
+  const [pageSize, setPageSize] = useState<number>(20); // Increased from 5 to 20
+  const [totalItems, setTotalItems] = useState<number>(0);
+  
   // Add cache state to reduce API calls
   const [lastFetchTime, setLastFetchTime] = useState<number>(0);
   const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes cache
+  
+  // State to track which warehouses are being loaded
+  const [loadingWarehouses, setLoadingWarehouses] = useState<Record<string, boolean>>({});
+  const [warehouseDetails, setWarehouseDetails] = useState<Record<string, any>>({});
+  const [warehouseError, setWarehouseError] = useState<Record<string, string>>({});
 
-  const getData = async (isRefresh = false, forceRefresh = false) => {
+  // Function to fetch complete warehouse details
+  const fetchWarehouseDetails = async (warehouseId: string) => {
+    if (!warehouseId) return;
+    
+    // Skip if already loading or if we already have the data
+    if (loadingWarehouses[warehouseId] || 
+        (warehouseDetails[warehouseId] && 
+         warehouseDetails[warehouseId].warehouse_name)) {
+      return;
+    }
+    
+    // Mark as loading
+    setLoadingWarehouses(prev => ({
+      ...prev,
+      [warehouseId]: true
+    }));
+    
+    try {
+      // console.log(`Fetching details for warehouse ${warehouseId}...`);
+      const warehouseData = await warehouseApi.getWarehouseById(warehouseId);
+      
+      if (warehouseData) {
+        // console.log(`Successfully fetched details for warehouse ${warehouseId}`);
+        // console.log('Warehouse details:', warehouseData);
+        
+        // Store the complete warehouse data
+        setWarehouseDetails(prev => ({
+          ...prev,
+          [warehouseId]: warehouseData
+        }));
+        
+        // Clear any previous errors
+        setWarehouseError(prev => ({
+          ...prev,
+          [warehouseId]: ''
+        }));
+      } else {
+        logger.error(`No data returned for warehouse ${warehouseId}`);
+        setWarehouseError(prev => ({
+          ...prev,
+          [warehouseId]: 'Failed to load warehouse details'
+        }));
+      }
+    } catch (error: any) {
+      logger.error(`Error fetching warehouse ${warehouseId}:`, error);
+      setWarehouseError(prev => ({
+        ...prev,
+        [warehouseId]: error.message || 'Failed to load warehouse details'
+      }));
+    } finally {
+      // Mark as not loading anymore
+      setLoadingWarehouses(prev => ({
+        ...prev,
+        [warehouseId]: false
+      }));
+    }
+  };
+
+  const getData = async (isRefresh = false, forceRefresh = false, page = currentPage, retryCount = 0) => {
     setLoadingMore(true);
+    
+    // Performance measurements
+    const overallStartTime = performance.now();
+    // console.log(`[PERF] Starting data fetch at ${new Date().toISOString()}`);
     
     // We still use the refreshing state for pull-to-refresh
     if (isRefresh) {
       setLoading(true);
+      // Reset to first page on refresh
+      page = 1;
+      setCurrentPage(1);
     }
     
     setError(null);
     
     // Check if we can use cached data (unless force refresh is requested)
     const now = Date.now();
-    if (!forceRefresh && booking && booking.length > 0 && (now - lastFetchTime < CACHE_DURATION)) {
-      console.log('Using cached warehouse data');
+    if (!forceRefresh && booking && booking.length > 0 && (now - lastFetchTime < CACHE_DURATION) && page === currentPage) {
+      // console.log('[PERF] Using cached warehouse data');
       setLoading(false);
       setLoadingMore(false);
       return;
     }
     
     try {
-      console.log('Fetching warehouse data... (start time:', new Date().toISOString(), ')');
-      const startTime = performance.now();
+      // console.log(`[PERF] Fetching warehouse data for page ${page}... (start time:`, new Date().toISOString(), ')');
+      const apiCallStartTime = performance.now();
       
-      let temp = null;
-      if (role === 'manager') {
-        temp = await warehouseApi.getAllWarehousesForManager();
-      } else {
-        temp = await warehouseApi.getAllWarehousesForOwner();
+      let response = null;
+      
+      // Add a timeout for the API request
+      const requestTimeout = 15000; // 15 seconds
+      
+      try {
+        // Use simpler timeout mechanism with AbortController
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), requestTimeout);
+        
+        if (role === 'manager') {
+          // Update the API call to include pagination parameters
+          response = await warehouseApi.getAllWarehousesForManager(page, pageSize);
+        } else {
+          // Update the API call to include pagination parameters
+          response = await warehouseApi.getAllWarehousesForOwner(page, pageSize);
+        }
+        
+        clearTimeout(timeoutId);
+      } catch (apiError: any) {
+        // Handle specific API errors
+        if (apiError.message === 'Request timed out') {
+          throw new Error('Server is taking too long to respond. Please try again later.');
+        }
+        throw apiError;
       }
       
-      const fetchTime = performance.now() - startTime;
-      console.log(`Warehouse data received in ${fetchTime.toFixed(2)}ms:`, temp ? temp.length : 0, 'items');
+      const apiCallEndTime = performance.now();
+      const apiCallDuration = apiCallEndTime - apiCallStartTime;
+      // console.log(`[PERF] API call completed in ${apiCallDuration.toFixed(2)}ms`);
       
-      // Only update if we got valid data
-      if (temp && Array.isArray(temp)) {
-        setBooking(temp);
+      // Check response size
+      const responseSize = JSON.stringify(response).length / 1024;
+      // console.log(`[PERF] Response size: ${responseSize.toFixed(2)} KB`);
+      
+      // Check if response has the expected structure
+      if (response && typeof response === 'object') {
+        // Use type assertion for TypeScript
+        const typedResponse = response as any;
+        
+        // Validate the data structure
+        const hasValidData = typedResponse.data && Array.isArray(typedResponse.data);
+        
+        if (!hasValidData) {
+          logger.error('[PERF] Invalid response format:', typedResponse);
+          throw new Error('Server returned an invalid data format');
+        }
+        
+        const temp = typedResponse.data;
+        
+        // console.log(`[PERF] Number of items returned: ${temp.length}`);
+        
+        // Update pagination metadata if available
+        if (typedResponse.meta && typeof typedResponse.meta === 'object') {
+          setTotalPages(typedResponse.meta.totalPages || 1);
+          setTotalItems(typedResponse.meta.totalItems || temp.length);
+          setCurrentPage(typedResponse.meta.currentPage || page);
+          // console.log('[PERF] Pagination info:', typedResponse.meta);
+        }
+        
+        // Process warehouse data more efficiently (only essential processing)
+        const processingStartTime = performance.now();
+        
+        // Process in batches to avoid blocking the main thread
+        const processedWarehouses: any[] = [];
+        const batchSize = 10;
+        
+        for (let i = 0; i < temp.length; i += batchSize) {
+          const batch = temp.slice(i, i + batchSize);
+          
+          // Process this batch
+          const processedBatch = batch.map((warehouse: any) => {
+            // Only calculate remaining capacity if needed
+            if (warehouse.total_capacity !== undefined && 
+                warehouse.filled_capacity !== undefined && 
+                warehouse.remainingCapacity === undefined) {
+              
+              const total = typeof warehouse.total_capacity === 'string' 
+                ? parseFloat(warehouse.total_capacity) 
+                : warehouse.total_capacity || 0;
+                
+              const filled = typeof warehouse.filled_capacity === 'string'
+                ? parseFloat(warehouse.filled_capacity)
+                : warehouse.filled_capacity || 0;
+                
+              warehouse.remainingCapacity = total - filled;
+            }
+            return warehouse;
+          });
+          
+          processedWarehouses.push(...processedBatch);
+          
+          // Allow UI to breathe between batches if needed
+          if (i + batchSize < temp.length) {
+            await new Promise(resolve => setTimeout(resolve, 0));
+          }
+        }
+        
+        const processingEndTime = performance.now();
+        const processingDuration = processingEndTime - processingStartTime;
+        // console.log(`[PERF] Data processing completed in ${processingDuration.toFixed(2)}ms`);
+        
+        const renderStartTime = performance.now();
+        
+        // If refreshing or first page, replace the data
+        // Otherwise for subsequent pages, append the data
+        if (isRefresh || page === 1) {
+          setBooking(processedWarehouses);
+        } else {
+          setBooking(prevBookings => [...(prevBookings || []), ...processedWarehouses]);
+        }
+        
+        const renderEndTime = performance.now();
+        const renderDuration = renderEndTime - renderStartTime;
+        // console.log(`[PERF] State update completed in ${renderDuration.toFixed(2)}ms`);
+        
         setLastFetchTime(now);
       } else {
-        console.error('Invalid data format received:', temp);
+        logger.error('[PERF] Invalid data format received:', response);
         setError('Received invalid data format from server');
       }
       
       // Get user profile separately - only if we don't have it yet or on force refresh
       if (!kycStatus || forceRefresh) {
         try {
+          const profileStartTime = performance.now();
           const user = await authApi.getUserProfile();
+          const profileEndTime = performance.now();
+          // console.log(`[PERF] User profile fetch completed in ${(profileEndTime - profileStartTime).toFixed(2)}ms`);
           setKycStatus(user.isKycDone);
         } catch (profileError) {
-          console.error('Failed to fetch user profile:', profileError);
+          logger.error('[PERF] Failed to fetch user profile:', profileError);
           // Don't block main data if profile fails
         }
       }
-    } catch (error) {
-      console.error('Failed to fetch warehouse data:', error);
-      setError('Failed to load warehouses. Server response is slow. Please try again.');
-      // Keep previous data if available
+      
+      const overallEndTime = performance.now();
+      const totalDuration = overallEndTime - overallStartTime;
+      // console.log(`[PERF] Total getData operation completed in ${totalDuration.toFixed(2)}ms`);
+    } catch (error: any) {
+      logger.error('[PERF] Failed to fetch warehouse data:', error);
+      
+      // Implement retry logic (max 2 retries)
+      const MAX_RETRIES = 2;
+      if (retryCount < MAX_RETRIES && (error.message.includes('timeout') || error.message.includes('Network Error'))) {
+        logger.info(`[PERF] Retrying API call (${retryCount + 1}/${MAX_RETRIES})...`);
+        
+        // Wait a bit before retrying (exponential backoff)
+        const backoffTime = 1000 * Math.pow(2, retryCount);
+        await new Promise(resolve => setTimeout(resolve, backoffTime));
+        
+        // Retry with incremented retry count
+        return getData(isRefresh, forceRefresh, page, retryCount + 1);
+      }
+      
+      // If retries failed or other error, show appropriate message
+      // Specific error handling
+      if (error.message === 'Server returned an invalid data format') {
+        setError('Server returned invalid data. Please try again later.');
+      } else if (error.message.includes('timeout') || error.message.includes('Network Error')) {
+        setError('Network timeout. Server is taking too long to respond.');
+      } else {
+        setError('Failed to load warehouses. Please try again.');
+      }
+      
+      // Show a toast with more details
       Toast.show({
         type: 'error',
-        text1: 'Failed to load warehouses',
-        text2: 'Server response is slow. Please try again later.',
+        text1: 'Connection issue',
+        text2: error.message || 'Please try again later',
         visibilityTime: 4000
       });
+      
+      // Keep previous data if available
+      // Don't update state if we have data and this is just a background refresh
+      if (!booking || booking.length === 0) {
+        setBooking([]);
+      }
     } finally {
       setLoading(false);
       setLoadingMore(false);
@@ -134,12 +350,47 @@ const Warehouse = ({route}:any) => {
     
     return () => clearTimeout(timer);
   }, [refreshTrigger]);
+  
+  // Fetch warehouse details when the warehouse list changes
+  useEffect(() => {
+    if (booking && booking.length > 0) {
+      // Limit initial fetch to first 5 visible warehouses to speed up rendering
+      const visibleWarehouses = booking.slice(0, 5);
+      
+      // Fetch details for initial visible warehouses in parallel
+      const fetchInitialDetails = async () => {
+        const fetchPromises = visibleWarehouses.map(warehouse => {
+          if (warehouse && warehouse._id) {
+            return fetchWarehouseDetails(warehouse._id);
+          }
+          return Promise.resolve();
+        });
+        
+        await Promise.all(fetchPromises);
+        
+        // Then fetch the rest with a slight delay
+        setTimeout(() => {
+          const remainingWarehouses = booking.slice(5);
+          remainingWarehouses.forEach((warehouse, index) => {
+            if (warehouse && warehouse._id) {
+              // Spread out requests to reduce server load
+              setTimeout(() => fetchWarehouseDetails(warehouse._id), index * 300);
+            }
+          });
+        }, 1000);
+      };
+      
+      fetchInitialDetails();
+    }
+  }, [booking?.length]);
 
   const deleteWarehouse = async (id: any) => {
     try {
       setLoading(true);
       const response = await warehouseApi.deleteWarehouse(id);
-      if (response?.status === 200 && response?.data?.message) {
+      
+      // Check if deletion was successful
+      if (response?.status === 200) {
         Toast.show({
           type: 'success',
           text1: 'Warehouse deleted successfully',
@@ -149,7 +400,7 @@ const Warehouse = ({route}:any) => {
       } else {
         Toast.show({
           type: 'error',
-          text1: `${response?.data?.message}` || 'Unknown error',
+          text1: response?.data?.message ? String(response.data.message) : 'Unknown error',
         });
       }
     } catch (error: any) {
@@ -257,50 +508,80 @@ const Warehouse = ({route}:any) => {
                 ) : null
               }
               ListFooterComponent={
-                loading || loadingMore ? (
-                  <View style={{padding: 20, alignItems: 'center'}}>
-                    <ActivityIndicator color="#0C447D" size="large" />
-                  </View>
-                ) : error ? (
-                  <View style={{padding: 20, alignItems: 'center'}}>
-                    <Text style={{color: 'red', marginBottom: 16, textAlign: 'center'}}>{error}</Text>
-                    <View style={{flexDirection: 'row', justifyContent: 'space-around', width: '80%'}}>
-                      <TouchableOpacity 
-                        style={{
-                          backgroundColor: '#E0E0E0',
-                          padding: 12,
-                          borderRadius: 8,
-                          width: '45%',
-                          alignItems: 'center'
-                        }}
-                        onPress={() => {
-                          // Try with cached version if available
-                          if (booking && booking.length > 0) {
-                            setError(null);
-                          } else {
-                            getData(true, false);
-                          }
-                        }}>
-                        <Text style={{color: '#0C447D'}}>Use Cached</Text>
-                      </TouchableOpacity>
-                      <TouchableOpacity 
-                        style={{
-                          backgroundColor: '#0C447D',
-                          padding: 12,
-                          borderRadius: 8,
-                          width: '45%',
-                          alignItems: 'center'
-                        }}
-                        onPress={() => getData(true, true)}>
-                        <Text style={{color: 'white'}}>Force Refresh</Text>
-                      </TouchableOpacity>
+                <>
+                  {loading || loadingMore ? (
+                    <View style={{padding: 20, alignItems: 'center'}}>
+                      <ActivityIndicator color="#0C447D" size="large" />
                     </View>
-                  </View>
-                ) : null
+                  ) : error ? (
+                    <View style={{padding: 20, alignItems: 'center'}}>
+                      <Text style={{color: 'red', marginBottom: 16, textAlign: 'center'}}>{error}</Text>
+                      <View style={{flexDirection: 'row', justifyContent: 'space-around', width: '80%'}}>
+                        {booking && booking.length > 0 && (
+                          <TouchableOpacity 
+                            style={{
+                              backgroundColor: '#E0E0E0',
+                              padding: 12,
+                              borderRadius: 8,
+                              width: '45%',
+                              alignItems: 'center'
+                            }}
+                            onPress={() => {
+                              // Use cached data
+                              setError(null);
+                            }}>
+                            <Text style={{color: '#0C447D'}}>Use Cached</Text>
+                          </TouchableOpacity>
+                        )}
+                        <TouchableOpacity 
+                          style={{
+                            backgroundColor: '#0C447D',
+                            padding: 12,
+                            borderRadius: 8,
+                            width: booking && booking.length > 0 ? '45%' : '80%',
+                            alignItems: 'center'
+                          }}
+                          onPress={() => getData(true, true)}>
+                          <Text style={{color: 'white'}}>Retry</Text>
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+                  ) : null}
+                </>
               }
               onRefresh={() => getData(true, false)}
               refreshing={loading}
-              renderItem={({item}) => (
+              onEndReached={() => {
+                // Load more data when user reaches the end of the list
+                if (!loadingMore && currentPage < totalPages) {
+                  // console.log(`End of list reached, loading page ${currentPage + 1}...`);
+                  getData(false, false, currentPage + 1);
+                }
+              }}
+              onEndReachedThreshold={0.5}
+              renderItem={({item, index}) => {
+                // Get warehouse details if available
+                const warehouseId = item._id;
+                const isLoading = loadingWarehouses[warehouseId];
+                const details = warehouseDetails[warehouseId];
+                const error = warehouseError[warehouseId];
+                
+                // Combine basic data with detailed data
+                const warehouse = {
+                  ...item,
+                  ...(details || {})
+                };
+                
+                // Debug log for rendering item
+                // console.log(`Rendering warehouse ${index}:`, 
+                //   `id: ${warehouse._id}`,
+                //   `name: ${warehouse.warehouse_name || 'Loading...'}`,
+                //   `hasDetails: ${!!details}`,
+                //   `isLoading: ${isLoading}`,
+                //   `hasError: ${!!error}`
+                // );
+                
+                return (
                 <View style={{alignItems: 'center'}}>
                   <Modal
                     transparent={true}
@@ -356,8 +637,15 @@ const Warehouse = ({route}:any) => {
                           textStyles.headingH6_5,
                           {color: 'black', marginBottom: screenHeight * 0.01},
                         ]}>
-                        {item.warehouse_name}
+                        {loadingWarehouses[item._id] 
+                          ? 'Loading...' 
+                          : warehouse.warehouse_name || 'Warehouse'}
                       </Text>
+                      {warehouseError[item._id] ? (
+                        <Text style={{color: 'red', fontSize: 12}}>
+                          {warehouseError[item._id]}
+                        </Text>
+                      ) : null}
                     </View>
 
                     <View style={styles.locationContainer}>
@@ -374,7 +662,21 @@ const Warehouse = ({route}:any) => {
                       <View style={styles.addressContainer}>
                         <Location />
                         <Text style={[textStyles.bodyB3, styles.addressText]}>
-                          {`${item.locality_area}, ${item.city}, ${item.State}`}
+                          {(() => {
+                            if (loadingWarehouses[item._id]) {
+                              return 'Loading location...';
+                            }
+                            
+                            const locality = warehouse.locality_area;
+                            const city = warehouse.city;
+                            const state = warehouse.State;
+                            
+                            if (!locality && !city && !state) {
+                              return 'Location not available';
+                            }
+                            
+                            return `${locality || 'N/A'}, ${city || 'N/A'}, ${state || 'N/A'}`;
+                          })()}
                         </Text>
                       </View>
                     </View>
@@ -398,7 +700,15 @@ const Warehouse = ({route}:any) => {
                       />
 
                       <Text style={[textStyles.headingH7, {color: '#1C1C1C'}]}>
-                        {item.total_capacity}
+                        {(() => {
+                          if (loadingWarehouses[item._id]) {
+                            return '...';
+                          }
+                          
+                          return warehouse.total_capacity !== undefined 
+                            ? warehouse.total_capacity.toString() 
+                            : 'N/A';
+                        })()}
                       </Text>
                     </View>
                     <View
@@ -418,7 +728,15 @@ const Warehouse = ({route}:any) => {
                         {t('Filled capacity')}
                       </Text>
                       <Text style={[textStyles.headingH7, {color: '#1C1C1C'}]}>
-                        {item.filled_capacity}
+                        {(() => {
+                          if (loadingWarehouses[item._id]) {
+                            return '...';
+                          }
+                          
+                          return warehouse.filled_capacity !== undefined 
+                            ? warehouse.filled_capacity.toString() 
+                            : '0';
+                        })()}
                       </Text>
                     </View>
                     <View
@@ -438,7 +756,29 @@ const Warehouse = ({route}:any) => {
                         {t('Remaining capacity')}
                       </Text>
                       <Text style={[textStyles.headingH7, {color: '#1C1C1C'}]}>
-                        {item.remainingCapacity}
+                        {(() => {
+                          if (loadingWarehouses[item._id]) {
+                            return '...';
+                          }
+                          
+                          let displayValue = 'N/A';
+                          
+                          if (warehouse.remainingCapacity !== undefined) {
+                            displayValue = warehouse.remainingCapacity.toString();
+                          } else if (warehouse.total_capacity !== undefined && warehouse.filled_capacity !== undefined) {
+                            const total = typeof warehouse.total_capacity === 'string' 
+                              ? parseFloat(warehouse.total_capacity) 
+                              : warehouse.total_capacity;
+                              
+                            const filled = typeof warehouse.filled_capacity === 'string'
+                              ? parseFloat(warehouse.filled_capacity)
+                              : warehouse.filled_capacity;
+                              
+                            displayValue = (total - filled).toString();
+                          }
+                          
+                          return displayValue;
+                        })()}
                       </Text>
                     </View>
                   </View>
@@ -455,10 +795,19 @@ const Warehouse = ({route}:any) => {
                         text="View details"
                         borderColor="#07294B"
                         txtcolor="#07294B"
-                        onPress={() =>{
+                        onPress={() => {
+                          if (loadingWarehouses[item._id]) {
+                            Toast.show({
+                              type: 'info',
+                              text1: 'Still loading warehouse details',
+                              text2: 'Please wait a moment...',
+                            });
+                            return;
+                          }
+                          
                           navigation.navigate('ViewDetails', {
-                            warehouse: item as warehouse,
-                          })
+                            warehouse: warehouse as warehouse,
+                          });
                         }}
                       />
                     </View>
@@ -469,8 +818,17 @@ const Warehouse = ({route}:any) => {
                         borderColor="#07294B"
                         txtcolor="#07294B"
                         onPress={() => {
+                          if (loadingWarehouses[item._id]) {
+                            Toast.show({
+                              type: 'info',
+                              text1: 'Still loading warehouse details',
+                              text2: 'Please wait a moment...',
+                            });
+                            return;
+                          }
+                          
                           navigation.navigate('WarehouseDetailOwner', {
-                            warehouse: item as warehouse,
+                            warehouse: warehouse as warehouse,
                           });
                         }}
                         component={() => <Edit />}
@@ -485,8 +843,17 @@ const Warehouse = ({route}:any) => {
                       bgcolor="#0C447D"
                       txtcolor="#FFFFFF"
                       onPress={() => {
+                        if (loadingWarehouses[item._id]) {
+                          Toast.show({
+                            type: 'info',
+                            text1: 'Still loading warehouse details',
+                            text2: 'Please wait a moment...',
+                          });
+                          return;
+                        }
+                        
                         navigation.navigate('WOBookWarehouse', {
-                          warehouse: item as Partial<warehouse>,
+                          warehouse: warehouse as Partial<warehouse>,
                         });
                       }}
                     />
@@ -501,7 +868,7 @@ const Warehouse = ({route}:any) => {
                     }}
                   />
                 </View>
-              )}
+              )}}
             />
           </View>
         )}

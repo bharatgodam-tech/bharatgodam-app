@@ -1,11 +1,16 @@
-import React, {useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useState} from 'react';
 import {
   Dimensions,
   Modal,
+  RefreshControl,
+  SafeAreaView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
+  ActivityIndicator,
+  Image,
+  FlatList,
 } from 'react-native';
 import {ScrollView} from 'react-native-gesture-handler';
 import RNPrint from 'react-native-print';
@@ -22,12 +27,18 @@ import {api, getallusers, verifyKYC} from '../../service/api';
 import {getwarehousename} from '../../utils/api';
 import {formatDate} from '../../utils/date';
 import { useTranslation } from 'react-i18next';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import DatePicker from 'react-native-date-picker';
+import { format } from 'date-fns';
+import BackIcon from '../../assets/Back';
+import CalendarIcon from '../../assets/Calender';
 
 const height = Dimensions.get('window').height;
 
-const Transition_Table = ({route}) => {
+const Transition_Table = ({route}: any) => {
   //const { variant } = route.params;
-   const {t} = useTranslation(); 
+  const {t} = useTranslation(); 
+  const navigation = useNavigation<any>();
 
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
@@ -37,8 +48,13 @@ const Transition_Table = ({route}) => {
   const [front, setFront] = useState(true);
   const [min, setMin] = useState(0);
   const [max, setMax] = useState(10);
-  const [reload, setReload] = useState(true);
-  const [loading, setLoading] = useState(true);
+  const [reload, setReload] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [lastFetchTime, setLastFetchTime] = useState<number | null>(null);
+  const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes in milliseconds
   //const SortcontainerHeight = variant === 'accepted' ? '650%' : '850%';
 
   let heading = [
@@ -243,81 +259,254 @@ const Transition_Table = ({route}) => {
   //     </TouchableOpacity>
   //   );
   // };
-  const getData = async () => {
+  const getData = async (forceRefresh = false) => {
     try {
-      setLoading(true);
-      let temp = await getallusers();
-      const temp1 = await api.get('/api/admin/get-all-bookings');
-
-      temp = temp.filter(
-        item => item.role !== 'manager' && item.role !== 'admin',
-      );
-      const tempy = [];
-
-      console.log('temp1', temp1);
-
-      for (const item of temp1.data.data.filter(
-        item => item.status !== 'Expired' && item.isBookingWithdrawn,
-      )) {
-        const withdrawalID = item?.gradeDetails?._id
-          ? item.gradeDetails._id.toString()
-          : 'Invalid ID';
-        console.log('Withdrawal ID before processing:', withdrawalID);
-
-        if (withdrawalID === 'Invalid ID') {
-          console.log(`Invalid Withdrawal ID for item with _id: ${item?._id}`);
-        } else {
-          console.log(`Valid Withdrawal ID: ${withdrawalID}`);
-        }
-
-        const warehouseName = await getwarehousename(item?.warehouse);
-
-        const data = [
-          warehouseName,
-          formatDate(item?.gradeDetails?.depositDate),
-          item?.gradeDetails?.slotNumber,
-          withdrawalID,
-          item.totalWeight,
-          formatDate(item?.gradeDetails?.createdAt),
-          item.Commodity[0].name,
-          item._id?.toString(),
-        ];
-
-        if (withdrawalID !== 'Invalid ID') {
-          console.log('Adding valid data to temp:'); //data
-          tempy.push(data);
-        } else {
-          console.log(
-            `Skipping item with invalid Withdrawal ID: ${item?.gradeDetails?._id}`,
-          );
-        }
+      console.log('Transaction Table: getData called with forceRefresh:', forceRefresh);
+      
+      // If we have data that's less than 5 minutes old and we're not forcing a refresh
+      const currentTime = Date.now();
+      if (
+        !forceRefresh &&
+        lastFetchTime &&
+        currentTime - lastFetchTime < CACHE_DURATION &&
+        Staticdata.length > 0
+      ) {
+        console.log('Transaction Table: Using cached transaction data');
+        setInitialLoading(false);
+        setLoadingMore(false);
+        return;
       }
 
-      const max = tempy.length >= 10 ? 10 : tempy.length;
-      console.log(`Final data array length: ${tempy.length}`);
-      setFront(tempy.length >= 10);
-      setMax(max);
-      setMin(0);
-      setStaticData(tempy);
-      setData(tempy.slice(0, max));
-      setReload(false);
+      // If this is the initial load, show the full screen loader
+      // Otherwise, show a bottom loading indicator for refreshing
+      if (!lastFetchTime || Staticdata.length === 0) {
+        setInitialLoading(true);
+        setLoadingMore(false);
+      } else {
+        setLoadingMore(true);
+        setInitialLoading(false);
+      }
+      
+      setError(null);
+      
+      // Track API performance
+      const startTime = Date.now();
+      
+      try {
+        // Log the API call start
+        console.log('Transaction Table: Fetching user data...');
+        let temp = await getallusers();
+        console.log('Transaction Table: User data fetched, count:', temp?.length || 0);
+        
+        console.log('Transaction Table: Fetching booking data...');
+        const temp1 = await api.get('/api/admin/get-all-bookings');
+        
+        const endTime = Date.now();
+        console.log(`Transaction data fetched in ${endTime - startTime}ms`);
+        
+        // IMPORTANT: Reset loading states immediately after fetch completes
+        setInitialLoading(false);
+        setLoadingMore(false);
+        
+        // Check if we have valid booking data
+        if (!temp1?.data?.data) {
+          console.log('Transaction Table: No booking data returned from API');
+          setError('No booking data available. Please try again.');
+          return;
+        }
+
+        temp = temp.filter(
+          item => item.role !== 'manager' && item.role !== 'admin',
+        );
+        const tempy = [];
+
+        console.log('Booking data length:', temp1.data.data?.length || 0);
+
+        const filteredBookings = temp1.data.data.filter(
+          (item: any) => item.status !== 'Expired' && item.isBookingWithdrawn,
+        );
+        
+        console.log('Filtered bookings count:', filteredBookings.length);
+
+        // If we have no filtered bookings, still update state with empty array
+        if (filteredBookings.length === 0) {
+          console.log('Transaction Table: No withdrawn bookings found');
+          setStaticData([]);
+          setData([]);
+          setMin(0);
+          setMax(0);
+          setFront(false);
+          setLastFetchTime(currentTime);
+          return;
+        }
+
+        // Set a limit on how many bookings to process to prevent performance issues
+        const bookingsToProcess = filteredBookings.slice(0, 100); // Limit to 100 items
+        console.log(`Processing ${bookingsToProcess.length} bookings (limited to prevent performance issues)`);
+
+        for (const item of bookingsToProcess) {
+          // Skip processing if item is missing critical data
+          if (!item || !item.gradeDetails) {
+            console.log('Transaction Table: Skipping item with missing gradeDetails', item?._id);
+            continue;
+          }
+          
+          const withdrawalID = item?.gradeDetails?._id
+            ? item.gradeDetails._id.toString()
+            : 'Invalid ID';
+
+          if (withdrawalID === 'Invalid ID') {
+            console.log(`Invalid Withdrawal ID for item with _id: ${item?._id}`);
+            continue;
+          }
+
+          try {
+            // Get warehouse name without waiting for each request to complete
+            // This allows us to add items to the array faster
+            const warehouseName = await getwarehousename(item?.warehouse)
+              .catch(err => {
+                console.error('Error getting warehouse name:', err);
+                return 'Error Loading';
+              });
+
+            const data = [
+              warehouseName || 'Unknown Warehouse',
+              formatDate(item?.gradeDetails?.depositDate) || 'N/A',
+              item?.gradeDetails?.slotNumber || 'N/A',
+              withdrawalID,
+              item.totalWeight || 'N/A',
+              formatDate(item?.gradeDetails?.createdAt) || 'N/A',
+              (item.Commodity && item.Commodity.length > 0) ? item.Commodity[0].name : 'N/A',
+              item._id?.toString() || 'N/A',
+            ];
+
+            tempy.push(data);
+          } catch (warehouseError) {
+            console.error('Error in booking processing:', warehouseError);
+            // Still include the item, but with 'Error' as warehouse name
+            const data = [
+              'Error Loading',
+              formatDate(item?.gradeDetails?.depositDate) || 'N/A',
+              item?.gradeDetails?.slotNumber || 'N/A',
+              withdrawalID,
+              item.totalWeight || 'N/A',
+              formatDate(item?.gradeDetails?.createdAt) || 'N/A',
+              (item.Commodity && item.Commodity.length > 0) ? item.Commodity[0].name : 'N/A',
+              item._id?.toString() || 'N/A',
+            ];
+            tempy.push(data);
+          }
+        }
+
+        const max = tempy.length >= 10 ? 10 : tempy.length;
+        console.log(`Final data array length: ${tempy.length}`);
+        setFront(tempy.length >= 10);
+        setMax(max);
+        setMin(0);
+        setStaticData(tempy);
+        setData(tempy.slice(0, max));
+        setReload(false);
+        setLastFetchTime(currentTime);
+        
+        console.log('Transaction Table: Data processing complete, resetting loading states');
+      } catch (apiError) {
+        console.error('API error in getData:', apiError);
+        setError('Failed to load transaction data. Server error occurred.');
+      }
     } catch (error) {
       console.error('Error in getData:', error);
+      setError('Failed to load transaction data. Please try again.');
     } finally {
+      // Always reset loading states
+      console.log('Transaction Table: Final reset of loading states');
+      setInitialLoading(false);
+      setLoadingMore(false);
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    getData();
-    //setTimeout(getData(variant), 500);
+    if (route.params) {
+      getData(true);
+    }
   }, [route.params]);
 
+  // Use useFocusEffect to load data when screen comes into focus
+  useFocusEffect(
+    useCallback(() => {
+      // Debug loading states
+      console.log('Transaction Table: Focus effect triggered. Loading states:', {
+        initialLoading,
+        loadingMore,
+        lastFetchTime,
+        dataLength: Staticdata.length
+      });
+      
+      // Force reset loading state as a safety measure
+      setInitialLoading(false);
+      
+      // Only make the initial API call if we don't have cached data or if it's the first load
+      if (!lastFetchTime || Staticdata.length === 0) {
+        console.log('Transaction Table: No cached data, fetching fresh data');
+        // Small delay before fetching to ensure loading state is reset
+        setTimeout(() => {
+          getData();
+        }, 100);
+      } else {
+        console.log('Transaction Table: Using cached data from lastFetchTime:', new Date(lastFetchTime).toLocaleTimeString());
+      }
+    }, [])  // Empty dependency array to run only when screen comes into focus
+  );
+  
+  // Add a safety mechanism to prevent infinite loading
+  useEffect(() => {
+    console.log('Transaction Table: Safety effect triggered, initialLoading:', initialLoading);
+    
+    if (Staticdata.length > 0 && initialLoading) {
+      console.log('Transaction Table: Safety mechanism - Data loaded but initialLoading still true. Fixing...');
+      setInitialLoading(false);
+    }
+    
+    // Fail-safe: Never show loading for more than 10 seconds (reduced from 30)
+    let loadingTimeout: any = null;
+    if (initialLoading) {
+      console.log('Transaction Table: Setting up loading timeout safety');
+      loadingTimeout = setTimeout(() => {
+        console.log('Transaction Table: Loading timeout reached. Force resetting loading state.');
+        setInitialLoading(false);
+        
+        // If we have no data after timeout, show an error
+        if (Staticdata.length === 0) {
+          setError('Loading timed out. Please try again.');
+        }
+      }, 10000); // Reduced to 10 seconds
+    }
+    
+    return () => {
+      if (loadingTimeout) {
+        console.log('Transaction Table: Clearing loading timeout');
+        clearTimeout(loadingTimeout);
+      }
+    };
+  }, [Staticdata, initialLoading]);
+  
+  // Pull-to-refresh functionality
+  const handleRefresh = () => {
+    getData(true); // Force a refresh
+  };
+
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <ScrollView
         style={styles.container}
-        contentContainerStyle={{alignItems: 'center'}}>
+        contentContainerStyle={{alignItems: 'center'}}
+        refreshControl={
+          <RefreshControl
+            refreshing={loadingMore}
+            onRefresh={handleRefresh}
+            colors={['#E87800']}
+          />
+        }>
         <HomeHeader
           menuCallBack={handleMenu}
           notificationCallBack={handleNotification}
@@ -337,42 +526,67 @@ const Transition_Table = ({route}) => {
             </Text>
           </TouchableOpacity>
         </View>
-        <CustomModal isVisible={loading} setIsVisible={setLoading} />
-        <Table
-          height={height}
-          heading={heading}
-          data={data}
-          //componentIndexes={[0, 3, 4, 5, 6, 7]}
-          //action={true}
-        />
+        
+        {initialLoading ? (
+          <View style={styles.loaderContainer}>
+            <ActivityIndicator size="large" color="#E87800" />
+            <Text style={styles.loadingText}>Loading transactions...</Text>
+          </View>
+        ) : error ? (
+          <View style={styles.errorContainer}>
+            <Text style={styles.errorText}>{error}</Text>
+            <TouchableOpacity 
+              style={styles.retryButton} 
+              onPress={() => getData(true)}>
+              <Text style={styles.retryButtonText}>Retry</Text>
+            </TouchableOpacity>
+          </View>
+        ) : Staticdata.length === 0 ? (
+          <View style={styles.emptyContainer}>
+            <Text style={styles.emptyText}>No transaction data available</Text>
+          </View>
+        ) : (
+          <>
+            <Table
+              height={height}
+              heading={heading}
+              data={data}
+              //componentIndexes={[0, 3, 4, 5, 6, 7]}
+              //action={true}
+            />
 
-        <View style={styles.navigationContainer}>
-          <TouchableOpacity
-            style={[
-              {
-                backgroundColor: back ? '#0C447D' : '#E0E1E1',
-              },
-              styles.navButton,
-            ]}
-            disabled={!back}
-            onPress={handlePrev}>
-            <Prev color={back && 'white'} />
-          </TouchableOpacity>
-          <Text style={styles.navText}>
-            Showing {min + 1} to {max} of {Staticdata.length}
-          </Text>
-          <TouchableOpacity
-            style={[
-              {
-                backgroundColor: front ? '#0C447D' : '#E0E1E1',
-              },
-              styles.navButton,
-            ]}
-            disabled={!front}
-            onPress={handleNext}>
-            <Next color={!front && '#C1C4C2'} />
-          </TouchableOpacity>
-        </View>
+            <View style={styles.navigationContainer}>
+              <TouchableOpacity
+                style={[
+                  {
+                    backgroundColor: back ? '#0C447D' : '#E0E1E1',
+                  },
+                  styles.navButton,
+                ]}
+                disabled={!back}
+                onPress={handlePrev}>
+                <Prev color={back && 'white'} />
+              </TouchableOpacity>
+              <Text style={styles.navText}>
+                Showing {min + 1} to {max} of {Staticdata.length}
+              </Text>
+              <TouchableOpacity
+                style={[
+                  {
+                    backgroundColor: front ? '#0C447D' : '#E0E1E1',
+                  },
+                  styles.navButton,
+                ]}
+                disabled={!front}
+                onPress={handleNext}>
+                <Next color={!front && '#C1C4C2'} />
+              </TouchableOpacity>
+            </View>
+          </>
+        )}
+        
+        <CustomModal isVisible={loading} setIsVisible={setLoading} />
+        
         <Modal visible={menu} transparent={true}>
           <HomeMenu exitCallBack={handleMenu} />
         </Modal>
@@ -383,7 +597,7 @@ const Transition_Table = ({route}) => {
           />
         </Modal>
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 };
 
@@ -411,7 +625,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-
     width: '90%',
     marginTop: 10,
     marginBottom: 16,
@@ -433,7 +646,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     flexDirection: 'row',
   },
-
   sortContainer: {
     width: '40%',
     height: 40,
@@ -463,5 +675,57 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     textAlign: 'center',
     color: 'black',
+  },
+  // New styles for loading, error, and empty states
+  loaderContainer: {
+    width: '100%',
+    padding: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginVertical: 20,
+  },
+  loadingText: {
+    marginTop: 10,
+    fontSize: 16,
+    color: '#333',
+    textAlign: 'center',
+  },
+  errorContainer: {
+    width: '90%',
+    padding: 20,
+    backgroundColor: '#FFEEEE',
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginVertical: 20,
+  },
+  errorText: {
+    fontSize: 16,
+    color: '#D32F2F',
+    textAlign: 'center',
+    marginBottom: 15,
+  },
+  retryButton: {
+    backgroundColor: '#0C447D',
+    paddingVertical: 8,
+    paddingHorizontal: 20,
+    borderRadius: 8,
+  },
+  retryButtonText: {
+    color: 'white',
+    fontSize: 16,
+    fontWeight: '500',
+  },
+  emptyContainer: {
+    width: '90%',
+    padding: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginVertical: 20,
+  },
+  emptyText: {
+    fontSize: 16,
+    color: '#666',
+    textAlign: 'center',
   },
 });

@@ -89,12 +89,30 @@ const MyBooking = () => {
   const [notification, setNotification] = useState<boolean>(false);
   const [selectedButton, setSelectedButton] = useState(true);
   const [selectedStatusButton, setSelectedStatusButton] = useState('Accepted');
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [totalPages, setTotalPages] = useState<number>(1);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const {t} = useTranslation();
 
-  const fetchBookings = async () => {
-    const response = await Booking.get_all_bookings_farmer();
-    // console.log("bookings : ",response);
-    setbookings(response);
+  const fetchBookings = async (page = 1, refresh = false) => {
+    setIsLoading(true);
+    try {
+      const response = await Booking.get_all_bookings_farmer(page, 10);
+      
+      if (refresh || page === 1) {
+        setbookings(response.data);
+      } else {
+        setbookings(prevBookings => [...prevBookings, ...response.data]);
+      }
+      
+      // Update pagination metadata
+      setTotalPages(response.meta.totalPages || 1);
+      setCurrentPage(page);
+    } catch (error) {
+      console.error('Error fetching bookings:', error);
+    } finally {
+      setIsLoading(false);
+    }
   };
   
   useFocusEffect(
@@ -117,6 +135,23 @@ const MyBooking = () => {
   };
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
 
+  const handleLoadMore = () => {
+    if (!isLoading && currentPage < totalPages) {
+      fetchBookings(currentPage + 1);
+    }
+  };
+
+  const renderFooter = () => {
+    if (!isLoading) return null;
+    return (
+      <View style={{ paddingVertical: 20 }}>
+        <Text style={{ textAlign: 'center', color: 'black' }}>
+          {t('Loading')}...
+        </Text>
+      </View>
+    );
+  };
+
   const renderContent = () => {
     let filteredData;
     switch (selectedStatusButton) {
@@ -136,8 +171,10 @@ const MyBooking = () => {
     }
 
     return (
-      <ScrollView>
-        {filteredData.map((item, index) => (
+      <FlatList
+        data={filteredData}
+        keyExtractor={(item, index) => index.toString()}
+        renderItem={({ item, index }) => (
           <View
             key={index}
             style={{
@@ -145,6 +182,7 @@ const MyBooking = () => {
               height: 'auto',
               borderRadius: 8,
               backgroundColor: '#FFFFFF',
+              marginBottom: 16
             }}>
             <View style={{ flexDirection: 'row' }}>
               <View
@@ -155,7 +193,7 @@ const MyBooking = () => {
                   borderRadius: 8,
                 }}>
                 <Image
-                  source={{ uri: item.warehouse.main_photo[0] }}
+                  source={{ uri: item.warehouse.main_photo && item.warehouse.main_photo[0] }}
                   style={{ width: '100%', height: '100%', borderRadius: 8 }}
                 />
               </View>
@@ -316,8 +354,11 @@ const MyBooking = () => {
                 marginVertical: 40,
               }}></View>
           </View>
-        ))}
-      </ScrollView>
+        )}
+        onEndReached={handleLoadMore}
+        onEndReachedThreshold={0.5}
+        ListFooterComponent={renderFooter}
+      />
     );
   };
 

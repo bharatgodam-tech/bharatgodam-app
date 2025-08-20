@@ -10,6 +10,7 @@ import {
   View,
   Platform,
   ActivityIndicator,
+  Alert,
 } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import Next from '../../assets/Next';
@@ -26,7 +27,6 @@ import { convertDate } from '../../utils/date';
 import { AdminSideUpdateBank, Booking, UpdateBank, authApi, getallBankUsers, getallusers } from '../../service/api';
 import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types';
 import { RootStackParamList } from '../../types/navigationTypes';
-// import { ActivityIndicator } from 'react-native-paper';
 import CustomModal from '../../components/LoadingModal';
 import textStyles from '../../components/textStyles';
 import InvoiceDropdown from '../../components/InvoiceDropdown';
@@ -39,8 +39,8 @@ const height = Dimensions.get('window').height;
 
 const Bank_table = ({ route }) => {
   const { t, i18n } = useTranslation();
-  const navigation = useNavigation();
-  //const { variant } = route.params;
+  const navigation = useNavigation<any>();
+  
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
   const [search, setSearch] = useState('');
@@ -49,8 +49,13 @@ const Bank_table = ({ route }) => {
   const [front, setFront] = useState(true);
   const [min, setMin] = useState(0);
   const [max, setMax] = useState(10);
-  const [reload, setReload] = useState(true);
-  const [loading, setLoading] = useState(true);
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [lastFetchTime, setLastFetchTime] = useState<number | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes in milliseconds
   //const SortcontainerHeight = variant === 'accepted' ? '650%' : '850%';
 
   let heading = ['Profile', 'Name', 'Bank Name', 'Active'];
@@ -145,12 +150,38 @@ const Bank_table = ({ route }) => {
   //     </TouchableOpacity>
   //   );
   // };
-  const getData = async () => {
+  const getData = async (forceRefresh = false) => {
     try {
-      setLoading(true);
-      let temp = await getallBankUsers();
-      console.log(temp);
+      // If we have data that's less than 5 minutes old and we're not forcing a refresh
+      const currentTime = Date.now();
+      if (
+        !forceRefresh &&
+        lastFetchTime &&
+        currentTime - lastFetchTime < CACHE_DURATION &&
+        Staticdata.length > 0
+      ) {
+        console.log('Using cached bank data');
+        setInitialLoading(false);
+        return;
+      }
 
+      // If this is the initial load, show the full screen loader
+      // Otherwise, show a bottom loading indicator for refreshing
+      if (!lastFetchTime || Staticdata.length === 0) {
+        setInitialLoading(true);
+      } else {
+        setLoadingMore(true);
+      }
+      
+      setError(null);
+      
+      // Track API performance
+      const startTime = Date.now();
+      let temp = await getallBankUsers();
+      const endTime = Date.now();
+      console.log(`Bank user data fetched in ${endTime - startTime}ms`);
+
+      console.log(temp);
 
       const tempy = [];
       for (const item of temp) {
@@ -169,12 +200,11 @@ const Bank_table = ({ route }) => {
           item.firstName,
           item.bankName,
           <Dropdown_btn 
-          // onSelect={(selectedOption) => handleSelect(item._id, selectedOption)} 
           onSelect={(selectedOption) => {
             handleSelect(item._id, selectedOption);
 
             if (Platform.OS === 'ios') {
-              setReload(false);
+              setLoadingMore(false);
               setLoading(false);
             }
           }}
@@ -192,28 +222,72 @@ const Bank_table = ({ route }) => {
       setFront(condition);
       setMax(max);
       setMin(0);
+      setLastFetchTime(currentTime);
       setStaticData(tempy);
       setData(tempy.slice(0, max));
-      setReload(false);
     } catch (error) {
-      console.error(error);
+      console.error('Error fetching bank user data:', error);
+      setError('Failed to load bank user data. Please try again.');
     } finally {
       setLoading(false);
+      setInitialLoading(false);
+      setLoadingMore(false);
     }
   };
 
+  // Only fetch data when route.params changes (like after adding/editing a bank)
   useEffect(() => {
-    getData();
-    //setTimeout(getData(variant), 500);
+    if (route.params) {
+      // Force refresh when coming back from Add/Edit Bank
+      getData(true);
+    }
   }, [route.params]);
 
-
+  // Use useFocusEffect to load data when screen comes into focus
   useFocusEffect(
     useCallback(() => {
-      // This will run every time the screen comes into focus
-      getData();
-    }, [])
+      // Debug loading states
+      console.log('Bank Table: Focus effect triggered. Loading states:', {
+        initialLoading,
+        loadingMore,
+        lastFetchTime,
+        dataLength: Staticdata.length
+      });
+      
+      // Only make the initial API call if we don't have cached data
+      if (!lastFetchTime || Staticdata.length === 0) {
+        getData();
+      } else {
+        setInitialLoading(false); // Ensure we're not stuck in loading state
+      }
+    }, [lastFetchTime, Staticdata, initialLoading, loadingMore])
   );
+  
+  // Add a safety mechanism to prevent infinite loading
+  useEffect(() => {
+    if (Staticdata.length > 0 && initialLoading) {
+      console.log('Bank Table: Safety mechanism - Data loaded but initialLoading still true. Fixing...');
+      setInitialLoading(false);
+    }
+    
+    // Fail-safe: Never show loading for more than 30 seconds
+    let loadingTimeout: any = null;
+    if (initialLoading) {
+      loadingTimeout = setTimeout(() => {
+        console.log('Bank Table: Loading timeout reached. Force resetting loading state.');
+        setInitialLoading(false);
+      }, 30000);
+    }
+    
+    return () => {
+      if (loadingTimeout) clearTimeout(loadingTimeout);
+    };
+  }, [Staticdata, initialLoading]);
+
+  // Pull-to-refresh functionality
+  const handleRefresh = () => {
+    getData(true); // Force a refresh
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -240,41 +314,71 @@ const Bank_table = ({ route }) => {
           </TouchableOpacity>
         </View>
 
-        <Table
-          height={height}
-          heading={heading}
-          data={data}
-          componentIndexes={[0, 3]}
-        //action={true}
-        />
-
-        <View style={styles.navigationContainer}>
-          <TouchableOpacity
-            style={[
-              {
-                backgroundColor: back ? '#0C447D' : '#E0E1E1',
-              },
-              styles.navButton,
-            ]}
-            disabled={!back}
-            onPress={handlePrev}>
-            <Prev color={back && 'white'} />
-          </TouchableOpacity>
-          <Text style={styles.navText}>
-            {t('Showing')} {min + 1} {t('to')} {max} {t('of')} {Staticdata.length}
-          </Text>
-          <TouchableOpacity
-            style={[
-              {
-                backgroundColor: front ? '#0C447D' : '#E0E1E1',
-              },
-              styles.navButton,
-            ]}
-            disabled={!front}
-            onPress={handleNext}>
-            <Next color={!front && '#C1C4C2'} />
-          </TouchableOpacity>
-        </View>
+        {Staticdata.length === 0 && initialLoading ? (
+          <View style={styles.loadingContainer}>
+            <ActivityIndicator size="large" color="#0C447D" />
+            <Text style={styles.loadingText}>Loading bank users...</Text>
+          </View>
+        ) : error ? (
+          <View style={styles.errorContainer}>
+            <Text style={styles.errorText}>{error}</Text>
+            <TouchableOpacity 
+              style={styles.retryButton}
+              onPress={() => getData(true)}>
+              <Text style={styles.retryButtonText}>Try Again</Text>
+            </TouchableOpacity>
+          </View>
+        ) : (
+          <>
+            <Table
+              height={height}
+              heading={heading}
+              data={data}
+              componentIndexes={[0, 3]}
+            />
+            
+            {loadingMore && (
+              <View style={styles.bottomLoader}>
+                <ActivityIndicator size="small" color="#0C447D" />
+                <Text style={styles.loadingText}>Refreshing data...</Text>
+              </View>
+            )}
+            
+            <View style={styles.navigationContainer}>
+              <TouchableOpacity
+                style={[
+                  {
+                    backgroundColor: back ? '#0C447D' : '#E0E1E1',
+                  },
+                  styles.navButton,
+                ]}
+                disabled={!back}
+                onPress={handlePrev}>
+                <Prev color={back && 'white'} />
+              </TouchableOpacity>
+              <Text style={styles.navText}>
+                {t('Showing')} {min + 1} {t('to')} {max} {t('of')} {Staticdata.length}
+              </Text>
+              <TouchableOpacity
+                style={[
+                  {
+                    backgroundColor: front ? '#0C447D' : '#E0E1E1',
+                  },
+                  styles.navButton,
+                ]}
+                disabled={!front}
+                onPress={handleNext}>
+                <Next color={!front && '#C1C4C2'} />
+              </TouchableOpacity>
+            </View>
+            
+            <TouchableOpacity 
+              style={styles.refreshButton}
+              onPress={handleRefresh}>
+              <Text style={styles.refreshButtonText}>Refresh Data</Text>
+            </TouchableOpacity>
+          </>
+        )}
         <Modal visible={menu} transparent={true}>
           <HomeMenu exitCallBack={handleMenu} />
         </Modal>
@@ -470,5 +574,57 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 10,
     marginBottom: 16,
+  },
+  // New styles for loading and error UI
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginVertical: 50,
+  },
+  loadingText: {
+    marginTop: 10,
+    fontSize: 16,
+    color: '#666',
+  },
+  errorContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginVertical: 50,
+  },
+  errorText: {
+    fontSize: 16,
+    color: '#c00',
+    marginBottom: 15,
+    textAlign: 'center',
+  },
+  retryButton: {
+    backgroundColor: '#0C447D',
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 5,
+  },
+  retryButtonText: {
+    color: 'white',
+    fontSize: 16,
+  },
+  bottomLoader: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 10,
+  },
+  refreshButton: {
+    backgroundColor: '#0C447D',
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 5,
+    marginVertical: 15,
+    alignSelf: 'center',
+  },
+  refreshButtonText: {
+    color: 'white',
+    fontSize: 16,
   },
 });

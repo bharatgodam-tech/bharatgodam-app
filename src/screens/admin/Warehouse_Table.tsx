@@ -1,6 +1,7 @@
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import React, {useCallback, useEffect, useState} from 'react';
 import {
+  ActivityIndicator,
   Dimensions,
   Image,
   Modal,
@@ -34,7 +35,7 @@ const height = Dimensions.get('window').height;
 const Warehouse_table = ({route}) => {
   const {t} = useTranslation(); 
 
-  const navigation = useNavigation();
+  const navigation = useNavigation<any>();
   //const { variant } = route.params;
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
@@ -45,12 +46,21 @@ const Warehouse_table = ({route}) => {
   const [min, setMin] = useState(0);
   const [max, setMax] = useState(10);
   const [reload, setReload] = useState(true);
-  const [loading, setLoading] = useState(true);
+  const [initialLoading, setInitialLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [lastFetchTime, setLastFetchTime] = useState<number | null>(null);
   const [Id, setId] = useState('');
   const [fileUri, setFileUri] = useState<string | null>(null);
   const [file, setFile] = useState<FileType | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [totalPages, setTotalPages] = useState<number>(1);
   //const SortcontainerHeight = variant === 'accepted' ? '650%' : '850%';
+
+  // Cache duration: 5 minutes
+  const CACHE_DURATION = 5 * 60 * 1000;
 
   let heading = [
     'warehouse Logo',
@@ -100,7 +110,11 @@ const Warehouse_table = ({route}) => {
 
       if (res.length > 0) {
         const file = res[0];
-        setFile(file);
+        setFile({
+          uri: file.uri,
+          type: file.type || 'application/octet-stream',
+          name: file.name || 'file'
+        });
         setFileUri(file.uri);
         setFileName(file.name);
         console.log('PDF File Picked: ', file);
@@ -134,6 +148,12 @@ const Warehouse_table = ({route}) => {
   };
 
   const handleNext = () => {
+    if (currentPage < totalPages) {
+      setCurrentPage(currentPage + 1);
+      getData(false, true);
+    }
+    
+    // Keep the existing UI pagination for in-memory data
     if (max + 10 > Staticdata.length) {
       if (max + 1 <= Staticdata.length) {
         setMin(max);
@@ -190,15 +210,39 @@ const Warehouse_table = ({route}) => {
   //     </TouchableOpacity>
   //   );
   // };
-  const getData = async () => {
+  const getData = async (forceRefresh = false, isLoadMore = false) => {
     try {
-      setLoading(true);
-      let temp = await getallWarehouses();
-      // if (variant === 'accepted') {
-      //   temp = temp.filter(item => item.isAccepted);
-      // }
+      // Skip fetching if cache is valid and we're not forcing a refresh
+      const now = Date.now();
+      if (
+        !forceRefresh &&
+        lastFetchTime &&
+        now - lastFetchTime < CACHE_DURATION &&
+        Staticdata.length > 0
+      ) {
+        console.log('Using cached warehouse data');
+        return;
+      }
+
+      // Set appropriate loading state
+      if (!lastFetchTime || Staticdata.length === 0) {
+        setInitialLoading(true);
+        setError(null);
+      } else {
+        setLoadingMore(true);
+      }
+
+      console.log('Fetching warehouse data from API...');
+      const startTime = Date.now();
+      const response = await getallWarehouses(currentPage, 10);
+      const endTime = Date.now();
+      console.log(`Warehouse data fetched in ${endTime - startTime}ms`);
+
+      // Update pagination metadata
+      setTotalPages(response.meta.totalPages || 1);
+      
       const tempy = [];
-      for (const item of temp) {
+      for (const item of response.data) {
         const data = [
           <Image
             source={{uri: item.main_photo[0] || ''}}
@@ -226,8 +270,6 @@ const Warehouse_table = ({route}) => {
           item._id,
         ];
 
-        //console.log(data[4]);
-
         tempy.push(data);
       }
       const max = tempy.length >= 10 ? 10 : tempy.length;
@@ -235,26 +277,81 @@ const Warehouse_table = ({route}) => {
       setFront(condition);
       setMax(max);
       setMin(0);
-      setStaticData(tempy);
-      setData(tempy.slice(0, max));
+      
+      if (isLoadMore) {
+        setStaticData(prevData => [...prevData, ...tempy] as any);
+        setData(prevData => [...prevData, ...tempy.slice(0, max)] as any);
+      } else {
+        setStaticData(tempy as any);
+        setData(tempy.slice(0, max) as any);
+      }
+      
       setReload(false);
+      setLastFetchTime(now);
     } catch (error) {
-      console.error(error);
+      console.error('Error fetching warehouse data:', error);
+      setError('Failed to load warehouse data. Please try again.');
     } finally {
-      setLoading(false);
+      setInitialLoading(false);
+      setLoadingMore(false);
     }
   };
 
   useEffect(() => {
     getData();
-    //setTimeout(getData(variant), 500);
   }, [route.params]);
 
+  // Refetch when screen is focused if needed
   useFocusEffect(
     useCallback(() => {
-      getData();
-    }, [])
+      // Debug loading states
+      console.log('Warehouse Table: Focus effect triggered. Loading states:', {
+        initialLoading,
+        loadingMore,
+        lastFetchTime,
+        dataLength: Staticdata.length,
+        currentPage
+      });
+      
+      if (!lastFetchTime || Staticdata.length === 0) {
+        getData();
+      } else {
+        setInitialLoading(false); // Ensure we're not stuck in loading state
+      }
+    }, [lastFetchTime, Staticdata, initialLoading, loadingMore, currentPage])
   );
+
+  // Add pagination handling
+  const handleLoadMore = () => {
+    if (!loadingMore && currentPage < totalPages) {
+      setCurrentPage(prevPage => prevPage + 1);
+      getData(false, true);
+    }
+  };
+  useEffect(() => {
+    if (Staticdata.length > 0 && initialLoading) {
+      console.log('Warehouse Table: Safety mechanism - Data loaded but initialLoading still true. Fixing...');
+      setInitialLoading(false);
+    }
+    
+    // Fail-safe: Never show loading for more than 30 seconds
+    let loadingTimeout: any = null;
+    if (initialLoading) {
+      loadingTimeout = setTimeout(() => {
+        console.log('Warehouse Table: Loading timeout reached. Force resetting loading state.');
+        setInitialLoading(false);
+      }, 30000);
+    }
+    
+    return () => {
+      if (loadingTimeout) clearTimeout(loadingTimeout);
+    };
+  }, [Staticdata, initialLoading]);
+
+  // Add a refresh handler for manual refresh
+  const handleRefresh = () => {
+    getData(true);
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -305,42 +402,71 @@ const Warehouse_table = ({route}) => {
           </TouchableOpacity>
         </View>
 
-        <CustomModal isVisible={loading} setIsVisible={setLoading} />
-        <Table
-          height={height}
-          heading={heading}
-          data={data}
-          componentIndexes={[0, 4]}
-          //action={true}
-        />
-
-        <View style={styles.navigationContainer}>
-          <TouchableOpacity
-            style={[
-              {
-                backgroundColor: back ? '#0C447D' : '#E0E1E1',
-              },
-              styles.navButton,
-            ]}
-            disabled={!back}
-            onPress={handlePrev}>
-            <Prev color={back && 'white'} />
-          </TouchableOpacity>
-          <Text style={styles.navText}>
-            {t('Showing')} {min + 1} {t('to')} {max} {t('of')} {Staticdata.length}
-          </Text>
-          <TouchableOpacity
-            style={[
-              {
-                backgroundColor: front ? '#0C447D' : '#E0E1E1',
-              },
-              styles.navButton,
-            ]}
-            disabled={!front}
-            onPress={handleNext}>
-            <Next color={!front && '#C1C4C2'} />
-          </TouchableOpacity>
-        </View>
+        {Staticdata.length === 0 && initialLoading ? (
+          <View style={styles.loadingContainer}>
+            <ActivityIndicator size="large" color="#0C447D" />
+            <Text style={styles.loadingText}>Loading warehouse data...</Text>
+          </View>
+        ) : error ? (
+          <View style={styles.errorContainer}>
+            <Text style={styles.errorText}>{error}</Text>
+            <TouchableOpacity 
+              style={styles.retryButton}
+              onPress={() => getData(true)}>
+              <Text style={styles.retryButtonText}>Try Again</Text>
+            </TouchableOpacity>
+          </View>
+        ) : (
+          <>
+            <Table
+              height={height}
+              heading={heading}
+              data={data}
+              componentIndexes={[0, 4]}
+            />
+            
+            {loadingMore && (
+              <View style={styles.bottomLoader}>
+                <ActivityIndicator size="small" color="#0C447D" />
+                <Text style={styles.loadingText}>Refreshing data...</Text>
+              </View>
+            )}
+            
+            <View style={styles.navigationContainer}>
+              <TouchableOpacity
+                style={[
+                  {
+                    backgroundColor: back ? '#0C447D' : '#E0E1E1',
+                  },
+                  styles.navButton,
+                ]}
+                disabled={!back}
+                onPress={handlePrev}>
+                <Prev color={back && 'white'} />
+              </TouchableOpacity>
+              <Text style={styles.navText}>
+                {t('Showing')} {min + 1} {t('to')} {max} {t('of')} {Staticdata.length}
+              </Text>
+              <TouchableOpacity
+                style={[
+                  {
+                    backgroundColor: front ? '#0C447D' : '#E0E1E1',
+                  },
+                  styles.navButton,
+                ]}
+                disabled={!front}
+                onPress={handleNext}>
+                <Next color={!front && '#C1C4C2'} />
+              </TouchableOpacity>
+            </View>
+            
+            <TouchableOpacity 
+              style={styles.refreshButton}
+              onPress={handleRefresh}>
+              <Text style={styles.refreshButtonText}>Refresh Data</Text>
+            </TouchableOpacity>
+          </>
+        )}
         <Modal visible={menu} transparent={true}>
           <HomeMenu exitCallBack={handleMenu} />
         </Modal>
@@ -542,5 +668,71 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#777',
     marginTop: 4,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+    minHeight: 200,
+  },
+  loadingText: {
+    marginTop: 10,
+    fontSize: 16,
+    color: '#555',
+    textAlign: 'center',
+  },
+  errorContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+    minHeight: 200,
+  },
+  errorText: {
+    marginBottom: 15,
+    fontSize: 16,
+    color: '#d32f2f',
+    textAlign: 'center',
+  },
+  retryButton: {
+    backgroundColor: '#0C447D',
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 5,
+  },
+  retryButtonText: {
+    color: 'white',
+    fontSize: 16,
+    fontWeight: '500',
+  },
+  bottomLoader: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 10,
+    backgroundColor: '#f5f5f5',
+    borderRadius: 5,
+    marginVertical: 10,
+  },
+  refreshButton: {
+    backgroundColor: '#0C447D',
+    paddingHorizontal: 15,
+    paddingVertical: 8,
+    borderRadius: 5,
+    alignSelf: 'center',
+    marginBottom: 20,
+  },
+  refreshButtonText: {
+    color: 'white',
+    fontSize: 14,
+    fontWeight: '500',
+  },
+  removeButton: {
+    padding: 5,
+    borderRadius: 5,
+    backgroundColor: '#f8f8f8',
+    borderWidth: 1,
+    borderColor: '#ddd',
   },
 });

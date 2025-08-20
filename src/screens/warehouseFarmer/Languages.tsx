@@ -92,6 +92,7 @@ export default Languages;
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
+    backgroundColor: '#FFFFFF',
   },
   container: {
     paddingHorizontal: 20,

@@ -106,6 +106,7 @@ export default LoansSummary;
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
+    backgroundColor: '#FFFFFF',
   },
   container: {
     paddingHorizontal: 20,

@@ -344,7 +344,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                     borderRadius: 7,
                   }}>
                   <CustomInputText
-                    PlaceHolder={t("Flat_no")} 
+                    PlaceHolder={t("Flat no / Building name")} 
                     onTextChange={handleTextChange('Address', 'buildingName')}
                     txt={userData.Address.buildingName}
                   />
@@ -570,7 +570,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                       marginHorizontal: '5%',
                       borderColor: '#86A2BE',
                       borderRadius: 8,
-                      backgroundColor: 'UI',
+                      backgroundColor: '#f7f7f7',
                     }}>
                     <Text
                       style={{
@@ -681,7 +681,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                       marginHorizontal: '5%',
                       borderColor: '#86A2BE',
                       borderRadius: 8,
-                      backgroundColor: 'UI',
+                      backgroundColor: '#f7f7f7',
                     }}>
                     <Text
                       style={{
@@ -792,7 +792,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                       marginHorizontal: '5%',
                       borderColor: '#86A2BE',
                       borderRadius: 8,
-                      backgroundColor: 'UI',
+                      backgroundColor: '#f7f7f7',
                     }}>
                     <Text
                       style={{

@@ -445,15 +445,16 @@ const styles = StyleSheet.create({
     backgroundColor: '#F7F7F7',
     justifyContent: 'center',
     alignItems: 'center',
+    color: 'grey',
   },
   buttonText: {
     fontFamily: 'Poppins-Regular',
-    color: 'black',
+    color: 'white', // changed to white
     fontSize: 16,
   },
   buttonTextIdle: {
     fontFamily: 'Poppins-Regular',
-    color: 'black',
+    color: 'grey', // changed to white
     fontSize: 16,
   },
   sortText: {

@@ -24,6 +24,9 @@ const height = Dimensions.get('window').height;
 
 const Withdrawal: React.FC<WithdrawalProps> = ({navigation}) => {
   const [data, setData] = useState<WithdrawalDetails[]>([]);
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [totalPages, setTotalPages] = useState<number>(1);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const {t} = useTranslation();
   const renderItem = (data: WithdrawalDetails) => {
     return (
@@ -86,17 +89,38 @@ const Withdrawal: React.FC<WithdrawalProps> = ({navigation}) => {
 
   useEffect(() => {
     const getData = async () => {
-      let temp = await GradeAndDeposit.get_deposit_farmer();
-      temp = temp.filter(
-        item =>
-          !item.bookingId.isBookingWithdrawn &&
-          item.bookingId._id !== '668afdf206968386e060dbe2',
-      );
-      console.log(temp[0], 19);
-      setData(temp);
+      setIsLoading(true);
+      try {
+        const response = await GradeAndDeposit.get_deposit_farmer(currentPage, 10);
+        const filteredData = response.data.filter(
+          item =>
+            !item.bookingId.isBookingWithdrawn &&
+            item.bookingId._id !== '668afdf206968386e060dbe2',
+        );
+        
+        if (currentPage === 1) {
+          setData(filteredData);
+        } else {
+          setData(prevData => [...prevData, ...filteredData]);
+        }
+        
+        // Update pagination metadata
+        setTotalPages(response.meta.totalPages || 1);
+      } catch (error) {
+        console.error('Error fetching withdrawal data:', error);
+      } finally {
+        setIsLoading(false);
+      }
     };
+    
     getData();
-  }, []);
+  }, [currentPage]);
+
+  const handleLoadMore = () => {
+    if (!isLoading && currentPage < totalPages) {
+      setCurrentPage(prevPage => prevPage + 1);
+    }
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -107,7 +131,13 @@ const Withdrawal: React.FC<WithdrawalProps> = ({navigation}) => {
         <Text style={styles.heading}>{t("Withdrawal")}</Text>
       </View>
       <Text style={styles.desc}>{t("IDs_scheduled")}</Text>
-      <FlatList data={data} renderItem={({item}) => renderItem(item)} />
+      <FlatList 
+        data={data} 
+        renderItem={({item}) => renderItem(item)} 
+        onEndReached={handleLoadMore}
+        onEndReachedThreshold={0.5}
+        ListFooterComponent={isLoading ? <Text style={styles.loading}>{t("Loading")}...</Text> : null}
+      />
     </SafeAreaView>
   );
 };
@@ -170,6 +200,12 @@ const styles = StyleSheet.create({
   },
   warehouseValues: {
     fontSize: 14,
+    fontFamily: 'Poppins-Regular',
+    color: 'black',
+  },
+  loading: {
+    textAlign: 'center',
+    padding: 10,
     fontFamily: 'Poppins-Regular',
     color: 'black',
   },

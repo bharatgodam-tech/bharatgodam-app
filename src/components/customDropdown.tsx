@@ -17,7 +17,7 @@ import textStyles from './textStyles';
 interface DropdownInputProps {
   selectedValue: string | string[];
   setSelectedValue: (value: string | string[]) => void;
-  items: string[];
+  items?: string[];
   label: string;
   topp?: string | number;
   leftt?: string | number;
@@ -33,7 +33,7 @@ interface DropdownInputProps {
 const DropdownInput: React.FC<DropdownInputProps> = ({
   selectedValue,
   setSelectedValue,
-  items,
+  items = [],
   label,
   placeholder,
   scrollViewStyle,
@@ -171,7 +171,7 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
                   },
                 ]}
               >
-                {items.length === 0 ? (
+                {!items || items.length === 0 ? (
                   <View style={{ padding: 16 }}>
                     <View
                       style={{
@@ -202,7 +202,7 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
                     />
                   </View>
                 ) : (
-                  items?.map((item, index) => (
+                  items.map((item, index) => (
                     <TouchableOpacity
                       key={index}
                       style={{

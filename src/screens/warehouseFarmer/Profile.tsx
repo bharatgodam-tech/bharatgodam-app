@@ -173,7 +173,9 @@ export const Profile: React.FC<ProfileProps> = ({navigation}) => {
       style={styles.documentOptionContainer}
       disabled={!item[3]}
     >
-      <View style={styles.documentOptionPhotoContainer}>{item[2]}</View>
+      <View style={[styles.documentOptionPhotoContainer, { backgroundColor: '#F7F7F7', justifyContent: 'center', alignItems: 'center' }]}>
+        {item[2]}
+      </View>
       <View style={styles.documentOptionDetailsContainer}>
         <Text style={styles.addressHeaderText}>{item[0]}</Text>
         <Text style={styles.documentSize}>{item[1]}</Text>
@@ -272,6 +274,17 @@ export const Profile: React.FC<ProfileProps> = ({navigation}) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  loaderContainer: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.7)',
+    zIndex: 1000,
   },
   header: {
     height: '8%',
@@ -382,6 +395,7 @@ const styles = StyleSheet.create({
     width: 72,
     aspectRatio: 1,
     borderRadius: 10,
+    backgroundColor: '#F7F7F7',
   },
   documentOptionDetailsContainer: {
     marginLeft: '5%',

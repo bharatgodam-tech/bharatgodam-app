@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useState} from 'react';
 import {
   Dimensions,
   Image,
@@ -11,6 +11,8 @@ import {
   TouchableOpacity,
   View,
   Platform,
+  ActivityIndicator,
+  Alert,
 } from 'react-native';
 import DocumentPicker, {
   DocumentPickerResponse,
@@ -30,13 +32,14 @@ import textStyles from '../../components/textStyles';
 import { FileType, UploadUserData } from '../../service/fileupload';
 import { useTranslation } from 'react-i18next';
 import { getallusers, updateUserStatus, verifyKYC } from '../../service/api';
-import { ActivityIndicator } from 'react-native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 
 const height = Dimensions.get('window').height;
 
 const User_table = ({ route }) => {
   const { t, i18n } = useTranslation();
-  //const { variant } = route.params;
+  const navigation = useNavigation<any>();
+  
   const [fileUri, setFileUri] = useState<string | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
   const [menu, setMenu] = useState<boolean>(false);
@@ -47,10 +50,15 @@ const User_table = ({ route }) => {
   const [front, setFront] = useState(true);
   const [min, setMin] = useState(0);
   const [max, setMax] = useState(10);
-  const [reload, setReload] = useState(true);
-  const [loading, setLoading] = useState(true);
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [reload, setReload] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [lastFetchTime, setLastFetchTime] = useState<number | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes in milliseconds
   const [file, setFile] = useState<FileType | null>(null);
-
   const [selectedOptionActive, setSelectedOptionActive] = useState(true);
   //const SortcontainerHeight = variant === 'accepted' ? '650%' : '850%';
 
@@ -253,10 +261,36 @@ const User_table = ({ route }) => {
 
   // console.log(JSON.stringify(reload), JSON.stringify(loading))
 
-  const getData = async () => {
+  const getData = async (forceRefresh = false) => {
     try {
-      setLoading(true);
+      // If we have data that's less than 5 minutes old and we're not forcing a refresh
+      const currentTime = Date.now();
+      if (
+        !forceRefresh &&
+        lastFetchTime &&
+        currentTime - lastFetchTime < CACHE_DURATION &&
+        Staticdata.length > 0
+      ) {
+        console.log('Using cached user data');
+        setInitialLoading(false);
+        return;
+      }
+
+      // If this is the initial load, show the full screen loader
+      // Otherwise, show a bottom loading indicator for refreshing
+      if (!lastFetchTime || Staticdata.length === 0) {
+        setInitialLoading(true);
+      } else {
+        setLoadingMore(true);
+      }
+      
+      setError(null);
+      
+      // Track API performance
+      const startTime = Date.now();
       let temp = await getallusers();
+      const endTime = Date.now();
+      console.log(`User data fetched in ${endTime - startTime}ms`);
 
       // Filter users based on their role and KYC status
       temp = temp.filter(item => item.role !== 'admin' && item.kyc);
@@ -408,17 +442,82 @@ const User_table = ({ route }) => {
       setData(tempy.slice(0, max));
       setReload(false);
       setLoading(false);
+      setLastFetchTime(currentTime);
     } catch (error) {
-      console.error(error);
+      console.error('Error fetching user data:', error);
+      setError('Failed to load user data. Please try again.');
     } finally {
-      setReload(false);
+      console.log('getData completed. Setting loading states to false');
+      setInitialLoading(false);
+      setLoadingMore(false);
       setLoading(false);
+      setReload(false);
+      
+      // Debug check after state updates
+      setTimeout(() => {
+        console.log('Loading states after timeout:', {
+          initialLoading,
+          loadingMore,
+          loading,
+          reload
+        });
+      }, 100);
     }
   };
 
+  // Only fetch data when route.params changes (like after adding/editing a user)
   useEffect(() => {
-    getData();
+    if (route.params) {
+      // Force refresh when coming back from other screens
+      getData(true);
+    }
   }, [route.params]);
+
+  // Use useFocusEffect to load data when screen comes into focus
+  useFocusEffect(
+    useCallback(() => {
+      // Debug loading states
+      console.log('Focus effect triggered. Loading states:', {
+        initialLoading,
+        loadingMore,
+        lastFetchTime,
+        dataLength: Staticdata.length
+      });
+      
+      // Only make the initial API call if we don't have cached data
+      if (!lastFetchTime || Staticdata.length === 0) {
+        getData();
+      } else {
+        setInitialLoading(false); // Ensure we're not stuck in loading state
+      }
+    }, [lastFetchTime, Staticdata, initialLoading, loadingMore])
+  );
+
+  // Add a safety mechanism to prevent infinite loading
+  useEffect(() => {
+    if (Staticdata.length > 0 && initialLoading) {
+      console.log('Safety mechanism: Data loaded but initialLoading still true. Fixing...');
+      setInitialLoading(false);
+    }
+    
+    // Fail-safe: Never show loading for more than 30 seconds
+    let loadingTimeout: any = null;
+    if (initialLoading) {
+      loadingTimeout = setTimeout(() => {
+        console.log('Loading timeout reached. Force resetting loading state.');
+        setInitialLoading(false);
+      }, 30000);
+    }
+    
+    return () => {
+      if (loadingTimeout) clearTimeout(loadingTimeout);
+    };
+  }, [Staticdata, initialLoading]);
+
+  // Pull-to-refresh functionality
+  const handleRefresh = () => {
+    getData(true); // Force a refresh
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -459,41 +558,72 @@ const User_table = ({ route }) => {
         <View style={styles.userKycContainer}>
           <Text style={textStyles.headingH6_5}>{t('User KYC Details')}</Text>
         </View>
-        <Table
-          height={height}
-          heading={heading}
-          data={data}
-          componentIndexes={[0, 3, 4, 5, 6, 7]}
-          //action={true}
-        />
-
-        <View style={styles.navigationContainer}>
-          <TouchableOpacity
-            style={[
-              {
-                backgroundColor: back ? '#0C447D' : '#E0E1E1',
-              },
-              styles.navButton,
-            ]}
-            disabled={!back}
-            onPress={handlePrev}>
-            <Prev color={back && 'white'} />
-          </TouchableOpacity>
-          <Text style={styles.navText}>
-            {t('Showing')} {min + 1} {t('to')} {max} {t('of')} {Staticdata.length}
-          </Text>
-          <TouchableOpacity
-            style={[
-              {
-                backgroundColor: front ? '#0C447D' : '#E0E1E1',
-              },
-              styles.navButton,
-            ]}
-            disabled={!front}
-            onPress={handleNext}>
-            <Next color={!front && '#C1C4C2'} />
-          </TouchableOpacity>
-        </View>
+        
+        {Staticdata.length === 0 && initialLoading ? (
+          <View style={styles.loadingContainer}>
+            <ActivityIndicator size="large" color="#0C447D" />
+            <Text style={styles.loadingText}>Loading user data...</Text>
+          </View>
+        ) : error ? (
+          <View style={styles.errorContainer}>
+            <Text style={styles.errorText}>{error}</Text>
+            <TouchableOpacity 
+              style={styles.retryButton}
+              onPress={() => getData()}>
+              <Text style={styles.retryButtonText}>Try Again</Text>
+            </TouchableOpacity>
+          </View>
+        ) : (
+          <>
+            <Table
+              height={height}
+              heading={heading}
+              data={data}
+              componentIndexes={[0, 3, 4, 5, 6, 7]}
+            />
+            
+            {loadingMore && (
+              <View style={styles.bottomLoader}>
+                <ActivityIndicator size="small" color="#0C447D" />
+                <Text style={styles.loadingText}>Refreshing data...</Text>
+              </View>
+            )}
+            
+            <View style={styles.navigationContainer}>
+              <TouchableOpacity
+                style={[
+                  {
+                    backgroundColor: back ? '#0C447D' : '#E0E1E1',
+                  },
+                  styles.navButton,
+                ]}
+                disabled={!back}
+                onPress={handlePrev}>
+                <Prev color={back && 'white'} />
+              </TouchableOpacity>
+              <Text style={styles.navText}>
+                {t('Showing')} {min + 1} {t('to')} {max} {t('of')} {Staticdata.length}
+              </Text>
+              <TouchableOpacity
+                style={[
+                  {
+                    backgroundColor: front ? '#0C447D' : '#E0E1E1',
+                  },
+                  styles.navButton,
+                ]}
+                disabled={!front}
+                onPress={handleNext}>
+                <Next color={!front && '#C1C4C2'} />
+              </TouchableOpacity>
+            </View>
+            
+            <TouchableOpacity 
+              style={styles.refreshButton}
+              onPress={handleRefresh}>
+              <Text style={styles.refreshButtonText}>Refresh Data</Text>
+            </TouchableOpacity>
+          </>
+        )}
         <Modal visible={menu} transparent={true}>
           <HomeMenu exitCallBack={handleMenu} />
         </Modal>
@@ -630,5 +760,69 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#777',
     marginTop: 4,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  loadingText: {
+    marginTop: 10,
+    fontSize: 16,
+    color: '#555',
+    textAlign: 'center',
+  },
+  errorContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  errorText: {
+    marginBottom: 15,
+    fontSize: 16,
+    color: '#d32f2f',
+    textAlign: 'center',
+  },
+  retryButton: {
+    backgroundColor: '#0C447D',
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 5,
+  },
+  retryButtonText: {
+    color: 'white',
+    fontSize: 16,
+    fontWeight: '500',
+  },
+  bottomLoader: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 10,
+    backgroundColor: '#f5f5f5',
+    borderRadius: 5,
+    marginVertical: 10,
+  },
+  refreshButton: {
+    backgroundColor: '#0C447D',
+    paddingHorizontal: 15,
+    paddingVertical: 8,
+    borderRadius: 5,
+    alignSelf: 'center',
+    marginBottom: 20,
+  },
+  refreshButtonText: {
+    color: 'white',
+    fontSize: 14,
+    fontWeight: '500',
+  },
+  removeButton: {
+    padding: 5,
+    borderRadius: 5,
+    backgroundColor: '#f8f8f8',
+    borderWidth: 1,
+    borderColor: '#ddd',
   },
 });
