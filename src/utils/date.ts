@@ -9,13 +9,72 @@ export const convertDate = (dateString: string | number) => {
     return `${day} ${monthName} ${year} `;
   };
 
-  export function formatDate(dateString: string): string {
-    const date = new Date(dateString);
-    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    const day = date.getDate();
-    const month = months[date.getMonth()];
-  
-    return `${day} ${month}`;
+  export function formatDate(dateString: string | undefined | null): string {
+    if (!dateString) {
+      console.log('[formatDate] Empty date input');
+      return 'N/A';
+    }
+    
+    try {
+      console.log('[formatDate] Formatting date:', dateString, 'Type:', typeof dateString);
+      
+      // Handle epoch timestamps in milliseconds or seconds
+      if (typeof dateString === 'string') {
+        // Check if it's a numeric string that might be a timestamp
+        if (/^\d+$/.test(dateString)) {
+          const timestamp = parseInt(dateString, 10);
+          // Check if it's likely milliseconds (13 digits) or seconds (10 digits)
+          if (timestamp <= 0) {
+            console.warn('[formatDate] Zero or negative timestamp detected:', dateString);
+            return 'N/A';
+          } else if (timestamp < 10000000000) { // Less than 10 billion - likely seconds
+            dateString = (timestamp * 1000).toString(); // Convert to milliseconds
+            console.log('[formatDate] Converted seconds to milliseconds:', dateString);
+          }
+        }
+      }
+      
+      // Create date object
+      const date = new Date(dateString);
+      
+      // Check if date is valid
+      if (isNaN(date.getTime())) {
+        console.warn('[formatDate] Invalid date format:', dateString);
+        return 'Invalid Date';
+      }
+      
+      // Check if date is 1970-01-01 (epoch 0) or very close to it
+      if (date.getFullYear() <= 1970 && date.getMonth() <= 0 && date.getDate() <= 31) {
+        // Check if it's very close to the epoch
+        const timestamp = date.getTime();
+        if (timestamp < 2592000000) { // less than 30 days after epoch (in ms)
+          console.warn('[formatDate] Near-epoch date detected:', dateString, 'timestamp:', timestamp);
+          return 'N/A';
+        }
+      }
+      
+      // Check for future dates that are too far in the future (possible errors)
+      const now = new Date();
+      const oneYearFromNow = new Date();
+      oneYearFromNow.setFullYear(now.getFullYear() + 1);
+      
+      if (date > oneYearFromNow) {
+        console.warn('[formatDate] Date too far in future detected:', dateString);
+        return 'Future Date';
+      }
+      
+      const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const day = date.getDate();
+      const month = months[date.getMonth()];
+      const year = date.getFullYear();
+      
+      const formattedDate = `${day} ${month} ${year}`;
+      console.log('[formatDate] Formatted result:', formattedDate);
+      return formattedDate;
+    } catch (error) {
+      console.error('[formatDate] Error formatting date:', dateString, error);
+      return 'Error';
+    }
   }
 
   export const ReadDate = (dateString: string | number) => {

@@ -28,7 +28,10 @@ const VideoStreamModal: React.FC<VideoStreamModalProps> = ({
           controls
           resizeMode="contain"
         />
-        <TouchableOpacity style={styles.closeButton} onPress={onClose}>
+        <TouchableOpacity
+          style={[styles.closeButton, { top: 60 }]} // Move down from the notch
+          onPress={onClose}
+        >
           <Cross color={'white'} />
         </TouchableOpacity>
       </View>

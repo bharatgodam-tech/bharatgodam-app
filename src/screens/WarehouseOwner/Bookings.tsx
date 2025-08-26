@@ -27,6 +27,7 @@ import Table from '../../components/Table';
 import textStyles from '../../components/textStyles';
 import {Booking} from '../../service/api';
 import {RootStackParamList} from '../../types/navigationTypes';
+import {FarmerBooking} from '../../types/entities';
 import {convertDate} from '../../utils/date';
 type BookingsProps = NativeStackScreenProps<RootStackParamList, 'Bookings'>;
 
@@ -248,8 +249,17 @@ const handleSort = (option: string) => {
   };
   const handleNext = () => {
     const source = Staticdata;
-    if (max >= source.length) return;
+    if (max >= source.length) {
+      // If we've reached the end of the current data, try to load the next page
+      if (currentPage < totalPages) {
+        const nextPage = currentPage + 1;
+        getData(variant, nextPage);
+        return;
+      }
+      return; // No more data to load
+    }
 
+    // If we have more data locally, just update the view
     const newMin = max;
     const newMax = Math.min(max + 10, source.length);
     updatePageData(newMin, newMax, source);
@@ -257,8 +267,17 @@ const handleSort = (option: string) => {
 
   const handlePrev = () => {
     const source = Staticdata;
-    if (min === 0) return;
+    if (min === 0) {
+      // If we're at the beginning of the current data, try to load the previous page
+      if (currentPage > 1) {
+        const prevPage = currentPage - 1;
+        getData(variant, prevPage);
+        return;
+      }
+      return; // Already at the first page
+    }
 
+    // If we can go back in the local data, just update the view
     const newMax = min;
     const newMin = Math.max(0, min - 10);
     updatePageData(newMin, newMax, source);
@@ -278,10 +297,24 @@ const renderDropdownOptions = (option: string) => {
       </TouchableOpacity>
     );
   };
-  const getData = async (variant: string) => {
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  
+  const getData = async (variant: string, page: number = 1) => {
     try {
       setLoading(true);
-      let temp = await Booking.get_all_bookings();
+      const response: { data: FarmerBooking[], meta: any } = await Booking.get_all_bookings(page);
+      // Add debug logging
+      console.log("API Response:", JSON.stringify(response));
+      
+      // Check if response has the expected structure
+      if (!response || !response.data) {
+        console.error('Unexpected API response format:', response);
+        setLoading(false);
+        return;
+      }
+      
+      let temp = response.data;
       temp = temp.filter(booking => !booking.isBookingWithdrawn);
       if (variant === 'accepted') {
         temp = temp.filter(item => item.isAccepted);
@@ -299,11 +332,13 @@ const renderDropdownOptions = (option: string) => {
           : t('Action');
 
       let price = item.total_price ? Number(item.total_price).toFixed(2) : "0.00";
-        // const user = await getUsername(item.user)
+        // Get the user's name from the response structure
+        const userName = item.user && typeof item.user === 'object' ? item.user.firstName : 'Unknown';
+        
         const data = [
           item?.bookingId || item?._id,
           item.warehouse?.warehouse_name,
-          item.user?.firstName,
+          userName,
           item.Commodity[0].name,
           fromDate,
           toDate,
@@ -324,6 +359,12 @@ const renderDropdownOptions = (option: string) => {
       setAllBookingsData(tempy);
       setData(tempy.slice(0, max));
       setReload(false);
+      
+      // Store pagination metadata
+      if (response.meta) {
+        setCurrentPage(response.meta.currentPage || 1);
+        setTotalPages(response.meta.totalPages || 1);
+      }
     } catch (error) {
       console.error(error);
     } finally {
@@ -333,8 +374,7 @@ const renderDropdownOptions = (option: string) => {
 
   
   useEffect(() => {
-    getData(variant);
-    //setTimeout(getData(variant), 500);
+    getData(variant, 1); // Start with the first page
   }, [route.params]);
 
   const generateHTML = (headings: string[], data: string[][]): string => {

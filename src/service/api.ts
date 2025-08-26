@@ -455,19 +455,68 @@ const warehouseApi = {
   },
 
   getWarehouseById: async (id: string): Promise<Warehouse | null> => {
-    const url = `/api/warehouse/${id}`;
+    if (!id) {
+      console.error('[API] getWarehouseById called with empty ID');
+      return null;
+    }
+    
+    // Normalize the ID
+    const warehouseId = String(id).trim();
+    if (warehouseId.length < 5) {
+      console.error('[API] getWarehouseById called with invalid ID:', warehouseId);
+      return null;
+    }
+    
+    const url = `/api/warehouse/${warehouseId}`;
+    console.log('[API] Fetching warehouse details for ID:', warehouseId);
+    
     try {
       const response: AxiosResponse<ApiRes<Warehouse>> = await api.get<
         ApiRes<Warehouse>
       >(url);
-      return response.data.data;
+      
+      console.log('[API] Warehouse API response status:', response.status);
+      console.log('[API] Warehouse data structure:', 
+        response.data && response.data.data ? 'Response has data' : 'No data in response');
+      
+      // Check if we have a valid warehouse object
+      if (response.data && response.data.data) {
+        // Log detailed location data for debugging
+        console.log('[LOCATION DEBUG] Warehouse data from API:', {
+          id: response.data.data._id,
+          name: response.data.data.warehouse_name,
+          locality: response.data.data.locality_area,
+          city: response.data.data.city,
+          state: response.data.data.State,
+          location: response.data.data.location,
+          // Use optional chaining for properties that might not exist in the type
+          address: response.data.data?.address,
+          addressKeys: Object.keys(response.data.data).filter(key => 
+            key.toLowerCase().includes('address') || 
+            key.toLowerCase().includes('location') || 
+            key.toLowerCase().includes('city') || 
+            key.toLowerCase().includes('state') || 
+            key.toLowerCase().includes('area')
+          )
+        });
+        
+        return response.data.data;
+      } else {
+        console.error('[API] Unexpected warehouse response format:', JSON.stringify(response.data));
+        return null;
+      }
     } catch (error) {
       if (error instanceof AxiosError) {
-        console.error('Error fetching  warehouses:', error?.response?.data.error);
+        console.error('[API] Error fetching warehouse:', error?.response?.data?.error || error.message);
+        
+        // Additional debug information
+        console.error('[API] Request URL:', url);
+        console.error('[API] Response status:', error.response?.status);
+        console.error('[API] Response data:', JSON.stringify(error.response?.data));
       } else {
-        // console.log(error);
+        console.error('[API] Unknown error fetching warehouse:', error);
       }
-      return null;
+      return null; // Return null on error
     }
   },
 
@@ -1225,13 +1274,18 @@ const DashboardGraph = async (timeLine: string) => {
 
 const InvoiceApi = {
   get_all_invoice: async (): Promise<Invoice[]> => {
-    // console.log(1);
+    console.log('[API] Fetching all invoices from /api/invoice/fetch-all');
     try {
       const url = `/api/invoice/fetch-all`;
       const response = await api.get<ApiRes<Invoice[]>>(url);
-      // console.log(response.data.data);
+      console.log('[API] get_all_invoice response status:', response.status);
+      console.log('[API] get_all_invoice data count:', response.data.data?.length || 0);
       return response.data.data;
-    } catch (error) {
+    } catch (error: any) { // Type cast error for debugging purposes
+      console.error('[API] Error in get_all_invoice:', error);
+      if (error.response) {
+        console.error('[API] Error response:', error.response.status, error.response.data);
+      }
       throw error;
     }
   },
@@ -1264,15 +1318,22 @@ const InvoiceApi = {
     }
   },
   get_invoice_by_invoice_id: async (id: string): Promise<Invoice[]> => {
+    console.log('[API] Fetching invoice by ID from api/invoice/fetchOne/', id);
     try {
       const url = `api/invoice/fetchOne/${id}`;
       const response = await api.get<ApiRes<Invoice[]>>(url);
-      // console.log(response, 111);
+      console.log('[API] get_invoice_by_invoice_id response status:', response.status);
+      console.log('[API] get_invoice_by_invoice_id data count:', response.data.data?.length || 0);
+      
+      // Log full response for debugging
+      console.log('[API] Full response:', JSON.stringify(response.data, null, 2));
 
       return response.data.data;
-    } catch (error) {
-      // console.log(error.response, 1112);
-
+    } catch (error: any) { // Type cast error for debugging purposes
+      console.error('[API] Error in get_invoice_by_invoice_id:', error);
+      if (error.response) {
+        console.error('[API] Error response:', error.response.status, error.response.data);
+      }
       throw error;
     }
   },
@@ -1347,25 +1408,48 @@ const InvoiceApi = {
 
   get_all_invoice_farmer: async () => {
     const url = '/api/invoice/farmer-invoices'
+    console.log('[API] Fetching farmer invoices from:', url);
     try {
       const res = await api.get(url);
-
-
-      return res.data.invoices
+      console.log('[API] Farmer invoices response status:', res.status);
+      console.log('[API] Farmer invoices data structure:', Object.keys(res.data));
+      console.log('[API] Farmer invoices count:', res.data.invoices?.length || 0);
+      
+      if (!res.data.invoices) {
+        console.error('[API] No invoices property in response:', res.data);
+        return [];
+      }
+      
+      return res.data.invoices;
     } catch (error: any) {
-      // console.log(error.response.data.error);
-
+      console.error('[API] Error fetching farmer invoices:', error);
+      if (error.response) {
+        console.error('[API] Error response:', error.response.status, error.response.data);
+      }
+      throw error;
     }
   },
   get_all_bills_farmer: async () => {
     const url = '/api/invoice/farmer-bills'
+    console.log('[API] Fetching farmer bills from:', url);
     try {
       const res = await api.get(url);
-      // console.log(res);
-      return res.data.invoices
+      console.log('[API] Farmer bills response status:', res.status);
+      console.log('[API] Farmer bills data structure:', Object.keys(res.data));
+      console.log('[API] Farmer bills count:', res.data.invoices?.length || 0);
+      
+      if (!res.data.invoices) {
+        console.error('[API] No invoices property in response:', res.data);
+        return [];
+      }
+      
+      return res.data.invoices;
     } catch (error: any) {
-      // console.log(error.response.data.error);
-
+      console.error('[API] Error fetching farmer bills:', error);
+      if (error.response) {
+        console.error('[API] Error response:', error.response.status, error.response.data);
+      }
+      throw error;
     }
   }
 };
@@ -1400,7 +1484,17 @@ export const Mark_as_read = async (id: string) => {
   }
 }
 
-const applyLoan = async (body) => {
+// Interface for loan application
+interface LoanApplicationBody {
+  warehouseName: string;
+  commodity: string;
+  quantity: number;
+  price: number;
+  loanAmount: number;
+  [key: string]: any; // For any additional fields
+}
+
+const applyLoan = async (body: LoanApplicationBody) => {
   try {
     const url = '/api/loan/apply';
     const response = await api.post<ApiRes<any>>(url, body);
@@ -1473,7 +1567,14 @@ const getLoanRequests = async () => {
   }
 };
 
-const rejectLoanRequests = async (body, loanId: string) => {
+// Interface for loan request actions
+interface LoanRequestActionBody {
+  status?: string;
+  message?: string;
+  [key: string]: any; // For any additional fields
+}
+
+const rejectLoanRequests = async (body: LoanRequestActionBody, loanId: string) => {
   try {
     const url = `/api/loan/reject-loan/${loanId}`;
     const response = await api.put<ApiRes<any>>(url, body);
@@ -1490,7 +1591,7 @@ const rejectLoanRequests = async (body, loanId: string) => {
   }
 };
 
-const acceptLoanRequests = async (body, loanId: string) => {
+const acceptLoanRequests = async (body: LoanRequestActionBody, loanId: string) => {
   try {
     const url = `/api/loan/accept-loan/${loanId}`;
     const response = await api.put<ApiRes<any>>(url, body);
@@ -1600,12 +1701,27 @@ const getallCommodity = async () => {
 
 
 
-const getallBookings = async () => {
+const getallBookings = async (page: number = 1, limit: number = 10): Promise<{data: any[], meta: any}> => {
   const url = '/api/admin/get-all-bookings'
 
   try {
-    const response = await api.get<ApiRes<Bookings[]>>(url);
-    return response.data.data;
+    const response = await api.get<ApiRes<any[]>>(url, {
+      params: {
+        page,
+        limit
+      }
+    });
+    
+    // Return both data and pagination metadata
+    return {
+      data: response.data.data,
+      meta: response.data.meta || {
+        currentPage: page,
+        totalPages: 1,
+        totalItems: response.data.data?.length || 0,
+        pageSize: limit
+      }
+    };
   } catch (error: any) {
     // console.log(error.response.data.error);
     throw error;
@@ -1700,12 +1816,12 @@ const updateUserStatus = async (userId: string, status: string) => {
     );
 
     return response.data;
-  } catch (error) {
+  } catch (error: unknown) {
     // Log the full error to inspect the response
     console.error('Error:', error);
-    if (error.response) {
+    if (error && typeof error === 'object' && 'response' in error) {
       // If the server responded, log the response details
-      console.error('Error Response:', error.response);
+      console.error('Error Response:', (error as any).response);
     }
     return error;
   }
@@ -1737,12 +1853,12 @@ const AdminSideUpdateBank = async (bankId: string, status: string) => {
     );
 
     return response.data;
-  } catch (error) {
+  } catch (error: unknown) {
     // Log the full error to inspect the response
     console.error('Error:', error);
-    if (error.response) {
+    if (error && typeof error === 'object' && 'response' in error) {
       // If the server responded, log the response details
-      console.error('Error Response:', error.response);
+      console.error('Error Response:', (error as any).response);
     }
     return error;
   }
@@ -1862,7 +1978,7 @@ const getAllBanks = async (): Promise<AxiosResponse<ApiResponse>> => {
   const url = `/api/admin/get-all-banks`;
   return api.get<ApiResponse>(url);
 }
-const updateBankById = async (id: string, userData: any): Promise<AxiosResponse<ApiResponse>> => {
+const updateBankById = async (id: string, userData: any): Promise<AxiosResponse<ApiRes<User>>> => {
   const url = `/api/admin/update-bank-details/${id}`;
   try {
     const response = await api.put<ApiRes<User>>(url, userData);
@@ -2013,6 +2129,7 @@ export {
   getallWarehouses,
   getallBankUsers,
   verifyKYC,
+  getallBookings,
   addPledge,
   getAllBanks,
   updateBankById,

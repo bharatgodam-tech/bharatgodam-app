@@ -288,14 +288,77 @@ const User_table = ({ route }) => {
       
       // Track API performance
       const startTime = Date.now();
-      let temp = await getallusers();
-      const endTime = Date.now();
-      console.log(`User data fetched in ${endTime - startTime}ms`);
+      let userData: any[] = [];
+      
+      try {
+        console.log('Calling getallusers API...');
+        const response = await getallusers();
+        const endTime = Date.now();
+        console.log(`User data fetched in ${endTime - startTime}ms`);
+        
+        // Full response logging for debugging
+        console.log('FULL USER API RESPONSE:', JSON.stringify(response, null, 2));
+        
+        // Log API response structure
+        console.log('User API Response structure:', JSON.stringify({
+          isArray: Array.isArray(response),
+          hasData: response && response.data ? true : false,
+          hasMeta: response && response.meta ? true : false,
+          responseType: typeof response,
+          dataLength: Array.isArray(response) ? response.length : 
+                      (response && response.data ? response.data.length : 0)
+        }, null, 2));
+        
+        // Handle both old and new API response formats
+        if (Array.isArray(response)) {
+          // Old format (direct array)
+          userData = response;
+        } else if (response && response.data) {
+          // New format with pagination
+          userData = response.data;
+          // Set pagination metadata if available
+          if (response.meta) {
+            console.log('Pagination metadata:', JSON.stringify(response.meta, null, 2));
+          }
+        } else {
+          console.error('Unexpected response format:', response);
+          setError('Unexpected API response format');
+        }
+        
+        // Check if we have actual data
+        if (!userData || userData.length === 0) {
+          console.log('No user data available after format handling');
+          setError('No user data available');
+          setInitialLoading(false);
+          setLoadingMore(false);
+          return;
+        }
+        
+        // Log a sample user for debugging
+        if (userData.length > 0) {
+          console.log('Sample user:', JSON.stringify({
+            _id: userData[0]._id,
+            firstName: userData[0].firstName,
+            role: userData[0].role,
+            isActive: userData[0].isActive,
+            isKycDone: userData[0].isKycDone,
+            hasKyc: !!userData[0].kyc
+          }, null, 2));
+        }
 
-      // Filter users based on their role and KYC status
-      temp = temp.filter(item => item.role !== 'admin' && item.kyc);
+        // Filter users based on their role and KYC status
+        console.log('Filtering users...');
+        userData = userData.filter(item => item.role !== 'admin' && item.kyc);
+        console.log(`After filtering: ${userData.length} users`);
+      } catch (error) {
+        console.error('Error fetching users:', error);
+        setError('Failed to fetch users');
+        setInitialLoading(false);
+        setLoadingMore(false);
+        return;
+      }
 
-      const handleActiveStatusChange = async (selectedOption: string, userId: string) => {
+        const handleActiveStatusChange = async (selectedOption: string, userId: string) => {
 
         const isActive = selectedOption === 'Active';
         // console.log(isActive)
@@ -368,10 +431,10 @@ const User_table = ({ route }) => {
         setLoading(false);
       };
 
-      console.log('temp', temp)
+      console.log('userData', userData);
 
-      const tempy = temp.map(item => {
-        console.log('item', item)
+      const tempy = userData.map((item: any) => {
+        console.log('item', item);
         return [
           <Image
             source={{uri: item.profilePicture || ''}}

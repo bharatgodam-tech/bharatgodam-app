@@ -3,6 +3,7 @@ import React, {useCallback, useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {
   Dimensions,
+  FlatList,
   Image,
   Modal,
   SafeAreaView,

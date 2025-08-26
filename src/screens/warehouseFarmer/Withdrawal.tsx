@@ -12,8 +12,8 @@ import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native
 import Back from '../../assets/Back';
 import Crop from '../../assets/Crop';
 import LeftArrow from '../../assets/LeftArrow';
-import {GradeAndDeposit} from '../../service/api';
-import {WithdrawalDetails} from '../../types/entities';
+import {GradeAndDeposit, warehouseApi} from '../../service/api';
+import {addDeposit} from '../../types/entities';
 import {RootStackParamList} from '../../types/navigationTypes';
 import {convertDate} from '../../utils/date';
 import {useTranslation} from 'react-i18next';
@@ -23,31 +23,52 @@ type WithdrawalProps = NativeStackScreenProps<RootStackParamList, 'Withdrawal'>;
 const height = Dimensions.get('window').height;
 
 const Withdrawal: React.FC<WithdrawalProps> = ({navigation}) => {
-  const [data, setData] = useState<WithdrawalDetails[]>([]);
+  const [data, setData] = useState<any[]>([]);
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [totalPages, setTotalPages] = useState<number>(1);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const {t} = useTranslation();
-  const renderItem = (data: WithdrawalDetails) => {
+  const renderItem = (item: any) => {
+    // Add safety checks for all property accesses
+    const bookingId = item.bookingId || {};
+    const commodityName = 
+      typeof bookingId.Commodity === 'object' && 
+      Array.isArray(bookingId.Commodity) && 
+      bookingId.Commodity.length > 0 ? 
+      bookingId.Commodity[0].name : 'Unknown Commodity';
+    
+    // Get warehouse name from item or bookingId.gradeDetails
+    const warehouseName = item.warehouseName || 
+      (bookingId.gradeDetails && bookingId.gradeDetails.warehouseName) || 
+      'Unknown Warehouse';
+    
+    // Get total weight from item or bookingId.gradeDetails
+    const totalWeight = item.totalWeight || 
+      (bookingId.gradeDetails && bookingId.gradeDetails.totalWeight) || 
+      bookingId.requestcapacity || 
+      '0';
+    
+    // Log the item being rendered to help debug
+    console.log(`[Withdrawal] Rendering item: ${bookingId.bookingId || 'Unknown'}, ${warehouseName}, ${commodityName}, ${totalWeight}MT`);
+    
     return (
       <TouchableOpacity
         style={styles.withdrawal}
-        onPress={() => handleNavigation(data)}>
+        onPress={() => handleNavigation(item)}>
         <View style={styles.withdrawalLeft}>
           <Crop />
         </View>
         <View style={styles.withdrawalCenter}>
           <Text style={styles.id}>
-            {data.bookingId.bookingId}
-            {}
+            {typeof bookingId === 'object' ? bookingId.bookingId || 'No ID' : 'Invalid ID'}
           </Text>
-          <Text style={styles.warehouseValues}>{data.warehouseName}</Text>
+          <Text style={styles.warehouseValues}>{warehouseName}</Text>
           <View style={styles.commodityContainer}>
             <Text style={styles.warehouseValues}>
-              {data.bookingId.Commodity[0].name}{' '}
+              {commodityName}{' '}
             </Text>
             <View style={styles.dot}></View>
-            <Text style={styles.warehouseValues}> {data.totalWeight} MT</Text>
+            <Text style={styles.warehouseValues}> {totalWeight} MT</Text>
           </View>
         </View>
         <View style={styles.withdrawalRight}>
@@ -57,46 +78,104 @@ const Withdrawal: React.FC<WithdrawalProps> = ({navigation}) => {
     );
   };
 
-  const handleNavigation = (data: WithdrawalDetails) => {
-    console.log(data.bookingId);
-
-    navigation.navigate('WithdrawalData', {
-      data: [
-        data.warehouseName,
-        data.bookingId.Commodity[0].name,
-        convertDate(data.bookingId.fromDate),
-        convertDate(data.bookingId.toDate),
-        data.bookingId.totalWeight + ' MT',
-        data.bookingId.totalWeight + ' MT',
-        data.bookingId.noOfBags,
-        data.bookingId.bagSize,
-      ],
-      payload: {
-        driverName: 'TN-12-9955',
-        truckNumber: 'Riyaz Khan',
-        commodity: data.bookingId.Commodity.map(item => ({
-          itemName: item.name,
-          quantity: data.bookingId.totalWeight,
-        })),
-        totalBags: data.noOfBags,
-      },
-      params: {
-        warehouse_id: data.bookingId.warehouse,
-        booking_id: data.bookingId._id,
-      },
-    });
+  const handleNavigation = (item: any) => {
+    console.log('Navigation item:', JSON.stringify(item, null, 2));
+    
+    // Use optional chaining and nullish coalescing to safely access properties
+    const bookingId = item.bookingId || {};
+    const commodityArray = Array.isArray(bookingId.Commodity) ? bookingId.Commodity : [];
+    
+    try {
+      navigation.navigate('WithdrawalData', {
+        data: [
+          item.warehouseName || 'Unknown Warehouse',
+          commodityArray.length > 0 ? commodityArray[0].name : 'Unknown Commodity',
+          convertDate(bookingId.fromDate || new Date().toISOString()),
+          convertDate(bookingId.toDate || new Date().toISOString()),
+          (bookingId.totalWeight || '0') + ' MT',
+          (bookingId.totalWeight || '0') + ' MT',
+          bookingId.noOfBags || '0',
+          bookingId.bagSize || 'Unknown',
+        ],
+        payload: {
+          driverName: item.driverName || 'TN-12-9955',
+          truckNumber: item.truckNumber || 'Riyaz Khan',
+          commodity: commodityArray.map((c: any) => ({
+            itemName: c.name || 'Unknown',
+            quantity: bookingId.totalWeight || '0',
+          })),
+          totalBags: item.noOfBags || bookingId.noOfBags || '0',
+        },
+        params: {
+          warehouse_id: typeof bookingId.warehouse === 'string' ? 
+            bookingId.warehouse : 
+            (typeof bookingId.warehouse === 'object' && bookingId.warehouse?._id) ? 
+              bookingId.warehouse._id : '',
+          booking_id: bookingId._id || '',
+        },
+      });
+    } catch (navError) {
+      console.error('Navigation error:', navError);
+    }
   };
 
   useEffect(() => {
     const getData = async () => {
       setIsLoading(true);
       try {
+        console.log(`[Withdrawal] Fetching data for page ${currentPage}`);
         const response = await GradeAndDeposit.get_deposit_farmer(currentPage, 10);
-        const filteredData = response.data.filter(
-          item =>
-            !item.bookingId.isBookingWithdrawn &&
-            item.bookingId._id !== '668afdf206968386e060dbe2',
+        
+        console.log('[Withdrawal] API Response:', JSON.stringify(response, null, 2));
+        
+        if (!response.data || response.data.length === 0) {
+          console.log('[Withdrawal] No data returned from API');
+          setIsLoading(false);
+          return;
+        }
+        
+        // Log the first item to inspect its structure
+        console.log('[Withdrawal] First item structure:', JSON.stringify(response.data[0], null, 2));
+        
+        // Get warehouse information for each booking if needed
+        const processedData = await Promise.all(
+          response.data.map(async (item) => {
+            try {
+              // If bookingId is a string, we need to fetch the full booking object
+              if (typeof item.bookingId === 'string') {
+                console.log(`[Withdrawal] Fetching warehouse for booking ID: ${item.bookingId}`);
+                // You may need to add an API call here to get the full booking details
+                // For now, we'll just pass the data as is
+              }
+              
+              return item;
+            } catch (itemError) {
+              console.error('[Withdrawal] Error processing item:', itemError);
+              return item;
+            }
+          })
         );
+        
+        console.log(`[Withdrawal] Processed ${processedData.length} items`);
+        
+  // Filter items if needed - using 'any' type to bypass TS errors
+  // This should be replaced with proper typing when API response format is clarified
+  const filteredData = processedData.filter((item: any) => {
+    // Safely check if bookingId exists
+    try {
+      if (item && item.bookingId && typeof item.bookingId === 'object') {
+        // Include all items even if they're withdrawn (isBookingWithdrawn=true)
+        // Only exclude the specific ID we don't want to show
+        return item.bookingId._id !== '668afdf206968386e060dbe2';
+      } else {
+        // If bookingId is not an object (e.g., it's a string ID), include it
+        return true;
+      }
+    } catch (e) {
+      console.error('[Withdrawal] Error filtering item:', e);
+      return false;
+    }
+  });        console.log(`[Withdrawal] After filtering: ${filteredData.length} items`);
         
         if (currentPage === 1) {
           setData(filteredData);
@@ -107,7 +186,7 @@ const Withdrawal: React.FC<WithdrawalProps> = ({navigation}) => {
         // Update pagination metadata
         setTotalPages(response.meta.totalPages || 1);
       } catch (error) {
-        console.error('Error fetching withdrawal data:', error);
+        console.error('[Withdrawal] Error fetching withdrawal data:', error);
       } finally {
         setIsLoading(false);
       }
@@ -118,6 +197,7 @@ const Withdrawal: React.FC<WithdrawalProps> = ({navigation}) => {
 
   const handleLoadMore = () => {
     if (!isLoading && currentPage < totalPages) {
+      console.log(`[Withdrawal] Loading more data, page ${currentPage + 1}`);
       setCurrentPage(prevPage => prevPage + 1);
     }
   };
@@ -131,13 +211,23 @@ const Withdrawal: React.FC<WithdrawalProps> = ({navigation}) => {
         <Text style={styles.heading}>{t("Withdrawal")}</Text>
       </View>
       <Text style={styles.desc}>{t("IDs_scheduled")}</Text>
-      <FlatList 
-        data={data} 
-        renderItem={({item}) => renderItem(item)} 
-        onEndReached={handleLoadMore}
-        onEndReachedThreshold={0.5}
-        ListFooterComponent={isLoading ? <Text style={styles.loading}>{t("Loading")}...</Text> : null}
-      />
+      {data.length > 0 ? (
+        <FlatList 
+          data={data} 
+          renderItem={({item}) => renderItem(item)} 
+          onEndReached={handleLoadMore}
+          onEndReachedThreshold={0.5}
+          ListFooterComponent={isLoading ? <Text style={styles.loading}>{t("Loading")}...</Text> : null}
+        />
+      ) : (
+        <View style={styles.noDataContainer}>
+          {isLoading ? (
+            <Text style={styles.loading}>{t("Loading")}...</Text>
+          ) : (
+            <Text style={styles.noData}>{t("No withdrawal data available")}</Text>
+          )}
+        </View>
+      )}
     </SafeAreaView>
   );
 };
@@ -208,5 +298,16 @@ const styles = StyleSheet.create({
     padding: 10,
     fontFamily: 'Poppins-Regular',
     color: 'black',
+  },
+  noDataContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  noData: {
+    fontFamily: 'Poppins-Regular',
+    fontSize: 16,
+    color: '#707371',
+    textAlign: 'center',
   },
 });

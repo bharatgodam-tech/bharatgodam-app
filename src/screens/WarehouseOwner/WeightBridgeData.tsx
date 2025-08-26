@@ -177,16 +177,28 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
 
   const getData = async () => {
     try {
-    let temp = await Booking.get_all_bookings_farmer();    
-    // temp = temp.filter(item => item.isAccepted);
-    if(variant==='outbound'){
-      temp = temp.filter(item=>item.isBookingWithdrawn)      
-    }else{
-      temp = temp.filter(item=>item.isAccepted&&!item.isBookingWeighbridgeAdded)      
-    }
-    const tempy: [string, string[],string][] = temp.map(item => {
-      return [item.bookingId!, [item.Commodity[0].name, item.fromDate, item.toDate, item.totalWeight],item._id];
-    });    
+      const response = await Booking.get_all_bookings_farmer();
+      
+      // Handle paginated response format
+      let temp;
+      if (response && response.data) {
+        temp = response.data;
+      } else if (Array.isArray(response)) {
+        temp = response;
+      } else {
+        console.error('Unexpected response format:', response);
+        temp = [];
+      }
+      
+      // temp = temp.filter(item => item.isAccepted);
+      if(variant==='outbound'){
+        temp = temp.filter(item=>item.isBookingWithdrawn)      
+      }else{
+        temp = temp.filter(item=>item.isAccepted&&!item.isBookingWeighbridgeAdded)      
+      }
+      const tempy: [string, string[],string][] = temp.map(item => {
+        return [item.bookingId!, [item.Commodity[0].name, item.fromDate, item.toDate, item.totalWeight],item._id];
+      });    
     const temp1 = tempy.map(item => item[0]);
     const temp2 = tempy.map(item => item[1]);
     const temp3 = tempy.map(item =>item[2]);

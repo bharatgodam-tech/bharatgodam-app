@@ -30,7 +30,7 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import Icons from 'react-native-vector-icons/MaterialCommunityIcons';
 import Toast from 'react-native-toast-message';
 import {Dimensions} from 'react-native';
-import logger from '../../utils/logger';
+ import logger from '../../utils/logger';
 
 const {width: screenWidth, height: screenHeight} = Dimensions.get('window');
 
@@ -89,12 +89,19 @@ const Warehouse = ({route}:any) => {
     }));
     
     try {
-      // console.log(`Fetching details for warehouse ${warehouseId}...`);
+      console.log(`[LOCATION DEBUG] Fetching details for warehouse ${warehouseId}...`);
       const warehouseData = await warehouseApi.getWarehouseById(warehouseId);
       
       if (warehouseData) {
-        // console.log(`Successfully fetched details for warehouse ${warehouseId}`);
-        // console.log('Warehouse details:', warehouseData);
+        console.log(`[LOCATION DEBUG] Successfully fetched details for warehouse ${warehouseId}`);
+        console.log('[LOCATION DEBUG] Warehouse location data:', {
+          warehouse_name: warehouseData.warehouse_name || 'No name',
+          locality_area: warehouseData.locality_area || 'No locality',
+          city: warehouseData.city || 'No city',
+          State: warehouseData.State || 'No state',
+          rawLocation: warehouseData.location || 'No location data',
+          fullData: JSON.stringify(warehouseData).substring(0, 500) + '...' // Log first 500 chars to avoid console overflow
+        });
         
         // Store the complete warehouse data
         setWarehouseDetails(prev => ({
@@ -108,14 +115,15 @@ const Warehouse = ({route}:any) => {
           [warehouseId]: ''
         }));
       } else {
-        logger.error(`No data returned for warehouse ${warehouseId}`);
+        logger.error(`[LOCATION DEBUG] No data returned for warehouse ${warehouseId}`);
         setWarehouseError(prev => ({
           ...prev,
           [warehouseId]: 'Failed to load warehouse details'
         }));
       }
     } catch (error: any) {
-      logger.error(`Error fetching warehouse ${warehouseId}:`, error);
+      logger.error(`[LOCATION DEBUG] Error fetching warehouse ${warehouseId}:`, error);
+      console.log('[LOCATION DEBUG] Error response:', error.response?.data || 'No response data');
       setWarehouseError(prev => ({
         ...prev,
         [warehouseId]: error.message || 'Failed to load warehouse details'
@@ -670,6 +678,19 @@ const Warehouse = ({route}:any) => {
                             const locality = warehouse.locality_area;
                             const city = warehouse.city;
                             const state = warehouse.State;
+                            
+                            // Log location data for debugging
+                            console.log(`[LOCATION DEBUG] Rendering address for warehouse ${item._id}:`, {
+                              item_id: item._id,
+                              warehouse_id: warehouse._id,
+                              warehouse_name: warehouse.warehouse_name || 'N/A',
+                              locality: locality || 'N/A',
+                              city: city || 'N/A',
+                              state: state || 'N/A',
+                              hasDetails: !!warehouseDetails[item._id],
+                              hasError: !!warehouseError[item._id],
+                              isLoading: !!loadingWarehouses[item._id]
+                            });
                             
                             if (!locality && !city && !state) {
                               return 'Location not available';

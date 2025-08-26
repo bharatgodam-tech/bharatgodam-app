@@ -234,60 +234,114 @@ const Warehouse_table = ({route}) => {
 
       console.log('Fetching warehouse data from API...');
       const startTime = Date.now();
-      const response = await getallWarehouses(currentPage, 10);
-      const endTime = Date.now();
-      console.log(`Warehouse data fetched in ${endTime - startTime}ms`);
+      
+      try {
+        const response = await getallWarehouses(currentPage, 10);
+        const endTime = Date.now();
+        console.log(`Warehouse data fetched in ${endTime - startTime}ms`);
+        
+        // Log API response structure and metadata
+        console.log('Warehouse API Response structure:', JSON.stringify({
+          isArray: Array.isArray(response),
+          hasData: response && response.data ? true : false,
+          hasMeta: response && response.meta ? true : false,
+          responseType: typeof response,
+          dataLength: Array.isArray(response) ? response.length : 
+                      (response && response.data ? response.data.length : 0)
+        }, null, 2));
+        
+        // Log metadata if available
+        if (response.meta) {
+          console.log('Warehouse API Response metadata:', JSON.stringify({
+            totalItems: response.meta?.totalItems,
+            totalPages: response.meta?.totalPages,
+            currentPage: response.meta?.currentPage,
+            dataLength: response.data?.length
+          }, null, 2));
+          
+          // Update pagination state
+          setTotalPages(response.meta.totalPages || 1);
+          setCurrentPage(response.meta.currentPage || 1);
+        }
+        
+        // Handle both old and new API response formats
+        let warehouseData: any[] = [];
+        if (Array.isArray(response)) {
+          // Old format (direct array)
+          warehouseData = response;
+        } else if (response && response.data) {
+          // New format with pagination
+          warehouseData = response.data;
+        } else {
+          console.error('Unexpected response format:', response);
+          setError('Unexpected API response format');
+          setInitialLoading(false);
+          setLoadingMore(false);
+          return;
+        }
+        
+        // Print a sample warehouse if available
+        if (warehouseData && warehouseData.length > 0) {
+          console.log('Sample warehouse data:', JSON.stringify(response.data[0], null, 2));
+        } else {
+          console.log('No warehouse data returned from API');
+          throw new Error('No warehouse data returned');
+        }
 
-      // Update pagination metadata
-      setTotalPages(response.meta.totalPages || 1);
-      
-      const tempy = [];
-      for (const item of response.data) {
-        const data = [
-          <Image
-            source={{uri: item.main_photo[0] || ''}}
-            style={{
-              width: 40,
-              height: 40,
-              borderRadius: 99,
-              backgroundColor: '#00000033',
-            }}
-          />,
-          item.warehouse_name,
-          item.total_capacity,
-          item.remainingCapacity,
-          <TouchableOpacity
-            onPress={() => {
-              navigation.navigate('WarehouseDetailOwner', {
-                warehouse: item,
-              });
-            }}>
-            <Edit />
-          </TouchableOpacity>,
-          <TouchableOpacity onPress={() => pdfPicker(item._id)}>
-            <Upload />
-          </TouchableOpacity>,
-          item._id,
-        ];
+        // Update pagination metadata already handled above
+        
+        const tempy: any[] = [];
+        for (const item of warehouseData) {
+          const data = [
+            <Image
+              source={{uri: item.main_photo && item.main_photo[0] ? item.main_photo[0] : ''}}
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: 99,
+                backgroundColor: '#00000033',
+              }}
+            />,
+            item.warehouse_name,
+            item.total_capacity,
+            item.remainingCapacity,
+            <TouchableOpacity
+              onPress={() => {
+                navigation.navigate('WarehouseDetailOwner', {
+                  warehouse: item,
+                });
+              }}>
+              <Edit />
+            </TouchableOpacity>,
+            <TouchableOpacity onPress={() => pdfPicker(item._id)}>
+              <Upload />
+            </TouchableOpacity>,
+            item._id,
+          ];
 
-        tempy.push(data);
+          tempy.push(data);
+        }
+        const max = tempy.length >= 10 ? 10 : tempy.length;
+        const condition = tempy.length >= 10;
+        setFront(condition);
+        setMax(max);
+        setMin(0);
+        
+        if (isLoadMore) {
+          setStaticData(prevData => [...prevData, ...tempy] as any);
+          setData(prevData => [...prevData, ...tempy.slice(0, max)] as any);
+        } else {
+          setStaticData(tempy as any);
+          setData(tempy.slice(0, max) as any);
+        }
+        
+        setReload(false);
+        setLastFetchTime(now);
+      } catch (error) {
+        console.error('Error processing warehouse data:', error);
+        setError('Failed to load warehouse data. Please try again.');
+        throw error; // Re-throw to be caught by the outer catch
       }
-      const max = tempy.length >= 10 ? 10 : tempy.length;
-      const condition = tempy.length >= 10;
-      setFront(condition);
-      setMax(max);
-      setMin(0);
-      
-      if (isLoadMore) {
-        setStaticData(prevData => [...prevData, ...tempy] as any);
-        setData(prevData => [...prevData, ...tempy.slice(0, max)] as any);
-      } else {
-        setStaticData(tempy as any);
-        setData(tempy.slice(0, max) as any);
-      }
-      
-      setReload(false);
-      setLastFetchTime(now);
     } catch (error) {
       console.error('Error fetching warehouse data:', error);
       setError('Failed to load warehouse data. Please try again.');

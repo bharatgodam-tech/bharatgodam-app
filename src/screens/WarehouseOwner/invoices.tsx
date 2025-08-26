@@ -265,131 +265,250 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
   const getData = async (variant: string) => {
     try {
       setLoading(true);
+      console.log('getData called with variant:', variant, 'currentPage:', currentPage);
       
       // When changing between tabs, make sure we start from page 1
       if (variant !== 'accepted' && currentPage > 1) {
         setCurrentPage(1);
+        console.log('Resetting to page 1 for non-accepted variant');
         return; // useFocusEffect will trigger this function again with page 1
       }
+      
       // Add specific params for different tabs
       const params = variant === 'accepted' ? { status: 'Accepted' } : { status: 'Pending' };
-      console.log('Fetching invoices with params:', params);
+      console.log('Fetching invoices with params:', JSON.stringify(params), 'page:', currentPage);
       
-      // Fetch invoices with pagination and status filter
-      const invoiceResponse = await InvoiceApi.get_all_invoice_and_bill(params, currentPage, 10);
-      console.log('Invoice API Response:', JSON.stringify(invoiceResponse, null, 2));
+      try {
+        // Fetch invoices with pagination and status filter
+        const invoiceResponse = await InvoiceApi.get_all_invoice_and_bill(params, currentPage, 10);
+        console.log('FULL INVOICE API RESPONSE:', JSON.stringify(invoiceResponse, null, 2));
+        console.log('Invoice API Response metadata:', JSON.stringify({
+          totalItems: invoiceResponse.meta?.totalItems,
+          totalPages: invoiceResponse.meta?.totalPages,
+          currentPage: invoiceResponse.meta?.currentPage,
+          dataLength: invoiceResponse.data?.length
+        }, null, 2));
+        
+        // Print the first invoice object to understand its structure
+        if (invoiceResponse.data && invoiceResponse.data.length > 0) {
+          console.log('First invoice structure:', JSON.stringify(invoiceResponse.data[0], null, 2));
+        } else {
+          console.log('No invoice data returned from API');
+          // Set empty data arrays but keep loading state false
+          setStaticData([]);
+          setData([]);
+          setLoading(false);
+          setReload(false);
+          return;
+        }
+        
+        // We're already filtering by status with API parameters, 
+        // so we don't need to filter again
+        const invoices = invoiceResponse.data || [];
+        console.log('Invoices data length:', invoices.length);
       
-      // We're already filtering by status with API parameters, 
-      // so we don't need to filter again
-      const invoices = invoiceResponse.data || [];
-      console.log('Invoices data length:', invoices.length);
-      
-      // Update pagination metadata
-      setTotalPages(invoiceResponse.meta?.totalPages || 1);
-      
-      const users = await Promise.all(
-        invoices.map(item =>
-          authApi.getUser(item.User).catch(() => ({firstName: 'Unknown User'})),
-        ),
-      );
-
-      const bookingResponse = await Booking.get_all_bookings(1, 20);
-      console.log('Booking Response data length:', bookingResponse.data.length);
-      
-      const temp1 = bookingResponse.data.filter(item => item.isBookingDeposited);
-      console.log('Filtered deposited bookings:', temp1.length);
-      
-      let dataSource = [];
-      // We're already filtering by status in the API request
-      console.log('Current variant:', variant);
-      if (variant === 'accepted') {
-        for (const [index, item] of invoices.entries()) {
-          const user = users[index];
-          const warehouse = await warehouseApi.getWarehouseById(
-            item.bookingId.warehouse,
+        // Update pagination metadata
+        setTotalPages(invoiceResponse.meta?.totalPages || 1);
+        
+        // Process user data
+        let dataSource = [];
+        
+        try {
+          const users = await Promise.all(
+            invoices.map(item =>
+              authApi.getUser(item.User).catch(() => ({firstName: 'Unknown User'})),
+            ),
           );
-          const action = 'View';
-          const data = [
-            item.bookingId.bookingId || item.bookingId.bookingId,
-            item.invoice_no,
-            user.firstName,
-            item.bookingId.Commodity[0].name,
-            warehouse?.warehouse_name || '',
-            convertDate(item.bookingId.updatedAt),
-            '₹ ' + Number(item.bookingId.total_price).toFixed(2),
-            '₹ ' + Number(item?.pending_payment).toFixed(2),
-            <TouchableOpacity
-              onPress={() => {
-                if (item.invoice_type === 'bill') {
-                  navigation.navigate('printBill', {Bill: item});
-                } else {
-                  navigation.navigate('printInvoice', {invoice: item._id});
+          
+          // Process bookings data
+          console.log('Processing invoice data...');
+          
+          if (variant === 'accepted') {
+            for (const [index, item] of invoices.entries()) {
+              try {
+                const user = users[index];
+                let warehouse;
+                try {
+                  // Check if warehouse is an object with _id or a string ID directly
+                  let warehouseId: string = '';
+                  if (typeof item.bookingId?.warehouse === 'object' && item.bookingId?.warehouse?._id) {
+                    warehouseId = item.bookingId.warehouse._id as string;
+                  } else if (typeof item.bookingId?.warehouse === 'string') {
+                    warehouseId = item.bookingId.warehouse;
+                  }
+                    
+                  console.log('Fetching warehouse with ID:', warehouseId);
+                  warehouse = await warehouseApi.getWarehouseById(warehouseId);
+                } catch (e) {
+                  console.error('Error fetching warehouse:', e);
+                  warehouse = { warehouse_name: 'Unknown' };
                 }
-              }}>
-              <Text style={textStyles.buttonTextUnderline}>{t("View")}</Text>
-            </TouchableOpacity>,
-            <TouchableOpacity
-              onPress={() => handleDownloadPDF(item._id, item, user)}>
-              {renderIcon(item._id)}
-            </TouchableOpacity>,
-            item._id,
-          ];
-          dataSource.push(data);
+                
+                const action = 'View';
+                // Extract price information safely
+                let totalPrice = 0;
+                let pendingPayment = 0;
+                
+                if (item.bookingId) {
+                  // @ts-ignore - Handle API response format
+                  totalPrice = Number(item.bookingId.total_price || 0);
+                  
+                  // @ts-ignore - Handle API response format which might have different field names
+                  pendingPayment = Number(
+                    item.pending_payment || 
+                    item.bookingId.pending_payment || 
+                    item.bookingId.pending_price || 
+                    0
+                  );
+                }
+                
+                const data = [
+                  item.bookingId?.bookingId || item.bookingId?._id || 'Unknown ID',
+                  item.invoice_no || 'No Invoice #',
+                  user?.firstName || 'Unknown User',
+                  item.bookingId?.Commodity?.[0]?.name || 'Unknown Commodity',
+                  warehouse?.warehouse_name || 'Unknown Warehouse',
+                  convertDate(item.bookingId?.updatedAt || new Date().toString()),
+                  '₹ ' + totalPrice.toFixed(2),
+                  '₹ ' + pendingPayment.toFixed(2),
+                  <TouchableOpacity
+                    onPress={() => {
+                      // @ts-ignore - The API response includes invoice_type that TypeScript doesn't know about
+                      if (item.invoice_type === 'bill') {
+                        navigation.navigate('printBill', {Bill: item});
+                      } else {
+                        // @ts-ignore - Type mismatch but the app expects a string ID
+                        navigation.navigate('printInvoice', {invoice: item._id});
+                      }
+                    }}>
+                    <Text style={textStyles.buttonTextUnderline}>{t("View")}</Text>
+                  </TouchableOpacity>,
+                  <TouchableOpacity
+                    onPress={() => {
+                      // @ts-ignore - Handle user type mismatch
+                      handleDownloadPDF(item._id, item, user);
+                    }}>
+                    {renderIcon(item._id)}
+                  </TouchableOpacity>,
+                  item._id,
+                ];
+                dataSource.push(data);
+              } catch (e) {
+                console.error('Error processing invoice item:', e);
+              }
+            }
+          } else {
+            // For the requests tab
+            for (const booking of invoices) {
+              try {
+                let warehouse;
+                try {
+                  // Check if warehouse is an object with _id or a string ID directly
+                  let warehouseId: string = '';
+                  if (typeof booking.bookingId?.warehouse === 'object' && booking.bookingId?.warehouse?._id) {
+                    warehouseId = booking.bookingId.warehouse._id as string;
+                  } else if (typeof booking.bookingId?.warehouse === 'string') {
+                    warehouseId = booking.bookingId.warehouse;
+                  }
+                    
+                  console.log('Fetching warehouse with ID (request tab):', warehouseId);
+                  warehouse = await warehouseApi.getWarehouseById(warehouseId);
+                } catch (e) {
+                  console.error('Error fetching warehouse for request:', e);
+                  warehouse = { warehouse_name: 'Unknown' };
+                }
+                
+                // Extract username safely
+                let username = 'Unknown User';
+                if (booking.bookingId?.user) {
+                  const user = booking.bookingId.user;
+                  if (typeof user === 'object') {
+                    // @ts-ignore - The API returns user as an object with firstName
+                    username = user.firstName || 'Unknown';
+                  }
+                }
+                
+                // Extract price information safely
+                let totalPrice = 0;
+                let pendingPrice = 0;
+                
+                if (booking.bookingId) {
+                  // @ts-ignore - Handle API response format
+                  totalPrice = Number(booking.bookingId.total_price || 0);
+                  
+                  // @ts-ignore - Handle API response format which might have different field names
+                  pendingPrice = Number(
+                    booking.bookingId.pending_price || 
+                    booking.bookingId.pending_payment || 
+                    booking.pending_payment || 
+                    0
+                  );
+                }
+                const data = [
+                  booking.bookingId?.bookingId || booking._id || 'Unknown ID',
+                  booking?.invoice_no || '',
+                  username,
+                  booking.bookingId?.Commodity?.[0]?.name || 'Unknown Commodity',
+                  warehouse?.warehouse_name || 'Unknown Warehouse',
+                  convertDate(booking.bookingId?.toDate || new Date().toString()),
+                  '₹ ' + totalPrice.toFixed(2),
+                  '₹ ' + pendingPrice.toFixed(2),
+                  <InvoiceDropdown
+                    onSelect={selectedOption => {
+                      handleInvoiceOptionSelect(selectedOption, booking);
+                    }}
+                  />,
+                  '',
+                ];
+                dataSource.push(data);
+              } catch (e) {
+                console.error('Error processing booking item:', e);
+              }
+            }
+          }
+        } catch (e) {
+          console.error('Error processing users or bookings:', e);
         }
-      } else {
-        // For the requests tab, use the filtered data directly
-        for (const booking of invoices) {
-          const action = 'Action';
-          const warehouse = await warehouseApi.getWarehouseById(
-            booking.bookingId.warehouse,
-          );
-          const username = booking.bookingId?.user?.firstName;
-          const data = [
-            booking.bookingId?.bookingId || booking._id,
-            booking?.invoice_no || '',
-            username,
-            booking.bookingId?.Commodity[0].name,
-            warehouse?.warehouse_name || '',
-            convertDate(booking.bookingId.toDate),
-            '₹ ' + Number(booking?.bookingId?.total_price).toFixed(2),
-            '₹ ' + Number(booking?.bookingId.pending_price).toFixed(2) || Number(booking?.bookingId?.pending_payment).toFixed(2),
-            <InvoiceDropdown
-              onSelect={selectedOption => {
-                handleInvoiceOptionSelect(selectedOption, booking);
-              }}
-            />,
-            '',
-          ];
-
-          dataSource.push(data);
+        
+        console.log('Data source created with length:', dataSource.length);
+        
+        const max = dataSource.length >= 10 ? 10 : dataSource.length;
+        const condition = dataSource.length >= 10 || currentPage < totalPages;
+        console.log('Setting max to:', max);
+        console.log('Current page/total pages:', currentPage, '/', totalPages);
+        
+        // Update UI pagination indicators
+        setFront(condition);
+        setMax(max);
+        setMin(0);
+        
+        // When we get a new page of data
+        if (currentPage > 1) {
+          console.log('Appending data for page > 1');
+          // Append to existing data for infinite scrolling effect
+          setStaticData(prev => {
+            console.log('Previous data length:', prev.length, 'Adding:', dataSource.length);
+            return [...prev, ...dataSource];
+          });
+          setData(prev => [...prev, ...dataSource]);
+        } else {
+          console.log('Setting new data for page 1');
+          // First page - replace data
+          setStaticData(dataSource);
+          setData(dataSource.slice(0, max));
         }
-      }
-
-      const max = dataSource.length >= 10 ? 10 : dataSource.length;
-      const condition = dataSource.length >= 10 || currentPage < totalPages;
-      console.log('Data source length:', dataSource.length);
-      console.log('Setting max to:', max);
-      console.log('Current page/total pages:', currentPage, '/', totalPages);
-      
-      // Update UI pagination indicators
-      setFront(condition);
-      setMax(max);
-      setMin(0);
-      
-      // When we get a new page of data
-      if (currentPage > 1) {
-        // Append to existing data for infinite scrolling effect
-        setStaticData(prev => [...prev, ...dataSource]);
-        setData(prev => [...prev, ...dataSource]);
-      } else {
-        // First page - replace data
-        setStaticData(dataSource);
-        setData(dataSource.slice(0, max));
+      } catch (error) {
+        console.error('Error processing invoice response:', error);
+        // Handle empty state
+        setStaticData([]);
+        setData([]);
       }
       
       setReload(false);
     } catch (error) {
       console.error('Error fetching data:', error);
+      setStaticData([]);
+      setData([]);
     } finally {
       setLoading(false);
     }
@@ -398,7 +517,9 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
   useFocusEffect(
     useCallback(() => {
       // Reset to page 1 when screen is focused or variant changes
+      console.log('useFocusEffect triggered - currentPage:', currentPage, 'variant:', variant);
       if (route.params?.variant !== variant) {
+        console.log('Variant changed, resetting to page 1');
         setCurrentPage(1);
       }
       getData(variant);

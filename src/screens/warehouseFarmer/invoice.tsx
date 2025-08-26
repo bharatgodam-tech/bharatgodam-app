@@ -8,6 +8,7 @@ import {
   Text,
   TouchableOpacity,
   View,
+  Alert,
 } from 'react-native';
 import RNPrint from 'react-native-print';
 import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
@@ -18,6 +19,17 @@ import {RootStackParamList} from '../../types/navigationTypes';
 import {formatDate} from '../../utils/date';
 const {width, height} = Dimensions.get('window');
 
+// These logs should appear as soon as the file is imported
+console.log('==== INVOICE SCREEN LOADED ====');
+console.log('Current timestamp:', new Date().toISOString());
+
+// Helper function to log and display data via Alert
+const logAndAlert = (title: string, data: any) => {
+  const message = typeof data === 'object' ? JSON.stringify(data, null, 2) : String(data);
+  console.log(`${title}:`, message);
+  Alert.alert(title, message.length > 500 ? message.substring(0, 500) + '...' : message);
+};
+
 interface BookingPaymentDetail {
   name: string;
   price: string;
@@ -25,22 +37,147 @@ interface BookingPaymentDetail {
 type InvoiceProps = NativeStackScreenProps<RootStackParamList, 'printInvoice'>;
 
 const Invoice: FC<InvoiceProps> = ({navigation, route}) => {
+  console.log('=== INVOICE COMPONENT RENDERING ===');
+  
+  // Check if route and params exist
+  if (!route) {
+    console.error('Route object is undefined');
+    return <Text>Error: Navigation route is missing</Text>;
+  }
+  
+  if (!route.params) {
+    console.error('Route params are undefined');
+    return <Text>Error: Navigation params are missing</Text>;
+  }
+  
   const {invoice} = route.params;
-  console.log('Invoice : ', invoice);
-  const [invoiceData, setInvoice] = useState(null);
-  const [warehouse, setWarehouse] = useState(null);
+  console.log('Invoice route param:', invoice);
+  console.log('Invoice type:', typeof invoice);
+  console.log('Invoice value:', JSON.stringify(invoice, null, 2));
+  
+  const [invoiceData, setInvoice] = useState<any>(null);
+  const [warehouse, setWarehouse] = useState<any>(null);
 
   useEffect(() => {
     const getdata = async () => {
-      const response = await InvoiceApi.get_invoice_by_invoice_id(
-        invoice || '',
-      );
-      const warehouse = await warehouseApi.getWarehouseById(
-        response[0]?.bookingId?.warehouse,
-      );
-      console.log(warehouse, 99);
-      setInvoice(response[0]);
-      setWarehouse(warehouse);
+      console.log('Fetching invoice data for invoice ID:', invoice);
+      
+      // Show a loading alert
+      Alert.alert('Loading Invoice', `Attempting to load invoice: ${typeof invoice === 'string' ? invoice : JSON.stringify(invoice)}`);
+      
+      try {
+        // Get the invoice ID - it might be the full object or just the ID string
+        let invoiceId = '';
+        if (typeof invoice === 'string') {
+          invoiceId = invoice;
+        } else if (invoice && typeof invoice === 'object') {
+          // If it's an object, use the _id property
+          invoiceId = invoice._id || '';
+        }
+        
+        console.log('Using invoice ID for API call:', invoiceId);
+        
+        if (!invoiceId) {
+          const errorMsg = 'No valid invoice ID found';
+          console.error(errorMsg);
+          Alert.alert('Error', errorMsg);
+          return;
+        }
+        
+        // Try the new API endpoint first
+        try {
+          console.log('Trying to fetch from /api/invoice/fetch-all endpoint');
+          const allInvoices = await InvoiceApi.get_all_invoice();
+          console.log('All invoices response count:', allInvoices?.length || 0);
+          
+          // Show the raw response in an alert for debugging
+          logAndAlert('All Invoices API Response', {
+            count: allInvoices?.length || 0,
+            firstInvoice: allInvoices && allInvoices.length > 0 ? allInvoices[0] : null
+          });
+          
+          if (allInvoices && allInvoices.length > 0) {
+            // Find the matching invoice by ID
+            const matchedInvoice = allInvoices.find(inv => inv._id === invoiceId);
+            if (matchedInvoice) {
+              console.log('Found matching invoice in fetch-all response:', JSON.stringify(matchedInvoice, null, 2));
+              logAndAlert('Found matching invoice', matchedInvoice);
+              
+              setInvoice(matchedInvoice);
+              
+              // Fetch warehouse details if warehouse ID is available
+              if (matchedInvoice.bookingId?.warehouse) {
+                console.log('Fetching warehouse data for ID:', matchedInvoice.bookingId.warehouse);
+                const warehouseData = await warehouseApi.getWarehouseById(
+                  String(matchedInvoice.bookingId.warehouse || ''),
+                );
+                console.log('Warehouse API Response:', JSON.stringify(warehouseData, null, 2));
+                setWarehouse(warehouseData);
+              } else {
+                console.error('No warehouse ID found in the matched invoice');
+                Alert.alert('Warning', 'No warehouse ID found in the invoice data');
+              }
+              return;
+            } else {
+              console.log('Invoice not found in fetch-all response, trying fallback endpoint');
+              Alert.alert('Not Found', `Invoice ID ${invoiceId} not found in the fetch-all response. Trying fallback.`);
+            }
+          } else {
+            console.log('No invoices returned from fetch-all endpoint, trying fallback');
+            Alert.alert('No Data', 'No invoices returned from fetch-all endpoint. Trying fallback.');
+          }
+        } catch (newApiError) {
+          console.error('Error fetching from new API endpoint:', newApiError);
+          console.log('Falling back to original endpoint');
+          Alert.alert('API Error', `Error with new endpoint: ${newApiError}. Trying fallback.`);
+        }
+        
+        // Fallback to original endpoint
+        try {
+          console.log('Fetching from fallback endpoint with ID:', invoiceId);
+          const response = await InvoiceApi.get_invoice_by_invoice_id(invoiceId);
+          console.log('Invoice API Response (fallback):', JSON.stringify(response, null, 2));
+          
+          logAndAlert('Fallback API Response', {
+            count: response?.length || 0,
+            firstInvoice: response && response.length > 0 ? response[0] : null
+          });
+          
+          if (!response || response.length === 0) {
+            const errorMsg = 'No invoice data returned from API';
+            console.error(errorMsg);
+            Alert.alert('Error', errorMsg);
+            return;
+          }
+
+          // Check if bookingId exists in the response
+          if (!response[0]?.bookingId) {
+            const errorMsg = 'Invoice response missing bookingId';
+            console.error(errorMsg, response[0]);
+            Alert.alert('Error', errorMsg);
+            return;
+          }
+
+          console.log('Fetching warehouse data for ID:', response[0]?.bookingId?.warehouse);
+          const warehouse = await warehouseApi.getWarehouseById(
+            String(response[0]?.bookingId?.warehouse || ''),
+          );
+          console.log('Warehouse API Response:', JSON.stringify(warehouse, null, 2));
+          
+          console.log('Setting invoice data:', response[0]);
+          setInvoice(response[0]);
+          setWarehouse(warehouse);
+          
+          // Confirm data was set
+          Alert.alert('Success', 'Invoice data successfully loaded');
+        } catch (fallbackError) {
+          console.error('Error fetching from fallback endpoint:', fallbackError);
+          Alert.alert('Fallback Error', `Error with fallback endpoint: ${fallbackError}`);
+        }
+      } catch (error) {
+        console.error('Error fetching invoice data:', error);
+        Alert.alert('Error', `Failed to fetch invoice data: ${error}`);
+      }
     };
     getdata();
   }, [route.params]);
@@ -48,8 +185,8 @@ const Invoice: FC<InvoiceProps> = ({navigation, route}) => {
   const bookingPaymentDetails: BookingPaymentDetail[] = invoiceData
     ? [
         {
-          name: `Storage cost : 30 days (April 21 - May 21) for ${invoiceData?.bookingId.requestcapacity} MT / ${invoiceData?.bookingId.noOfbags} (${invoiceData?.bookingId.bagSize})`,
-          price: invoiceData?.bookingId.total_price.toString(),
+          name: `Storage cost : 30 days (April 21 - May 21) for ${invoiceData?.bookingId?.requestcapacity || '0'} MT / ${invoiceData?.bookingId?.noOfBags || '0'} (${invoiceData?.bookingId?.bagSize || 'unknown'})`,
+          price: invoiceData?.bookingId?.total_price ? `₹${invoiceData.bookingId.total_price}` : '₹0',
         },
         // {
         //   name: 'Transportation charge for 30 km',
@@ -57,15 +194,15 @@ const Invoice: FC<InvoiceProps> = ({navigation, route}) => {
         // },
         {
           name: 'Service cost',
-          price: '₹' + invoiceData?.service_cost,
+          price: `₹${invoiceData?.service_cost || 0}`,
         },
         {
           name: 'Fumigation/grading charges',
-          price: '₹ ' + invoiceData?.grading_charge,
+          price: `₹${invoiceData?.fumigation_cost || invoiceData?.grading_charge || 0}`,
         },
         {
           name: 'Expiry date monitoring changes',
-          price: '₹ ' + invoiceData?.expirydate_charge,
+          price: `₹${invoiceData?.expiry_date_monitoring_charge || invoiceData?.expirydate_charge || 0}`,
         },
       ]
     : [];
@@ -174,7 +311,7 @@ const Invoice: FC<InvoiceProps> = ({navigation, route}) => {
             
             <div class="payment-summary">
               <p class="total"><strong>Total Paid:</strong> ₹${
-                invoiceData?.bookingId.total_price || 0
+                invoiceData?.bookingId?.total_price || 0
               }</p>
              
             </div>
@@ -195,7 +332,19 @@ const Invoice: FC<InvoiceProps> = ({navigation, route}) => {
   return (
     <SafeAreaView style={styles.safeArea}>
       <HeaderComponent title="Invoice" />
-      {invoiceData && (
+      
+      {/* Debug button to show current state */}
+      <TouchableOpacity 
+        style={styles.debugButton}
+        onPress={() => logAndAlert('Current Invoice Data', {
+          invoiceData: invoiceData,
+          warehouse: warehouse,
+          routeParam: invoice
+        })}>
+        <Text style={styles.debugButtonText}>Debug Info</Text>
+      </TouchableOpacity>
+      
+      {invoiceData ? (
         <ScrollView>
           <View style={styles.container}>
             <View style={styles.invoiceContainer}>
@@ -247,7 +396,7 @@ const Invoice: FC<InvoiceProps> = ({navigation, route}) => {
                   <Text style={styles.header3}>Total paid</Text>
                   <Text style={styles.header3}>
                     {' '}
-                    ₹ {invoiceData?.bookingId.total_price || 0 + 400}{' '}
+                    ₹ {invoiceData?.bookingId?.total_price || 0}{' '}
                   </Text>
                 </View>
               </View>
@@ -255,7 +404,7 @@ const Invoice: FC<InvoiceProps> = ({navigation, route}) => {
                 <View style={styles.twoColRow}>
                   <Text style={styles.additionalInfoLabel}>Tracking ID</Text>
                   <Text style={styles.additionalInfoValue}>
-                    {invoiceData?.trackingid}
+                    {invoiceData?.trackingid || invoiceData?.bookingId?.bookingId || 'N/A'}
                   </Text>
                 </View>
               </View>
@@ -270,6 +419,11 @@ const Invoice: FC<InvoiceProps> = ({navigation, route}) => {
             />
           </View>
         </ScrollView>
+      ) : (
+        <View style={styles.noDataContainer}>
+          <Text style={styles.noDataText}>No invoice data available</Text>
+          <Text style={styles.noDataSubtext}>Invoice ID: {String(invoice)}</Text>
+        </View>
       )}
     </SafeAreaView>
   );
@@ -294,6 +448,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 32,
     marginBottom: 32,
+  },
+  debugButton: {
+    backgroundColor: '#FF5722',
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    borderRadius: 5,
+    margin: 10,
+    alignSelf: 'flex-end',
+  },
+  debugButtonText: {
+    color: 'white',
+    fontFamily: 'Poppins-SemiBold',
+    fontSize: 12,
   },
   rowSpaceBetween: {
     flexDirection: 'row',
@@ -407,5 +574,23 @@ const styles = StyleSheet.create({
     marginTop: 32,
     marginBottom: 12,
     alignItems: 'center',
+  },
+  noDataContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  noDataText: {
+    fontFamily: 'Poppins-SemiBold',
+    fontSize: 18,
+    color: '#1C1C1C',
+    marginBottom: 10,
+  },
+  noDataSubtext: {
+    fontFamily: 'NotoSerif-Regular',
+    fontSize: 14,
+    color: '#707371',
+    textAlign: 'center',
   },
 });

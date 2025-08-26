@@ -33,7 +33,7 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
   const {t, i18n} = useTranslation();
   const variant = useSelector((state: RootState) => state.user.role);
   const width = Dimensions.get('window').width;
-  const [data, setData] = useState([]);
+  const [data, setData] = useState<any[]>([]);
   const [graphData, setGraphData] = useState([
     {value: 7},
     {value: 7},
@@ -43,8 +43,8 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
   const [notification, setNotification] = useState<boolean>(false);
   const [range, setRange] = useState(t('Last 3 months'));
   const [toggleRange, setToggleRange] = useState(false);
-  const [bookings, setbookings] = useState<Partial<FarmerBooking[]>>([]);
-  const [XAxisLabels, setXAxisLabels] = useState([]);
+  const [bookings, setbookings] = useState<FarmerBooking[]>([]);
+  const [XAxisLabels, setXAxisLabels] = useState<string[]>([]);
   const [, forceUpdate] = useState(0);
 
   const rangeOptions = [
@@ -134,8 +134,17 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
   useEffect(() => {
     const getData = async () => {
       const temp = await DashboardData(range);
-      const bookings = await Booking.get_all_bookings_farmer();
-      setbookings(bookings);
+      const response = await Booking.get_all_bookings_farmer();
+      // Handle paginated response format
+      if (response && response.data) {
+        setbookings(response.data);
+      } else if (Array.isArray(response)) {
+        // Fallback for backward compatibility
+        setbookings(response);
+      } else {
+        console.error('Unexpected response format:', response);
+        setbookings([]);
+      }
       setData(temp);
     };
     getData();

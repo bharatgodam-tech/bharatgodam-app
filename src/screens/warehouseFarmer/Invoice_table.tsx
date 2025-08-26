@@ -1,5 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import {
+  Alert,
   Dimensions,
   Modal,
   SafeAreaView,
@@ -74,7 +75,7 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
   const handleDownloadPDF = async (
     invoiceId: string,
     invoice: Invoice,
-    user: User,
+    user: any, // Change the type to any to avoid type errors
   ) => {
     console.log('jh: Download PDF');
     try {
@@ -96,7 +97,7 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
       console.error('Error generating PDF:', error);
     } finally {
       setDownloadingInvoice('');
-      getData(variant);
+      getData(variant || 'accepted');
     }
   };
 
@@ -211,30 +212,48 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
   };
 
   const getData = async (variant: string) => {
+    // Make sure variant is not undefined
+    const safeVariant = variant || 'accepted';
     try {
       setLoading(true);
+      console.log('[InvoiceTable] Starting getData with variant:', variant);
+      console.log('[InvoiceTable] Current invoicesType value:', invoicesType);
 
       let temp;
       try {
         if (invoicesType) {
+          console.log('[InvoiceTable] Fetching bills (pending)...');
           temp = await InvoiceApi.get_all_bills_farmer(); // Pending
+          console.log('[InvoiceTable] Bills API response length:', temp?.length);
         } else {
+          console.log('[InvoiceTable] Fetching invoices (paid)...');
           temp = await InvoiceApi.get_all_invoice_farmer(); // Paid
+          console.log('[InvoiceTable] Invoices API response length:', temp?.length);
         }
-      } catch (error) {
-        console.error('Error fetching data:', error);
+        
+        // Debug output for the first item
+        if (temp && temp.length > 0) {
+          console.log('[InvoiceTable] First item structure:', Object.keys(temp[0]));
+          console.log('[InvoiceTable] First item bookingId structure:', temp[0].bookingId ? Object.keys(temp[0].bookingId) : 'No bookingId');
+        } else {
+          console.log('[InvoiceTable] No items returned from API');
+        }
+      } catch (error: any) {
+        console.error('[InvoiceTable] Error fetching data:', error);
+        if (error.response) {
+          console.error('[InvoiceTable] API Error:', error.response.status, error.response.data);
+        }
         setLoading(false);
         return; // Exit the function if the API call fails
       }
 
       // Validate the response
       if (!Array.isArray(temp)) {
-        console.error('Unexpected API response format:', temp);
+        console.error('[InvoiceTable] Unexpected API response format:', temp);
         temp = []; // Fallback to an empty array
       }
       
-      // let temp1 = await InvoiceApi.get_all_bills_farmer(); // Pending
-      // console.log('temp', temp);
+      console.log('[InvoiceTable] Processing', temp.length, 'items for table data');
       let dataSource = [];
 
       if (variant === 'accepted') {
@@ -243,7 +262,7 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
           try {
             user = await authApi.getUser(item.User);
             if (user.role === 'manager') {
-              user.firstName = user.name;
+              user.firstName = user.name || '';
             }
           } catch (userError: any) {
             console.error(
@@ -284,7 +303,7 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
           try {
             user = await authApi.getUser(item.User._id);
             if (user.role === 'manager') {
-              user.firstName = user.name;
+              user.firstName = user.name || '';
             }
           } catch (userError: any) {
             console.error(
@@ -337,8 +356,30 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
   };
 
   useEffect(() => {
-    getData(variant);
+    getData(variant || 'accepted'); // Default to 'accepted' if variant is undefined
   }, [route.params, invoicesType]);
+
+  // Debug function to test API calls directly
+  const debugAPICall = async () => {
+    try {
+      console.log('[DEBUG] Testing API calls directly');
+      Alert.alert('Debug', 'Testing API calls directly. Check console for logs.');
+      
+      console.log('[DEBUG] Testing get_all_bills_farmer...');
+      const bills = await InvoiceApi.get_all_bills_farmer();
+      console.log('[DEBUG] Bills response:', bills?.length || 0);
+      Alert.alert('Bills API', `Received ${bills?.length || 0} items`);
+      
+      console.log('[DEBUG] Testing get_all_invoice_farmer...');
+      const invoices = await InvoiceApi.get_all_invoice_farmer();
+      console.log('[DEBUG] Invoices response:', invoices?.length || 0);
+      Alert.alert('Invoices API', `Received ${invoices?.length || 0} items`);
+      
+    } catch (error: any) {
+      console.error('[DEBUG] Error during debug:', error);
+      Alert.alert('Debug Error', `Error: ${error?.message || 'Unknown error'}`);
+    }
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -401,6 +442,15 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
             </Text>
           </TouchableOpacity>
         </View>
+
+        {/* Debug button for testing APIs */}
+        <TouchableOpacity
+          style={styles.debugButton}
+          onPress={debugAPICall}>
+          <Text style={styles.debugButtonText}>
+            Debug APIs
+          </Text>
+        </TouchableOpacity>
 
         {/* <Table
               height={height}
@@ -590,5 +640,18 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     textAlign: 'center',
     color: 'black',
+  },
+  debugButton: {
+    backgroundColor: '#FF5722',
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 8,
+    marginVertical: 10,
+    alignSelf: 'center',
+  },
+  debugButtonText: {
+    color: 'white',
+    fontFamily: 'Poppins-SemiBold',
+    fontSize: 14,
   },
 });

@@ -23,7 +23,19 @@ const WeightVerification = () => {
 
   useEffect(() => {
     const getData = async () => {
-      let temp = await Booking.get_all_bookings_farmer();
+      const response = await Booking.get_all_bookings_farmer();
+      
+      // Handle paginated response format
+      let temp;
+      if (response && response.data) {
+        temp = response.data;
+      } else if (Array.isArray(response)) {
+        temp = response;
+      } else {
+        console.error('Unexpected response format:', response);
+        temp = [];
+      }
+      
       temp = temp.filter(item => item.isAccepted && !item.isBookingDeposited && item.bookingId);
       setBooking(temp.map(item => item.bookingId));
       setStaticData(temp);

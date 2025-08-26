@@ -77,8 +77,23 @@ const ApplyLoan = () => {
   //const[SelectedBookingId, setSelectedBookingId] = useState()
 
   const fetchBookings = async () => {
-    const response = await Booking.get_all_bookings_farmer();
-    setbookings(response);
+    try {
+      const response = await Booking.get_all_bookings_farmer();
+      // Handle both old and new API response formats
+      if (response && response.data) {
+        // New format with pagination
+        setbookings(response.data);
+      } else if (Array.isArray(response)) {
+        // Old format (direct array)
+        setbookings(response);
+      } else {
+        console.error('Unexpected response format:', response);
+        setbookings([]);
+      }
+    } catch (error) {
+      console.error('Error fetching bookings:', error);
+      setbookings([]);
+    }
   };
 
   const role = useSelector((state: RootState) => state.user.role);
@@ -171,7 +186,7 @@ const ApplyLoan = () => {
           paddingHorizontal: 16,
   }}>
         <DropdownInput
-          items={bookings.map(item => item.bookingId!)}
+          items={bookings && bookings.length > 0 ? bookings.map(item => item.bookingId!) : []}
           selectedValue={SelectedBookingId}
           setSelectedValue={setSelectedBookingId}
           label={t("booking_id")}

@@ -103,8 +103,18 @@ const Otp = ({route}) => {
       setisVisible(true);
       const response = await authApi.VERIFY_OTP_LOGIN_PHONE(code, authtoken);
       if (response.data) {
-        const role =
-          response.data.data.role === 'Warehouse owner' ? 'owner' : 'user';
+        // Log the exact role string for debugging
+        console.log('User role from API:', response.data.data.role);
+        
+        // Updated role mapping to properly handle farmer role
+        let role = 'user';
+        if (response.data.data.role === 'Warehouse owner') {
+          role = 'owner';
+        } else if (response.data.data.role === 'farmer' || response.data.data.role === 'Farmer') {
+          role = 'farmer';
+        }
+        
+        console.log('Mapped role:', role);
         const token = response.data.token;
         const name = response.data.data.firstName;
 

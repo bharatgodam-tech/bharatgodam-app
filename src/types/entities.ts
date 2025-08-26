@@ -77,22 +77,53 @@ export interface Warehouse extends MongoDocument {
   User: User | string;
   warehouse_name: string;
   warehouse_id: string;
-  locality_area: string;
-  landmark: string;
-  pincode: string;
-  city: string;
-  State: string;
-  mobile_number: string;
-  total_capacity: number;
-  filled_capacity: number;
-  remainingCapacity: number;
-  wdra_certificate: string[]; 
-  wdra_certified: boolean;
-  Facilities: string[];
-  main_photo: string[];
-  other_photo: string[];
-  isActive: boolean;
-  isArchived: boolean;
+  locality_area?: string;
+  landmark?: string;
+  pincode?: string;
+  city?: string;
+  State?: string;
+  mobile_number?: string;
+  total_capacity?: number;
+  filled_capacity?: number;
+  remainingCapacity?: number;
+  wdra_certificate?: string[]; 
+  wdra_certified?: boolean;
+  Facilities?: string[];
+  main_photo?: string[];
+  other_photo?: string[];
+  isActive?: boolean;
+  isArchived?: boolean;
+  address?: string; // Added address field
+  
+  // New fields based on the updated API response
+  location?: {
+    coordinates?: number[];
+    city?: string;
+    state?: string;
+    pincode?: string;
+    locality_area?: string;
+    landmark?: string;
+    fullAddress?: string;
+  };
+  capacity?: {
+    total?: number;
+    filled?: number;
+    remaining?: number;
+  };
+  contact?: {
+    mobile?: string;
+    owner?: {
+      name?: string;
+      email?: string;
+      phone?: string;
+    };
+  };
+  status?: {
+    isActive?: boolean;
+    isArchived?: boolean;
+    avgRating?: number;
+    wdra_certified?: boolean;
+  };
   Commodity: Commodity[];
   manager: Manager | string;
 }

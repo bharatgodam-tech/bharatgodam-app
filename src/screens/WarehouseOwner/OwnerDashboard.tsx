@@ -46,7 +46,7 @@ const OwnerDashboard = () => {
   const [warehouseNumber, setWarehouseNumber] = useState('');
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
-  const [warehouses, setWarehouses] = useState([]);
+  const [warehouses, setWarehouses] = useState<any[]>([]);
   const [bookings, setBookings] = useState<FarmerBooking[] | []>([]);
   const [Expiredbookings, setExpiredBookings] = useState<FarmerBooking[] | []>([]);
   const [Futurebookings, setFutureBookings] = useState<FarmerBooking[] | []>([]);
@@ -113,21 +113,45 @@ const OwnerDashboard = () => {
       try {
         setLoading(true); // Start loading
   
-        const res = await warehouseApi.getAllWarehousesForOwner();
-        const allBookings = await Booking.get_all_bookings_farmer();
+        // Fetch warehouse data
+        const warehouseResponse = await warehouseApi.getAllWarehousesForOwner();
+        console.log('Warehouse response:', warehouseResponse);
+        
+        // Extract warehouse data, handling different possible response formats
+        let warehouseData: any[] = [];
+        if (warehouseResponse && warehouseResponse.data && Array.isArray(warehouseResponse.data)) {
+          warehouseData = warehouseResponse.data;
+        } else if (Array.isArray(warehouseResponse)) {
+          warehouseData = warehouseResponse;
+        } else {
+          console.error("Unexpected warehouse response format:", warehouseResponse);
+        }
+        
+        // Fetch booking data
+        const bookingResponse = await Booking.get_all_bookings_farmer();
+        
+        // Extract booking data, handling different possible response formats
+        let allBookings: any[] = [];
+        if (bookingResponse && bookingResponse.data && Array.isArray(bookingResponse.data)) {
+          allBookings = bookingResponse.data;
+        } else if (Array.isArray(bookingResponse)) {
+          allBookings = bookingResponse;
+        } else {
+          console.error("Unexpected booking response format:", bookingResponse);
+        }
   
-        if (!res || !allBookings) {
-          console.error("Data is missing.");
-          return;
-        }  
-        let filteredBookings = allBookings;
-        let filteredWarehouses = res;
+        console.log(`Found ${warehouseData.length} warehouses and ${allBookings.length} bookings`);
+        
+        // Apply date filters
+        let filteredBookings = [...allBookings];
+        let filteredWarehouses = [...warehouseData];
+        
         switch (range) {
           case "Today":
             filteredBookings = allBookings.filter(booking =>
               moment(booking.createdAt).isSame(moment(), "day")
             );
-            filteredWarehouses = res.filter(warehouse =>
+            filteredWarehouses = warehouseData.filter(warehouse =>
               moment(warehouse.createdAt).isSame(moment(), "day")
             );
             break;
@@ -135,7 +159,7 @@ const OwnerDashboard = () => {
             filteredBookings = allBookings.filter(booking =>
               moment(booking.createdAt).isSame(moment(), "week")
             );
-            filteredWarehouses = res.filter(warehouse =>
+            filteredWarehouses = warehouseData.filter(warehouse =>
               moment(warehouse.createdAt).isSame(moment(), "week")
             );
             break;
@@ -143,7 +167,7 @@ const OwnerDashboard = () => {
             filteredBookings = allBookings.filter(booking =>
               moment(booking.createdAt).isSame(moment(), "month")
             );
-            filteredWarehouses = res.filter(warehouse =>
+            filteredWarehouses = warehouseData.filter(warehouse =>
               moment(warehouse.createdAt).isSame(moment(), "month")
             );
             break;
@@ -151,7 +175,7 @@ const OwnerDashboard = () => {
             filteredBookings = allBookings.filter(booking =>
               moment(booking.createdAt).isAfter(moment().subtract(3, "months"))
             );
-            filteredWarehouses = res.filter(warehouse =>
+            filteredWarehouses = warehouseData.filter(warehouse =>
               moment(warehouse.createdAt).isAfter(moment().subtract(3, "months"))
             );
             break;
@@ -159,7 +183,7 @@ const OwnerDashboard = () => {
             filteredBookings = allBookings.filter(booking =>
               moment(booking.createdAt).isAfter(moment().subtract(6, "months"))
             );
-            filteredWarehouses = res.filter(warehouse =>
+            filteredWarehouses = warehouseData.filter(warehouse =>
               moment(warehouse.createdAt).isAfter(moment().subtract(6, "months"))
             );
             break;
@@ -167,14 +191,18 @@ const OwnerDashboard = () => {
             filteredBookings = allBookings.filter(booking =>
               moment(booking.createdAt).isAfter(moment().subtract(1, "year"))
             );
-            filteredWarehouses = res.filter(warehouse =>
+            filteredWarehouses = warehouseData.filter(warehouse =>
               moment(warehouse.createdAt).isAfter(moment().subtract(1, "year"))
             );
             break;
           default:
-            filteredBookings = allBookings;
-            filteredWarehouses = res;
+            // Keep all data for "All time" or other options
+            break;
         }
+        
+        console.log(`After filtering: ${filteredWarehouses.length} warehouses and ${filteredBookings.length} bookings`);
+        
+        // Update state with filtered data
         setWarehouses(filteredWarehouses);
         setBookings(filteredBookings);
         setExpiredBookings(
@@ -196,10 +224,20 @@ const OwnerDashboard = () => {
   
   
 
-  const totalBankAccounts = warehouses.reduce(
-    (total, warehouse) => total + warehouse.bank_accounts.length,
+  const totalBankAccounts = Array.isArray(warehouses) ? warehouses.reduce(
+    (total, warehouse: any) => {
+      // Handle potentially undefined or null warehouse
+      if (!warehouse) return total;
+      
+      // Handle potentially undefined bank_accounts property
+      const accounts = warehouse.bank_accounts;
+      if (!accounts) return total;
+      
+      // Handle case where bank_accounts might not be an array
+      return total + (Array.isArray(accounts) ? accounts.length : 0);
+    },
     0
-  );
+  ) : 0;
   
 
   return (

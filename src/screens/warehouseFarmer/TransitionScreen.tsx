@@ -25,9 +25,24 @@ const TransitionScreen: React.FC<TransitionScreenProps> = () => {
   const [bookings, setBookings] = useState<FarmerBooking[] | []>([]);
 
   const fetchBookings = async () => {
-    const response = await Booking.get_all_bookings_farmer();
-    console.log("bookings : ==",response);
-    setBookings(response);
+    try {
+      const response = await Booking.get_all_bookings_farmer();
+      console.log("bookings response:", response);
+      
+      // Handle paginated response format
+      if (response && response.data) {
+        setBookings(response.data);
+      } else if (Array.isArray(response)) {
+        // Fallback for backward compatibility
+        setBookings(response);
+      } else {
+        console.error('Unexpected response format:', response);
+        setBookings([]);
+      }
+    } catch (error) {
+      console.error('Error fetching bookings:', error);
+      setBookings([]);
+    }
   };
 
   useEffect(() => {
