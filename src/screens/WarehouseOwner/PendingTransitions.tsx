@@ -10,18 +10,22 @@ import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native';
 
 const PendingTransitions = () => {
-  // wrong type used should change
-  const [pendingTransition, setpendingTransition] = useState<GradingDetails[]>(
-    [],
-  );
+  // Keep it flexible as API returns { data, meta }
+  const [pendingTransition, setpendingTransition] = useState<any[]>([]);
 
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
 
   useEffect(() => {
     const getData = async () => {
-      const temp = await GradeAndDeposit.get_deposit();
-      console.log(temp[1], 11);
-      setpendingTransition(temp);
+      try {
+        const res = await GradeAndDeposit.get_deposit();
+        // API returns { data: addDeposit[], meta }
+        const items = Array.isArray(res?.data) ? res.data : [];
+        setpendingTransition(items);
+      } catch (e) {
+        console.log('Failed to load pending transitions:', e);
+        setpendingTransition([]);
+      }
     };
     getData();
   }, []);
@@ -66,7 +70,7 @@ const PendingTransitions = () => {
         <Text style={styles.instructionText}>
         {t("deposit_complete")}
         </Text>
-        {pendingTransition.map((item, index) => (
+        {Array.isArray(pendingTransition) && pendingTransition.map((item, index) => (
           <View key={index} style={styles.transitionCard}>
             <View style={styles.cardContent}>
               {/* {Object.entries(item).map(([key, value]) => ( */}
@@ -76,7 +80,7 @@ const PendingTransitions = () => {
                 </View>
                 <View style={styles.valueContainer}>
                   <Text style={styles.valueText}>
-                    {formatDepositId(item._id)}
+                    {formatDepositId(item?._id)}
                   </Text>
                 </View>
               </View>
@@ -86,7 +90,7 @@ const PendingTransitions = () => {
                 </View>
                 <View style={styles.valueContainer}>
                   <Text style={styles.valueText}>
-                    {formatDate(item.depositDate)}
+                    {item?.depositDate ? formatDate(item.depositDate) : '-'}
                   </Text>
                 </View>
               </View>
@@ -95,7 +99,7 @@ const PendingTransitions = () => {
                   <Text style={styles.labelText}>{t('warehouse_name')}</Text>
                 </View>
                 <View style={styles.valueContainer}>
-                  <Text style={styles.valueText}>{item.warehouseName}</Text>
+                  <Text style={styles.valueText}>{item?.warehouseName ?? '-'}</Text>
                 </View>
               </View>
               <View style={styles.row}>
@@ -104,7 +108,7 @@ const PendingTransitions = () => {
                 </View>
                 <View style={styles.valueContainer}>
                   <Text style={styles.valueText}>
-                    {item.bookingId.Commodity[0].name}
+                    {item?.bookingId?.Commodity?.[0]?.name ?? '-'}
                   </Text>
                 </View>
               </View>
@@ -113,7 +117,7 @@ const PendingTransitions = () => {
                   <Text style={styles.labelText}>{t('Total weight')}</Text>
                 </View>
                 <View style={styles.valueContainer}>
-                  <Text style={styles.valueText}>{item.totalWeight}</Text>
+                  <Text style={styles.valueText}>{item?.totalWeight ?? '-'}</Text>
                 </View>
               </View>
               <View style={styles.row}>
@@ -122,7 +126,7 @@ const PendingTransitions = () => {
                 </View>
                 <View style={styles.valueContainer}>
                   <Text style={styles.valueText}>
-                    {item.bookingId.total_price}
+                    {item?.bookingId?.total_price ?? '-'}
                   </Text>
                 </View>
               </View>
@@ -136,7 +140,7 @@ const PendingTransitions = () => {
                 bgcolor="#0C447D"
                 txtcolor="#FFFFFF"
                 onPress={() => {
-                  navigation.navigate('Grading', {id: item._id});
+                  navigation.navigate('Grading', {id: item?._id});
                 }}
               />
             </View>

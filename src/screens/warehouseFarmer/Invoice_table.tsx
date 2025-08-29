@@ -276,7 +276,7 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
           );
           const data = [
             item.bookingId.bookingId,
-            item.invoice_no,
+            item.invoice_no || '-', // Use dash instead of blank
             user.firstName,
             item.bookingId.Commodity[0].name,
             warehouse?.warehouse_name || '',
@@ -317,14 +317,14 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
           );
           const data = [
             item.bookingId.bookingId,
-            item.invoice_no,
+            item.invoice_no || '-', // Use dash instead of blank
             // '',
             user.firstName,
             item.bookingId.Commodity[0].name,
             warehouse?.warehouse_name || '',
             convertDate(item.bookingId.toDate),
             '₹ ' + item.bookingId.total_price,
-            invoicesType ? '₹ ' + item.bookingId?.pending_price || 0 : '-',
+            invoicesType ? '₹ ' + (item.bookingId?.pending_price || 0) : '-',
             <TouchableOpacity onPress={() => navigation.navigate('printBill', { "Bill": item })}>
               <Text style={textStyles.buttonTextUnderline}>
                 {t('View')}
@@ -359,27 +359,7 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
     getData(variant || 'accepted'); // Default to 'accepted' if variant is undefined
   }, [route.params, invoicesType]);
 
-  // Debug function to test API calls directly
-  const debugAPICall = async () => {
-    try {
-      console.log('[DEBUG] Testing API calls directly');
-      Alert.alert('Debug', 'Testing API calls directly. Check console for logs.');
-      
-      console.log('[DEBUG] Testing get_all_bills_farmer...');
-      const bills = await InvoiceApi.get_all_bills_farmer();
-      console.log('[DEBUG] Bills response:', bills?.length || 0);
-      Alert.alert('Bills API', `Received ${bills?.length || 0} items`);
-      
-      console.log('[DEBUG] Testing get_all_invoice_farmer...');
-      const invoices = await InvoiceApi.get_all_invoice_farmer();
-      console.log('[DEBUG] Invoices response:', invoices?.length || 0);
-      Alert.alert('Invoices API', `Received ${invoices?.length || 0} items`);
-      
-    } catch (error: any) {
-      console.error('[DEBUG] Error during debug:', error);
-      Alert.alert('Debug Error', `Error: ${error?.message || 'Unknown error'}`);
-    }
-  };
+  // API call handling is now done in the main getData function
 
   return (
     <SafeAreaView style={styles.container}>
@@ -442,15 +422,6 @@ const FarmerInvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
             </Text>
           </TouchableOpacity>
         </View>
-
-        {/* Debug button for testing APIs */}
-        <TouchableOpacity
-          style={styles.debugButton}
-          onPress={debugAPICall}>
-          <Text style={styles.debugButtonText}>
-            Debug APIs
-          </Text>
-        </TouchableOpacity>
 
         {/* <Table
               height={height}
@@ -640,18 +611,5 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     textAlign: 'center',
     color: 'black',
-  },
-  debugButton: {
-    backgroundColor: '#FF5722',
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-    borderRadius: 8,
-    marginVertical: 10,
-    alignSelf: 'center',
-  },
-  debugButtonText: {
-    color: 'white',
-    fontFamily: 'Poppins-SemiBold',
-    fontSize: 14,
   },
 });

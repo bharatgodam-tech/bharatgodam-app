@@ -26,7 +26,7 @@ async function getAddressFromLocation(cb) {
 }
 
 export async function fetchGeocodeData(latitude: number, longitude: number) {
-  const url = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${GOOGLE_MAPS_API_KEY}`;
+  const url = `https://maps.googleapis.coẘm/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${GOOGLE_MAPS_API_KEY}`;
   const response = await fetch(url);
   const data = await response.json();
   // console.log(data)

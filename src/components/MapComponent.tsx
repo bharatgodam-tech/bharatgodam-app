@@ -43,7 +43,7 @@ const MapComponent: React.FC<MapComponentProps> = ({onAddressSelected}) => {
         console.log('User location:', location.latitude, location.longitude);
 
         setMarkerPosition(location);
-        onAddressSelected(address, markerPosition);
+        onAddressSelected(address);
 
         const newRegion = {
           latitude: location.latitude,
@@ -62,7 +62,7 @@ const MapComponent: React.FC<MapComponentProps> = ({onAddressSelected}) => {
     });
   }, []);
 
-  const handleDragEnd = async (e: any) => {
+    const handleDragEnd = async (e: any) => {
     const {latitude, longitude} = e.nativeEvent.coordinate;
     console.log('Marker dragged to:', latitude, longitude);
 
@@ -70,10 +70,12 @@ const MapComponent: React.FC<MapComponentProps> = ({onAddressSelected}) => {
 
     const address = await fetchGeocodeData(latitude, longitude);
     if (address) {
+      // Pass address to parent component
       onAddressSelected(address);
-    }
-
-    const newRegion = {
+      
+      // Log coordinates for debugging
+      console.log('Map coordinates updated:', {latitude, longitude});
+    }    const newRegion = {
       latitude,
       longitude,
       latitudeDelta: region.latitudeDelta,

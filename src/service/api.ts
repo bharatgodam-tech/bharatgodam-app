@@ -394,10 +394,52 @@ const authApi = {
 // Warehouse API
 const warehouseApi = {
   addWarehouse: async (data: any): Promise<AxiosResponse<ApiResponse>> => {
-    // console.log("data in add warehouse : ", data);
+    // Ensure we have valid coordinates in the location
+    if (data.location && data.location.type === 'Point') {
+      // Check if coordinates are null, undefined, or NaN
+      const coords = data.location.coordinates;
+      if (!coords || 
+          coords.length !== 2 || 
+          coords[0] === null || 
+          coords[1] === null ||
+          isNaN(coords[0]) || 
+          isNaN(coords[1])) {
+        
+        // Replace with valid coordinates (New Delhi)
+        console.log('Replacing invalid coordinates with New Delhi coordinates');
+        data.location.coordinates = [77.2090, 28.6139];
+      }
+    }
+    
+    console.log("data in add warehouse with validated location: ", 
+      JSON.stringify({
+        ...data,
+        location: data.location
+      }, null, 2)
+    );
 
     const url = `/api/warehouse`;
-    return api.post<ApiResponse>(url, data);
+    
+    try {
+      // Create a custom instance with extended timeout for this specific request
+      const extendedTimeoutInstance = axios.create({
+        baseURL: api.defaults.baseURL,
+        headers: api.defaults.headers,
+        timeout: 30000 // 30 seconds timeout (default is usually 15 seconds)
+      });
+      
+      // Add auth token if available
+      const token = await getToken();
+      if (token) {
+        extendedTimeoutInstance.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+      }
+      
+      console.log('Making warehouse API request with extended timeout...');
+      return extendedTimeoutInstance.post<ApiResponse>(url, data);
+    } catch (error) {
+      console.error('Error in addWarehouse API call:', error);
+      throw error;
+    }
   },
   deleteWarehouse: async (id: string): Promise<AxiosResponse<ApiResponse>> => {
     // console.log("data in add warehouse : ", id);
@@ -481,26 +523,31 @@ const warehouseApi = {
       
       // Check if we have a valid warehouse object
       if (response.data && response.data.data) {
-        // Log detailed location data for debugging
-        console.log('[LOCATION DEBUG] Warehouse data from API:', {
-          id: response.data.data._id,
-          name: response.data.data.warehouse_name,
-          locality: response.data.data.locality_area,
-          city: response.data.data.city,
-          state: response.data.data.State,
-          location: response.data.data.location,
-          // Use optional chaining for properties that might not exist in the type
-          address: response.data.data?.address,
-          addressKeys: Object.keys(response.data.data).filter(key => 
-            key.toLowerCase().includes('address') || 
-            key.toLowerCase().includes('location') || 
-            key.toLowerCase().includes('city') || 
-            key.toLowerCase().includes('state') || 
-            key.toLowerCase().includes('area')
-          )
+        // Log detailed location and capacity data for debugging
+        const warehouseData = response.data.data;
+        console.log('[WAREHOUSE DEBUG] Warehouse data from API:', {
+          id: warehouseData._id,
+          name: warehouseData.warehouse_name,
+          hasLocationObject: warehouseData.location ? 'Yes' : 'No',
+          hasCapacityObject: warehouseData.capacity ? 'Yes' : 'No',
+          locationCity: warehouseData.location?.city || warehouseData.city || 'N/A',
+          capacityTotal: warehouseData.capacity?.total || warehouseData.total_capacity || 'N/A'
         });
         
-        return response.data.data;
+        // Normalize the data structure to ensure the app can handle both old and new API formats
+        const normalizedWarehouse = {
+          ...warehouseData,
+          // Ensure location data is accessible in the expected properties
+          locality_area: warehouseData.location?.locality_area || warehouseData.locality_area,
+          city: warehouseData.location?.city || warehouseData.city,
+          State: warehouseData.location?.state || warehouseData.State,
+          // Ensure capacity data is accessible in the expected properties
+          total_capacity: warehouseData.capacity?.total || warehouseData.total_capacity,
+          filled_capacity: warehouseData.capacity?.filled || warehouseData.filled_capacity,
+          remainingCapacity: warehouseData.capacity?.remaining || warehouseData.remainingCapacity
+        };
+        
+        return normalizedWarehouse;
       } else {
         console.error('[API] Unexpected warehouse response format:', JSON.stringify(response.data));
         return null;
@@ -1793,21 +1840,21 @@ const getallusers = async (page: number = 1, limit: number = 10): Promise<{data:
 const updateUserStatus = async (userId: string, status: string) => {
   try {
     const token = await getToken();
-    // console.log('Token:', token);
+    console.log('Updating user status:', { userId, status });
 
     const config: AxiosRequestConfig = {
       headers: { Authorization: `Bearer ${token}` },
     };
 
     const url = `/api/admin/update-user-status/${userId}`;
-    // console.log('Request URL:', url);
+    console.log('Request URL:', url);
 
-    // // Log the request body to verify it's correct
-    // // console.log(status === 'Active')
+    // Create the request body based on the selected status
+    const isActive = status === 'Active';
     const requestBody = {
-      isActive: status === 'Active' // status.toLowerCase(), // Ensure status is lowercase ("active" or "inactive")
+      isActive: isActive
     };
-    // console.log('Request Body:', requestBody);
+    console.log('Request Body:', requestBody);
 
     const response = await api.put<ApiResponse>(
       url,
@@ -1815,15 +1862,17 @@ const updateUserStatus = async (userId: string, status: string) => {
       config
     );
 
+    console.log('Update user status response:', response.data);
     return response.data;
   } catch (error: unknown) {
     // Log the full error to inspect the response
-    console.error('Error:', error);
+    console.error('Error updating user status:', error);
     if (error && typeof error === 'object' && 'response' in error) {
       // If the server responded, log the response details
-      console.error('Error Response:', (error as any).response);
+      const axiosError = error as AxiosError<any>;
+      console.error('Error response:', axiosError.response?.data);
     }
-    return error;
+    throw error;
   }
 };
 

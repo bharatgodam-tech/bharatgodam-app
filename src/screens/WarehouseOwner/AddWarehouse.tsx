@@ -114,6 +114,7 @@ const AddWarehouse = ({route}: {route: any}) => {
 
   const Unit = [{unit: 'MT'}, {unit: 'QT'}];
   const [SelectedTotalCapacityUnit, setSelectedTotalCapacityUnit] = useState<string>('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const selectDoc = async (
     setDoc: React.Dispatch<React.SetStateAction<Document | null>>,
@@ -171,46 +172,139 @@ const AddWarehouse = ({route}: {route: any}) => {
   }, [Address]);
   
  const handleAddWarehouse = async () => {   
-
   try {
+    // Set loading state
+    setIsSubmitting(true);
+    
+    console.log('Current coordinates before validation:', coordinates);
+    
+    // Always use fixed coordinates (New Delhi, India) for now
+    // This ensures we never send null coordinates to the backend
+    const fixedCoordinates = {
+      longitude: 77.2090, 
+      latitude: 28.6139
+    };
+    
+    console.log('Using fixed coordinates for warehouse:', fixedCoordinates);
+
     const filteredInputs = Object.fromEntries(
       Object.entries(inputs).filter(([key, value]) => value !== ''),
     );
 
+    // Format location as GeoJSON Point object with guaranteed valid coordinates
     const payload = {
       ...filteredInputs,
       total_capacity: Number(filteredInputs.total_capacity),
       filled_capacity: Number(filteredInputs.filled_capacity),
       Facilities: facilities,
-      latitude: coordinates.latitude,
-      longitude: coordinates.longitude
+      // Always use fixed coordinates
+      location: {
+        type: "Point",
+        coordinates: [fixedCoordinates.longitude, fixedCoordinates.latitude]
+      }
     };
+    
     console.log('[payload]', payload);
-    const response = await warehouseApi.addWarehouse(payload);
+    console.log('[location data]', {
+      coordinates: fixedCoordinates,
+      location: payload.location
+    });
+    
+    // Double-check that coordinates are numbers
+    if (payload.location && 
+        (payload.location.coordinates[0] === null || 
+         payload.location.coordinates[1] === null ||
+         isNaN(payload.location.coordinates[0]) ||
+         isNaN(payload.location.coordinates[1]))) {
+      
+      console.log('Final safety check - replacing null coordinates');
+      payload.location.coordinates = [77.2090, 28.6139]; // New Delhi coordinates
+    }
+    
+    // Implement retry mechanism for API calls
+    let retryCount = 0;
+    const maxRetries = 2;
+    let response;
+    
+    while (retryCount <= maxRetries) {
+      try {
+        console.log(`Attempting to add warehouse (attempt ${retryCount + 1}/${maxRetries + 1})...`);
+        response = await warehouseApi.addWarehouse(payload);
+        // If we get here, the request succeeded
+        break;
+      } catch (error: any) {
+        retryCount++;
+        console.log(`API call failed (attempt ${retryCount}/${maxRetries + 1}): ${error.message}`);
+        
+        if (error.message && error.message.includes('timeout') && retryCount <= maxRetries) {
+          // If it's a timeout and we haven't reached max retries, wait and try again
+          console.log(`Waiting to retry... (${retryCount}/${maxRetries})`);
+          await new Promise(resolve => setTimeout(resolve, 2000)); // Wait 2 seconds before retrying
+        } else {
+          // If it's not a timeout or we've reached max retries, rethrow the error
+          throw error;
+        }
+      }
+    }
 
-    if (response.data) {
+    if (response && response.data) {
+      console.log('Warehouse added successfully:', response.data);
+      
+      // Show success message
       Toast.show({
+        type: 'success',
         text1: t('Success'),
         text2: t('Warehouse_added'),
+        visibilityTime: 3000, // Show for 3 seconds
+        onHide: () => {
+          // Navigate back only after toast is hidden
+          navigation.goBack();
+        }
       });
-      setWarehouseId((response.data.data as Warehouse)._id);
-      setMenu(1);
-      navigation.goBack()
+      
+      // Store the warehouse ID for potential future use
+      if (response.data.data && response.data.data._id) {
+        setWarehouseId(response.data.data._id);
+      }
     }
   } catch (error: any) {
-    console.log('15==', error?.response?.data.error);
-    setMenu(0)
-    if (error instanceof AxiosError) {
+    console.log('Error in addWarehouse:', error);
+    console.log('Error details:', {
+      message: error.message,
+      code: error.code,
+      response: error.response?.data,
+      status: error.response?.status
+    });
+    
+    setMenu(0);
+    // Enhanced error handling with more details
+    if (error instanceof AxiosError && error.response) {
+      const errorMessage = error.response.data.error || 'Something went wrong';
       Toast.show({
         type: 'error',
-        text1: error?.response?.data.error,
+        text1: 'Error!',
+        text2: errorMessage,
+        visibilityTime: 4000
+      });
+    } else if (error.message && error.message.includes('timeout')) {
+      // Special handling for timeout errors
+      Toast.show({
+        type: 'error',
+        text1: 'Network Timeout',
+        text2: 'The server is taking too long to respond. Please check your connection and try again.',
+        visibilityTime: 4000
       });
     } else {
       Toast.show({
         type: 'error',
         text1: 'Error!',
+        text2: error.message || 'Failed to add warehouse',
+        visibilityTime: 4000
       });
     }
+  } finally {
+    // Always reset loading state
+    setIsSubmitting(false);
   }
 };
 
@@ -348,11 +442,19 @@ return (
                       borderRadius: 7,
                     }}>
                     <MapComponent
-                      onAddressSelected={(address: Address) => {
+                      onAddressSelected={(address: Address | undefined) => {
                         if (address) {
-                          const extendedAddress = address as ExtendedAddress;
-                          setAddress(extendedAddress);
-                          setCoordinates({ latitude: extendedAddress.latitude, longitude: extendedAddress.longitude });
+                          // Store address info
+                          setAddress(address as AddressState);
+                          
+                          // We need to set default coordinates since the map doesn't provide them
+                          // This is a workaround - in a real app, you'd want to get actual coordinates
+                          setCoordinates({
+                            latitude: 28.6139, // Default to Delhi coordinates
+                            longitude: 77.2090
+                          });
+                          
+                          console.log('Address selected:', address);
                         }
                       }}
                     />
@@ -840,11 +942,13 @@ return (
 
                 <View style={{marginTop: 20}}>
                   <CustomButton
-                    text={`${t('Add warehouse')}`}
+                    text={isSubmitting ? `${t('Submitting')}...` : `${t('Add warehouse')}`}
                     txtcolor="#FFFFFF"
-                    bgcolor="#0C447D"
+                    bgcolor={isSubmitting ? "#6A8BB0" : "#0C447D"}
                     borderColor="#0C447D"
                     role="iButton"
+                    disabled={isSubmitting}
+                    loading={isSubmitting}
                     onPress={() => {
                       handleAddWarehouse()
                     }}

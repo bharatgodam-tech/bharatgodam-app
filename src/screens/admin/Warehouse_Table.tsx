@@ -236,18 +236,27 @@ const Warehouse_table = ({route}) => {
       const startTime = Date.now();
       
       try {
+        console.log(`Calling getallWarehouses API with params: page=${currentPage}, limit=10`);
         const response = await getallWarehouses(currentPage, 10);
         const endTime = Date.now();
         console.log(`Warehouse data fetched in ${endTime - startTime}ms`);
+        
+        // Log full response for debugging
+        console.log('===== WAREHOUSE API RESPONSE BEGIN =====');
+        console.log('Raw response:', JSON.stringify(response, null, 2));
+        console.log('===== WAREHOUSE API RESPONSE END =====');
         
         // Log API response structure and metadata
         console.log('Warehouse API Response structure:', JSON.stringify({
           isArray: Array.isArray(response),
           hasData: response && response.data ? true : false,
           hasMeta: response && response.meta ? true : false,
+          dataType: response && response.data ? typeof response.data : 'undefined',
+          isDataArray: response && response.data ? Array.isArray(response.data) : false,
           responseType: typeof response,
           dataLength: Array.isArray(response) ? response.length : 
-                      (response && response.data ? response.data.length : 0)
+                      (response && response.data ? response.data.length : 0),
+          responseKeys: response ? Object.keys(response) : []
         }, null, 2));
         
         // Log metadata if available
@@ -282,7 +291,18 @@ const Warehouse_table = ({route}) => {
         
         // Print a sample warehouse if available
         if (warehouseData && warehouseData.length > 0) {
-          console.log('Sample warehouse data:', JSON.stringify(response.data[0], null, 2));
+          console.log('===== SAMPLE WAREHOUSE DATA =====');
+          console.log('First warehouse object:', JSON.stringify(warehouseData[0], null, 2));
+          console.log('Properties available:', Object.keys(warehouseData[0]));
+          
+          // Log specific warehouse properties that we're using
+          console.log('Specific properties being used:');
+          console.log('- main_photo:', warehouseData[0].main_photo);
+          console.log('- warehouse_name:', warehouseData[0].warehouse_name);
+          console.log('- total_capacity:', warehouseData[0].total_capacity);
+          console.log('- remainingCapacity:', warehouseData[0].remainingCapacity);
+          console.log('- _id:', warehouseData[0]._id);
+          console.log('===== END SAMPLE DATA =====');
         } else {
           console.log('No warehouse data returned from API');
           throw new Error('No warehouse data returned');
@@ -339,11 +359,40 @@ const Warehouse_table = ({route}) => {
         setLastFetchTime(now);
       } catch (error) {
         console.error('Error processing warehouse data:', error);
+        
+        // Safely log error details with type checking
+        if (error instanceof Error) {
+          console.log('Error details:', {
+            name: error.name,
+            message: error.message,
+            stack: error.stack,
+            // Additional axios properties if available
+            isAxiosError: (error as any).isAxiosError,
+            responseStatus: (error as any).response?.status,
+            responseData: (error as any).response?.data
+          });
+        }
+        
         setError('Failed to load warehouse data. Please try again.');
         throw error; // Re-throw to be caught by the outer catch
       }
     } catch (error) {
       console.error('Error fetching warehouse data:', error);
+      
+      // Detailed error logging
+      if (error instanceof Error) {
+        console.log('API Error Details:', {
+          message: error.message,
+          name: error.name,
+          // Additional axios properties if available
+          isAxiosError: (error as any).isAxiosError,
+          status: (error as any).response?.status,
+          statusText: (error as any).response?.statusText,
+          responseURL: (error as any).response?.config?.url,
+          timeout: (error as any).response?.config?.timeout,
+        });
+      }
+      
       setError('Failed to load warehouse data. Please try again.');
     } finally {
       setInitialLoading(false);

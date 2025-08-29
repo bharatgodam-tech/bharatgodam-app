@@ -60,6 +60,8 @@ const User_table = ({ route }) => {
   const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes in milliseconds
   const [file, setFile] = useState<FileType | null>(null);
   const [selectedOptionActive, setSelectedOptionActive] = useState(true);
+  // Store raw user data to allow optimistic updates
+  const [rawUserData, setRawUserData] = useState<any[]>([]);
   //const SortcontainerHeight = variant === 'accepted' ? '650%' : '850%';
 
   let heading = [
@@ -87,28 +89,140 @@ const User_table = ({ route }) => {
   };
   // handle search logic here
 
+  // Helper function to update KYC status optimistically
+  const updateKycStatusLocally = (userId: string, isVerified: boolean) => {
+    // Update the raw user data
+    const updatedUserData = rawUserData.map(item => {
+      if (item._id === userId) {
+        return { ...item, isKycDone: isVerified };
+      }
+      return item;
+    });
+    
+    setRawUserData(updatedUserData);
+    
+    // Create updated table data (reusing the same pattern as updateUserStatusLocally)
+    const updatedTempy = updatedUserData.map((item: any) => {
+      return [
+        <Image
+          source={{uri: item.profilePicture || ''}}
+          style={{
+            width: 40,
+            height: 40,
+            borderRadius: 99,
+            backgroundColor: '#00000033',
+          }}
+        />,
+        item.firstName,
+        item.role,
+        <TouchableOpacity
+          style={{width: 40, height: 40, backgroundColor: '#D9D9D9'}}
+          onPress={async () => await openFile(item.kyc.aadharcard)}>
+          <ImageBackground
+            source={require('../../assets/images/aadhar.png')}
+            style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}
+          />
+        </TouchableOpacity>,
+        <TouchableOpacity
+          style={{width: 40, height: 40, backgroundColor: '#D9D9D9'}}
+          onPress={async () => await openFile(item.kyc.gst)}>
+          <ImageBackground
+            source={require('../../assets/images/gst.png')}
+            style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}
+          />
+        </TouchableOpacity>,
+        <TouchableOpacity
+          style={{width: 40, height: 40, backgroundColor: '#D9D9D9'}}
+          onPress={async () => await openFile(item.kyc.pancard)}>
+          <ImageBackground
+            source={require('../../assets/images/pancard.png')}
+            style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}
+          />
+        </TouchableOpacity>,
+        <Dropdown_btn
+          onSelect={selectedOption => {
+            handleSelect(selectedOption, item._id);
+          }}
+          options={[t('Verify'), t('Reject')]}
+          title={item.isKycDone ? t('verified') : t('Rejected')}
+          bgcolor={item.isKycDone ? 'green' : 'rgba(255, 32, 32, 1)'}
+        />,
+        <Dropdown_btn
+          onSelect={selectedOption => {
+            setLoading(true);
+            handleActiveStatusChange(selectedOption, item._id);
+          }}
+          options={[t('Active'), t('Inactive')]}
+          title={item.isActive ? t('Active'): t('Inactive')}
+        />,
+        item._id,
+      ];
+    });
+    
+    // Update the UI with optimistic data
+    const max = updatedTempy.length >= 10 ? 10 : updatedTempy.length;
+    setStaticData(updatedTempy);
+    setData(updatedTempy.slice(min, Math.min(min + 10, updatedTempy.length)));
+  };
+
   const handleSelect = async (option: string, userId: string) => {
+    // No more loading state
+    // setLoading(true);
+    
     if (option === 'Verify') {
+      // Optimistically update the UI to show verification status
+      updateKycStatusLocally(userId, true);
+      
       try {
         const res = await verifyKYC(userId);
-        Toast.show({
-          type: 'success',
-          text1: t('Success!'),
-          text2: t('KYC verified successfully'),
-        });
-        getData();
+        // No more success toast
+        // Toast.show({
+        //   type: 'success',
+        //   text1: t('Success!'),
+        //   text2: t('KYC verified successfully'),
+        // });
       } catch (error: any) {
-        Toast.show({
-          type: 'error',
-          text1: t('Oops!'),
-          text2:
-            error.response.data.error ||
-            'An error occurred while verifying KYC',
-        });
+        // No more error toast
+        // Toast.show({
+        //   type: 'error',
+        //   text1: t('Oops!'),
+        //   text2:
+        //     error.response?.data?.error ||
+        //     'An error occurred while verifying KYC',
+        // });
+        // Since the API call failed, revert the optimistic update by refreshing data
+        await getData(true);
+      } finally {
+        // No more loading state
+        // setLoading(false);
       }
-    } else {
-      console.log(option);
-      console.log(userId);
+    } else if (option === 'Reject') {
+      // Optimistically update the UI to show rejection
+      updateKycStatusLocally(userId, false);
+      
+      try {
+        // If there's an API for rejecting KYC, call it here
+        // No more info toast
+        // Toast.show({
+        //   type: 'info',
+        //   text1: t('Info'),
+        //   text2: t('KYC rejection functionality is not implemented yet'),
+        // });
+        // Since there's no real API call, revert the optimistic update
+        await getData(true);
+      } catch (error: any) {
+        // No more error toast
+        // Toast.show({
+        //   type: 'error',
+        //   text1: t('Oops!'),
+        //   text2: 'An error occurred while rejecting KYC',
+        // });
+        // Since the API call failed, revert the optimistic update
+        await getData(true);
+      } finally {
+        // No more loading state
+        // setLoading(false);
+      }
     }
   };
 
@@ -358,78 +472,8 @@ const User_table = ({ route }) => {
         return;
       }
 
-        const handleActiveStatusChange = async (selectedOption: string, userId: string) => {
-
-        const isActive = selectedOption === 'Active';
-        // console.log(isActive)
-
-        // Update the `temp` array directly
-        // const updatedTemp = temp.map(item => {
-        //   if (item._id === userId) {
-        //     return { ...item, isActive };
-        //   }
-        //   return item;
-        // });
-
-        // Call the API to update user status
-        try {
-          await updateUserStatus(userId, selectedOption); // No need to pass token, as per your request
-          await getData();
-          // console.log(`User ${userId} status updated to ${selectedOption}`);
-        } catch (error) {
-          console.error('Error updating user status:', error);
-                  setReload(false);
-        setLoading(false);
-        }
-
-        // Rebuild the `tempy` array after updating the status
-        // const tempy = updatedTemp.map(item => {
-        //   return [
-        //     <Image
-        //       source={{ uri: item.profilePicture || '' }}
-        //       style={{ width: 40, height: 40, borderRadius: 99, backgroundColor: '#00000033' }}
-        //     />,
-        //     item.firstName,
-        //     item.role,
-        //     <TouchableOpacity
-        //       style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }}
-        //       onPress={async () => await handlePress(item.kyc.aadharcard)}
-        //     />,
-        //     <TouchableOpacity style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }} />,
-        //     <TouchableOpacity
-        //       style={{ width: 40, height: 40, backgroundColor: '#D9D9D9' }}
-        //       onPress={async () => await handlePress(item.kyc.pancard)}
-        //     />,
-        //     <Dropdown_btn
-        //       onSelect={(selectedOption) => {
-        //         handleSelect(selectedOption, item._id);
-        //       }}
-        //       options={['Verify', 'Reject']}
-        //       title={item.isKycDone ? 'verified' : 'rejected'}
-        //       bgcolor={item.isKycDone ? 'green' : 'rgba(255, 32, 32, 1)'}
-        //     />,
-        //     <Dropdown_btn
-        //       onSelect={(selectedOption) => handleActiveStatusChange(selectedOption, item._id)}
-        //       options={['Active', 'Inactive']}
-        //       title={item.isActive ? 'Active' : 'Inactive'}
-        //     />,
-        //     item._id,
-        //   ];
-        // });
-
-        // // Update the states to trigger a UI update
-        // const max = tempy.length >= 10 ? 10 : tempy.length;
-        // const condition = tempy.length >= 10;
-        // setFront(condition);
-        // setMax(max);
-        // setMin(0);
-        // setStaticData(tempy);
-        // setData(tempy.slice(0, max));
-        // setReload(false);
-
-        setReload(false);
-        setLoading(false);
-      };
+      // Store the raw user data for optimistic updates
+      setRawUserData(userData);
 
       console.log('userData', userData);
 
@@ -482,11 +526,6 @@ const User_table = ({ route }) => {
           <Dropdown_btn
             onSelect={selectedOption => {
               handleActiveStatusChange(selectedOption, item._id);
-
-              // if (Platform.OS === 'ios') {
-                setReload(false);
-                setLoading(false);
-              // }
             }}
             options={[t('Active'), t('Inactive')]}
             title={item.isActive ? t('Active'): t('Inactive')}
@@ -525,6 +564,125 @@ const User_table = ({ route }) => {
           reload
         });
       }, 100);
+    }
+  };
+
+  // Helper function for optimistic UI updates
+  const updateUserStatusLocally = (userId: string, isActive: boolean) => {
+    // Update the raw user data
+    const updatedUserData = rawUserData.map(item => {
+      if (item._id === userId) {
+        return { ...item, isActive };
+      }
+      return item;
+    });
+    
+    setRawUserData(updatedUserData);
+    
+    // Create updated table data
+    const updatedTempy = updatedUserData.map((item: any) => {
+      return [
+        <Image
+          source={{uri: item.profilePicture || ''}}
+          style={{
+            width: 40,
+            height: 40,
+            borderRadius: 99,
+            backgroundColor: '#00000033',
+          }}
+        />,
+        item.firstName,
+        item.role,
+        <TouchableOpacity
+          style={{width: 40, height: 40, backgroundColor: '#D9D9D9'}}
+          onPress={async () => await openFile(item.kyc.aadharcard)}>
+          <ImageBackground
+            source={require('../../assets/images/aadhar.png')}
+            style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}
+          />
+        </TouchableOpacity>,
+        <TouchableOpacity
+          style={{width: 40, height: 40, backgroundColor: '#D9D9D9'}}
+          onPress={async () => await openFile(item.kyc.gst)}>
+          <ImageBackground
+            source={require('../../assets/images/gst.png')}
+            style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}
+          />
+        </TouchableOpacity>,
+        <TouchableOpacity
+          style={{width: 40, height: 40, backgroundColor: '#D9D9D9'}}
+          onPress={async () => await openFile(item.kyc.pancard)}>
+          <ImageBackground
+            source={require('../../assets/images/pancard.png')}
+            style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}
+          />
+        </TouchableOpacity>,
+        <Dropdown_btn
+          onSelect={selectedOption => {
+            handleSelect(selectedOption, item._id);
+          }}
+          options={[t('Verify'), t('Reject')]}
+          title={item.isKycDone ? t('verified') : t('Rejected')}
+          bgcolor={item.isKycDone ? 'green' : 'rgba(255, 32, 32, 1)'}
+        />,
+        <Dropdown_btn
+          onSelect={selectedOption => {
+            setLoading(true);
+            handleActiveStatusChange(selectedOption, item._id);
+          }}
+          options={[t('Active'), t('Inactive')]}
+          title={item.isActive ? t('Active'): t('Inactive')}
+        />,
+        item._id,
+      ];
+    });
+    
+    // Update the UI with optimistic data
+    const max = updatedTempy.length >= 10 ? 10 : updatedTempy.length;
+    setStaticData(updatedTempy);
+    setData(updatedTempy.slice(min, Math.min(min + 10, updatedTempy.length)));
+  };
+
+  const handleActiveStatusChange = async (selectedOption: string, userId: string) => {
+    // No more loading state
+    // setLoading(true);
+    
+    const isActive = selectedOption === 'Active';
+    console.log(`Updating user ${userId} to status: ${selectedOption} (isActive: ${isActive})`);
+
+    // Optimistically update the UI first
+    updateUserStatusLocally(userId, isActive);
+    
+    // Call the API to update user status
+    try {
+      // Call the API to update the user status
+      const response = await updateUserStatus(userId, selectedOption);
+      console.log('Status update response:', response);
+      
+      // No more success toast
+      // Toast.show({
+      //   type: 'success',
+      //   text1: t('Success!'),
+      //   text2: t('User status updated successfully'),
+      // });
+    } catch (error) {
+      console.error('Error updating user status:', error);
+      
+      // No more error toast
+      // Toast.show({
+      //   type: 'error',
+      //   text1: t('Error'),
+      //   text2: t('Failed to update user status. Please try again.'),
+      // });
+      
+      // Since the API call failed, revert the optimistic update
+      // by refreshing the data from the server
+      await getData(true);
+    } finally {
+      // Always reset loading states regardless of success or failure
+      setReload(false);
+      // No more loading state
+      // setLoading(false);
     }
   };
 
@@ -697,28 +855,8 @@ const User_table = ({ route }) => {
           />
         </Modal>
       </ScrollView>
-        
-
-      {Platform.OS == 'ios' ? (loading && 
-          <View
-            style={{
-              bottom: 0,
-              height: '110%',
-              width: '100%',
-              position: 'absolute',
-              backgroundColor: 'rgba(0, 0, 0, 0.5)',
-              flex: 1,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}>
-              <ActivityIndicator
-                color="white"
-                size={'large'}
-              />
-          </View>
-         ) : 
-         <CustomModal isVisible={loading} setIsVisible={setLoading} />
-         }
+      
+      {/* Loading indicators removed */}
     </SafeAreaView>
 
 

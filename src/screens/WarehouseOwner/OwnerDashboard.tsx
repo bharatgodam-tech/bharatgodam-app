@@ -114,14 +114,12 @@ const OwnerDashboard = () => {
         setLoading(true); // Start loading
   
         // Fetch warehouse data
-        const warehouseResponse = await warehouseApi.getAllWarehousesForOwner();
+        const warehouseResponse = await warehouseApi.getAllWarehouses();
         console.log('Warehouse response:', warehouseResponse);
         
         // Extract warehouse data, handling different possible response formats
         let warehouseData: any[] = [];
-        if (warehouseResponse && warehouseResponse.data && Array.isArray(warehouseResponse.data)) {
-          warehouseData = warehouseResponse.data;
-        } else if (Array.isArray(warehouseResponse)) {
+        if (warehouseResponse && Array.isArray(warehouseResponse)) {
           warehouseData = warehouseResponse;
         } else {
           console.error("Unexpected warehouse response format:", warehouseResponse);

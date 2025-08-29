@@ -142,21 +142,29 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
     warehouse: Warehouse | undefined,
     bookingdata: NavigationData,
   ): number | null {
-    if (!warehouse || !warehouse.Commodity) {
-      console.error('Warehouse or Commodity is undefined');
+    if (!warehouse) {
+      console.error('Warehouse is undefined');
+      return null;
+    }
+    
+    // Ensure Commodity exists
+    if (!warehouse.Commodity || !Array.isArray(warehouse.Commodity) || warehouse.Commodity.length === 0) {
+      console.error('Warehouse Commodity is undefined or not an array', warehouse.Commodity);
       return null;
     }
     
     const selectedCommodity = warehouse.Commodity.find(
-      commodity => commodity.name === bookingdata.SelectedCommodity,
+      commodity => commodity && commodity.name === bookingdata.SelectedCommodity,
     );
+    
     if (!selectedCommodity) {
-      console.error('Commodity not found in the warehouse');
+      console.error('Commodity not found in the warehouse:', bookingdata.SelectedCommodity);
+      console.log('Available commodities:', warehouse.Commodity.map(c => c.name));
       return null;
     }
 
-    if (!selectedCommodity.price_perday) {
-      console.error('Price per day is undefined for the selected commodity');
+    if (!selectedCommodity.price_perday || !Array.isArray(selectedCommodity.price_perday)) {
+      console.error('Price per day is undefined or not an array for the selected commodity');
       return null;
     }
 
@@ -208,11 +216,48 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
       try {
         setIsLoading(true);
         console.log('Fetching complete warehouse data for ID:', warehouseId);
-        const response = await api.get(`/api/warehouse/${warehouseId}`);
         
-        if (response.data && response.data.data) {
+        // Use a direct fetch to the warehouse endpoint instead of the api.get wrapper
+        const response = await fetch(`https://backend.bharatgodam.com/api/warehouse/${warehouseId}`);
+        const responseData = await response.json();
+        
+        console.log('API Response status:', response.status);
+        console.log('API Response structure:', 
+          responseData && responseData.data ? 'Response has data' : 'No data in response');
+        
+        if (responseData && responseData.success && responseData.data) {
           console.log('Successfully fetched complete warehouse data');
-          setWarehouse(response.data.data as Warehouse);
+          
+          // Extract the warehouse data
+          const warehouseData = responseData.data;
+          
+          // Handle commodities from different possible locations in the API response
+          if (!warehouseData.Commodity) {
+            // Check if commodities are in fullData
+            if (warehouseData.fullData && warehouseData.fullData.Commodity) {
+              warehouseData.Commodity = warehouseData.fullData.Commodity;
+              console.log('Found commodities in fullData', warehouseData.Commodity.length);
+            } else if (warehouseData.commodities) {
+              // Or if they're in a 'commodities' field
+              warehouseData.Commodity = warehouseData.commodities;
+              console.log('Found commodities in commodities field', warehouseData.commodities.length);
+            } else {
+              console.warn('No commodities found in API response');
+              warehouseData.Commodity = []; // Ensure it's at least an empty array
+            }
+          } else {
+            console.log('Found commodities in root level', warehouseData.Commodity.length);
+          }
+          
+          // Log the complete structure to help with debugging
+          console.log('Warehouse data structure:', {
+            hasLocation: warehouseData.location ? 'Yes' : 'No',
+            hasCommodity: warehouseData.Commodity ? 'Yes' : 'No',
+            commodityCount: warehouseData.Commodity?.length || 0,
+            fullDataAvailable: warehouseData.fullData ? 'Yes' : 'No'
+          });
+          
+          setWarehouse(warehouseData as Warehouse);
         } else {
           console.error('API returned empty data');
           Toast.show({
@@ -469,11 +514,25 @@ const handleCommodityChange = (selectedCommodityName: string) => {
   
   // Update commodity options when warehouse data is loaded
   useEffect(() => {
-    if (warehouse && warehouse.Commodity && warehouse.Commodity.length > 0) {
-      // Extract commodity names for dropdown
-      const commodityNames = warehouse.Commodity.map(c => c.name);
-      setCommodityOptions(commodityNames);
-      console.log('Set commodity options:', commodityNames);
+    if (warehouse) {
+      console.log('Warehouse data available, checking for commodities');
+      
+      // Ensure Commodity exists and has items
+      if (warehouse.Commodity && warehouse.Commodity.length > 0) {
+        // Extract commodity names for dropdown
+        const commodityNames = warehouse.Commodity.map(c => c.name).filter(Boolean);
+        console.log('Found commodity names:', commodityNames);
+        setCommodityOptions(commodityNames);
+        
+        // If we have commodities but no selection yet, default to the first one
+        if (commodityNames.length > 0 && !SelectedCommodity) {
+          setSelectedCommodity(commodityNames[0]);
+          console.log('Auto-selecting first commodity:', commodityNames[0]);
+        }
+      } else {
+        console.warn('No commodities found in warehouse data');
+        setCommodityOptions([]);
+      }
     }
   }, [warehouse]);
 
@@ -530,9 +589,13 @@ const handleCommodityChange = (selectedCommodityName: string) => {
                     style={[
                       textStyles.bodyB3,
                       {width: 'auto', color: 'black'},
-                    ]}>{`${warehouse?.city || 'City N/A'} ${
-                    warehouse?.State || warehouse?.locality_area || 'Location N/A'
-                  }`}</Text>
+                    ]}>{`${
+                      warehouse?.location?.city || warehouse?.city || 'City N/A'
+                    } ${
+                      warehouse?.location?.state || warehouse?.State || warehouse?.locality_area || 'Location N/A'
+                    }${
+                      warehouse?.location?.pincode ? ` - ${warehouse?.location?.pincode}` : warehouse?.pincode ? ` - ${warehouse?.pincode}` : ''
+                    }`}</Text>
                 </View>
               </View>
               <View style={styles.SearchContainer}>

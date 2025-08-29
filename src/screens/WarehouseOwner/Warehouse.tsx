@@ -94,12 +94,31 @@ const Warehouse = ({route}:any) => {
       
       if (warehouseData) {
         console.log(`[LOCATION DEBUG] Successfully fetched details for warehouse ${warehouseId}`);
-        console.log('[LOCATION DEBUG] Warehouse location data:', {
+        
+        // Log the location and capacity data from the response
+        let locationInfo = 'No location data';
+        let capacityInfo = 'No capacity data';
+        
+        if (warehouseData.location && typeof warehouseData.location === 'object') {
+          locationInfo = JSON.stringify(warehouseData.location);
+        }
+        
+        if (warehouseData.capacity && typeof warehouseData.capacity === 'object') {
+          capacityInfo = JSON.stringify(warehouseData.capacity);
+        }
+        
+        console.log('[LOCATION DEBUG] Warehouse data:', {
           warehouse_name: warehouseData.warehouse_name || 'No name',
-          locality_area: warehouseData.locality_area || 'No locality',
-          city: warehouseData.city || 'No city',
-          State: warehouseData.State || 'No state',
-          rawLocation: warehouseData.location || 'No location data',
+          hasLocationObject: warehouseData.location ? 'Yes' : 'No',
+          locationInfo,
+          hasCapacityObject: warehouseData.capacity ? 'Yes' : 'No',
+          capacityInfo,
+          total_capacity: warehouseData.capacity?.total || warehouseData.total_capacity || 'N/A',
+          filled_capacity: warehouseData.capacity?.filled || warehouseData.filled_capacity || 'N/A',
+          remainingCapacity: warehouseData.capacity?.remaining || warehouseData.remainingCapacity || 'N/A',
+          locality_area: warehouseData.location?.locality_area || warehouseData.locality_area || 'No locality',
+          city: warehouseData.location?.city || warehouseData.city || 'No city',
+          state: warehouseData.location?.state || warehouseData.State || 'No state',
           fullData: JSON.stringify(warehouseData).substring(0, 500) + '...' // Log first 500 chars to avoid console overflow
         });
         
@@ -580,6 +599,31 @@ const Warehouse = ({route}:any) => {
                   ...(details || {})
                 };
                 
+                // Normalize warehouse data based on API response structure
+                // Check if we need to process capacity data from the new structure
+                if (!warehouse.remainingCapacity && warehouse.capacity) {
+                  if (warehouse.capacity.remaining !== undefined) {
+                    warehouse.remainingCapacity = warehouse.capacity.remaining;
+                  } else if (warehouse.capacity.total !== undefined && warehouse.capacity.filled !== undefined) {
+                    warehouse.remainingCapacity = warehouse.capacity.total - warehouse.capacity.filled;
+                  }
+                }
+                
+                // Process capacity based on old structure if needed
+                if (!warehouse.remainingCapacity && 
+                    warehouse.total_capacity !== undefined && 
+                    warehouse.filled_capacity !== undefined) {
+                  const total = typeof warehouse.total_capacity === 'string' 
+                    ? parseFloat(warehouse.total_capacity) 
+                    : warehouse.total_capacity || 0;
+                    
+                  const filled = typeof warehouse.filled_capacity === 'string'
+                    ? parseFloat(warehouse.filled_capacity)
+                    : warehouse.filled_capacity || 0;
+                    
+                  warehouse.remainingCapacity = total - filled;
+                }
+                
                 // Debug log for rendering item
                 // console.log(`Rendering warehouse ${index}:`, 
                 //   `id: ${warehouse._id}`,
@@ -675,28 +719,44 @@ const Warehouse = ({route}:any) => {
                               return 'Loading location...';
                             }
                             
-                            const locality = warehouse.locality_area;
-                            const city = warehouse.city;
-                            const state = warehouse.State;
+                            // Try to get location from different possible structures in the API response
+                            let locality, city, state, pincode;
+                            
+                            // First check if we have the location object as shown in Postman response
+                            if (warehouse.location && typeof warehouse.location === 'object') {
+                              locality = warehouse.location.locality_area;
+                              city = warehouse.location.city;
+                              state = warehouse.location.state;
+                              pincode = warehouse.location.pincode;
+                              
+                              // If we have a fullAddress, we can use that directly
+                              if (warehouse.location.fullAddress) {
+                                return warehouse.location.fullAddress;
+                              }
+                            }
+                            
+                            // Fallback to the old structure if needed
+                            if (!locality && warehouse.locality_area) locality = warehouse.locality_area;
+                            if (!city && warehouse.city) city = warehouse.city;
+                            if (!state && warehouse.State) state = warehouse.State;
+                            if (!pincode && warehouse.pincode) pincode = warehouse.pincode;
                             
                             // Log location data for debugging
                             console.log(`[LOCATION DEBUG] Rendering address for warehouse ${item._id}:`, {
                               item_id: item._id,
                               warehouse_id: warehouse._id,
                               warehouse_name: warehouse.warehouse_name || 'N/A',
+                              locationObject: warehouse.location ? 'Present' : 'Missing',
                               locality: locality || 'N/A',
                               city: city || 'N/A',
                               state: state || 'N/A',
+                              pincode: pincode || 'N/A',
                               hasDetails: !!warehouseDetails[item._id],
                               hasError: !!warehouseError[item._id],
                               isLoading: !!loadingWarehouses[item._id]
                             });
                             
-                            if (!locality && !city && !state) {
-                              return 'Location not available';
-                            }
-                            
-                            return `${locality || 'N/A'}, ${city || 'N/A'}, ${state || 'N/A'}`;
+                            return `${locality || 'N/A'}, ${city || 'N/A'}, ${state || 'N/A'} ${pincode ? `- ${pincode}` : ''}`;
                           })()}
                         </Text>
                       </View>
@@ -726,6 +786,11 @@ const Warehouse = ({route}:any) => {
                             return '...';
                           }
                           
+                          // Try to get total capacity from different structures
+                          if (warehouse.capacity && warehouse.capacity.total !== undefined) {
+                            return warehouse.capacity.total.toString();
+                          }
+                          
                           return warehouse.total_capacity !== undefined 
                             ? warehouse.total_capacity.toString() 
                             : 'N/A';
@@ -752,6 +817,11 @@ const Warehouse = ({route}:any) => {
                         {(() => {
                           if (loadingWarehouses[item._id]) {
                             return '...';
+                          }
+                          
+                          // Try to get filled capacity from different structures
+                          if (warehouse.capacity && warehouse.capacity.filled !== undefined) {
+                            return warehouse.capacity.filled.toString();
                           }
                           
                           return warehouse.filled_capacity !== undefined 
@@ -784,8 +854,15 @@ const Warehouse = ({route}:any) => {
                           
                           let displayValue = 'N/A';
                           
+                          // Try to get remaining capacity from different structures
+                          if (warehouse.capacity && warehouse.capacity.remaining !== undefined) {
+                            return warehouse.capacity.remaining.toString();
+                          }
+                          
                           if (warehouse.remainingCapacity !== undefined) {
                             displayValue = warehouse.remainingCapacity.toString();
+                          } else if (warehouse.capacity && warehouse.capacity.total !== undefined && warehouse.capacity.filled !== undefined) {
+                            displayValue = (warehouse.capacity.total - warehouse.capacity.filled).toString();
                           } else if (warehouse.total_capacity !== undefined && warehouse.filled_capacity !== undefined) {
                             const total = typeof warehouse.total_capacity === 'string' 
                               ? parseFloat(warehouse.total_capacity) 

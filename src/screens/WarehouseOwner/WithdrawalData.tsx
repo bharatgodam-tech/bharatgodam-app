@@ -317,16 +317,22 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
 
   const withdrawalOptions = ['Partial withdrawal', 'Full withdrawal'];
   const renderDropdownOptions = (option: string, deposite?: boolean) => {
+    const isSelected = searchID === option || withdrawal === option;
+    
     return (
       <TouchableOpacity
-        style={[styles.dropDownOptions, deposite && {height: height * 0.07}]}
+        style={[
+          styles.dropDownOptions, 
+          deposite && {height: 56}, // Fixed height to match screenshot
+          isSelected && {backgroundColor: '#F5F5F5'} // Lighter highlight for selected option
+        ]}
         onPress={() => {
-          // if(data.length<1){
-          //   return null
-          // }
           deposite ? handleSearch(option) : handleWithdrawal(option);
         }}>
-        <Text style={styles.dropDownText}>{option}</Text>
+        <Text style={[
+          styles.dropDownText,
+          isSelected && {fontWeight: 'bold'} // Make selected text bold
+        ]}>{option}</Text>
       </TouchableOpacity>
     );
   };
@@ -336,12 +342,26 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
       if (data.length > 0) {
         return;
       }
-      let temp = await GradeAndDeposit.get_deposit();
-      // Use bookingId.bookingId (string) for dropdown options
-      const filtered = temp.filter(item => item && item.bookingId && typeof item.bookingId === 'object' && item.bookingId.bookingId);
-      const depositIds = filtered.map(item => item.bookingId.bookingId || 'N/A');
-      setDepositId(depositIds);
-      setStaticData(filtered);
+      try {
+        const response = await GradeAndDeposit.get_deposit();
+        if (response && response.data && Array.isArray(response.data)) {
+          // Use bookingId.bookingId (string) for dropdown options
+          const filtered = response.data.filter((item: any) => 
+            item && 
+            item.bookingId && 
+            typeof item.bookingId === 'object' && 
+            item.bookingId.bookingId
+          );
+          const depositIds = filtered.map((item: any) => item.bookingId.bookingId || 'N/A');
+          setDepositId(depositIds);
+          // Type cast to match the expected type
+          setStaticData(filtered as unknown as WithdrawalDetails[]);
+        } else {
+          console.error("Unexpected deposit data format:", response);
+        }
+      } catch (error) {
+        console.error("Error fetching deposit data:", error);
+      }
     };
     getData();
   }, []);
@@ -368,7 +388,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
                 height: '70%',
               }}>
               <Text style={searchID ? styles.sortText1 : styles.sortText2}>
-                {t('deposit_id')}
+                {t('Booking ID')}
               </Text>
               {searchID && <Text style={styles.selectedText}>{searchID}</Text>}
             </View>
@@ -379,11 +399,12 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
           <ScrollView
             style={[
               styles.dropDownOptionsContainerDeposite,
-              {top: searchID ? '18%' : '36%'},
+              {top: searchID ? '18%' : '43%'},
             ]}
             contentContainerStyle={{
-              alignItems: 'center',
-              justifyContent: 'center',
+              alignItems: 'flex-start',
+              paddingHorizontal: 16,
+              paddingVertical: 8,
             }}>
             {depositId.map(option => renderDropdownOptions(option, true))}
           </ScrollView>
@@ -614,34 +635,36 @@ const styles = StyleSheet.create({
   selectedText: {color: 'black', fontFamily: 'Poppins-SemiBold', fontSize: 16},
   inputContainer: {
     width: '90%',
-    height: height * 0.08,
+    height: height * 0.068,
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginTop: 24,
-    marginBottom: 24,
+    marginTop: 16,
+    marginBottom: 16,
   },
   input: {
-    width: '47%',
+    width: '48%',
+    height: '100%',
     borderWidth: 1,
+    borderColor: '#D0D3D4',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: '2%',
+    paddingHorizontal: '3%',
     borderRadius: 8,
   },
   sortby: {
     width: '90%',
-    height: height * 0.08,
-    paddingHorizontal: '3%',
+    height: height * 0.068,
+    paddingHorizontal: '5%',
     borderWidth: 1,
     borderRadius: 8,
-    borderColor: '#707371',
+    borderColor: '#D0D3D4', // Lighter border color to match screenshot
+    backgroundColor: 'white',
     alignItems: 'center',
     justifyContent: 'space-between',
     flexDirection: 'row',
     opacity: 1,
-    marginBottom: 14,
-    
+    marginBottom: 1,
   },
   sortText1: {
     color: '#707371',
@@ -655,26 +678,36 @@ const styles = StyleSheet.create({
     fontSize: 14,
     marginRight: 5,
   },
-  dropDownOptions: {height: '50%', width: '80%', justifyContent: 'center'},
+  dropDownOptions: {
+    height: 48, 
+    width: '90%', 
+    justifyContent: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    marginVertical: 1,
+    borderBottomWidth: 0.5,
+    borderBottomColor: '#E0E1E1',
+  },
   dropDownText: {
     fontFamily: 'NotoSerif-Regular',
-    color: 'black',
-    fontSize: 14,
+    color: '#000000', // Changed back to black as shown in the screenshot
+    fontSize: 16, // Slightly larger for better visibility
     marginRight: 8,
+    fontWeight: '500', 
   },
   dropDownOptionsContainerDeposite: {
-    backgroundColor: 'rgba(255, 255, 255, 1)',
+    backgroundColor: '#FFFFFF', // White background as shown in the screenshot
     width: '90%',
     zIndex: 1,
     position: 'absolute',
-    height: height * 0.3,
-    paddingVertical: '1%',
-    borderColor: '#989E9A',
+    height: height * 0.5, // Taller to show more items
+    paddingVertical: '2%',
+    borderColor: '#C1C4C2', // Lighter border color
     borderWidth: 1,
     borderRadius: 8,
     shadowColor: '#000',
-    shadowOffset: {width: 5, height: 2},
-    shadowOpacity: 0.25,
+    shadowOffset: {width: 2, height: 2},
+    shadowOpacity: 0.15,
     shadowRadius: 3.84,
     elevation: 5,
   },
@@ -776,20 +809,22 @@ const styles = StyleSheet.create({
   },
   fullWithdrawal: {
     width: '90%',
-    height: height * 0.08,
+    height: height * 0.068,
     marginTop: 16,
+    marginBottom: 16,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: '2%',
+    paddingHorizontal: '3%',
     borderRadius: 8,
     backgroundColor: '#CEDAE5',
   },
   withdrawButton: {
-    width: '80%',
-    height: height * 0.08,
+    width: '90%',
+    height: height * 0.055,
     backgroundColor: '#0C447D',
-    marginTop: 24,
+    marginTop: 16,
+    marginBottom: 16,
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
@@ -820,11 +855,11 @@ const styles = StyleSheet.create({
   },
   
   withdrawButtonIdle: {
-    width: '80%',
-    height: height * 0.08,
+    width: '90%',
+    height: height * 0.055,
     backgroundColor: '#989E9A',
-    marginTop: 24,
-    marginBottom:20,
+    marginTop: 16,
+    marginBottom: 16,
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',

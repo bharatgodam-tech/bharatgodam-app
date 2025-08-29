@@ -23,14 +23,11 @@ const {width, height} = Dimensions.get('window');
 console.log('==== INVOICE SCREEN LOADED ====');
 console.log('Current timestamp:', new Date().toISOString());
 
-// Helper function to log and display data via Alert
-const logAndAlert = (title: string, data: any) => {
+  // Helper function for logging (no alert)
+const logData = (title: string, data: any) => {
   const message = typeof data === 'object' ? JSON.stringify(data, null, 2) : String(data);
   console.log(`${title}:`, message);
-  Alert.alert(title, message.length > 500 ? message.substring(0, 500) + '...' : message);
-};
-
-interface BookingPaymentDetail {
+};interface BookingPaymentDetail {
   name: string;
   price: string;
 }
@@ -90,8 +87,8 @@ const Invoice: FC<InvoiceProps> = ({navigation, route}) => {
           const allInvoices = await InvoiceApi.get_all_invoice();
           console.log('All invoices response count:', allInvoices?.length || 0);
           
-          // Show the raw response in an alert for debugging
-          logAndAlert('All Invoices API Response', {
+          // Log the response data (no more alerts)
+          console.log('All Invoices API Response:', {
             count: allInvoices?.length || 0,
             firstInvoice: allInvoices && allInvoices.length > 0 ? allInvoices[0] : null
           });
@@ -101,7 +98,6 @@ const Invoice: FC<InvoiceProps> = ({navigation, route}) => {
             const matchedInvoice = allInvoices.find(inv => inv._id === invoiceId);
             if (matchedInvoice) {
               console.log('Found matching invoice in fetch-all response:', JSON.stringify(matchedInvoice, null, 2));
-              logAndAlert('Found matching invoice', matchedInvoice);
               
               setInvoice(matchedInvoice);
               
@@ -138,7 +134,7 @@ const Invoice: FC<InvoiceProps> = ({navigation, route}) => {
           const response = await InvoiceApi.get_invoice_by_invoice_id(invoiceId);
           console.log('Invoice API Response (fallback):', JSON.stringify(response, null, 2));
           
-          logAndAlert('Fallback API Response', {
+          console.log('Fallback API Response:', {
             count: response?.length || 0,
             firstInvoice: response && response.length > 0 ? response[0] : null
           });
@@ -333,17 +329,6 @@ const Invoice: FC<InvoiceProps> = ({navigation, route}) => {
     <SafeAreaView style={styles.safeArea}>
       <HeaderComponent title="Invoice" />
       
-      {/* Debug button to show current state */}
-      <TouchableOpacity 
-        style={styles.debugButton}
-        onPress={() => logAndAlert('Current Invoice Data', {
-          invoiceData: invoiceData,
-          warehouse: warehouse,
-          routeParam: invoice
-        })}>
-        <Text style={styles.debugButtonText}>Debug Info</Text>
-      </TouchableOpacity>
-      
       {invoiceData ? (
         <ScrollView>
           <View style={styles.container}>
@@ -448,19 +433,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 32,
     marginBottom: 32,
-  },
-  debugButton: {
-    backgroundColor: '#FF5722',
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-    borderRadius: 5,
-    margin: 10,
-    alignSelf: 'flex-end',
-  },
-  debugButtonText: {
-    color: 'white',
-    fontFamily: 'Poppins-SemiBold',
-    fontSize: 12,
   },
   rowSpaceBetween: {
     flexDirection: 'row',
