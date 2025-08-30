@@ -635,7 +635,7 @@ const styles = StyleSheet.create({
   selectedText: {color: 'black', fontFamily: 'Poppins-SemiBold', fontSize: 16},
   inputContainer: {
     width: '90%',
-    height: height * 0.068,
+    height: height * 0.055,
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginTop: 16,
@@ -654,7 +654,7 @@ const styles = StyleSheet.create({
   },
   sortby: {
     width: '90%',
-    height: height * 0.068,
+    height: height * 0.055,
     paddingHorizontal: '5%',
     borderWidth: 1,
     borderRadius: 8,
@@ -809,7 +809,7 @@ const styles = StyleSheet.create({
   },
   fullWithdrawal: {
     width: '90%',
-    height: height * 0.068,
+    height: height * 0.07,
     marginTop: 16,
     marginBottom: 16,
     flexDirection: 'row',

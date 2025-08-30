@@ -40,7 +40,7 @@ const RejectedBookingDetails: React.FC<SearchScreenProps> = ({
   };
 
   return (
-    <SafeAreaView style={{flex: 1, backgroundColor: '#000000'}}>
+    <SafeAreaView style={{flex: 1, backgroundColor: '#ffffff'}}>
       <HeaderComponent title={'Booking rejected'} />
       <View style={{alignItems: 'center'}}>
         <View>

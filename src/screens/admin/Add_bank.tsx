@@ -94,8 +94,9 @@ const AddBank: React.FC<AddBankScreenProps> = ({ navigation }) => {
   };
 
   return (
-    <SafeAreaView style={{ marginHorizontal: 16, flex: 1 }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: 'white' }}>
       <HeaderComponent title={t('Add Bank')} />
+        <View style={{  marginHorizontal: 16,}}>
 
       <View style={{ marginVertical: '2%', borderWidth: 1, borderRadius: 7 }}>
         <CustomInputText PlaceHolder={t("Bank name")} onTextChange={setName} />
@@ -146,6 +147,7 @@ const AddBank: React.FC<AddBankScreenProps> = ({ navigation }) => {
         onPress={handleAddBank}
         disabled={!name || !ifsc || !type || !status}
       />
+        </View>
     </SafeAreaView>
   )
 }

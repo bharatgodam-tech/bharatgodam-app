@@ -171,11 +171,15 @@ const styles = StyleSheet.create({
   commodity: {
     fontFamily: 'NotoSerif-Regular',
     color: 'black',
-    fontSize: 14,
+    fontSize: 15,
     textAlign: 'center',
     backgroundColor: '#FFE4F2',
-    padding: 4,
+    paddingVertical: 6,
+    paddingHorizontal: 14,
     borderRadius: 10,
+    marginVertical: 2,
+    marginHorizontal: 2,
+    overflow: 'hidden',
   },
   weight: {
     fontFamily: 'NotoSerif-Regular',

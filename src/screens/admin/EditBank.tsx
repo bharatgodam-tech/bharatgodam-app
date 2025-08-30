@@ -120,8 +120,10 @@ Toast.show({
   };
 
   return (
-    <SafeAreaView style={{ marginHorizontal: 16, flex: 1}}>
+    <SafeAreaView style={{flex: 1, backgroundColor: 'white'}}>
       <HeaderComponent title={t("Edit Bank")} />
+      <View style={{  marginHorizontal: 16,  }}>
+
 
       <View style={{ marginVertical: "2%", borderRadius: 7,  zIndex: 20 }}>
         <DropdownInput
@@ -176,7 +178,9 @@ Toast.show({
         role="iButton"
         onPress={handleUpdateBank}
         disabled={!bankName || !ifsc || !type || !status}
-      />
+      />  
+    </View>
+
     </SafeAreaView>
   );
 };
