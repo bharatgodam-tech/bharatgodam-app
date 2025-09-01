@@ -53,6 +53,7 @@ export default LoanStatus;
 
 const styles = StyleSheet.create({
   safeArea: {
+    backgroundColor: '#ffffff',
     flex: 1,
   },
   container: {

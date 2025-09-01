@@ -161,7 +161,7 @@ export default WarehouseDetailsDashboard;
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#F5F7FA',
+    backgroundColor: '#ffffff',
   },
   container: {
     width: '100%',
