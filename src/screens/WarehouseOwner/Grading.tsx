@@ -297,7 +297,7 @@ const Grading = ({route}) => {
                   borderWidth: 1,
                   borderColor: '#86A2BE',
                   borderRadius: 8,
-                  backgroundColor: 'UI',
+                  backgroundColor: '#f7f7f7',
                 }}>
                 <Text
                   style={{

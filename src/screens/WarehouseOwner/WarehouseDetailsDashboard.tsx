@@ -99,7 +99,7 @@ const WarehouseDetailsDashboard = () => {
           paddingHorizontal: 20,
           borderRadius: 5,
           padding: 10,
-          marginTop: -10,
+          marginTop: 10,
           marginBottom: 10,
         }}>
         <Text style={{color: '#FFF', fontSize: 16, textAlign: 'center'}}>

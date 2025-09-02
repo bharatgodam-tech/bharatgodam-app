@@ -241,7 +241,7 @@ const NewDeposit = () => {
     try {
       await GradeAndDeposit.addDeposit(payload);
       if (tobeGraded) {
-        navigation.navigate('Pending transactions', {});
+        navigation.navigate('Pending transition', {});
       } else {
         navigation.goBack();
       }

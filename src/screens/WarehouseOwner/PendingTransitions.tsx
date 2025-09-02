@@ -23,7 +23,7 @@ const PendingTransitions = () => {
         const items = Array.isArray(res?.data) ? res.data : [];
         setpendingTransition(items);
       } catch (e) {
-        console.log('Failed to load pending transitions:', e);
+        console.log('Failed to load pending transition:', e);
         setpendingTransition([]);
       }
     };
@@ -65,7 +65,7 @@ const PendingTransitions = () => {
   const {t} = useTranslation();
   return (
     <SafeAreaView style={styles.container}>
-      <HeaderComponent title={'Pending transitions'} backgroundColor="#F7F7F7" />
+      <HeaderComponent title={'Pending transition'} backgroundColor="#F7F7F7" />
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.instructionText}>
         {t("deposit_complete")}

@@ -7,10 +7,12 @@ const textStyles = StyleSheet.create({
         fontSize: 14,
         fontWeight: '600',
         lineHeight: 19,
-        textAlign: 'left',
-        textDecorationLine: 'underline',
-        color: '#0C447D',
-        padding:4
+        textAlign: 'center',
+        color: '#FFFFFF',
+        backgroundColor: '#0C447D',
+        paddingVertical: 8,
+        paddingHorizontal: 16,
+        borderRadius: 4,
     },
     headingH6: {
         fontFamily: 'Poppins-Regular',

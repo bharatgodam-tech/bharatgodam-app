@@ -137,7 +137,7 @@ const UserStack = () => {
       <Stack.Screen name="Reasons" component={Reasons} />
       <Stack.Screen name="New deposit" component={NewDeposit} />
       <Stack.Screen
-        name="Pending transactions"
+        name="Pending transition"
         component={PendingTransitions}
       />
       <Stack.Screen name="Grading" component={Grading} />
