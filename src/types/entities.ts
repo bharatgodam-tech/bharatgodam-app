@@ -285,6 +285,13 @@ export interface addDeposit{
     revalidationDate?: string,
     expiraryDate: string,
     commodityType: string,
+    // Making weighbridge optional
+    weighbridge?: {
+      transactionId?: string,
+      weight?: string,
+      date?: string,
+      vehicleNumber?: string
+    }
 }
 
 export interface Invoice extends MongoDocument{

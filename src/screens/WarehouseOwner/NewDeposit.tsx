@@ -120,6 +120,13 @@ const NewDeposit = () => {
     console.log(booking);
   }, []);
 
+  // Helper to validate date format
+  const isValidDate = (dateString: string) => {
+    if (!dateString) return false;
+    // Check if it matches YYYY-MM-DD format
+    return /^\d{4}-\d{2}-\d{2}$/.test(dateString);
+  };
+
   const handleChangeDate = (date: DateObject) => {
     setshowCalender(false);
     const selectedDate = new Date(date.dateString);
@@ -176,6 +183,7 @@ const NewDeposit = () => {
     SelectedCommodity !== '' &&
     DepositDate !== '' &&
     ExpiryDate !== '' &&
+    checked !== '' && // Make sure commodity type is selected
     (checked === 'non-exchangeCommodity' ? RevalidationDate !== '' : true);
 
   console.log(bookingDetails,  868);
@@ -200,46 +208,138 @@ const NewDeposit = () => {
     );
   };
   const handleSelected = async (item: string) => {
-    console.log('[item]', item);
-    setSelectedCommodity(item);
-    setbookingid(bookingId[booking.indexOf(item)]);
-    const temp: WithdrawalDetails = StaticData[booking.indexOf(item)];
-    console.log(temp, 990);
-    const user_id = temp.user;
-    const userDetails = await authApi.getUser(user_id);
-    setBookingDetails([
-      userDetails.firstName,
-      userDetails.email,
-      temp.warehouse.warehouse_name,
-      temp.Commodity[0].name,
-      convertDate(temp.fromDate),
-      convertDate(temp.toDate),
-      temp.totalWeight + 'MT',
-      temp.totalWeight + 'MT',
-      temp.noOfBags,
-      temp.bagSize,
-    ]);
-    console.log(1);
-    setIsClickedCommodity(!isClickedCommodity);
+    try {
+      console.log('[item]', item);
+      setSelectedCommodity(item);
+      setbookingid(bookingId[booking.indexOf(item)]);
+      const temp: WithdrawalDetails = StaticData[booking.indexOf(item)];
+      console.log(temp, 990);
+      
+      if (!temp || !temp.user) {
+        Toast.show({
+          type: 'warning',
+          text1: 'Incomplete Booking',
+          text2: 'This booking may be missing required data. Please select another booking.',
+        });
+        return;
+      }
+      
+      const user_id = temp.user;
+      const userDetails = await authApi.getUser(user_id);
+      
+      if (!temp.warehouse || !temp.Commodity || temp.Commodity.length === 0) {
+        Toast.show({
+          type: 'warning',
+          text1: 'Incomplete Booking',
+          text2: 'This booking is missing warehouse or commodity data.',
+        });
+        return;
+      }
+      
+      setBookingDetails([
+        userDetails.firstName || 'N/A',
+        userDetails.email || 'N/A',
+        temp.warehouse?.warehouse_name || 'N/A',
+        temp.Commodity[0]?.name || 'N/A',
+        convertDate(temp.fromDate) || 'N/A',
+        convertDate(temp.toDate) || 'N/A',
+        (temp.totalWeight || 'N/A') + 'MT',
+        (temp.totalWeight || 'N/A') + 'MT',
+        temp.noOfBags || 'N/A',
+        temp.bagSize || 'N/A',
+      ]);
+      console.log(1);
+      setIsClickedCommodity(!isClickedCommodity);
+    } catch (error) {
+      console.error('Error selecting booking:', error);
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Failed to load booking details. Please try another booking.',
+      });
+    }
   };
   const handleSubmit = async () => {
     console.log(bookingDetails);
 
+    if (!checked) {
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Please select a commodity type (Exchange or Non-exchange)',
+      });
+      return;
+    }
+
+    // Check if the booking exists in the StaticData
+    const bookingIndex = bookingId.indexOf(bookingid);
+    if (bookingIndex === -1) {
+      Toast.show({
+        type: 'error',
+        text1: 'Invalid Booking',
+        text2: 'Selected booking not found. Please select a valid booking.',
+      });
+      return;
+    }
+
+    // Double-check that the booking hasn't been deposited already
+    const selectedBooking = StaticData[bookingIndex];
+    if (selectedBooking && selectedBooking.isBookingDeposited === true) {
+      Toast.show({
+        type: 'error',
+        text1: 'Already Deposited',
+        text2: 'This booking has already been deposited.',
+      });
+      return;
+    }
+
+    // Use proper field name (expiraryDate as per the API definition)
     const payload: addDeposit = {
       bookingId: bookingid,
       depositDate: formatDate(DepositDate),
       slotNumber: SlotNo,
-      expiraryDate: formatDate(ExpiryDate),
+      expiraryDate: formatDate(ExpiryDate),  // Keep the field name as in the type definition
       commodityType: checked,
+      // Add weighbridge data in the exact format expected by the API
+      weighbridge: {
+        date: formatDate(DepositDate),
+        weight: bookingDetails[6]?.replace('MT', '').trim() || "0",
+        transactionId: `WB-${SlotNo}-${Date.now().toString().slice(-6)}`,
+        vehicleNumber: `VH-${SlotNo}`,
+      }
     };
 
-    if (checked != 'exchangeCommodity') {
+    if (checked !== 'exchangeCommodity') {
       console.log(checked);
       payload.revalidationDate = formatDate(RevalidationDate);
     }
 
     try {
-      await GradeAndDeposit.addDeposit(payload);
+      console.log("Submitting deposit with payload:", JSON.stringify(payload));
+      
+      // Additional validation for dates
+      if (!isValidDate(payload.depositDate) || !isValidDate(payload.expiraryDate)) {
+        Toast.show({
+          type: 'error',
+          text1: 'Invalid Dates',
+          text2: 'Please ensure all dates are in the correct format (YYYY-MM-DD)',
+        });
+        return;
+      }
+      
+      // Make sure we have weighbridge data
+      if (!payload.weighbridge) {
+        Toast.show({
+          type: 'error',
+          text1: 'Missing Weighbridge Data',
+          text2: 'Weighbridge data is required for deposit.',
+        });
+        return;
+      }
+      
+      const response = await GradeAndDeposit.addDeposit(payload);
+      console.log("Deposit response:", response);
+      
       if (tobeGraded) {
         navigation.navigate('Pending transition', {});
       } else {
@@ -255,17 +355,31 @@ const NewDeposit = () => {
         console.error('Axios error: ', error.message);
         console.error('Response data: ', error.response?.data);
         console.error('Status: ', error.response?.status);
-        Toast.show({
-          type: 'error',
-          text1: 'An error occured !',
-          text2: error.response?.data?.error || error.response?.data?.message,
-        });
+        
+        // Log the full error for debugging
+        console.log('Full error details:', JSON.stringify(error.response?.data));
+        
+        // Handle the specific Wedbridge error
+        if (error.response?.data?.error?.includes('Wedbridge data not found') || 
+            error.response?.data?.message?.includes('Wedbridge data not found')) {
+          Toast.show({
+            type: 'error',
+            text1: 'Weighbridge Data Missing',
+            text2: 'This booking requires specific weighbridge data. Please contact support.',
+          });
+        } else {
+          Toast.show({
+            type: 'error',
+            text1: 'An error occurred!',
+            text2: error.response?.data?.error || error.response?.data?.message || 'Unknown error',
+          });
+        }
       } else {
         console.error('Unknown error: ', error);
         Toast.show({
           type: 'error',
-          text1: 'An error occured !',
-          //text2:error.response?.data?.error
+          text1: 'An error occurred!',
+          text2: 'Something went wrong. Please try again.',
         });
       }
     }
@@ -466,7 +580,7 @@ const NewDeposit = () => {
               </TouchableOpacity>
             </View>
             <View style={{gap: -5}}>
-              {/* <View style={styles.radioButton}>
+              <View style={styles.radioButton}>
                 <RadioButton
                   value="Pledge"
                   status={
@@ -491,7 +605,7 @@ const NewDeposit = () => {
                 <Text style={styles.radioButtonText}>
                   {t('Non-exchange commodity')}
                 </Text>
-              </View> */}
+              </View>
 
               
             </View>

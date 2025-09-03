@@ -135,8 +135,11 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
     setTrigger(!trigger);
   };
   const handleInfo = (str: string) => {
-    setshowGross(str === 'gross' ? prev => !prev : false);
-    setshowTare(str === 'tare' ? prev => !prev : false);
+    if (str === 'gross') {
+      setshowGross(prev => !prev);
+    } else if (str === 'tare') {
+      setshowTare(prev => !prev);
+    }
   };
   
   const saveData = async () => {     
@@ -426,7 +429,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
             height: 56,
             justifyContent: 'space-between',
             flexDirection: 'row',
-            zIndex: 30,
+            zIndex: 5, // Decreased z-index
           }}>
           <View
             style={{
@@ -438,6 +441,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
               alignItems: 'center',
               paddingHorizontal: 12,
               justifyContent: 'space-between',
+              zIndex: 5, // Added z-index
             }}>
             <View style={{flexDirection: 'row', gap: 8, width: '70%'}}>
               <View style={{justifyContent: 'center'}}>
@@ -461,8 +465,27 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
               )}
             </View>
             {showGross &&
-        <View >
-           <Image source={imageUrl} style={{height:height*0.2, width:width*0.5, position:'absolute', bottom:-15,left:-width*0.18}} />
+        <View style={{
+          backgroundColor: 'white', 
+          borderWidth: 1, 
+          borderColor: '#ddd', 
+          borderRadius: 8,
+          zIndex: 20, // Added higher z-index
+          position: 'relative'
+        }}>
+           <Image 
+              source={imageUrl} 
+              style={{
+                height:height*0.2, 
+                width:width*0.5, 
+                position:'absolute', 
+                bottom:-15, 
+                left:-width*0.18, 
+                opacity: 1,
+                resizeMode: 'contain',
+                zIndex: 25 // Added z-index to image
+              }} 
+           />
         </View>
       }
             <TouchableOpacity
@@ -540,7 +563,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
             height: 56,
             justifyContent: 'space-between',
             flexDirection: 'row',
-            zIndex: 10,
+            zIndex: 5, // Decreased z-index
           }}>
           <View
             style={{
@@ -552,6 +575,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'space-between',
+              zIndex: 5, // Added z-index
             }}>
             <View style={{flexDirection: 'row', gap: 8, width: '70%'}}>
               <View style={{justifyContent: 'center', marginLeft: 14}}>
@@ -575,8 +599,27 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
               )}
             </View>
             {showTare &&
-        <View >
-           <Image source={imageUrlTare} style={{height:height*0.2, width:width*0.5, position:'absolute', bottom:-15,left:-width*0.18, opacity: 1}} />
+        <View style={{
+          backgroundColor: 'white', 
+          borderWidth: 1, 
+          borderColor: '#ddd', 
+          borderRadius: 8,
+          zIndex: 20, // Added higher z-index
+          position: 'relative'
+        }}>
+           <Image 
+              source={imageUrlTare} 
+              style={{
+                height:height*0.2, 
+                width:width*0.5, 
+                position:'absolute', 
+                bottom:-15, 
+                left:-width*0.18, 
+                opacity: 1,
+                resizeMode: 'contain',
+                zIndex: 25 // Added z-index to image
+              }} 
+           />
         </View>
       }
             <TouchableOpacity

@@ -80,7 +80,7 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
   return (
     <SafeAreaView style={{flex: 1}}>
       <HeaderComponent title={'Warehouse details'} />
-      <ScrollView scrollEnabled={!isClickedCommodity}>
+      <ScrollView scrollEnabled={!isClickedCommodity} style={{backgroundColor: '#FFFFFF'}}>
         <View style={{marginHorizontal: 16, marginBottom: 97, flex: 1}}>
           <View style={{alignItems: 'center'}}>
             <View style={{alignItems: 'center'}}>

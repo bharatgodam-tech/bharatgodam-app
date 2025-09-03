@@ -190,7 +190,7 @@ export const Profile: React.FC<ProfileProps> = ({navigation}) => {
           <ActivityIndicator size="large" color="#007AFF" />
         </View>
       )}
-      <HeaderComponent title="Profile" />
+      <HeaderComponent title="Profile" backgroundColor="#F2F2F2" />
       <ScrollView>
         <View style={styles.basicInfoContainer}>
           <View style={styles.photoContainer}>

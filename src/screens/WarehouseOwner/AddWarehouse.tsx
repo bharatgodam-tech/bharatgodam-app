@@ -26,6 +26,7 @@ import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth';
 import CheckBox from '../../components/CheckBox';
 import CustomButton from '../../components/CustomButton';
 import CustomInputText from '../../components/CustomInputText';
+import DropdownInput from '../../components/customDropdown';
 import HeaderComponent from '../../components/Header';
 import MapComponent, {Address} from '../../components/MapComponent';
 import useTranslatedStates from '../../components/State';
@@ -38,8 +39,6 @@ import {
   validatePinCode,
   validateWarehouseName,
 } from '../../utils/ValidateFunctions';
-import DropdownInput from '../../components/customDropdown';
-import ArrowUploadBlack from '../../assets/ArrowUploadBlack';
 const {width, height} = Dimensions.get('window');
 
 interface Document {
@@ -56,32 +55,21 @@ interface Errors {
   wError: string;
 }
 
-// Extend imported Address type to include latitude and longitude
-interface ExtendedAddress extends Address {
-  latitude: number;
-  longitude: number;
-}
-
-// Update Address state to use ExtendedAddress
-type AddressState = ExtendedAddress | null | undefined;
 const AddWarehouse = ({route}: {route: any}) => {
   const statesOfIndia = useTranslatedStates();
   const data = route.params ? route.params.data : [];
   const {t} = useTranslation();
-  const [isClickedUnit, setIsClickedUnit] = useState<boolean | undefined>(
-    false,
-  );
-  const [SelectedUnit, setSelectedUnit] = useState<string>('');
   const [isClicked, setIsClicked] = useState<boolean | undefined>(false);
   const [selectedItem, setSelectedItem] = useState<any>(null);
+  const [SelectedUnit, setSelectedUnit] = useState<string>('');
   const [menu, setMenu] = useState<number>(0);
   const [doc3, setDoc3] = useState<Document | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [Address, setAddress] = useState<AddressState>(null);
+  const [Address, setAddress] = useState<Address | null | undefined>(null);
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
   const [warehouseId, setWarehouseId] = useState<string>('');
   const mappingFunction = (item: {name: any; id: any}) => `${item.name}`;
-  const [inputs, setInputs] = useState<{[key: string]: string}>({
+  const [inputs, setInputs] = useState<{[key: string]: string | number}>({
     warehouse_name: '',
     warehouse_id: '',
     locality_area: '',
@@ -104,17 +92,16 @@ const AddWarehouse = ({route}: {route: any}) => {
     pinError: '',
     wError: '',
   });
-  const [facilities, setFacilities] = useState<string[]>([])
+  const [facilities, setFacilities] = useState([])
   const [coordinates, setCoordinates] = useState({
     latitude: 0,
     longitude: 0
   })
-  const scrollRef = useRef<ScrollView | null>(null)
+  const scrollRef = useRef(null)
   const toggleSwitch = () => setWDRARegister(previousState => !previousState);
 
   const Unit = [{unit: 'MT'}, {unit: 'QT'}];
   const [SelectedTotalCapacityUnit, setSelectedTotalCapacityUnit] = useState<string>('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const selectDoc = async (
     setDoc: React.Dispatch<React.SetStateAction<Document | null>>,
@@ -144,11 +131,10 @@ const AddWarehouse = ({route}: {route: any}) => {
     selectDoc(setSelectedDoc, setErrorMessage);
   };
 
-  // Refine handleTextChange to accept optional numeric flag
-  const handleTextChange = (key: string, isNumeric: boolean = false) => (text: string) => {
+  const handleTextChange = (key: string) => (text: string, num?: boolean) => {
     setInputs(prevInputs => ({
       ...prevInputs,
-      [key]: isNumeric ? String(Number(text)) : text,
+      [key]: num ? Number(text) : text,
     }));
   };
   const handleTextChange1 = (key: string) => (text: string) => {
@@ -172,139 +158,46 @@ const AddWarehouse = ({route}: {route: any}) => {
   }, [Address]);
   
  const handleAddWarehouse = async () => {   
-  try {
-    // Set loading state
-    setIsSubmitting(true);
-    
-    console.log('Current coordinates before validation:', coordinates);
-    
-    // Always use fixed coordinates (New Delhi, India) for now
-    // This ensures we never send null coordinates to the backend
-    const fixedCoordinates = {
-      longitude: 77.2090, 
-      latitude: 28.6139
-    };
-    
-    console.log('Using fixed coordinates for warehouse:', fixedCoordinates);
 
+  try {
     const filteredInputs = Object.fromEntries(
       Object.entries(inputs).filter(([key, value]) => value !== ''),
     );
 
-    // Format location as GeoJSON Point object with guaranteed valid coordinates
     const payload = {
       ...filteredInputs,
       total_capacity: Number(filteredInputs.total_capacity),
       filled_capacity: Number(filteredInputs.filled_capacity),
       Facilities: facilities,
-      // Always use fixed coordinates
-      location: {
-        type: "Point",
-        coordinates: [fixedCoordinates.longitude, fixedCoordinates.latitude]
-      }
+      latitude: coordinates.latitude,
+      longitude: coordinates.longitude
     };
-    
     console.log('[payload]', payload);
-    console.log('[location data]', {
-      coordinates: fixedCoordinates,
-      location: payload.location
-    });
-    
-    // Double-check that coordinates are numbers
-    if (payload.location && 
-        (payload.location.coordinates[0] === null || 
-         payload.location.coordinates[1] === null ||
-         isNaN(payload.location.coordinates[0]) ||
-         isNaN(payload.location.coordinates[1]))) {
-      
-      console.log('Final safety check - replacing null coordinates');
-      payload.location.coordinates = [77.2090, 28.6139]; // New Delhi coordinates
-    }
-    
-    // Implement retry mechanism for API calls
-    let retryCount = 0;
-    const maxRetries = 2;
-    let response;
-    
-    while (retryCount <= maxRetries) {
-      try {
-        console.log(`Attempting to add warehouse (attempt ${retryCount + 1}/${maxRetries + 1})...`);
-        response = await warehouseApi.addWarehouse(payload);
-        // If we get here, the request succeeded
-        break;
-      } catch (error: any) {
-        retryCount++;
-        console.log(`API call failed (attempt ${retryCount}/${maxRetries + 1}): ${error.message}`);
-        
-        if (error.message && error.message.includes('timeout') && retryCount <= maxRetries) {
-          // If it's a timeout and we haven't reached max retries, wait and try again
-          console.log(`Waiting to retry... (${retryCount}/${maxRetries})`);
-          await new Promise(resolve => setTimeout(resolve, 2000)); // Wait 2 seconds before retrying
-        } else {
-          // If it's not a timeout or we've reached max retries, rethrow the error
-          throw error;
-        }
-      }
-    }
+    const response = await warehouseApi.addWarehouse(payload);
 
-    if (response && response.data) {
-      console.log('Warehouse added successfully:', response.data);
-      
-      // Show success message
+    if (response.data) {
       Toast.show({
-        type: 'success',
         text1: t('Success'),
         text2: t('Warehouse_added'),
-        visibilityTime: 3000, // Show for 3 seconds
-        onHide: () => {
-          // Navigate back only after toast is hidden
-          navigation.goBack();
-        }
       });
-      
-      // Store the warehouse ID for potential future use
-      if (response.data.data && response.data.data._id) {
-        setWarehouseId(response.data.data._id);
-      }
+      setWarehouseId((response.data.data as Warehouse)._id);
+      setMenu(1);
+      navigation.goBack()
     }
   } catch (error: any) {
-    console.log('Error in addWarehouse:', error);
-    console.log('Error details:', {
-      message: error.message,
-      code: error.code,
-      response: error.response?.data,
-      status: error.response?.status
-    });
-    
-    setMenu(0);
-    // Enhanced error handling with more details
-    if (error instanceof AxiosError && error.response) {
-      const errorMessage = error.response.data.error || 'Something went wrong';
+    console.log('15==', error?.response?.data.error);
+    setMenu(0)
+    if (error instanceof AxiosError) {
       Toast.show({
         type: 'error',
-        text1: 'Error!',
-        text2: errorMessage,
-        visibilityTime: 4000
-      });
-    } else if (error.message && error.message.includes('timeout')) {
-      // Special handling for timeout errors
-      Toast.show({
-        type: 'error',
-        text1: 'Network Timeout',
-        text2: 'The server is taking too long to respond. Please check your connection and try again.',
-        visibilityTime: 4000
+        text1: error?.response?.data.error,
       });
     } else {
       Toast.show({
         type: 'error',
         text1: 'Error!',
-        text2: error.message || 'Failed to add warehouse',
-        visibilityTime: 4000
       });
     }
-  } finally {
-    // Always reset loading state
-    setIsSubmitting(false);
   }
 };
 
@@ -326,11 +219,13 @@ const AddWarehouse = ({route}: {route: any}) => {
       setMenu(1);
     }
   };
-  const handleFacilitiesChange = (value: string) => {
-    setFacilities((prevFacilities: string[]) => {
+  const handleFacilitiesChange = value => {
+    setFacilities(prevFacilities => {
       if (prevFacilities.includes(value)) {
-        return prevFacilities.filter((item) => item !== value);
+        // Remove the value
+        return prevFacilities.filter(item => item !== value);
       } else {
+        // Add the value
         return [...prevFacilities, value];
       }
     });
@@ -353,11 +248,8 @@ const AddWarehouse = ({route}: {route: any}) => {
     
   // Refine DropdownInput's setSelectedValue type
   const handleSetSelectedValue = (setter: React.Dispatch<React.SetStateAction<string>>) => (value: string | string[]) => {
-    if (typeof value === 'string') {
-      setter(value);
-    }
+    setter(typeof value === 'string' ? value : value[0] || '');
   };
-
 return (
   <View style={{flex: 1, backgroundColor: '#ffffff'}}>
     <Layout>
@@ -442,20 +334,9 @@ return (
                       borderRadius: 7,
                     }}>
                     <MapComponent
-                      onAddressSelected={(address: Address | undefined) => {
-                        if (address) {
-                          // Store address info
-                          setAddress(address as AddressState);
-                          
-                          // We need to set default coordinates since the map doesn't provide them
-                          // This is a workaround - in a real app, you'd want to get actual coordinates
-                          setCoordinates({
-                            latitude: 28.6139, // Default to Delhi coordinates
-                            longitude: 77.2090
-                          });
-                          
-                          console.log('Address selected:', address);
-                        }
+                      onAddressSelected={(address, markerPos) => {
+                        setAddress(address);
+                        setCoordinates(markerPos)
                       }}
                     />
                   </View>
@@ -620,9 +501,9 @@ return (
                       justifyContent: 'space-between',
                     }}>
                     <View
-                      style={{ width: '60%', borderWidth: 1, borderRadius: 7 }}>
+                      style={{width: '60%', borderWidth: 1, borderRadius: 7}}>
                       <CustomInputText
-                        PlaceHolder={t('Total capacity')}
+                        PlaceHolder={t("Total capacity")}
                         onTextChange={handleTextChange('total_capacity', true)}
                         keyboard="numeric"
                         onSubmitEditing={() => Keyboard.dismiss()}
@@ -652,16 +533,11 @@ return (
                       marginVertical: '2%',
                       flexDirection: 'row',
                       justifyContent: 'space-between',
-                      alignItems: 'center',
                     }}>
                     <View
-                      style={{
-                        width: '60%',
-                        borderWidth: 1,
-                        borderRadius: 7,
-                      }}>
+                      style={{width: '60%', borderWidth: 1, borderRadius: 7}}>
                       <CustomInputText
-                        PlaceHolder={t('Filled capacity')}
+                        PlaceHolder={t("Filled capacity")}
                         onTextChange={handleTextChange('filled_capacity', true)}
                         keyboard="numeric"
                         onSubmitEditing={() => Keyboard.dismiss()}
@@ -790,8 +666,8 @@ return (
                       <ButtonWithAutoWidth
                         text="  Upload"
                         role="iButton"
-                        component={WDRARegister ? ArrowUpload : ArrowUploadBlack}
-                        txtcolor={WDRARegister ? "#FFFFFF" : "#000000"}
+                        component={() => <ArrowUpload />}
+                        txtcolor="#FFFFFF"
                         bgcolor="#0C447D"
                         borderColor="#0C447D"
                         disabled={!WDRARegister}
@@ -939,16 +815,13 @@ return (
                     </View>
                   </View>
                 </View>
-
                 <View style={{marginTop: 20}}>
                   <CustomButton
-                    text={isSubmitting ? `${t('Submitting')}...` : `${t('Add warehouse')}`}
+                    text={`${t('save_countinue')}`}
                     txtcolor="#FFFFFF"
-                    bgcolor={isSubmitting ? "#6A8BB0" : "#0C447D"}
+                    bgcolor="#0C447D"
                     borderColor="#0C447D"
                     role="iButton"
-                    disabled={isSubmitting}
-                    loading={isSubmitting}
                     onPress={() => {
                       handleAddWarehouse()
                     }}

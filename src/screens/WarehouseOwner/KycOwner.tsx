@@ -55,7 +55,7 @@ interface Errors {
   pinError: string;
 }
 
-const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
+const KycOwner: React.FC<SearchScreenProps> = ({route, navigation}) => {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isClickedContinue, setIsClickedContinue] = useState<
     boolean | undefined
@@ -91,6 +91,19 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
     phone: '',
     email: '',
   });
+
+  const formatPhone = (phone: string | number) => {
+    if (!phone) return '';
+    const phoneStr = phone.toString();
+    if (phoneStr.startsWith('91') && phoneStr.length === 12) {
+      return `+91 ${phoneStr.slice(2)}`;
+    }
+    return phoneStr;
+  };
+
+  const parsePhone = (formattedPhone: string) => {
+    return formattedPhone.replace(/\+91\s?/, '').replace(/\s/g, '');
+  };
 
   const saveKycStatus = async (status: boolean) => {
     try {
@@ -133,7 +146,8 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
     ) =>
     (text: string) => {
       if (field === 'phone') {
-        text = Number('91' + text);
+        const parsed = parsePhone(text);
+        text = '91' + parsed;
       }
       setUserData(prevUserData => ({
         ...prevUserData,
@@ -196,7 +210,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
               state: user.Address?.state || '',
               buildingName: user.Address?.buildingName || '',
             },
-            phone: user.phone || '',
+            phone: formatPhone(user.phone) || '',
             email: user.email || '',
           });
         } catch (error) {
@@ -330,7 +344,6 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                     PlaceHolder={t("Mobile")}
                     onTextChange={handleTextChange('phone')}
                     txt={userData.phone}
-                    limit={12}
                   />
                 </View>
                 {errors.mobileError && (
@@ -511,7 +524,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                     text={t("Continue")}
                     bgcolor="#0C447D"
                     borderColor="#0C447D"
-                    txtcolor="#FFFFFF"
+                    txtcolor="#000000"
                     onPress={handleUpdate}
                     disabled={!allFieldsFilled1}
                   />
@@ -992,7 +1005,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
   );
 };
 
-export default KycFarmer;
+export default KycOwner;
 
 const styles = StyleSheet.create({
   container: {
