@@ -121,7 +121,6 @@ const NewDeposit = () => {
       
       console.log('DEBUG: All bookings before filtering:', temp);
       console.log('DEBUG: First booking structure:', temp[0]);
-      console.log('DEBUG: First booking User field:', temp[0]?.User);
       console.log('DEBUG: First booking user field:', temp[0]?.user);
       
       temp = temp.filter(item => item.isAccepted);
@@ -131,7 +130,7 @@ const NewDeposit = () => {
       console.log('DEBUG: After isBookingDeposited filter:', temp.length, 'bookings');
       
       // Check different possible user field names
-      temp = temp.filter(item => item.User || item.user || item.userId || item.user_id);
+      temp = temp.filter(item => item.user); // Use lowercase 'user' as per FarmerBooking interface
       console.log('DEBUG: After user field filter:', temp.length, 'bookings');
       
       console.log(temp[0], 103);
