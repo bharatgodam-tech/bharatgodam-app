@@ -30,16 +30,22 @@ import {useTranslation} from 'react-i18next';
 type SearchScreenProps = NativeStackScreenProps<RootStackParamList, 'Wishlist'>;
 
 const Wishlist: React.FC<SearchScreenProps> = ({navigation}) => {
-  const [favorites, setFavorites] = useState([]); // Store favorite warehouses
+  const [favorites, setFavorites] = useState<
+    Array<{
+      warehouse: Warehouse;
+      Bookingdata: NavigationData;
+      simmilarWarehouses: Warehouse[];
+    }>
+  >([]); // Store favorite warehouses
 
   useEffect(() => {
     getFavorites(); // Fetch favorites when component mounts
   }, []);
 
   const handleToggleFavorite = async (
-    warehouse,
-    Bookingdata,
-    simmilarWarehouses,
+    warehouse: Warehouse,
+    Bookingdata: NavigationData,
+    simmilarWarehouses: Warehouse[],
   ) => {
     try {
       const warehouseData = {warehouse, Bookingdata, simmilarWarehouses};
@@ -113,7 +119,13 @@ const Wishlist: React.FC<SearchScreenProps> = ({navigation}) => {
               <View key={index} style={styles.warehouseCard}>
                 <View style={styles.warehouseImageContainer}>
                   <Image
-                    source={{uri: item.warehouse.main_photo[0]}}
+                    source={{
+                      uri:
+                        item.warehouse.main_photo &&
+                        item.warehouse.main_photo.length > 0
+                          ? item.warehouse.main_photo[0]
+                          : 'https://via.placeholder.com/300x200?text=No+Image',
+                    }}
                     style={styles.warehouseImage}
                   />
                   <View style={styles.addToFavIcon}>
@@ -125,7 +137,11 @@ const Wishlist: React.FC<SearchScreenProps> = ({navigation}) => {
                           item.simmilarWarehouses,
                         );
                       }}
-                      style={{backgroundColor: isFavorite ? 'red' : 'black'}}>
+                      style={{
+                        backgroundColor: isFavorite ? 'red' : 'black',
+                        borderRadius: 20,
+                        padding: 8,
+                      }}>
                       <HeartIcon />
                     </TouchableOpacity>
                   </View>

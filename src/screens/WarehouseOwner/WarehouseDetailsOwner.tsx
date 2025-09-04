@@ -1078,7 +1078,6 @@ const handleBulkAddCommodities = async () => {
                     type: 'info',
                     text1: 'Add another commodity',
                   });
-                  setIsClickedCommodity(true);
                 }}
                 style={{
                   width: 40,

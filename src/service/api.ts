@@ -453,8 +453,6 @@ const warehouseApi = {
     return api.put<ApiResponse>(url, data);
   },
 
-
-
   assignWarehouseManager: async (warehouseId: string, managerId: string): Promise<AxiosResponse<ApiResponse>> => {
 
     const url = `/api/warehouse/${warehouseId}/assign-manager/${managerId}`;
@@ -508,8 +506,10 @@ const warehouseApi = {
       console.error('[API] getWarehouseById called with invalid ID:', warehouseId);
       return null;
     }
-    
+    // // // // // // // // // // // 
     const url = `/api/warehouse/${warehouseId}`;
+    // // // // // // // // // // // 
+    
     console.log('[API] Fetching warehouse details for ID:', warehouseId);
     
     try {
@@ -633,8 +633,6 @@ const warehouseApi = {
       return null;
     }
   },
-
-
 
   getAllWarehousesForOwner: async (page: number = 1, limit: number = 10): Promise<{data: Warehouse[], meta: any} | null> => {
     const url = `/api/warehouse/owner`;

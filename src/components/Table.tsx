@@ -87,7 +87,7 @@ export default function Table(props: TableProps) {
         return (
           <View style={[styles.rowContainer, {height: `${proportion}%`}]}>
             {item.map((items, index) => {
-              if (index === item.length - 1) {
+              if (index === item.length - 1 && props.action) {
                 return;
               }
               return (
@@ -104,7 +104,7 @@ export default function Table(props: TableProps) {
                       onPress={() => handleAction(item)}
                       disabled={items !== 'Action' && true}>
                       <CustomText
-                        translationKey={items || ''}
+                        translationKey={String(items || '')}
                         style={items === 'Action' ? styles.text2 : styles.text3}
                       />
                       {items === 'Action' && <Dropdown color={'white'} />}
@@ -119,7 +119,7 @@ export default function Table(props: TableProps) {
                     </View>
                   ) : (
                     <CustomText
-                      translationKey={items || ''}
+                      translationKey={String(items || '')}
                       style={
                         index === props.commodity
                           ? styles.commodity

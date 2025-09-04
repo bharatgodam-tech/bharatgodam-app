@@ -4,6 +4,7 @@ import {useTranslation} from 'react-i18next';
 import {
   Dimensions,
   Modal,
+  SafeAreaView,
   StyleSheet,
   Text,
   TextStyle,
@@ -96,7 +97,7 @@ const WelcomeBGScreen: React.FC = () => {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <Text style={styles.title}>{t('welcome')}</Text>
       <View>
         <WelcomeImg />
@@ -196,7 +197,7 @@ const WelcomeBGScreen: React.FC = () => {
           </View>
         </Modal>
       </View>
-    </View>
+    </SafeAreaView>
   );
 };
 

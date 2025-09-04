@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useState, useEffect} from 'react';
 import {
   Dimensions,
   Modal,
@@ -23,13 +23,26 @@ import PostHarvestLoan from '../../components/OwnerDahboard/PostHarvestLoan';
 import {CapacityChart} from '../../components/OwnerDahboard/ProgressChart';
 import TotalFarmerFPOTraders from '../../components/OwnerDahboard/TotalFarmerFPOTraders';
 import textStyles from '../../components/textStyles';
-import {getliveWarehouse} from '../../service/api';
+import {getliveWarehouse, Booking} from '../../service/api';
 import {useTranslation} from 'react-i18next';
+import { RouteProp, useRoute } from '@react-navigation/native';
+import { FarmerBooking } from '../../types/entities';
+
+type WarehouseDetailsRouteProp = RouteProp<{
+  params: {
+    warehouse: any;
+  };
+}, 'params'>;
 
 const height = Dimensions.get('window').height;
 
 const WarehouseDetailsDashboard = () => {
   const {t} = useTranslation();
+  const route = useRoute<WarehouseDetailsRouteProp>();
+  const warehouse = route.params?.warehouse;
+  
+  const [bookings, setBookings] = useState<FarmerBooking[]>([]);
+  const [loading, setLoading] = useState(true);
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
   const [range, setRange] = useState(t('Last 3 months'));
@@ -44,7 +57,38 @@ const WarehouseDetailsDashboard = () => {
   ];
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedStreamUrl, setSelectedStreamUrl] = useState(null);
-  const [loading, setLoading] = useState(false);
+
+  // Fetch bookings for this specific warehouse
+  useEffect(() => {
+    const fetchWarehouseBookings = async () => {
+      if (!warehouse?._id) return;
+      
+      try {
+        setLoading(true);
+        const bookingResponse = await Booking.get_all_bookings_farmer();
+        
+        // Filter bookings for this specific warehouse
+        let warehouseBookings: FarmerBooking[] = [];
+        if (bookingResponse && bookingResponse.data && Array.isArray(bookingResponse.data)) {
+          warehouseBookings = bookingResponse.data.filter((booking: any) => 
+            booking.bookingId?.warehouse === warehouse._id
+          );
+        } else if (Array.isArray(bookingResponse)) {
+          warehouseBookings = bookingResponse.filter((booking: any) => 
+            booking.bookingId?.warehouse === warehouse._id
+          );
+        }
+        
+        setBookings(warehouseBookings);
+      } catch (error) {
+        console.error('Error fetching warehouse bookings:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchWarehouseBookings();
+  }, [warehouse]);
 
   const handleMenu = () => {
     setMenu(!menu);
@@ -69,7 +113,7 @@ const WarehouseDetailsDashboard = () => {
       const data = await getliveWarehouse();
       console.log(data);
 
-      setSelectedStreamUrl(data.video_url);
+      setSelectedStreamUrl(data.data?.video_url || null);
       setModalVisible(true);
     } catch (error) {
       console.error('Failed to fetch stream URL:', error);
@@ -89,68 +133,76 @@ const WarehouseDetailsDashboard = () => {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <HeaderComponent title="Phoenix mall kurla - 12345678" />
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: '#F5F7FA' }]}>
+      <View style={{backgroundColor: '#F5F7FA33'}}>
+
+      <HeaderComponent 
+      title={`${warehouse?.warehouse_name || 'Warehouse'} - ${warehouse?.warehouse_number || warehouse?._id || 'N/A'}`} 
+      />
+      </View>
       <TouchableOpacity
-        onPress={fetchStreamUrl}
-        style={{
-          backgroundColor: '#0C447D',
-          alignSelf: 'center',
-          paddingHorizontal: 20,
-          borderRadius: 5,
-          padding: 10,
-          marginTop: 10,
-          marginBottom: 10,
-        }}>
-        <Text style={{color: '#FFF', fontSize: 16, textAlign: 'center'}}>
-          View live
-        </Text>
+      onPress={fetchStreamUrl}
+      style={{
+        backgroundColor: '#0C447D',
+        alignSelf: 'center',
+        paddingHorizontal: 20,
+        borderRadius: 5,
+        padding: 10,
+        marginTop: 10,
+        marginBottom: 10,
+      }}>
+      <Text style={{color: '#FFF', fontSize: 16, textAlign: 'center'}}>
+        View live
+      </Text>
       </TouchableOpacity>
       <ScrollView
-        style={{backgroundColor: '#F5F7FA'}}
-        persistentScrollbar={true}>
-        <View style={styles.dropDownContainer}>
-          <TouchableOpacity
-            onPress={handleToggleRange}
-            style={styles.dropDownButton}>
-            <Text style={styles.dropDownText}>{range}</Text>
-            <Dropdown />
-          </TouchableOpacity>
-          <TouchableOpacity>
-            <Text style={textStyles.buttonTextUnderline}>Download</Text>
-          </TouchableOpacity>
-          {toggleRange && (
-            <View style={styles.dropDownOptionsContainer}>
-              {rangeOptions.map(option => renderDropdownOptions(option))}
-            </View>
-          )}
+      style={{backgroundColor: '#F5F7FA'}}
+      persistentScrollbar={true}>
+      <View style={styles.dropDownContainer}>
+        <TouchableOpacity
+        onPress={handleToggleRange}
+        style={styles.dropDownButton}>
+        <Text style={styles.dropDownText}>{range}</Text>
+        <Dropdown />
+        </TouchableOpacity>
+        <TouchableOpacity>
+        <Text style={textStyles.buttonTextUnderline}>Download</Text>
+        </TouchableOpacity>
+        {toggleRange && (
+        <View style={styles.dropDownOptionsContainer}>
+          {rangeOptions.map(option => renderDropdownOptions(option))}
         </View>
-        <View style={styles.container}>
-          <CapacityChart />
-          <DetectedErrors />
-          <DashboardCommodities />
-          <PostHarvestLoan />
-          <TotalFarmerFPOTraders />
-          <ExpiredQuantity />
-          <FutureBookings />
-          <DepositAndWithdrawal />
-        </View>
+        )}
+      </View>
+      <View style={styles.container}>
+        <CapacityChart warehouses={[warehouse]} />
+        <DetectedErrors />
+        {bookings.some(item => item.isAccepted) && <DashboardCommodities bookings={bookings.filter(item => item.isAccepted)} />}
+        <PostHarvestLoan 
+        length={1} 
+        pledgeLength={warehouse?.bank_accounts?.length || 0} 
+        />
+        <TotalFarmerFPOTraders />
+        {bookings.some(item => item.isAccepted && item.status === 'Expired') && <ExpiredQuantity bookings={bookings.filter(item => item.isAccepted && item.status === 'Expired')} />}
+        {bookings.some(item => !item.isAccepted && item.status !== 'Expired') && <FutureBookings bookings={bookings.filter(item => !item.isAccepted && item.status !== 'Expired')} />}
+        <DepositAndWithdrawal bookings={bookings} />
+      </View>
       </ScrollView>
       <Modal visible={menu} transparent={true}>
-        <HomeMenu exitCallBack={handleMenu} />
+      <HomeMenu exitCallBack={handleMenu} />
       </Modal>
       <Modal visible={notification} transparent={true}>
-        <HomeNotification exitCallBack={handleNotification} />
+      <HomeNotification exitCallBack={handleNotification} />
       </Modal>
       {selectedStreamUrl && (
-        <VideoStreamModal
-          visible={modalVisible}
-          streamUrl={selectedStreamUrl}
-          onClose={() => {
-            setModalVisible(false);
-            setSelectedStreamUrl(null);
-          }}
-        />
+      <VideoStreamModal
+        visible={modalVisible}
+        streamUrl={selectedStreamUrl}
+        onClose={() => {
+        setModalVisible(false);
+        setSelectedStreamUrl(null);
+        }}
+      />
       )}
     </SafeAreaView>
   );

@@ -524,7 +524,7 @@ const KycOwner: React.FC<SearchScreenProps> = ({route, navigation}) => {
                     text={t("Continue")}
                     bgcolor="#0C447D"
                     borderColor="#0C447D"
-                    txtcolor="#000000"
+                    txtcolor={!allFieldsFilled1 ? "#000000" : "#ffffff"}
                     onPress={handleUpdate}
                     disabled={!allFieldsFilled1}
                   />

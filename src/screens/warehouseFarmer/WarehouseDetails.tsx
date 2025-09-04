@@ -1100,15 +1100,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     position: 'absolute',
     right: 0,
+    zIndex: 10,
   },
   iconButton: {
     marginRight: screenWidth * 0.04, // 4% of screen width
+    zIndex: 10,
   },
   scrollView: {
     width: '100%',
     height: 'auto',
     marginHorizontal: '5%',
-    marginTop: -8,
+    marginTop: 8,
+    zIndex: 1,
   },
   banner: {
     width: '90%',

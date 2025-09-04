@@ -379,27 +379,27 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
         contentContainerStyle={{alignItems: 'center'}}>
         <HeaderComponent title="Withdrawal data" />
         {variant !== 'user' && (
-          <TouchableOpacity
-            style={styles.sortby}
+            <TouchableOpacity
+            style={[styles.sortby, {marginTop:40}]}
             onPress={handleToggleDeposite}>
             <View
               style={{
-                justifyContent: searchID ? 'space-between' : 'center',
-                height: '70%',
+              justifyContent: searchID ? 'space-between' : 'center',
+              height: '70%',
               }}>
               <Text style={searchID ? styles.sortText1 : styles.sortText2}>
-                {t('Booking ID')}
+              {t('Booking ID')}
               </Text>
               {searchID && <Text style={styles.selectedText}>{searchID}</Text>}
             </View>
             <Dropdown />
-          </TouchableOpacity>
+            </TouchableOpacity>
         )}
         {toggleDeposite && (
           <ScrollView
             style={[
               styles.dropDownOptionsContainerDeposite,
-              {top: searchID ? '18%' : '43%'},
+              {top: searchID ? '23%' : '46%'},
             ]}
             contentContainerStyle={{
               alignItems: 'flex-start',
@@ -469,7 +469,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
           <View
             style={[
               styles.dropDownOptionsContainerWithdrawal,
-              {top: variant !== 'user' ? '88%' : '62%'},
+              {top: variant !== 'user' ? '82.2%' : '66%'},
             ]}>
             {withdrawalOptions.map(option => renderDropdownOptions(option))}
           </View>
@@ -635,7 +635,7 @@ const styles = StyleSheet.create({
   selectedText: {color: 'black', fontFamily: 'Poppins-SemiBold', fontSize: 16},
   inputContainer: {
     width: '90%',
-    height: height * 0.055,
+    height: height * 0.07, // Increased from 0.055
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginTop: 16,
@@ -654,7 +654,7 @@ const styles = StyleSheet.create({
   },
   sortby: {
     width: '90%',
-    height: height * 0.055,
+    height: height * 0.07, // Increased from 0.055
     paddingHorizontal: '5%',
     borderWidth: 1,
     borderRadius: 8,

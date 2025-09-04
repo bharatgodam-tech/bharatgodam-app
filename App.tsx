@@ -48,11 +48,49 @@ const AppContent: React.FC = () => {
   }, [dispatch]);
 
   const toastConfig = {
-    success: (props) => (
+    success: (props: any) => (
       <BaseToast
         {...props}
         style={{
           borderLeftColor: 'green',
+          zIndex: 9999999999,
+          elevation: 1000000,
+        }}
+        contentContainerStyle={{ paddingHorizontal: 15 }}
+        text1Style={{
+          fontSize: 16,
+          fontWeight: 'bold'
+        }}
+        text2Style={{
+          fontSize: 14,
+          color: '#555'
+        }}
+      />
+    ),
+    warning: (props: any) => (
+      <BaseToast
+        {...props}
+        style={{
+          borderLeftColor: 'orange',
+          zIndex: 9999999999,
+          elevation: 1000000,
+        }}
+        contentContainerStyle={{ paddingHorizontal: 15 }}
+        text1Style={{
+          fontSize: 16,
+          fontWeight: 'bold'
+        }}
+        text2Style={{
+          fontSize: 14,
+          color: '#555'
+        }}
+      />
+    ),
+    error: (props: any) => (
+      <BaseToast
+        {...props}
+        style={{
+          borderLeftColor: 'red',
           zIndex: 9999999999,
           elevation: 1000000,
         }}
@@ -88,7 +126,7 @@ const AppContent: React.FC = () => {
           )}
           </TouchProvider>
         </NavigationContainer>
-        <Toast />
+        <Toast config={toastConfig} />
       </I18nextProvider>
     </SafeAreaProvider>
   );

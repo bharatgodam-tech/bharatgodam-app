@@ -146,6 +146,11 @@ const Grading = ({route}) => {
         inputs['Weevilled grains (% by  weight)'],
         SelectedGrade,
       );
+      Toast.show({
+        text1: 'Sent for acknowledgement',
+        type: 'success',
+        visibilityTime: 4000,
+      });
       navigation.navigate('Dashboard', {});
     } catch (error: any) {
       console.error(error.response?.data.error);

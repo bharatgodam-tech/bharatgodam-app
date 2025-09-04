@@ -311,7 +311,25 @@ const OwnerDashboard = () => {
                 if (warehouseNumber === '') {
                   return;
                 }
-                navigation.navigate('WarehouseDetailsDashboard',{})
+                // Find the warehouse by number
+                const selectedWarehouse = warehouses.find(warehouse => 
+                  warehouse.warehouse_number === warehouseNumber || 
+                  warehouse.warehouse_name?.toLowerCase().includes(warehouseNumber.toLowerCase()) ||
+                  warehouse._id === warehouseNumber
+                );
+                
+                if (selectedWarehouse) {
+                  navigation.navigate('WarehouseDetailsDashboard', {
+                    warehouse: selectedWarehouse
+                  });
+                } else {
+                  // Show error message if warehouse not found
+                  Toast.show({
+                    type: 'error',
+                    text1: 'Warehouse not found',
+                    text2: 'Please enter a valid warehouse number or name'
+                  });
+                }
               }}>
               <Next color={'#C1C4C2'} />
             </TouchableOpacity>

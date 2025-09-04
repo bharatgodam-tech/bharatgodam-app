@@ -1,7 +1,7 @@
 import { useNavigation } from '@react-navigation/native';
 import { AxiosError } from 'axios';
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, View, SafeAreaView } from 'react-native';
+import { StyleSheet, Text, View, SafeAreaView, KeyboardAvoidingView, Platform, ScrollView, Keyboard } from 'react-native';
 import Toast from 'react-native-toast-message';
 import CustomButton from '../../components/CustomButton';
 import DropdownInput from '../../components/customDropdown';
@@ -56,9 +56,10 @@ const WeightVerification = () => {
     'Bag size',
   ];
 
-  const handleSelected = async (item: string) => {
-    setselectedBooking(item);
-    const temp = StaticData[booking.indexOf(item)];
+  const handleSelected = async (item: string | string[]) => {
+    const selectedItem = Array.isArray(item) ? item[0] : item;
+    setselectedBooking(selectedItem);
+    const temp = StaticData[booking.indexOf(selectedItem)];
     const user_id = temp.user;
     const userDetails = await authApi.getUser(user_id);
     setBookingDetails([
@@ -70,8 +71,8 @@ const WeightVerification = () => {
       convertDate(temp.toDate),
       `${temp.totalWeight} MT`,
       `${temp.totalWeight} MT`,
-      `${temp.noOfBags}`,
-      temp.bagSize,
+      `${(temp as any).noOfBags || (temp as any).numberOfBags || 'N/A'}`,
+      (temp as any).bagSize || (temp as any).bag_size || 'N/A',
     ]);
     setIsClickedCommodity(prev => !prev);
   };
@@ -103,41 +104,53 @@ const WeightVerification = () => {
   return (
     <SafeAreaView style={styles.safeArea}>
       <HeaderComponent title={t('Weight Verification')} />
-
-      <View style={styles.dropdownContainer}>
-        <DropdownInput
-          label="BookingId"
-          placeholder={t('booking_id')}
-          items={booking}
-          selectedValue={selectedBooking}
-          setSelectedValue={handleSelected}
-        />
-      </View>
-
-      <View style={styles.content}>
-        {bookingDetails.length > 0 && (
-          <View style={styles.requestContainer}>
-            {heading.map((item, index) => renderText(item, index))}
+      <KeyboardAvoidingView
+        style={styles.keyboardAvoidingView}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 40 : 0}
+      >
+        <ScrollView
+          contentContainerStyle={styles.scrollViewContent}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          keyboardDismissMode="on-drag"
+        >
+          <View style={styles.dropdownContainer}>
+            <DropdownInput
+              label="BookingId"
+              placeholder={t('booking_id')}
+              items={booking}
+              selectedValue={selectedBooking}
+              setSelectedValue={handleSelected}
+            />
           </View>
-        )}
 
-        <View style={styles.inputContainer}>
-          <CustomInputText
-            placeholder={t('Lot_number')}
-            onTextChange={setLot}
-          />
-        </View>
-        <View style={{alignItems:'center'}}>
-        <CustomButton
-          role="iButton"
-          disabled={selectedBooking === ''}
-          text="Verifysend"
-          txtcolor="#FFFFFF"
-          bgcolor="#0C447D"
-          borderColor="#0C447D"
-          onPress={handleSendmessage}
-        /></View>
-      </View>
+          <View style={styles.content}>
+            {bookingDetails.length > 0 && (
+              <View style={styles.requestContainer}>
+                {heading.map((item, index) => renderText(item, index))}
+              </View>
+            )}
+
+            <View style={styles.inputContainer}>
+              <CustomInputText
+                placeholder={t('Lot_number')}
+                onTextChange={setLot}
+              />
+            </View>
+            <View style={styles.buttonContainer}>
+            <CustomButton
+              role="iButton"
+              disabled={selectedBooking === ''}
+              text="Verifysend"
+              txtcolor="#FFFFFF"
+              bgcolor="#0C447D"
+              borderColor="#0C447D"
+              onPress={handleSendmessage}
+            /></View>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 };
@@ -148,6 +161,13 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: '#fff',
+  },
+  keyboardAvoidingView: {
+    flex: 1,
+  },
+  scrollViewContent: {
+    flexGrow: 1,
+    paddingBottom: 20,
   },
   dropdownContainer: {
     paddingHorizontal: 16,
@@ -170,6 +190,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 7,
     marginBottom: 16,
+  },
+  buttonContainer: {
+    alignItems: 'center',
+    marginTop: 16,
   },
   requestTextContainer: {
     flexDirection: 'row',

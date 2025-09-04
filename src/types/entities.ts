@@ -91,6 +91,8 @@ export interface Warehouse extends MongoDocument {
   Facilities?: string[];
   main_photo?: string[];
   other_photo?: string[];
+  logo?: string;
+  bank_accounts?: string[];
   isActive?: boolean;
   isArchived?: boolean;
   address?: string; // Added address field
@@ -126,6 +128,7 @@ export interface Warehouse extends MongoDocument {
   };
   Commodity: Commodity[];
   manager: Manager | string;
+  fullData?: any; // Added for API response compatibility
 }
 
 // Define type for Bookings
@@ -144,19 +147,22 @@ export interface Bookings {
 }
 
 export interface WeighbridgeDetails {
-  booking_id: {
-    isItemInWarehouse: boolean;
-    name: string;
-    fromDate: string;
-    fromTime: string;
-    totalWeight: string;
-    productname: string;
-  };
+  booking_id: any; // Updated to any to match the complex booking_id structure from API
   _id: string;
+  User?: string;
+  today_date?: string;
+  time?: string;
   gross_weight: string;
+  gross_weight_unit?: string;
   tore_weight: string;
+  tore_weight_unit?: string;
+  net_weight?: string;
+  net_weight_unit?: string;
   truck_number?: string;
   driver_name?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  __v?: number;
 }
 
 
@@ -285,6 +291,7 @@ export interface addDeposit{
     revalidationDate?: string,
     expiraryDate: string,
     commodityType: string,
+    commodityName?: string,
     // Making weighbridge optional
     weighbridge?: {
       transactionId?: string,

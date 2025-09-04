@@ -75,7 +75,12 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
   const [noOfBags, setNoOfBags] = useState<string>('');
-  const [BagSizeDropdownData, setBagSizeDropdownData] = useState<Array<{BagSize: string}>>([]);
+  const [BagSizeDropdownData, setBagSizeDropdownData] = useState<Array<{BagSize: string}>>([
+    { BagSize: '25 kg bag' },
+    { BagSize: '50 kg bag' },
+    { BagSize: '75 kg bag' },
+    { BagSize: '100 kg bag' },
+  ]);
 
 
   const handleMenu = () => {
@@ -365,12 +370,22 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
     { id: 3, color: '#C8FFF5' },
   ];
 const handleCommodityChange = (selectedCommodityName: string) => {
+  console.log('handleCommodityChange called with:', selectedCommodityName);
+  console.log('Warehouse data:', warehouse);
+  console.log('Warehouse Commodity:', warehouse?.Commodity);
+
   setSelectedCommodity(selectedCommodityName);
 
   // Safety check for warehouse and Commodity array
   if (!warehouse || !warehouse.Commodity) {
     console.log('Warehouse or Commodity data is undefined');
-    setBagSizeDropdownData([]);
+    // Provide default bag sizes if no data is available
+    setBagSizeDropdownData([
+      { BagSize: '25 kg bag' },
+      { BagSize: '50 kg bag' },
+      { BagSize: '75 kg bag' },
+      { BagSize: '100 kg bag' },
+    ]);
     return;
   }
 
@@ -378,22 +393,46 @@ const handleCommodityChange = (selectedCommodityName: string) => {
     c => c.name === selectedCommodityName
   );
 
-  if (selectedCommodity && selectedCommodity.price_perday) {
-    const uniqueWeights = Array.from(
-      new Set(
-        selectedCommodity.price_perday.map(item => item.weight)
-      )
-    )
-      .filter(Boolean)
-      .sort((a, b) => parseFloat(a) - parseFloat(b))
-      .map(weight => ({
-        BagSize: `${weight} kg bag`,
-      }));
+  console.log('Selected commodity found:', selectedCommodity);
 
-    setBagSizeDropdownData(uniqueWeights);
+  if (selectedCommodity && selectedCommodity.price_perday && Array.isArray(selectedCommodity.price_perday)) {
+    console.log('Price per day data:', selectedCommodity.price_perday);
+
+    const weights = selectedCommodity.price_perday
+      .map((item: any) => item.weight || item.Weight || item.bagSize)
+      .filter((weight: any) => weight != null && weight !== '');
+
+    console.log('Extracted weights:', weights);
+
+    if (weights.length > 0) {
+      const uniqueWeights = Array.from(new Set(weights))
+        .filter(Boolean)
+        .sort((a, b) => parseFloat(a) - parseFloat(b))
+        .map(weight => ({
+          BagSize: `${weight} kg bag`,
+        }));
+
+      console.log('Unique weights:', uniqueWeights);
+      setBagSizeDropdownData(uniqueWeights);
+    } else {
+      // If no weights found, provide default values
+      console.log('No weights found, using defaults');
+      setBagSizeDropdownData([
+        { BagSize: '25 kg bag' },
+        { BagSize: '50 kg bag' },
+        { BagSize: '75 kg bag' },
+        { BagSize: '100 kg bag' },
+      ]);
+    }
   } else {
-    console.log('Selected commodity or price_perday data is undefined');
-    setBagSizeDropdownData([]);
+    console.log('Selected commodity or price_perday data is undefined, using defaults');
+    // Provide default bag sizes if commodity data is not available
+    setBagSizeDropdownData([
+      { BagSize: '25 kg bag' },
+      { BagSize: '50 kg bag' },
+      { BagSize: '75 kg bag' },
+      { BagSize: '100 kg bag' },
+    ]);
   }
 };
 
@@ -800,7 +839,7 @@ const handleCommodityChange = (selectedCommodityName: string) => {
                         setSelectedBagsize(value);
                       }
                     }}
-                    items={BagSizeDropdownData.map(b => b.BagSize)}
+                    items={BagSizeDropdownData && BagSizeDropdownData.length > 0 ? BagSizeDropdownData.map(b => b.BagSize) : []}
                     label={t('Bag Size')}
                     placeholder={t('Bag Size')}
                     height="100%"

@@ -17,33 +17,39 @@ export type Location = {
 };
 
 interface MapComponentProps {
-  onAddressSelected: (address: Address | undefined) => void;
+  onAddressSelected: (address: Address | undefined, markerPos?: {latitude: number, longitude: number}) => void;
 }
 
 const MapComponent: React.FC<MapComponentProps> = ({onAddressSelected}) => {
   const mapRef = useRef<MapView | null>(null); // Reference for MapView
 
   const [region, setRegion] = useState<Region>({
-    latitude: 37.78825,
-    longitude: -122.4324,
+    latitude: 20.5937, // Default to India (Delhi coordinates)
+    longitude: 78.9629,
     latitudeDelta: 0.0922,
     longitudeDelta: 0.0421,
   });
 
   const [markerPosition, setMarkerPosition] = useState<Location>({
-    latitude: 37.78825,
-    longitude: -122.4324,
+    latitude: 20.5937, // Default to India
+    longitude: 78.9629,
   });
 
   useEffect(() => {
-    console.log('Fetching user location...');
-
+    console.log('MapComponent: Initializing location services...');
+    
     getAddressFromLocation((address: Address, location: Location) => {
+      console.log('MapComponent: Received location data:', { 
+        hasAddress: !!address, 
+        location: location,
+        addressDetails: address 
+      });
+      
       if (address && location) {
-        console.log('User location:', location.latitude, location.longitude);
+        console.log('MapComponent: Updating map with real location');
 
         setMarkerPosition(location);
-        onAddressSelected(address);
+        onAddressSelected(address, location);
 
         const newRegion = {
           latitude: location.latitude,
@@ -58,6 +64,10 @@ const MapComponent: React.FC<MapComponentProps> = ({onAddressSelected}) => {
         if (mapRef.current) {
           mapRef.current.animateToRegion(newRegion, 1000);
         }
+      } else {
+        console.log('MapComponent: Using default location (address or location is null)');
+        // Still call onAddressSelected with null address but current marker position
+        onAddressSelected(address, location || markerPosition);
       }
     });
   }, []);
@@ -70,8 +80,8 @@ const MapComponent: React.FC<MapComponentProps> = ({onAddressSelected}) => {
 
     const address = await fetchGeocodeData(latitude, longitude);
     if (address) {
-      // Pass address to parent component
-      onAddressSelected(address);
+      // Pass address and coordinates to parent component
+      onAddressSelected(address, {latitude, longitude});
       
       // Log coordinates for debugging
       console.log('Map coordinates updated:', {latitude, longitude});
@@ -95,7 +105,11 @@ const MapComponent: React.FC<MapComponentProps> = ({onAddressSelected}) => {
       <MapView
         ref={mapRef} // Assigning reference to MapView
         style={styles.map}
-        initialRegion={region}>
+        initialRegion={region}
+        showsUserLocation={true}
+        showsMyLocationButton={true}
+        followsUserLocation={false}
+      >
         <Marker
           coordinate={markerPosition}
           draggable

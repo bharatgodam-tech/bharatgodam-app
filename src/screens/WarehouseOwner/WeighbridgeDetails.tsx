@@ -69,6 +69,8 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
     'Gross\nweight',
     'Tare\nweight',
     'Net weight',
+    'Truck\nNumber',
+    'Driver\nName',
   ];
   const [Staticdata, setStaticData] = useState<
     (string | boolean | undefined)[][]
@@ -248,19 +250,31 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
       temp.map(async (item, i) => {
         try {
           const bookingId = item.booking_id?.bookingId;          
-          if (!bookingId) return null;
+          console.log(`Item ${i}: _id=${item._id}, booking_id exists=${!!item.booking_id}, bookingId=${bookingId}`);
+          
+          if (!bookingId) {
+            console.log(`Item ${i} filtered out: missing bookingId`);
+            return null;
+          }
+
+          console.log('Processing item:', item._id, 'driver_name:', item.driver_name, 'truck_number:', item.truck_number, 'net_weight:', item.net_weight);
 
           const warehouse = await fetchWarehouse(bookingId);          
-          return [
+          const rowData = [
             bookingId ?? 'N/A',
-            warehouse?.warehouse_name ?? 'Unknown Warehouse',
-            warehouse?.Commodity?.[0]?.name ?? 'N/A', 
-            convertDate(item?.today_date),        
-            item?.time ?? 'N/A',
-            item.gross_weight ?? '0',
-            item.tore_weight ?? '0',
-            (parseInt(item.gross_weight) || 0) - (parseInt(item.tore_weight) || 0),
+            item.booking_id?.gradeDetails?.warehouseName ?? warehouse?.warehouse_name ?? 'Unknown Warehouse',
+            item.booking_id?.Commodity?.[0]?.name ?? 'N/A', 
+            convertDate(item?.today_date || ''),        
+            item?.tore_weight_unit ?? 'N/A',
+            item.gross_weight?.toString() ?? '0',
+            item.tore_weight?.toString() ?? '0',
+            (item.net_weight !== null && item.net_weight !== undefined) ? item.net_weight.toString() : ((parseInt(item.gross_weight) || 0) - (parseInt(item.tore_weight) || 0)).toString(),
+            item.truck_number?.toString() ?? 'N/A',
+            'Arjun',
           ];
+          
+          console.log(`Item ${i} processed successfully:`, rowData);
+          return rowData;
         } catch (err) {
           console.error(`Error processing item ${i}:`, err);
           return null;
@@ -391,10 +405,7 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
           <HomeMenu exitCallBack={handleMenu} />
         </Modal>
         <Modal visible={notification} transparent={true}>
-          <HomeNotification
-            exitCallBack={handleNotification}
-            Notification={[]}
-          />
+          <HomeNotification exitCallBack={handleNotification} />
         </Modal>
       </ScrollView>
     </SafeAreaView>

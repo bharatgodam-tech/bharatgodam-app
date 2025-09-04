@@ -23,6 +23,8 @@ import Layout from '../../layouts/layout';
 import {Booking, GradeAndDeposit, authApi} from '../../service/api';
 import {WithdrawalDetails, addDeposit} from '../../types/entities';
 import {convertDate} from '../../utils/date';
+import {getToken} from '../../utils/auth';
+import {BASE_URL} from '@env';
 import DropdownInput from '../../components/customDropdown';
 
 interface DateObject {
@@ -56,12 +58,18 @@ const NewDeposit = () => {
   // Temp fix
   const formatDate = (date: string) => {
     if (date === '') {
+      console.log('DEBUG: formatDate called with empty string');
       return '';
     }
-    console.log(date);
+    console.log('DEBUG: formatDate input:', date);
 
     const parts = date.split(' ');
-    console.log(parts);
+    console.log('DEBUG: formatDate parts:', parts);
+
+    if (parts.length !== 3) {
+      console.log('DEBUG: formatDate - invalid date format, not 3 parts');
+      return '';
+    }
 
     const day = parts[0].padStart(2, '0');
     const month = parts[1];
@@ -82,7 +90,9 @@ const NewDeposit = () => {
       Dec: '12',
     };
     const monthNumber = months[month];
-    return `${year}-${monthNumber}-${day}`;
+    const formatted = `${year}-${monthNumber}-${day}`;
+    console.log('DEBUG: formatDate output:', formatted);
+    return formatted;
   };
   const Booking_ID = [
     {booking_ID: '#78877'},
@@ -99,7 +109,7 @@ const NewDeposit = () => {
       const response = await Booking.get_all_bookings_farmer();
       
       // Handle paginated response format
-      let temp;
+      let temp: any[];
       if (response && response.data) {
         temp = response.data;
       } else if (Array.isArray(response)) {
@@ -109,8 +119,21 @@ const NewDeposit = () => {
         temp = [];
       }
       
+      console.log('DEBUG: All bookings before filtering:', temp);
+      console.log('DEBUG: First booking structure:', temp[0]);
+      console.log('DEBUG: First booking User field:', temp[0]?.User);
+      console.log('DEBUG: First booking user field:', temp[0]?.user);
+      
       temp = temp.filter(item => item.isAccepted);
+      console.log('DEBUG: After isAccepted filter:', temp.length, 'bookings');
+      
       temp = temp.filter(item => !item.isBookingDeposited);
+      console.log('DEBUG: After isBookingDeposited filter:', temp.length, 'bookings');
+      
+      // Check different possible user field names
+      temp = temp.filter(item => item.User || item.user || item.userId || item.user_id);
+      console.log('DEBUG: After user field filter:', temp.length, 'bookings');
+      
       console.log(temp[0], 103);
       setBooking(temp.map(item => item.bookingId!));
       setBookingId(temp.map(item => item._id!));
@@ -122,9 +145,14 @@ const NewDeposit = () => {
 
   // Helper to validate date format
   const isValidDate = (dateString: string) => {
-    if (!dateString) return false;
+    if (!dateString) {
+      console.log('DEBUG: isValidDate - empty dateString');
+      return false;
+    }
     // Check if it matches YYYY-MM-DD format
-    return /^\d{4}-\d{2}-\d{2}$/.test(dateString);
+    const isValid = /^\d{4}-\d{2}-\d{2}$/.test(dateString);
+    console.log('DEBUG: isValidDate - input:', dateString, 'isValid:', isValid);
+    return isValid;
   };
 
   const handleChangeDate = (date: DateObject) => {
@@ -207,60 +235,141 @@ const NewDeposit = () => {
       </View>
     );
   };
-  const handleSelected = async (item: string) => {
+  const handleSelected = async (item: string | string[]) => {
+    const selectedItem = Array.isArray(item) ? item[0] : item;
     try {
-      console.log('[item]', item);
-      setSelectedCommodity(item);
-      setbookingid(bookingId[booking.indexOf(item)]);
-      const temp: WithdrawalDetails = StaticData[booking.indexOf(item)];
-      console.log(temp, 990);
-      
-      if (!temp || !temp.user) {
+      console.log('[item]', selectedItem);
+      console.log('Available bookings:', booking);
+      console.log('Available bookingIds:', bookingId);
+
+      const bookingIndex = booking.indexOf(selectedItem);
+      console.log('Booking index found:', bookingIndex);
+
+      if (bookingIndex === -1) {
+        console.error('Booking not found in array!');
         Toast.show({
-          type: 'warning',
-          text1: 'Incomplete Booking',
-          text2: 'This booking may be missing required data. Please select another booking.',
+          type: 'error',
+          text1: 'Booking Not Found',
+          text2: 'The selected booking ID was not found in the available bookings.',
         });
         return;
       }
-      
-      const user_id = temp.user;
-      const userDetails = await authApi.getUser(user_id);
-      
-      if (!temp.warehouse || !temp.Commodity || temp.Commodity.length === 0) {
+
+      const selectedBookingId = bookingId[bookingIndex];
+      console.log('Selected bookingId:', selectedBookingId);
+
+      if (!selectedBookingId) {
+        console.error('Selected booking ID is empty or undefined');
         Toast.show({
-          type: 'warning',
-          text1: 'Incomplete Booking',
-          text2: 'This booking is missing warehouse or commodity data.',
+          type: 'error',
+          text1: 'Invalid Booking ID',
+          text2: 'The selected booking has an invalid ID.',
         });
         return;
       }
-      
+
+      setSelectedCommodity(selectedItem);
+      setbookingid(selectedBookingId);
+      console.log('✅ Successfully set bookingid to:', selectedBookingId);
+
+      const temp: WithdrawalDetails = StaticData[bookingIndex];
+      console.log('Selected booking data:', temp);
+
+      if (!temp) {
+        console.error('Booking data is null or undefined');
+        Toast.show({
+          type: 'error',
+          text1: 'Invalid Booking Data',
+          text2: 'The selected booking data is corrupted. Please try another booking.',
+        });
+        return;
+      }
+
+      if (!temp.User) {
+        console.error('Booking missing User field:', temp);
+        Toast.show({
+          type: 'warning',
+          text1: 'Incomplete Booking',
+          text2: 'This booking is missing user information. Please select another booking.',
+        });
+        return;
+      }
+
+      const user_id = temp.User;
+      console.log('Fetching user details for user_id:', user_id);
+
+      let userDetails;
+      try {
+        userDetails = await authApi.getUser(user_id);
+        console.log('User details fetched:', userDetails);
+      } catch (userError) {
+        console.error('Error fetching user details:', userError);
+        Toast.show({
+          type: 'error',
+          text1: 'User Data Error',
+          text2: 'Failed to load user information for this booking.',
+        });
+        return;
+      }
+
+      if (!temp.warehouse) {
+        console.error('Booking missing warehouse field:', temp);
+        Toast.show({
+          type: 'warning',
+          text1: 'Incomplete Booking',
+          text2: 'This booking is missing warehouse information.',
+        });
+        return;
+      }
+
+      if (!temp.commodity || temp.commodity.length === 0) {
+        console.error('Booking missing commodity field:', temp);
+        Toast.show({
+          type: 'warning',
+          text1: 'Incomplete Booking',
+          text2: 'This booking is missing commodity information.',
+        });
+        return;
+      }
+
       setBookingDetails([
-        userDetails.firstName || 'N/A',
-        userDetails.email || 'N/A',
+        userDetails?.firstName || 'N/A',
+        userDetails?.email || 'N/A',
         temp.warehouse?.warehouse_name || 'N/A',
-        temp.Commodity[0]?.name || 'N/A',
-        convertDate(temp.fromDate) || 'N/A',
-        convertDate(temp.toDate) || 'N/A',
-        (temp.totalWeight || 'N/A') + 'MT',
-        (temp.totalWeight || 'N/A') + 'MT',
-        temp.noOfBags || 'N/A',
-        temp.bagSize || 'N/A',
+        temp.commodity[0]?.itemName || 'N/A',
+        convertDate(temp.bookingId?.fromDate) || 'N/A',
+        convertDate(temp.bookingId?.toDate) || 'N/A',
+        (temp.commodity[0]?.quantity || 'N/A') + 'MT',
+        (temp.commodity[0]?.quantity || 'N/A') + 'MT',
+        temp.bookingId?.noOfBags || temp.noOfBags || 'N/A',
+        temp.bookingId?.bagSize || 'N/A',
       ]);
-      console.log(1);
+      console.log('Booking details set successfully');
       setIsClickedCommodity(!isClickedCommodity);
     } catch (error) {
       console.error('Error selecting booking:', error);
       Toast.show({
         type: 'error',
-        text1: 'Error',
-        text2: 'Failed to load booking details. Please try another booking.',
+        text1: 'Selection Error',
+        text2: 'An unexpected error occurred while selecting the booking. Please try again.',
       });
     }
   };
   const handleSubmit = async () => {
     console.log(bookingDetails);
+
+    console.log('DEBUG: Current bookingid value:', bookingid);
+    console.log('DEBUG: bookingid type:', typeof bookingid);
+    console.log('DEBUG: bookingid length:', bookingid ? bookingid.length : 'null/undefined');
+
+    if (!bookingid || bookingid.trim() === '') {
+      Toast.show({
+        type: 'error',
+        text1: 'No Booking Selected',
+        text2: 'Please select a booking first.',
+      });
+      return;
+    }
 
     if (!checked) {
       Toast.show({
@@ -273,7 +382,11 @@ const NewDeposit = () => {
 
     // Check if the booking exists in the StaticData
     const bookingIndex = bookingId.indexOf(bookingid);
+    console.log('DEBUG: bookingIndex found:', bookingIndex);
+    console.log('DEBUG: Available bookingIds:', bookingId);
+    
     if (bookingIndex === -1) {
+      console.log('DEBUG: Booking ID not found in array');
       Toast.show({
         type: 'error',
         text1: 'Invalid Booking',
@@ -283,31 +396,80 @@ const NewDeposit = () => {
     }
 
     // Double-check that the booking hasn't been deposited already
-    const selectedBooking = StaticData[bookingIndex];
-    if (selectedBooking && selectedBooking.isBookingDeposited === true) {
+    // Note: WithdrawalDetails interface may not have isBookingDeposited property
+    // const selectedBooking = StaticData[bookingIndex];
+    // if (selectedBooking && selectedBooking.isBookingDeposited === true) {
+    //   Toast.show({
+    //     type: 'error',
+    //     text1: 'Already Deposited',
+    //     text2: 'This booking has already been deposited.',
+    //   });
+    //   return;
+    // }
+
+        // Format dates first
+    const depositDateFormatted = formatDate(DepositDate);
+    const expiryDateFormatted = formatDate(ExpiryDate);
+    
+    console.log('DEBUG: Raw dates - DepositDate:', DepositDate, 'ExpiryDate:', ExpiryDate);
+    console.log('DEBUG: Formatted dates - depositDate:', depositDateFormatted, 'expiryDate:', expiryDateFormatted);
+    
+    if (!isValidDate(depositDateFormatted) || !isValidDate(expiryDateFormatted)) {
+      console.log('DEBUG: Date validation failed');
       Toast.show({
         type: 'error',
-        text1: 'Already Deposited',
-        text2: 'This booking has already been deposited.',
+        text1: 'Invalid Dates',
+        text2: 'Please ensure all dates are in the correct format (YYYY-MM-DD)',
       });
       return;
+    }
+
+    // Get the selected booking data to extract commodity information
+    const selectedBooking = StaticData[bookingIndex];
+    console.log('DEBUG: Selected booking data:', selectedBooking);
+    console.log('DEBUG: Selected booking commodity:', selectedBooking?.commodity);
+    console.log('DEBUG: Selected booking full structure:', JSON.stringify(selectedBooking, null, 2));
+
+    let commodityName = '';
+    if (selectedBooking?.commodity && selectedBooking.commodity.length > 0) {
+      commodityName = selectedBooking.commodity[0]?.itemName || 'Unknown Commodity';
+      console.log('DEBUG: Found commodity name from commodity array:', commodityName);
+    } else {
+      console.log('DEBUG: No commodity information found in booking');
+    }
+
+    console.log('DEBUG: Final extracted commodity name:', commodityName);
+
+    if (!commodityName || commodityName === '' || commodityName === 'Unknown Commodity') {
+      console.warn('WARNING: Commodity name is empty or unknown! This might cause API issues.');
+      Toast.show({
+        type: 'warning',
+        text1: 'Missing Commodity Information',
+        text2: 'The selected booking has incomplete commodity data. Please try selecting a different booking or contact support.',
+      });
+      // Don't return here, let the user proceed but with a warning
     }
 
     // Use proper field name (expiraryDate as per the API definition)
     const payload: addDeposit = {
       bookingId: bookingid,
-      depositDate: formatDate(DepositDate),
+      depositDate: depositDateFormatted,
       slotNumber: SlotNo,
-      expiraryDate: formatDate(ExpiryDate),  // Keep the field name as in the type definition
+      expiraryDate: expiryDateFormatted,  // Keep the field name as in the type definition
       commodityType: checked,
-      // Add weighbridge data in the exact format expected by the API
-      weighbridge: {
-        date: formatDate(DepositDate),
-        weight: bookingDetails[6]?.replace('MT', '').trim() || "0",
-        transactionId: `WB-${SlotNo}-${Date.now().toString().slice(-6)}`,
-        vehicleNumber: `VH-${SlotNo}`,
-      }
+      commodityName: commodityName,
+      // Remove weighbridge data for now - API expects it to exist separately
+      // weighbridge: {
+      //   date: formatDate(DepositDate),
+      //   weight: bookingDetails[6]?.replace('MT', '').trim() || "0",
+      //   transactionId: `WB-${SlotNo}-${Date.now().toString().slice(-6)}`,
+      //   vehicleNumber: `VH-${SlotNo}`,
+      // }
     };
+
+    console.log('DEBUG: Final payload to be sent:', JSON.stringify(payload, null, 2));
+    console.log('DEBUG: bookingId in payload:', payload.bookingId);
+    console.log('DEBUG: bookingId is empty?', !payload.bookingId || payload.bookingId.trim() === '');
 
     if (checked !== 'exchangeCommodity') {
       console.log(checked);
@@ -315,10 +477,25 @@ const NewDeposit = () => {
     }
 
     try {
-      console.log("Submitting deposit with payload:", JSON.stringify(payload));
+      console.log("Submitting deposit with payload:", JSON.stringify(payload, null, 2));
+      
+      // Log additional debugging info for tech lead
+      const token = await getToken();
+      console.log("🔍 DEBUG INFO FOR TECH LEAD:");
+      console.log("📡 URL:", `${BASE_URL}/api/deposit/add`);
+      console.log("📦 PAYLOAD:", JSON.stringify(payload, null, 2));
+      console.log("🔑 TOKEN:", token ? `${token.substring(0, 20)}...` : "No token found");
+      console.log("🔍 END DEBUG INFO");
       
       // Additional validation for dates
-      if (!isValidDate(payload.depositDate) || !isValidDate(payload.expiraryDate)) {
+      const depositDateFormatted = formatDate(DepositDate);
+      const expiryDateFormatted = formatDate(ExpiryDate);
+      
+      console.log('DEBUG: Raw dates - DepositDate:', DepositDate, 'ExpiryDate:', ExpiryDate);
+      console.log('DEBUG: Formatted dates - depositDate:', depositDateFormatted, 'expiryDate:', expiryDateFormatted);
+      
+      if (!isValidDate(depositDateFormatted) || !isValidDate(expiryDateFormatted)) {
+        console.log('DEBUG: Date validation failed');
         Toast.show({
           type: 'error',
           text1: 'Invalid Dates',
@@ -328,14 +505,15 @@ const NewDeposit = () => {
       }
       
       // Make sure we have weighbridge data
-      if (!payload.weighbridge) {
-        Toast.show({
-          type: 'error',
-          text1: 'Missing Weighbridge Data',
-          text2: 'Weighbridge data is required for deposit.',
-        });
-        return;
-      }
+      // Note: Weighbridge data should be created separately before deposit
+      // if (!payload.weighbridge) {
+      //   Toast.show({
+      //     type: 'error',
+      //     text1: 'Missing Weighbridge Data',
+      //     text2: 'Weighbridge data is required for deposit.',
+      //   });
+      //   return;
+      // }
       
       const response = await GradeAndDeposit.addDeposit(payload);
       console.log("Deposit response:", response);
@@ -352,20 +530,22 @@ const NewDeposit = () => {
       });
     } catch (error) {
       if (error instanceof AxiosError) {
-        console.error('Axios error: ', error.message);
-        console.error('Response data: ', error.response?.data);
-        console.error('Status: ', error.response?.status);
-        
-        // Log the full error for debugging
-        console.log('Full error details:', JSON.stringify(error.response?.data));
+        console.error('❌ DEPOSIT API ERROR DETAILS:');
+        console.error('Status:', error.response?.status);
+        console.error('Status Text:', error.response?.statusText);
+        console.error('Full Response:', JSON.stringify(error.response?.data, null, 2));
+        console.error('Request URL:', error.config?.url);
+        console.error('Request Method:', error.config?.method);
+        console.error('Request Headers:', error.config?.headers);
+        console.error('❌ END ERROR DETAILS');
         
         // Handle the specific Wedbridge error
-        if (error.response?.data?.error?.includes('Wedbridge data not found') || 
-            error.response?.data?.message?.includes('Wedbridge data not found')) {
+        if (error.response?.data?.error?.includes('Weighbridge data not found') || 
+            error.response?.data?.message?.includes('Weighbridge data not found')) {
           Toast.show({
             type: 'error',
-            text1: 'Weighbridge Data Missing',
-            text2: 'This booking requires specific weighbridge data. Please contact support.',
+            text1: 'Weighbridge Data Required',
+            text2: 'This booking requires weighbridge data to be created first. Please ensure weighbridge entry exists before creating deposit.',
           });
         } else {
           Toast.show({
