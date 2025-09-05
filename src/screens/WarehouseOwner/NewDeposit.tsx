@@ -133,7 +133,7 @@ const NewDeposit = () => {
       temp = temp.filter(item => item.user); // Use lowercase 'user' as per FarmerBooking interface
       console.log('DEBUG: After user field filter:', temp.length, 'bookings');
       
-      console.log(temp[0], 103);
+      console.log('temp[0]', temp[0]);
       setBooking(temp.map(item => item.bookingId!));
       setBookingId(temp.map(item => item._id!));
       setStaticData(temp);

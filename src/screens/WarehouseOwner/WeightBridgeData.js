@@ -133,16 +133,16 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
     setshowTare(str === 'tare' ? prev => !prev : false);
   };
 
-  console.log('bookingDetails after set:', bookingDetails);
-  console.log('bookingDetails:', bookingDetails);
-  console.log('booking array:', booking);
-  console.log('staticBookingDetails:', staticBookingDetails);
+
   const saveData = async () => {
-    console.log('bookingDetails:', bookingDetails);
+    // console.log('bookingDetails:', JSON.stringify(bookingDetails));
+    // console.log('[bookingId]', JSON.stringify(bookingId));
+    // console.log('bookingId', bookingId[booking.indexOf(SelectedCommodity)]);
     try {
       if (Number(bookingDetails[3]) === Number(Txt) - Number(Txt1)) {
         const response = await Weighbridge.add_details(
-          bookingId[booking.indexOf(SelectedCommodity)], // booking_id
+          // bookingId[booking.indexOf(SelectedCommodity)], // booking_id
+          SelectedCommodity, // booking_id
           Txt, // gross_weight
           SelectedUnit, // gross_weight_unit
           Txt1, // tore_weight
@@ -165,7 +165,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
         });
       }
     } catch (error) {
-      console.error('Weighbridge Save Error:', error?.response?.data);
+      console.error('Weighbridge Save Error:', JSON.stringify(error?.response?.data));
 
       Toast.show({
         type: 'error',
@@ -351,15 +351,15 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
                     <TouchableOpacity
                       key={index}
                       style={styles.dropdownItem}
-                      onPress={() => {
-                        console.log('Booking index:', booking);
-                        console.log('Selected booking item22:', item);
+                      onPress={async () => {
+                        // console.log('Booking index:', JSON.stringify(booking));
+                        // console.log('Selected booking item22:', item);
                         // console.log("staticBookingDetails at index:", staticBookingDetails[booking.indexOf(item)]);
                         setSelectedCommodity(item);
                         const temp =
                           staticBookingDetails[booking.indexOf(item)];
                         setBookingDetails(temp);
-                        console.log('Setting bookingDetails to:', temp);
+                        console.log('Setting bookingDetails to:', JSON.stringify(temp));
                         console.log(
                           'bookingDetails after set:',
                           bookingDetails,
