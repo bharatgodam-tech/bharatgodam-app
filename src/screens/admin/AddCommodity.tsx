@@ -124,7 +124,7 @@ const AddCommodity = ({ route }) => {
   };
 
   return (
-    <SafeAreaView style={{flex: 1, gap: 4}}>
+    <SafeAreaView style={{flex: 1, gap: 4, backgroundColor: 'white'}}>
       <HeaderComponent title={t("Add new Commodity")} />
       <ScrollView style={{width: '100%'}}>
         {commodities.map((commodity, index) => (

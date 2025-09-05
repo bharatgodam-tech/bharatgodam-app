@@ -179,27 +179,29 @@ const MyBooking = () => {
           <View
             key={index}
             style={{
-              width: 328,
+              width: '100%',
               height: 'auto',
               borderRadius: 8,
               backgroundColor: '#FFFFFF',
-              marginBottom: 16
+              marginBottom: 4,
+              padding: 16,
             }}>
-            <View style={{ flexDirection: 'row' }}>
+            <View style={{ flexDirection: 'row', marginBottom: 12 }}>
               <View
                 style={{
                   width: 72,
                   height: 61.51,
                   backgroundColor: 'brown',
                   borderRadius: 8,
+                  marginRight: 12,
                 }}>
                 <Image
                   source={{ uri: item.warehouse.main_photo && item.warehouse.main_photo[0] }}
                   style={{ width: '100%', height: '100%', borderRadius: 8 }}
                 />
               </View>
-              <View style={{ marginLeft: 8 }}>
-                <View>
+              <View style={{ flex: 1 }}>
+                <View style={{ marginBottom: 4 }}>
                   <Text style={[textStyles.headingH6_5, { color: 'black' }]}>
                     {item.warehouse.warehouse_name}
                   </Text>
@@ -216,13 +218,13 @@ const MyBooking = () => {
             </View>
             <View
               style={{
-                marginTop: 16,
+                marginTop: 12,
                 flexDirection: 'row',
                 justifyContent: 'space-between',
                 alignItems: 'flex-start',
               }}>
-              <View style={{}}>
-                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <View style={{ flex: 1 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
                   <View style={{ padding: 5 }}>
                     <Calender />
                   </View>
@@ -240,52 +242,35 @@ const MyBooking = () => {
                   </Text>
                 </View>
               </View>
-              {/* <View style={{}}>
-                <View style={{flexDirection: 'row', alignItems: 'center'}}>
-                  <View style={{padding: 5}}>
-                    <Logistic />
-                  </View>
-                  <Text style={[textStyles.bodyB3, { color: 'black' }]}>
-                    {`${item.warehouse.remainingCapacity}MT capacity truck`}
-                  </Text>
-                </View>
-                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                  <View style={{ padding: 5 }}>
-                    <TimeTruck />
-                  </View>
-                  <Text style={[textStyles.bodyB3, { color: 'black' }]}>
-                    {formatDate(item.updatedAt.toString())}
-                  </Text>
-                </View>
-              </View> */}
             </View>
-            <View style={{flexDirection: 'row', marginVertical: 10}}>
+            <View style={{flexDirection: 'row', alignItems: 'center', marginVertical: 12, paddingHorizontal: 4}}>
               <Text
                 style={{
-                  marginLeft: 6,
                   fontSize: 14,
                   color: 'black',
+                  fontWeight: '400',
                 }}>
                 To pay{' '}
               </Text>
               <Text
                 style={{
-                  fontWeight: '500',
-                  fontSize: 17,
+                  fontWeight: '600',
+                  fontSize: 18,
                   color: 'black',
                 }}>
                 ₹{item.total_price}
               </Text>
             </View>
             <View
-              style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <View style={{ width: '48%' }}>
+              style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12, marginTop: 16 }}>
+              <View style={{ flex: 1 }}>
                 <ButtonWithAutoWidth
                   disabled={item.status === 'Cancelled'}
                   role="iButton"
                   text="Cancel booking"
-                  borderColor="#07294B"
-                  txtcolor="#07294B"
+                  bgcolor="#FFFFFF"
+                  borderColor="#0C447D"
+                  txtcolor="#0C447D"
                   onPress={() =>
                     navigation.navigate('CancelBooking', {
                       booking: item,
@@ -294,7 +279,7 @@ const MyBooking = () => {
                   }
                 />
               </View>
-              <View style={{ width: '48%' }}>
+              <View style={{ flex: 1 }}>
                 <ButtonWithAutoWidth
                   role="iButton"
                   disabled={item.status === 'Pending'}
@@ -352,7 +337,7 @@ const MyBooking = () => {
               style={{
                 borderTopWidth: 1,
                 borderColor: '#C1C4C2',
-                marginVertical: 40,
+                marginVertical: 16,
               }}></View>
           </View>
         )}
@@ -383,6 +368,7 @@ const MyBooking = () => {
                 marginTop: 24,
                 height: 35,
                 justifyContent: 'space-between',
+                gap: 8,
               }}>
               <TouchableOpacity
                 style={{
@@ -392,7 +378,7 @@ const MyBooking = () => {
                   padding: 8,
                   justifyContent: 'center',
                   height: 40,
-                  width: 104,
+                  flex: 1,
                   alignItems: 'center',
                   borderWidth: selectedStatusButton === 'Accepted' ? 0 : 1,
                   borderColor:
@@ -420,7 +406,7 @@ const MyBooking = () => {
                   padding: 8,
                   justifyContent: 'center',
                   height: 40,
-                  width: 104,
+                  flex: 1,
                   alignItems: 'center',
                   borderWidth: selectedStatusButton === 'Pending' ? 0 : 1,
                   borderColor:
@@ -448,7 +434,7 @@ const MyBooking = () => {
                   padding: 8,
                   justifyContent: 'center',
                   height: 40,
-                  width: 104,
+                  flex: 1,
                   alignItems: 'center',
                   borderWidth: selectedStatusButton === 'Rejected' ? 0 : 1,
                   borderColor:

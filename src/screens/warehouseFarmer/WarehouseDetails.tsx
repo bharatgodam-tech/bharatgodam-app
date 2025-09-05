@@ -239,7 +239,7 @@ const WarehouseDetails = ({route}: Props) => {
               </Text>
             </View>
             <View style={styles.DetailContainer}>
-              <View style={{height: 40, width: 312, flexDirection: 'row'}}>
+              <View style={{height: 40, width: '100%', flexDirection: 'row', gap: 8}}>
                 <TouchableOpacity
                   onPress={() => {
                     setIsModalVIsible(true);
@@ -248,18 +248,21 @@ const WarehouseDetails = ({route}: Props) => {
                     borderColor: '#989E9A',
                     borderWidth: 1,
                     height: 40,
-                    width: 141,
+                    flex: 1,
                     borderRadius: 4,
                     alignItems: 'center',
-                    justifyContent: 'space-evenly',
+                    justifyContent: 'center',
                     flexDirection: 'row',
+                    paddingHorizontal: 8,
                   }}>
                   <Calender />
                   <Text
                     style={[
                       textStyles.uiText,
-                      {color: '#0038FF', lineHeight: 19},
-                    ]}>
+                      {color: '#0038FF', lineHeight: 19, marginLeft: 4, fontSize: 12},
+                    ]}
+                    numberOfLines={1}
+                    ellipsizeMode="tail">
                     {formatDate(Bookingdata?.startDate?.dateString || '')} -{' '}
                     {formatDate(Bookingdata?.endDate?.dateString || '')}
                   </Text>
@@ -272,24 +275,26 @@ const WarehouseDetails = ({route}: Props) => {
                     borderColor: '#989E9A',
                     borderWidth: 1,
                     height: 40,
-                    width: 90,
-                    marginLeft: 8,
+                    flex: 1,
                     borderRadius: 4,
                     alignItems: 'center',
-                    justifyContent: 'space-evenly',
+                    justifyContent: 'center',
                     flexDirection: 'row',
+                    paddingHorizontal: 8,
                   }}>
                   <Commodity />
                   <Text
                     style={[
                       textStyles.uiText,
-                      {color: '#0038FF', lineHeight: 19},
-                    ]}>
+                      {color: '#0038FF', lineHeight: 19, marginLeft: 4, fontSize: 12},
+                    ]}
+                    numberOfLines={1}
+                    ellipsizeMode="tail">
                     {Bookingdata?.SelectedCommodity}
                   </Text>
                 </TouchableOpacity>
               </View>
-              <View style={{height: 40, width: 312, flexDirection: 'row'}}>
+              <View style={{height: 40, width: '100%', flexDirection: 'row', gap: 8, marginTop: 8}}>
                 <TouchableOpacity
                   onPress={() => {
                     setIsModalVIsible(true);
@@ -298,18 +303,21 @@ const WarehouseDetails = ({route}: Props) => {
                     borderColor: '#989E9A',
                     borderWidth: 1,
                     height: 40,
-                    width: 81,
+                    flex: 1,
                     borderRadius: 4,
                     alignItems: 'center',
-                    justifyContent: 'space-evenly',
+                    justifyContent: 'center',
                     flexDirection: 'row',
+                    paddingHorizontal: 8,
                   }}>
                   <Weight />
                   <Text
                     style={[
                       textStyles.uiText,
-                      {color: '#0038FF', lineHeight: 19},
-                    ]}>
+                      {color: '#0038FF', lineHeight: 19, marginLeft: 4, fontSize: 12},
+                    ]}
+                    numberOfLines={1}
+                    ellipsizeMode="tail">
                     {Bookingdata?.weight} {Bookingdata?.SelectedUnit}
                   </Text>
                 </TouchableOpacity>
@@ -321,19 +329,23 @@ const WarehouseDetails = ({route}: Props) => {
                     borderColor: '#989E9A',
                     borderWidth: 1,
                     height: 40,
-                    width: 155,
-                    marginLeft: 8,
+                    flex: 1,
                     borderRadius: 4,
                     alignItems: 'center',
-                    justifyContent: 'space-evenly',
+                    justifyContent: 'center',
                     flexDirection: 'row',
+                    paddingHorizontal: 8,
                   }}>
                   <Bag />
                   <Text
                     style={[
                       textStyles.uiText,
-                      {color: '#0038FF', lineHeight: 19},
-                    ]}>{`${Bookingdata?.numberOfBags} (${Bookingdata?.SelectedBagsize})`}</Text>
+                      {color: '#0038FF', lineHeight: 19, marginLeft: 4, fontSize: 12},
+                    ]}
+                    numberOfLines={1}
+                    ellipsizeMode="tail">
+                    {`${Bookingdata?.numberOfBags} (${Bookingdata?.SelectedBagsize})`}
+                  </Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -1095,6 +1107,7 @@ export default WarehouseDetails;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: 'white',
   },
   headerIcons: {
     flexDirection: 'row',

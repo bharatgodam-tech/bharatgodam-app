@@ -217,6 +217,7 @@ export default AcceptedBookingDetails;
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
+    backgroundColor: 'white',
   },
   scrollContainer: {
     alignItems: 'center',

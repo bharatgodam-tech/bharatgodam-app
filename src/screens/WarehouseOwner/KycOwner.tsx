@@ -210,7 +210,7 @@ const KycOwner: React.FC<SearchScreenProps> = ({route, navigation}) => {
               state: user.Address?.state || '',
               buildingName: user.Address?.buildingName || '',
             },
-            phone: formatPhone(user.phone) || '',
+            phone: user.phone ? '91' + parsePhone(user.phone.toString()) : '',
             email: user.email || '',
           });
         } catch (error) {
@@ -343,7 +343,7 @@ const KycOwner: React.FC<SearchScreenProps> = ({route, navigation}) => {
                   <CustomInputText
                     PlaceHolder={t("Mobile")}
                     onTextChange={handleTextChange('phone')}
-                    txt={userData.phone}
+                    txt={userData.phone ? formatPhone(userData.phone) : ''}
                   />
                 </View>
                 {errors.mobileError && (

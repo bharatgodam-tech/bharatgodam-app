@@ -284,15 +284,15 @@ const NewDeposit = () => {
         return;
       }
 
-      if (!temp.User) {
-        console.error('Booking missing User field:', temp);
-        Toast.show({
-          type: 'warning',
-          text1: 'Incomplete Booking',
-          text2: 'This booking is missing user information. Please select another booking.',
-        });
-        return;
-      }
+      // if (!temp.User) {
+      //   console.error('Booking missing User field:', temp);
+      //   Toast.show({
+      //     type: 'warning',
+      //     text1: 'Incomplete Booking',
+      //     text2: 'This booking is missing user information. Please select another booking.',
+      //   });
+      //   return;
+      // }
 
       const user_id = temp.User;
       console.log('Fetching user details for user_id:', user_id);
@@ -303,11 +303,11 @@ const NewDeposit = () => {
         console.log('User details fetched:', userDetails);
       } catch (userError) {
         console.error('Error fetching user details:', userError);
-        Toast.show({
-          type: 'error',
-          text1: 'User Data Error',
-          text2: 'Failed to load user information for this booking.',
-        });
+        // Toast.show({
+        //   type: 'error',
+        //   text1: 'User Data Error',
+        //   text2: 'Failed to load user information for this booking.',
+        // });
         return;
       }
 

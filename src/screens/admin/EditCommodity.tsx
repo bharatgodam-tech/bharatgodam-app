@@ -86,7 +86,7 @@ export default function AddCommodity({ route }) {
     };
 
     return (
-        <SafeAreaView style={{ flex: 1, gap: 4 }}>
+        <SafeAreaView style={{ flex: 1, gap: 4, backgroundColor: 'white' }}>
             {console.log(JSON.stringify(item._id))}
             <HeaderComponent title={t('Edit Commodity')} />
             <ScrollView style={{ width: '100%' }}>

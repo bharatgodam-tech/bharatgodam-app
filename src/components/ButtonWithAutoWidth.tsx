@@ -46,7 +46,7 @@ const ButtonWithAutoWidth: React.FC<CustomButtonProps> = ({
           marginBottom: marginB,
           borderColor: borderColor,
         },
-        disabled && styles.disabledContainer,
+        disabled && !bgcolor && styles.disabledContainer,
       ]}
       onPress={disabled ? undefined : onPress}
       disabled={disabled}>

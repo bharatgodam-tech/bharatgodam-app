@@ -113,7 +113,7 @@ const WarehouseDetailsDashboard = () => {
       const data = await getliveWarehouse();
       console.log(data);
 
-      setSelectedStreamUrl(data.data?.video_url || null);
+      setSelectedStreamUrl(data.video_url);
       setModalVisible(true);
     } catch (error) {
       console.error('Failed to fetch stream URL:', error);

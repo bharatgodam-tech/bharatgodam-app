@@ -1,6 +1,5 @@
 import React, {useState} from 'react';
-import {ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
-import {RadioButton} from 'react-native-paper';
+import {ScrollView, StyleSheet, Text, TextInput, View, TouchableOpacity, Platform} from 'react-native';
 import Location from '../../assets/Location';
 import ButtonWithAutoWidth from '../../components/ButtonWithAutoWidth';
 import HeaderComponent from '../../components/Header';
@@ -35,7 +34,7 @@ const CancelBooking: React.FC<CancelScreenProps> = ({navigation, route}) => {
     }
   };
   return (
-    <SafeAreaView style={{flex: 1, backgroundColor: '#F7F7F7'}}>
+    <SafeAreaView style={{flex: 1, backgroundColor: 'white'}}>
       <HeaderComponent title={'Cancel booking'} />
       <KeyboardAvoidingView
           style={{ flex: 1 }}
@@ -112,51 +111,55 @@ const CancelBooking: React.FC<CancelScreenProps> = ({navigation, route}) => {
               Please select a reason or mention the reasons to cancel the
               booking.
             </Text>
-            <View style={{gap: -4}}>
+            <View style={{gap: 8}}>
               <View style={styles.radioButton}>
-                <RadioButton
-                  value="Change in plans"
-                  status={
-                    checked === 'Change in plans' ? 'checked' : 'unchecked'
-                  }
+                <TouchableOpacity
+                  style={styles.radioButtonContainer}
                   onPress={() => setChecked('Change in plans')}
-                />
+                >
+                  <View style={styles.radioOuter}>
+                    {checked === 'Change in plans' && <View style={styles.radioInner} />}
+                  </View>
+                </TouchableOpacity>
                 <Text style={[textStyles.bodyB3, {color: '#151515'}]}>
                   Change in plans
                 </Text>
               </View>
               <View style={styles.radioButton}>
-                <RadioButton
-                  value="No longer required"
-                  status={
-                    checked === 'No longer required' ? 'checked' : 'unchecked'
-                  }
+                <TouchableOpacity
+                  style={styles.radioButtonContainer}
                   onPress={() => setChecked('No longer required')}
-                />
+                >
+                  <View style={styles.radioOuter}>
+                    {checked === 'No longer required' && <View style={styles.radioInner} />}
+                  </View>
+                </TouchableOpacity>
                 <Text style={[textStyles.bodyB3, {color: '#151515'}]}>
                   No longer required
                 </Text>
               </View>
               <View style={styles.radioButton}>
-                <RadioButton
-                  value="Found a better alternative"
-                  status={
-                    checked === 'Found a better alternative'
-                      ? 'checked'
-                      : 'unchecked'
-                  }
+                <TouchableOpacity
+                  style={styles.radioButtonContainer}
                   onPress={() => setChecked('Found a better alternative')}
-                />
+                >
+                  <View style={styles.radioOuter}>
+                    {checked === 'Found a better alternative' && <View style={styles.radioInner} />}
+                  </View>
+                </TouchableOpacity>
                 <Text style={[textStyles.bodyB3, {color: '#151515'}]}>
                   Found a better alternative
                 </Text>
               </View>
               <View style={styles.radioButton}>
-                <RadioButton
-                  value="other"
-                  status={checked === 'other' ? 'checked' : 'unchecked'}
+                <TouchableOpacity
+                  style={styles.radioButtonContainer}
                   onPress={() => setChecked('other')}
-                />
+                >
+                  <View style={styles.radioOuter}>
+                    {checked === 'other' && <View style={styles.radioInner} />}
+                  </View>
+                </TouchableOpacity>
                 <Text style={[textStyles.bodyB3, {color: '#151515'}]}>
                   other
                 </Text>
@@ -229,5 +232,24 @@ const styles = StyleSheet.create({
   radioButton: {
     flexDirection: 'row',
     alignItems: 'center',
+  },
+  radioButtonContainer: {
+    marginRight: 8,
+  },
+  radioOuter: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 2,
+    borderColor: '#0C447D',
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'white',
+  },
+  radioInner: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: '#0C447D',
   },
 });
