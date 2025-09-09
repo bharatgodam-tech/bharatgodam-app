@@ -8,6 +8,7 @@ import HeaderComponent from '../../components/Header';
 import CustomModal from '../../components/LoadingModal';
 import textStyles from '../../components/textStyles';
 import {authApi} from '../../service/api';
+import Layout from '../../layouts/layout';
 
 const ResetPassword = ({route}) => {
   const {Email} = route?.params;
@@ -58,6 +59,7 @@ const ResetPassword = ({route}) => {
   };
 
   return (
+    <Layout>
     <View style={styles.container}>
       <SafeAreaProvider>
         <HeaderComponent title="Reset password" />
@@ -105,6 +107,7 @@ const ResetPassword = ({route}) => {
         <CustomModal isVisible={isVisible} setIsVisible={setisVisible} />
       </SafeAreaProvider>
     </View>
+    </Layout>
   );
 };
 

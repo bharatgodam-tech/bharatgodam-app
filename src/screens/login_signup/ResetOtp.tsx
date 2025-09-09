@@ -14,6 +14,7 @@ import HeaderComponent from '../../components/Header';
 import CustomModal from '../../components/LoadingModal';
 import textStyles from '../../components/textStyles';
 import {authApi} from '../../service/api';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 const CELL_COUNT = 5;
 
@@ -104,7 +105,8 @@ const ResetOtp = ({route}) => {
 
   return (
     <View style={styles.container}>
-      <HeaderComponent title="Reset password" />
+      <SafeAreaProvider>
+      {/* <HeaderComponent title="Reset password" /> */}
       <View style={styles.content}>
         <Text style={[textStyles.bodyB3, styles.enterCodeText]}>
           Enter the 5 digit code sent in the email
@@ -156,6 +158,7 @@ const ResetOtp = ({route}) => {
         />
       </View>
       <CustomModal isVisible={isVisible} setIsVisible={setisVisible} />
+      </SafeAreaProvider>
     </View>
   );
 };

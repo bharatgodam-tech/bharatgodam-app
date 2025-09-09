@@ -44,6 +44,7 @@ export const CapacityChart: React.FC<{warehouses ?: Warehouse[]}> = ({warehouses
         }}>
         <View style={styles.chartContainer}>
           <ProgressChart
+          
             data={data}
             width={screenWidth / 4} 
             height={104}

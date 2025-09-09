@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Dimensions, FlatList, Text, TouchableOpacity, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Cross from '../assets/Cross';
@@ -26,8 +26,27 @@ export default function HomeNotification(props: HomeMenuProps) {
   const [modalVisible, setModalVisible] = useState<boolean>(false);
   const [bookingId, setBookingId] = useState('');
 
-  const notificationRead = notificationAll.filter(item => item.messageStatus === 'read');
-  const notificationUnRead = notificationAll.filter(item => item.messageStatus === 'unread');
+  // Memoized filtered notifications
+  const notificationRead = useMemo(
+    () => notificationAll.filter(item => item.messageStatus === 'read'),
+    [notificationAll]
+  );
+  const notificationUnRead = useMemo(
+    () => notificationAll.filter(item => item.messageStatus === 'unread'),
+    [notificationAll]
+  );
+
+  const handleAll = () => {
+    setCurrentPage('All');
+  };
+
+  const handleUnRead = () => {
+    setCurrentPage('UnRead');
+  };
+
+  const handleRead = () => {
+    setCurrentPage('Read');
+  };
 
   const handleNotificationPress = async (notification: Notification) => {
   const bookingIdRegex = /\b(?:BK-\d+|A\d+)\b/;
@@ -74,10 +93,11 @@ export default function HomeNotification(props: HomeMenuProps) {
   const fetchNotifications = async () => {
     try {
       const response = await getNotification();
-      const sortedResponse = response.sort(
-        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      const sortedNotifications = response.sort(
+        (a: Notification, b: Notification) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
       );
-      setNotificationAll(sortedResponse);
+      setNotificationAll([...sortedNotifications]);
     } catch (error: any) {
       console.error('Failed to fetch notifications', error);
     }
