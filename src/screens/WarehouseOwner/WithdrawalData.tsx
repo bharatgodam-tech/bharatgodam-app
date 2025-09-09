@@ -81,8 +81,8 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
   const [error, setError] = useState(false);
   const { t, i18n } = useTranslation();
   const [condition,setCondition] = useState(false)
-  const [startDate, setStartDate] = useState(null)
-  const [endDate, setEndDate] = useState(null)
+  const [startDate, setStartDate] = useState<Date | null>(null)
+  const [endDate, setEndDate] = useState<Date | null>(null)
 
   const heading = [
     t('Name'),
@@ -100,7 +100,10 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
   const ref = useBlurOnFulfill({value: code, cellCount: 4});
   const [props, getCellOnLayoutHandler] = useClearByFocusCell({
     value: code,
-    setValue: setCode,
+    setValue: (newCode: string) => {
+      console.log('🔢 OTP Code Changed:', newCode, 'Length:', newCode.length);
+      setCode(newCode);
+    },
   });
   const renderText = (item: string, index: number) => {
     return (
@@ -118,56 +121,67 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
     setToggleWithdrawal(!toggleWithdrawal);
   };
   const handleSearch = async (option: string) => {
-    setToggleDeposite(!toggleDeposite);
-    setSearchID(option);    
-    const tempy:WithdrawalDetails = StaticData[depositId.indexOf(option)]
-    const temp:WithdrawalDetails = await Booking.get_bookings_by_booking_id(tempy.bookingId._id)        
-    const user_id = tempy.bookingId.user
-    setCondition(user_id === tempy.User)
-    const userDetails = await authApi.getUser(user_id)
-    setPhone(userDetails.phone)
-    setData([
-      userDetails.firstName,
-      userDetails.email,
-      temp.warehouse.warehouse_name,
-      temp.Commodity[0].name,
-      convertDate(temp.fromDate),
-      convertDate(temp.toDate),
-      parseFloat(temp.totalWeight).toFixed(2) + ' MT',
-      parseFloat(temp.totalWeight).toFixed(2) + ' MT',
-      //(temp.totalWeight) + ' MT',
-      temp.noOfBags,
-      temp.bagSize,
-    ]);
-    const startDateStr = `${temp.fromDate}`;
-    const startyear = parseInt(startDateStr.substring(0, 4));
-    const startmonth = parseInt(startDateStr.substring(4, 6)) - 1; // JavaScript months are 0-based
-    const startday = parseInt(startDateStr.substring(6, 8));
-    const startDateObj = new Date(startyear, startmonth, startday);
-    setStartDate(startDateObj);
-  
-    const endDateStr = `${temp.toDate}`;
-    const endyear = parseInt(endDateStr.substring(0, 4));
-    const endmonth = parseInt(endDateStr.substring(4, 6)) - 1; // JavaScript months are 0-based
-    const endday = parseInt(endDateStr.substring(6, 8));
-    const enddateObj = new Date(endyear, endmonth, endday);
-    setEndDate(enddateObj)
-  
-    setPayload({
-      driverName: 'TN-12-9955',
-      truckNumber: 'Riyaz Khan',
-      commodity: tempy.bookingId.Commodity.map(item => ({
-        itemName: item.name,
-        quantity: item.totalWeight,
-      })),
-      totalBags: tempy.noOfBags,
-    });
+    try {
+      setToggleDeposite(!toggleDeposite);
+      setSearchID(option);    
+      console.log('🔍 Selected Deposit ID text:', option);
+      const tempy: WithdrawalDetails = StaticData[depositId.indexOf(option)];
+      // console.log('tempy:', JSON.stringify(tempy));
+      const temp = await Booking.get_bookings_by_booking_id(tempy.bookingId._id);
+      console.log("temp", JSON.stringify(temp));        
+      const bookingData = temp; // Get the first booking from the array
+      console.log("bookingData",  JSON.stringify(bookingData.user));
+      const user_id = bookingData?.user; // Use user from bookingData instead of tempy
+      setCondition(user_id === tempy.User);
+      // const userDetails = await authApi.getUser(user_id);
+      const userDetails = bookingData.user;
+      setPhone(userDetails.phone);
+      console.log("userDetails", JSON.stringify(userDetails));
+      setData([
+        userDetails.firstName,
+        userDetails.email,
+        bookingData.warehouse.warehouse_name,
+        bookingData.Commodity[0].name,
+        convertDate(bookingData.fromDate),
+        convertDate(bookingData.toDate),
+        bookingData.totalWeight.toFixed(2) + ' MT',
+        bookingData.totalWeight.toFixed(2) + ' MT',
+        bookingData.requestcapacity, // Use requestcapacity instead of noOfBags
+        bookingData.productname, // Use productname instead of bagSize
+      ]);
+      const startDateStr = `${bookingData.fromDate}`;
+      const startyear = parseInt(startDateStr.substring(0, 4));
+      const startmonth = parseInt(startDateStr.substring(4, 6)) - 1; // JavaScript months are 0-based
+      const startday = parseInt(startDateStr.substring(6, 8));
+      const startDateObj = new Date(startyear, startmonth, startday);
+      setStartDate(startDateObj);
 
-    setParams({
-      warehouse_id : tempy.bookingId.warehouse,
-      booking_id : tempy.bookingId._id
-    })
-    };
+      const endDateStr = `${bookingData.toDate}`;
+      const endyear = parseInt(endDateStr.substring(0, 4));
+      const endmonth = parseInt(endDateStr.substring(4, 6)) - 1; // JavaScript months are 0-based
+      const endday = parseInt(endDateStr.substring(6, 8));
+      const enddateObj = new Date(endyear, endmonth, endday);
+      setEndDate(enddateObj);
+
+      setPayload({
+        driverName: 'TN-12-9955',
+        truckNumber: 'Riyaz Khan',
+        commodity: bookingData.Commodity.map(item => ({
+          itemName: item.name,
+          quantity: item.totalWeight,
+        })),
+        totalBags: bookingData.requestcapacity, // Use requestcapacity instead of noOfBags
+      });
+
+      setParams({
+        warehouse_id: bookingData.warehouse._id || '', // Handle potential undefined
+        booking_id: tempy.bookingId._id,
+      });
+    } catch (error) {
+      console.error('Error in handleSearch:', error);
+    }
+  };
+
   const handleWithdrawal = (option: string) => {
     setToggleWithdrawal(!toggleWithdrawal);
     setWithdrawal(option);
@@ -217,9 +231,9 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
     }
   }
 
-  const parseDateString = (dateStr) => {
+  const parseDateString = (dateStr: string) => {
     const [day, monthStr, year] = dateStr.split(" ");
-    const months = {
+    const months: { [key: string]: number } = {
       Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5,
       Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11
     };
@@ -228,49 +242,179 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
     return new Date(parseInt(year), month, parseInt(day));
   };
   const handleotp = async() => {
+    console.log('🔓 OTP MODAL OPEN ATTEMPT');
+    console.log('📅 Current Date:', today);
+    console.log('📅 Start Date:', startDate);
+    console.log('📅 End Date:', endDate);
+    console.log('📝 Tentative Date:', tentative);
+    console.log('🔄 Current OTP Modal State:', otp);
+
     const iniDate = new Date(today).setHours(0, 0, 0, 0);
-    const sDate = startDate;
-    const eDate = endDate;
+    const sDate = startDate ? new Date(startDate) : null;
+    const eDate = endDate ? new Date(endDate) : null;
 
     sDate?.setHours(0, 0, 0, 0);
     eDate?.setHours(0, 0, 0, 0);
 
+    console.log('🔍 Date Validation:');
+    console.log('  - Initial Date (normalized):', new Date(iniDate));
+    console.log('  - Start Date (normalized):', sDate);
+    console.log('  - End Date (normalized):', eDate);
+    console.log('  - Is initial date equal to start date?', sDate ? iniDate === sDate.getTime() : 'No start date');
+
     // throw error if initial date = start date
-    if (iniDate === sDate) {
+    if (sDate && iniDate === sDate.getTime()) {
+      console.log('❌ VALIDATION ERROR: Cannot withdraw on start date');
       Alert.alert('Cannot withdraw on start date');
       return;
     }
+
     const withdrawalDate = new Date(parseDateString(tentative));
+    console.log('📅 Parsed Withdrawal Date:', withdrawalDate);
+    console.log('🔍 Withdrawal Date vs End Date:', eDate ? (withdrawalDate > eDate ? 'AFTER' : 'BEFORE/EQUAL') : 'No end date');
+
     // throw error if tentative withdrawal > end date
-    if (withdrawalDate > eDate) {
+    if (eDate && withdrawalDate > eDate) {
+      console.log('❌ VALIDATION ERROR: Withdrawal date cannot be greater than end date');
       Alert.alert('Withdrawal date cannot be greater than end date');
       return;
     }
+
+    console.log('✅ All validations passed - opening OTP modal');
     setOtp(!otp);
   };
   const handleverify = async () => {
+    console.log('📱 OTP SEND ATTEMPT STARTED');
+    console.log('📞 Phone number:', phone);
+    console.log('🔄 Modal states - verifyOtp:', verifyOtp, 'otp:', otp);
+
     try {
       setVerifyOtp(!verifyOtp);
       setOtp(!otp);
-      await Withdrawalapi.sendOTP(phone);
+      console.log('🚀 Calling Withdrawalapi.sendOTP...');
+
+      const response = await Withdrawalapi.sendOTP(phone);
+      // console.log('✅ OTP Send completed successfully');
+      console.log('� Phone number used:', phone);
+
       Toast.show({
         type: 'success',
         text1: 'OTP sent successfully',
       });
-    } catch (error) {
-      console.error("Failed to send OTP:", error);
+      console.log('✅ OTP sent successfully to:', phone);
+    } catch (error: any) {
+      // console.log('❌ OTP SEND ERROR OCCURRED');
+      // console.log('🔍 Error type:', error?.constructor?.name || 'Unknown');
+      // console.log('📋 Full error object:', error);
+      // console.log('🌐 Error details:');
+      console.log('  - Message:', error?.message);
+      // console.log('  - Code:', error?.code);
+      // console.log('  - Status:', error?.response?.status);
+      // console.log('  - Status Text:', error?.response?.statusText);
+      // console.log('  - Response Data:', error?.response?.data);
+      // console.log('  - Request URL:', error?.config?.url);
+      // console.log('  - Request Method:', error?.config?.method);
+      // console.log('  - Request Data:', error?.config?.data);
+      // console.log('  - Headers:', error?.config?.headers);
+
+      // // Log user context for debugging
+      // console.log('👤 User Context:');
+      // console.log('  - Phone:', phone);
+      // console.log('  - User Role:', variant);
+      // console.log('  - Search ID:', searchID);
+      // console.log('  - Withdrawal Type:', withdrawal);
+
+      // Log timestamp for backend correlation
+      console.log('⏰ Timestamp:', new Date().toISOString());
+
+      let errorMessage = 'Unable to send OTP. Please try again later.';
+      if (error?.response?.data?.error) {
+        errorMessage = `OTP Send Failed: ${error.response.data.error}`;
+        console.log('🔴 Backend Error Message:', error.response.data.error);
+      } else if (error?.response?.data?.message) {
+        errorMessage = `OTP Send Failed: ${error.response.data.message}`;
+        console.log('🔴 Backend Error Message:', error.response.data.message);
+      }
+
+      console.log('🔔 Toast Error Message:', errorMessage);
+
       Toast.show({
         type: 'error',
-        text1: 'Unable to send OTP. Please try again later.',
+        text1: errorMessage,
       });
     }
   };
   
   const handleverifyotp = async () => {
+    // console.log('🔐 OTP VERIFICATION ATTEMPT STARTED');
+    // console.log('📞 Phone number:', phone);
+    // console.log('🔢 OTP Code:', code);
+    // console.log('🔢 OTP Code Length:', code.length);
+    // console.log('👤 User Role:', variant);
+    // console.log('🔄 Modal states - verifyOtp:', verifyOtp, 'otp:', otp);
+    // console.log('📋 HOW TO READ THESE LOGS:');
+    // console.log('  - If response is "Invalid OTP" → Wrong OTP entered');
+    // console.log('  - If response contains "success" → OTP verified successfully');
+    // console.log('  - If error occurs → Network/API issue');
+
     try {
-      const response = await Withdrawalapi.verifyOTP(code, phone);      
+      console.log('🚀 Calling Withdrawalapi.verifyOTP...');
+      const response = await Withdrawalapi.verifyOTP(code, phone);
+      console.log('✅ OTP Verify Response:', response);
+      console.log('📊 Response type:', typeof response);
+      console.log('📊 Response status:', (response as any)?.status);
+      console.log('📦 Response data:', JSON.stringify((response as any)?.data, null, 2));
+
       setCode('');
-      if (response?.message) {
+
+      // Handle different response formats
+      if (typeof response === 'string') {
+        console.log('🔍 Response is a string:', response);
+        if (response.includes('success') || response.includes('Success')) {
+          console.log('✅ OTP Verification Successful (string response)');
+          console.log('📝 Success Message:', response);
+
+          const payloadWithWithdrawalStatus = {
+            ...payload,
+            commodity: payload.commodity.map(item => ({
+              ...item,
+              quantity:
+                withdrawal === 'Partial withdrawal'
+                  ? withdrawalValue
+                  : variant !== 'user'
+                  ? data[7].split(' ')[0]
+                  : data[4].split(' ')[0],
+            })),
+            withdrawlStatus:
+              withdrawal === 'Partial withdrawal' ? 'partial' : 'full',
+          };
+
+          console.log('📦 Withdrawal Payload:', JSON.stringify(payloadWithWithdrawalStatus, null, 2));
+          console.log('🔧 Withdrawal Params:', JSON.stringify(params, null, 2));
+
+          await Withdrawalapi.add_shipping(payloadWithWithdrawalStatus, params);
+          setVerifyOtp(!verifyOtp);
+          navigation.navigate('Dashboard');
+
+          Toast.show({
+            type: 'success',
+            text1: response,
+          });
+          console.log('✅ Withdrawal process completed successfully');
+        } else {
+          console.log('❌ OTP Verification Failed (string response)');
+          console.log('📝 Error Response:', response);
+          console.log('🔍 This appears to be an error message from the backend API');
+
+          Toast.show({
+            type: 'error',
+            text1: response || 'OTP verification failed',
+          });
+        }
+      } else if (response?.message) {
+        console.log('✅ OTP Verification Successful');
+        console.log('📝 Success Message:', response.message);
+
         const payloadWithWithdrawalStatus = {
           ...payload,
           commodity: payload.commodity.map(item => ({
@@ -286,6 +430,9 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
             withdrawal === 'Partial withdrawal' ? 'partial' : 'full',
         };
 
+        console.log('📦 Withdrawal Payload:', JSON.stringify(payloadWithWithdrawalStatus, null, 2));
+        console.log('🔧 Withdrawal Params:', JSON.stringify(params, null, 2));
+
         await Withdrawalapi.add_shipping(payloadWithWithdrawalStatus, params);
         setVerifyOtp(!verifyOtp);
         navigation.navigate('Dashboard');
@@ -294,19 +441,64 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
           type: 'success',
           text1: response.message,
         });
+        console.log('✅ Withdrawal process completed successfully');
       } else {
+        console.log('❌ OTP Verification Failed - No success message');
+        console.log('📝 Error Response:', response?.error);
+
         Toast.show({
           type: 'error',
-          text1: response.error,
+          text1: response?.error || 'OTP verification failed',
         });
       }
     } catch (error: any) {
-      console.error('Error verifying OTP:', error);
+      console.log('❌ OTP VERIFICATION ERROR OCCURRED');
+      console.log('🔍 Error type:', error?.constructor?.name || 'Unknown');
+      console.log('📋 Full error object:', error);
+      console.log('🌐 Error details:');
+      console.log('  - Message:', error?.message);
+      console.log('  - Code:', error?.code);
+      console.log('  - Status:', error?.response?.status);
+      console.log('  - Status Text:', error?.response?.statusText);
+      console.log('  - Response Data:', error?.response?.data);
+      console.log('  - Request URL:', error?.config?.url);
+      console.log('  - Request Method:', error?.config?.method);
+      console.log('  - Request Data:', error?.config?.data);
+      console.log('  - Headers:', error?.config?.headers);
+
+      // Log user context for debugging
+      console.log('👤 User Context:');
+      console.log('  - Phone:', phone);
+      console.log('  - OTP Code:', code);
+      console.log('  - User Role:', variant);
+      console.log('  - Search ID:', searchID);
+      console.log('  - Withdrawal Type:', withdrawal);
+      console.log('  - Withdrawal Value:', withdrawalValue);
+      console.log('  - Payload:', JSON.stringify(payload, null, 2));
+      console.log('  - Params:', JSON.stringify(params, null, 2));
+
+      // Log timestamp for backend correlation
+      console.log('⏰ Timestamp:', new Date().toISOString());
 
       let errorMessage = 'Something went wrong. Please try again.';
-      if (error.response?.data?.error) {
-        errorMessage = error.response.data.error;
+      if (error?.response?.data?.error) {
+        errorMessage = `OTP Verification Failed: ${error.response.data.error}`;
+        console.log('🔴 Backend Error Message:', error.response.data.error);
+      } else if (error?.response?.data?.message) {
+        errorMessage = `OTP Verification Failed: ${error.response.data.message}`;
+        console.log('🔴 Backend Error Message:', error.response.data.message);
+      } else if (error?.response?.data && typeof error.response.data === 'string') {
+        errorMessage = `OTP Verification Failed: ${error.response.data}`;
+        console.log('🔴 Backend String Error:', error.response.data);
+      } else if (error?.message) {
+        errorMessage = `Network Error: ${error.message}`;
+        console.log('🔴 Network Error:', error.message);
+      } else if (typeof error === 'string') {
+        errorMessage = `Error: ${error}`;
+        console.log('🔴 String Error:', error);
       }
+
+      console.log('🔔 Toast Error Message:', errorMessage);
 
       Toast.show({
         type: 'error',

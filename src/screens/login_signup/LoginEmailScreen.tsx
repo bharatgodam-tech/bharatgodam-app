@@ -47,21 +47,31 @@ const Home = () => {
   };
 
   const handleValidation = (text: string) => {
+    console.log('📧 EMAIL VALIDATION - Input:', text);
     if (isValidEmail(text)) {
+      console.log('✅ Email is valid');
       setEmail(text);
       setErr(''); // Clear error message if email is valid
     } else {
+      console.log('❌ Email is invalid');
       setErr('Please enter a valid email id');
     }
   };
 
   const handleLogin = async () => {
+    console.log('🔐 LOGIN ATTEMPT STARTED');
+    console.log('📧 Email:', Email);
+    console.log('🔑 Password length:', Pass.length);
     setisVisible(true);
     try {
+      console.log('🚀 Calling authApi.LOGIN_WITH_EMAIL...');
       const response = await authApi.LOGIN_WITH_EMAIL(Email, Pass);
-      console.log(response);
+      console.log('✅ API Response received:', response);
+      console.log('📊 Response status:', response.status);
+      console.log('📦 Response data:', JSON.stringify(response.data, null, 2));
 
       if (response.data.data.role === 'Pledge') {
+        console.log('❌ User role is Pledge - showing error');
         Toast.show({
           type: 'error',
           text1: 'Invalid credentials',
@@ -69,6 +79,7 @@ const Home = () => {
       }
 
       if (response.data && response.data.data.role !== 'Pledge') {
+        console.log('✅ Valid user role detected:', response.data.data.role);
         const role =
           response.data.data.role === 'Farmer'
             ? 'user'
@@ -81,32 +92,63 @@ const Home = () => {
           response.data.data.role === 'manager'
             ? response.data.data.name
             : response.data.data.firstName;
-        const token = response.data.token;
+        const token = (response.data as any).token || response.data.data.token;
 
-        console.log('Token in login screen', token);
-        console.log(response.data.data.role);
-        console.log(role);
+        console.log('🏷️ Mapped role:', role);
+        console.log('👤 User name:', name);
+        console.log('🔐 Token received (first 20 chars):', token ? token.substring(0, 20) + '...' : 'No token found');
 
+        console.log('💾 Storing credentials...');
         await storeRole(role);
         await storeToken(token);
         await storeName(name);
+        console.log('✅ Credentials stored successfully');
+
+        console.log('🔄 Dispatching Redux actions...');
         dispatch(updateLoggedIn(true));
         dispatch(setRole(role));
         dispatch(setToken(token));
         dispatch(setName(name));
+        console.log('✅ Redux state updated');
       }
     } catch (error) {
-      console.log(error)
+      console.log('❌ LOGIN ERROR OCCURRED');
+      console.log('🔍 Error type:', (error as any)?.constructor?.name || 'Unknown');
+      console.log('📋 Full error object:', error);
+
       if (error instanceof AxiosError) {
+        console.log('🌐 Axios Error Details:');
+        console.log('  - Status:', error.response?.status || 'No status');
+        console.log('  - Status Text:', error.response?.statusText || 'No status text');
+        console.log('  - Response Data:', error.response?.data || 'No response data');
+        console.log('  - Request URL:', error.config?.url || 'No URL');
+        console.log('  - Request Method:', error.config?.method || 'No method');
+        console.log('  - Error Message:', error.message || 'No message');
+        console.log('  - Error Code:', error.code || 'No code');
+
+        // Log specific error details
+        if (error.response?.data) {
+          console.log('📊 Response Data Details:');
+          console.log('  - Error field:', error.response.data.error);
+          console.log('  - Message field:', error.response.data.message);
+          console.log('  - Full response:', JSON.stringify(error.response.data, null, 2));
+        }
+
+        // Show toast with error
+        const errorMessage = error.response?.data?.error || error.response?.data?.message || error.message || 'Unknown error';
+        console.log('🔔 Toast Error Message:', errorMessage);
+
         Toast.show({
           type: 'error',
           text1: 'An error occurred',
-          text2: error?.response?.data.error,
+          text2: errorMessage,
         });
       } else {
-        console.error(error);
+        console.log('🔍 Non-Axios Error:', error);
+        console.error('Full error object:', error);
       }
     } finally {
+      console.log('🏁 LOGIN PROCESS COMPLETED');
       setisVisible(false);
     }
   };

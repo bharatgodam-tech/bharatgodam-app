@@ -32,7 +32,14 @@ export const api: AxiosInstance = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
-  timeout: 15000, // 15 second timeout
+  timeout: 30000, // Increased to 30 seconds
+  // Add React Native specific configurations
+  validateStatus: function (status) {
+    return status >= 200 && status < 300; // default
+  },
+  // Additional iOS simulator configurations
+  maxRedirects: 5,
+  withCredentials: false,
 });
 api.defaults.baseURL = BASE_URL;
 // Only log in development
@@ -1026,14 +1033,15 @@ const Booking = {
     }
   },
   get_bookings_by_booking_id: async (id: string): Promise<FarmerBooking[]> => {
-    // console.log(id);
+    console.log(id);
 
     try {
       const url = `api/booking/booking/${id}`;
       const response = await api.get<ApiRes<FarmerBooking[]>>(url);
+      console.log("res1",response);
       return response.data.data;
     } catch (error: any) {
-      // console.log(error);
+      console.log(error);
       throw error;
     }
   },
