@@ -138,6 +138,7 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
     // console.log('bookingDetails:', JSON.stringify(bookingDetails));
     // console.log('[bookingId]', JSON.stringify(bookingId));
     // console.log('bookingId', bookingId[booking.indexOf(SelectedCommodity)]);
+    console.log("bok3", bookingDetails[3])
     try {
       if (Number(bookingDetails[3]) === Number(Txt) - Number(Txt1)) {
         const response = await Weighbridge.add_details(

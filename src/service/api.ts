@@ -821,6 +821,7 @@ const shippingApi = {
     data: any,
   ): Promise<AxiosResponse<ApiResponse>> => {
     const url = `/api/shipping/${warehouseId}/${bookingId}`;
+    console.log("url", url);
     return api.post<ApiResponse>(url, data);
   },
 
@@ -1230,8 +1231,8 @@ const Withdrawalapi = {
     // console.log("Withdrawal payload : ", payload);
 
     try {
-      const url = `api/shipping/${params.warehouse_id}/${params.booking_id}`;
-      // console.log(url);
+      const url = `api/shipping/${params.warehouse_id?._id}/${params.booking_id}`;
+      console.log("urlllll",url);
       const response = await api.post<ApiResponse>(url, payload);
       // console.log(response.data.message);
     } catch (error) {
