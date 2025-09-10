@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {StyleSheet, Text, View, SafeAreaView} from 'react-native';
+import {StyleSheet, Text, View, SafeAreaView, KeyboardAvoidingView, Platform, ScrollView} from 'react-native';
 import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
 import Toast from 'react-native-toast-message';
 import CustomButton from '../../components/CustomButton';
@@ -95,7 +95,19 @@ const AddUser: React.FC<AddBankScreenProps> = ({navigation}) => {
 
   return (
     <SafeAreaView style={{ marginHorizontal: 16, flex: 1 }}>
-      <HeaderComponent title={'Add Bank User'} />
+      <HeaderComponent title={'Add Bank User'} backgroundColor="#f2f2f2" />
+      <KeyboardAvoidingView 
+        style={{ flex: 1 }} 
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 64 : 0}
+      >
+        <ScrollView 
+          style={{ flex: 1 }} 
+          contentContainerStyle={{ paddingBottom: 20 }}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+        >
+          <View style={{ flex: 1 }}>
       <View
         style={{ marginVertical: '2%', borderRadius: 7, zIndex: 10 }}>
         <View style={{ zIndex: 30 }}>
@@ -146,6 +158,9 @@ const AddUser: React.FC<AddBankScreenProps> = ({navigation}) => {
         }}
         disabled={!allFieldsFilled1}
       />
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   )
 }

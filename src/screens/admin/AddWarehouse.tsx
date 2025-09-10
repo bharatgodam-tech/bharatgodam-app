@@ -317,7 +317,12 @@ const AddWarehouse = ({ route }) => {
     <View style={{ flex: 1, backgroundColor: '#ffffff' }}>
       <Layout>
         <HeaderComponent title={'Add warehouse'} />
-        <View style={{ marginHorizontal: 16, flex: 1 }}>
+        <KeyboardAvoidingView 
+          style={{ flex: 1 }} 
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          keyboardVerticalOffset={Platform.OS === 'ios' ? 64 : 0}
+        >
+          <View style={{ marginHorizontal: 16, flex: 1 }}>
           {menu == 0 ? (
             <>
               <View
@@ -369,12 +374,12 @@ const AddWarehouse = ({ route }) => {
                 {t('Warehouse details')}
               </Text>
 
-              <KeyboardAvoidingView
-                style={{ flex: 1 }}
-                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-                keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0} // Adjust offset as needed
+              <ScrollView 
+                scrollEnabled={!isClicked}
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+                contentContainerStyle={{ paddingBottom: 20 }}
               >
-                <ScrollView scrollEnabled={!isClicked}>
                   <View style={{ marginBottom: 12 }}>
                     <View
                       style={{
@@ -411,10 +416,12 @@ const AddWarehouse = ({ route }) => {
                         borderRadius: 7,
                       }}>
                       <MapComponent
-                        onAddressSelected={(address: Address | undefined, markerPos: { latitude: number; longitude: number }) => {
+                        onAddressSelected={(address: Address | undefined, markerPos?: { latitude: number; longitude: number }) => {
                         if (address) {
                           setAddress(address);
-                          setCoordinates(markerPos);
+                          if (markerPos) {
+                            setCoordinates(markerPos);
+                          }
                         }
                       }}
                       />
@@ -736,15 +743,17 @@ const AddWarehouse = ({ route }) => {
 
                   <View style={{ marginBottom: 12 }} />
                 </ScrollView>
-
-              </KeyboardAvoidingView>
-            </>
-          ) : (
-            <></>
-          )}
+              </>
+            ) : (
+              <></>
+            )}
           {menu == 1 ? (
             <>
-              <ScrollView showsVerticalScrollIndicator={false}>
+              <ScrollView 
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+                contentContainerStyle={{ paddingBottom: 20 }}
+              >
                 <View
                   style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                   <View
@@ -1006,6 +1015,7 @@ const AddWarehouse = ({ route }) => {
             <></>
           )}
         </View>
+        </KeyboardAvoidingView>
 
         {/* <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <TouchableOpacity onPress={() => setMenu(0)}>

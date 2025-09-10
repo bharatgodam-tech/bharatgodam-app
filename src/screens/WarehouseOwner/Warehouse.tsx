@@ -290,12 +290,50 @@ const Warehouse = ({route}:any) => {
         
         const renderStartTime = performance.now();
         
+        // Sort warehouses by latest first (using MongoDB ObjectId timestamp)
+        const sortedWarehouses = processedWarehouses.sort((a, b) => {
+          // Extract timestamp from MongoDB ObjectId (first 8 characters are timestamp in hex)
+          const getTimestamp = (id: string) => {
+            if (!id || typeof id !== 'string' || id.length < 8) return 0;
+            try {
+              // Convert first 8 hex characters to timestamp
+              return parseInt(id.substring(0, 8), 16) * 1000;
+            } catch {
+              return 0;
+            }
+          };
+          
+          const timestampA = getTimestamp(a._id || a.id);
+          const timestampB = getTimestamp(b._id || b.id);
+          
+          // Sort by newest first (descending order)
+          return timestampB - timestampA;
+        });
+        
         // If refreshing or first page, replace the data
         // Otherwise for subsequent pages, append the data
         if (isRefresh || page === 1) {
-          setBooking(processedWarehouses);
+          setBooking(sortedWarehouses);
         } else {
-          setBooking(prevBookings => [...(prevBookings || []), ...processedWarehouses]);
+          setBooking(prevBookings => {
+            // Sort the combined array to maintain latest-first order
+            const combined = [...(prevBookings || []), ...sortedWarehouses];
+            return combined.sort((a, b) => {
+              const getTimestamp = (id: string) => {
+                if (!id || typeof id !== 'string' || id.length < 8) return 0;
+                try {
+                  return parseInt(id.substring(0, 8), 16) * 1000;
+                } catch {
+                  return 0;
+                }
+              };
+              
+              const timestampA = getTimestamp(a._id || a.id);
+              const timestampB = getTimestamp(b._id || b.id);
+              
+              return timestampB - timestampA;
+            });
+          });
         }
         
         const renderEndTime = performance.now();

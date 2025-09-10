@@ -60,6 +60,7 @@ const AddWarehouse = ({route}: {route: any}) => {
   const data = route.params ? route.params.data : [];
   const {t} = useTranslation();
   const [isClicked, setIsClicked] = useState<boolean | undefined>(false);
+  const [autoSelectedState, setAutoSelectedState] = useState<boolean>(false);
   const [selectedItem, setSelectedItem] = useState<any>(null);
   const [SelectedUnit, setSelectedUnit] = useState<string>('');
   const [menu, setMenu] = useState<number>(0);
@@ -92,12 +93,12 @@ const AddWarehouse = ({route}: {route: any}) => {
     pinError: '',
     wError: '',
   });
-  const [facilities, setFacilities] = useState([])
+  const [facilities, setFacilities] = useState<string[]>([])
   const [coordinates, setCoordinates] = useState({
     latitude: 0,
     longitude: 0
   })
-  const scrollRef = useRef(null)
+  const scrollRef = useRef<ScrollView>(null)
   const toggleSwitch = () => setWDRARegister(previousState => !previousState);
 
   const Unit = [{unit: 'MT'}, {unit: 'QT'}];
@@ -144,8 +145,8 @@ const AddWarehouse = ({route}: {route: any}) => {
     }));
   };
 
-  useEffect(() => {    
-    if (Address) {
+  useEffect(() => {
+    if (Address && !autoSelectedState) {  // Only run if not already auto-selected
       setInputs(prevInputs => ({
         ...prevInputs,
         locality_area: Address.locality_area,
@@ -154,8 +155,74 @@ const AddWarehouse = ({route}: {route: any}) => {
         city: Address.city,
         State: Address.State,
       }));
+
+      // Auto-select state from dropdown based on address
+      if (Address.State && statesOfIndia && !autoSelectedState) {
+        // Try exact match first
+        let matchingState = statesOfIndia.find(state =>
+          state.name.toLowerCase() === Address.State.toLowerCase()
+        );
+
+        // If no exact match, try partial match
+        if (!matchingState) {
+          matchingState = statesOfIndia.find(state =>
+            state.name.toLowerCase().includes(Address.State.toLowerCase()) ||
+            Address.State.toLowerCase().includes(state.name.toLowerCase())
+          );
+        }
+
+        // If still no match, try common abbreviations
+        if (!matchingState) {
+          const stateAbbreviations: {[key: string]: string} = {
+            'maharashtra': 'Maharashtra',
+            'karnataka': 'Karnataka',
+            'tamil nadu': 'Tamil Nadu',
+            'andhra pradesh': 'Andhra Pradesh',
+            'telangana': 'Telangana',
+            'gujarat': 'Gujarat',
+            'rajasthan': 'Rajasthan',
+            'punjab': 'Punjab',
+            'haryana': 'Haryana',
+            'uttar pradesh': 'Uttar Pradesh',
+            'madhya pradesh': 'Madhya Pradesh',
+            'bihar': 'Bihar',
+            'west bengal': 'West Bengal',
+            'odisha': 'Odisha',
+            'jharkhand': 'Jharkhand',
+            'chhattisgarh': 'Chhattisgarh',
+            'uttarakhand': 'Uttarakhand',
+            'himachal pradesh': 'Himachal Pradesh',
+            'jammu and kashmir': 'Jammu and Kashmir',
+            'ladakh': 'Ladakh',
+            'delhi': 'Delhi',
+            'chandigarh': 'Chandigarh',
+            'puducherry': 'Puducherry',
+            'goa': 'Goa',
+            'daman and diu': 'Daman and Diu',
+            'dadra and nagar haveli': 'Dadra and Nagar Haveli',
+            'lakshadweep': 'Lakshadweep',
+            'andaman and nicobar islands': 'Andaman and Nicobar Islands'
+          };
+
+          const normalizedState = Address.State.toLowerCase();
+          if (stateAbbreviations[normalizedState]) {
+            matchingState = statesOfIndia.find(state =>
+              state.name === stateAbbreviations[normalizedState]
+            );
+          }
+        }
+
+        if (matchingState) {
+          setSelectedItem(matchingState);
+          setAutoSelectedState(true);
+          console.log('Auto-selected state:', matchingState.name);
+        } else {
+          console.log('Could not find matching state for:', Address.State);
+          setAutoSelectedState(false);
+        }
+      }
     }
-  }, [Address]);
+  }, [Address?.State, statesOfIndia, autoSelectedState]); // More specific dependencies
   
  const handleAddWarehouse = async () => {   
 
@@ -202,14 +269,23 @@ const AddWarehouse = ({route}: {route: any}) => {
 };
 
   const handleContinue = () => {
-    const wError = validateWarehouseName(inputs.warehouse_name);
-    const mobError = validatePhone(inputs.mobile_number);
-    const pError = validatePinCode(inputs.pincode.length);
+    const wError = validateWarehouseName(String(inputs.warehouse_name));
+    const mobError = validatePhone(String(inputs.mobile_number));
+    const pError = validatePinCode(String(inputs.pincode).length);
     setErrors({
       mobileError: mobError,
       pinError: pError,
       wError: wError,
     });
+
+    // Check for mandatory fields
+    if (!inputs.warehouse_name || !inputs.warehouse_id || !inputs.locality_area ||
+        !inputs.pincode || !inputs.city || !inputs.mobile_number ||
+        !inputs.total_capacity || !inputs.filled_capacity ||
+        selectedItem === null || !SelectedUnit || !SelectedTotalCapacityUnit) {
+      // You could add a general error message here
+      return;
+    }
 
     if (mobError || pError) {
       return;
@@ -219,7 +295,7 @@ const AddWarehouse = ({route}: {route: any}) => {
       setMenu(1);
     }
   };
-  const handleFacilitiesChange = value => {
+  const handleFacilitiesChange = (value: string) => {
     setFacilities(prevFacilities => {
       if (prevFacilities.includes(value)) {
         // Remove the value
@@ -243,8 +319,11 @@ const AddWarehouse = ({route}: {route: any}) => {
     inputs.pincode !== '' &&
     inputs.city !== '' &&
     inputs.mobile_number !== '' &&
+    inputs.total_capacity !== '' &&
+    inputs.filled_capacity !== '' &&
     selectedItem !== null &&
-    SelectedUnit !== '';
+    SelectedUnit !== '' &&
+    SelectedTotalCapacityUnit !== '';
     
   // Refine DropdownInput's setSelectedValue type
   const handleSetSelectedValue = (setter: React.Dispatch<React.SetStateAction<string>>) => (value: string | string[]) => {
@@ -304,7 +383,7 @@ return (
                       borderRadius: 7,
                     }}>
                     <CustomInputText
-                      txt={inputs?.warehouse_name || ''}
+                      txt={String(inputs?.warehouse_name || '')}
                       PlaceHolder={t("warehouse_name")}
                       onTextChange={handleTextChange('warehouse_name')}
                     />
@@ -320,7 +399,7 @@ return (
                       borderRadius: 7,
                     }}>
                     <CustomInputText
-                      txt={inputs.warehouse_id || ''}
+                      txt={String(inputs.warehouse_id || '')}
                       PlaceHolder={t("Warehouse_ID")}
                       onTextChange={handleTextChange('warehouse_id')}
                     />
@@ -336,7 +415,9 @@ return (
                     <MapComponent
                       onAddressSelected={(address, markerPos) => {
                         setAddress(address);
-                        setCoordinates(markerPos)
+                        if (markerPos) {
+                          setCoordinates(markerPos);
+                        }
                       }}
                     />
                   </View>
@@ -361,7 +442,7 @@ return (
                       borderRadius: 7,
                     }}>
                     <CustomInputText
-                       txt={inputs.landmark || ''}
+                       txt={String(inputs.landmark || '')}
                       PlaceHolder={t("Landmark")}
                       onTextChange={handleTextChange('landmark')}
                     />
@@ -445,26 +526,31 @@ return (
                         >
                           {statesOfIndia?.map((item, index) => (
                             <TouchableOpacity
-                              key={index}
+                              key={`state-${index}`}
                               style={{
                                 width: '100%',
                                 borderRadius: 8,
                                 height: 50,
                                 justifyContent: 'center',
+                                paddingHorizontal: 10,
                               }}
                               onPress={() => {
+                                console.log('Selected state:', item.name);
                                 setSelectedItem(item);
+                                setAutoSelectedState(false);
                                 setInputs(prevInputs => ({
                                   ...prevInputs,
                                   State: item.name,
                                 }));
                                 setIsClicked(false);
-                              }}>
+                              }}
+                              activeOpacity={0.7}
+                            >
                               <Text
                                 style={{
                                   fontWeight: 'bold',
-                                  paddingLeft: 20,
                                   color: 'black',
+                                  fontSize: 16,
                                 }}>
                                 {mappingFunction(item)}
                               </Text>
@@ -486,7 +572,7 @@ return (
                       onTextChange={handleTextChange('mobile_number')}
                       keyboard="phone-pad"
                       maxLength={10}
-                      txt={inputs.mobile_number || ''}
+                      txt={String(inputs.mobile_number || '')}
                     />
                   </View>
                   {errors.mobileError && (
@@ -504,10 +590,10 @@ return (
                       style={{width: '60%', borderWidth: 1, borderRadius: 7}}>
                       <CustomInputText
                         PlaceHolder={t("Total capacity")}
-                        onTextChange={handleTextChange('total_capacity', true)}
+                        onTextChange={handleTextChange('total_capacity')}
                         keyboard="numeric"
                         onSubmitEditing={() => Keyboard.dismiss()}
-                        txt={inputs.total_capacity || ''}
+                        txt={String(inputs.total_capacity || '')}
                       />
                     </View>
                     <View
@@ -538,10 +624,10 @@ return (
                       style={{width: '60%', borderWidth: 1, borderRadius: 7}}>
                       <CustomInputText
                         PlaceHolder={t("Filled capacity")}
-                        onTextChange={handleTextChange('filled_capacity', true)}
+                        onTextChange={handleTextChange('filled_capacity')}
                         keyboard="numeric"
                         onSubmitEditing={() => Keyboard.dismiss()}
-                        txt={inputs.filled_capacity || ''}
+                        txt={String(inputs.filled_capacity || '')}
                       />
                     </View>
                     <View
@@ -571,7 +657,7 @@ return (
                     borderColor="#0C447D"
                     role="iButton"
                     onPress={() => handleContinue()}
-                    // disabled={!allFieldsFilled}
+                    disabled={!allFieldsFilled}
                   />
                 </View>
               </ScrollView>

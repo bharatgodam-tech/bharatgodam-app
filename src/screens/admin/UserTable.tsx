@@ -140,6 +140,7 @@ const User_table = ({ route }) => {
           />
         </TouchableOpacity>,
         <Dropdown_btn
+          key={`kyc-${item._id}`}
           onSelect={selectedOption => {
             handleSelect(selectedOption, item._id);
           }}
@@ -148,6 +149,7 @@ const User_table = ({ route }) => {
           bgcolor={item.isKycDone ? 'green' : 'rgba(255, 32, 32, 1)'}
         />,
         <Dropdown_btn
+          key={`active-${item._id}`}
           onSelect={selectedOption => {
             setLoading(true);
             handleActiveStatusChange(selectedOption, item._id);
@@ -516,6 +518,7 @@ const User_table = ({ route }) => {
             />
           </TouchableOpacity>,
           <Dropdown_btn
+            key={`kyc-${item._id}`}
             onSelect={selectedOption => {
               handleSelect(selectedOption, item._id);
             }}
@@ -524,6 +527,7 @@ const User_table = ({ route }) => {
             bgcolor={item.isKycDone ? 'green' : 'rgba(255, 32, 32, 1)'}
           />,
           <Dropdown_btn
+            key={`active-${item._id}`}
             onSelect={selectedOption => {
               handleActiveStatusChange(selectedOption, item._id);
             }}
@@ -618,6 +622,7 @@ const User_table = ({ route }) => {
           />
         </TouchableOpacity>,
         <Dropdown_btn
+          key={`kyc-${item._id}`}
           onSelect={selectedOption => {
             handleSelect(selectedOption, item._id);
           }}
@@ -626,6 +631,7 @@ const User_table = ({ route }) => {
           bgcolor={item.isKycDone ? 'green' : 'rgba(255, 32, 32, 1)'}
         />,
         <Dropdown_btn
+          key={`active-${item._id}`}
           onSelect={selectedOption => {
             setLoading(true);
             handleActiveStatusChange(selectedOption, item._id);

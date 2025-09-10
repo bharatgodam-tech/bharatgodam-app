@@ -47,10 +47,10 @@ const CommodityDetails: React.FC<WeighbridgeDetailsProps> = ({
   const {t, i18n} = useTranslation();
   const [error, setError] = useState<string | null>(null);
 
-  type TempEntry = [string, string, string, string, string, string];
+  type TempEntry = [string, string, string, string];
   type Tempy = TempEntry[];
 
-  let heading = ['Commodity', 'Bag Sizes', 'Added By', 'Archived', 'Active'];
+  let heading = ['Commodity', 'Bag Sizes', 'Added By', 'Archived'];
   const [Staticdata, setStaticData] = useState<
     (string | boolean | undefined)[][]
   >([]);
@@ -189,11 +189,9 @@ const handlePrev = () => {
             bagSizes || 'No bag info',
             'Admin', // Changed from 'System' to 'Admin' to better represent who added it
             'No', // No archive information available
-            commodity.active ? 'Yes' : 'No',
-            commodity._id,
           ]);
           
-          console.log(`Commodities: Added commodity row: [${commodity.name}, ${bagSizes || 'No bag info'}, System, No, ${commodity.active ? 'Yes' : 'No'}]`);
+          console.log(`Commodities: Added commodity row: [${commodity.name}, ${bagSizes || 'No bag info'}, Admin, No]`);
         });
       } else {
         console.log('Commodities: No commodities found in the response');

@@ -11,7 +11,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import {PaperProvider, RadioButton} from 'react-native-paper';
+import {PaperProvider} from 'react-native-paper';
 import Toast from 'react-native-toast-message';
 import Calender from '../../assets/Calender';
 import CalendarModal from '../../components/Calendar';
@@ -759,34 +759,28 @@ const NewDeposit = () => {
               </TouchableOpacity>
             </View>
             <View style={{gap: -5}}>
-              <View style={styles.radioButton}>
-                <RadioButton
-                  value="Pledge"
-                  status={
-                    checked === 'exchangeCommodity' ? 'checked' : 'unchecked'
-                  }
-                  onPress={() => setChecked('exchangeCommodity')}
-                />
+              <TouchableOpacity
+                style={styles.androidRadioButton}
+                onPress={() => setChecked('exchangeCommodity')}
+              >
+                <View style={styles.androidRadioOuter}>
+                  {checked === 'exchangeCommodity' && <View style={styles.androidRadioInner} />}
+                </View>
                 <Text style={styles.radioButtonText}>
                   {t('Exchange commodity')}
                 </Text>
-              </View>
-              <View style={styles.radioButton}>
-                <RadioButton
-                  value="Pledge"
-                  status={
-                    checked === 'non-exchangeCommodity'
-                      ? 'checked'
-                      : 'unchecked'
-                  }
-                  onPress={() => setChecked('non-exchangeCommodity')}
-                />
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.androidRadioButton}
+                onPress={() => setChecked('non-exchangeCommodity')}
+              >
+                <View style={styles.androidRadioOuter}>
+                  {checked === 'non-exchangeCommodity' && <View style={styles.androidRadioInner} />}
+                </View>
                 <Text style={styles.radioButtonText}>
                   {t('Non-exchange commodity')}
                 </Text>
-              </View>
-
-              
+              </TouchableOpacity>
             </View>
             <View>
               <Text
@@ -800,23 +794,25 @@ const NewDeposit = () => {
             </View>
 
             <View style={styles.radioButtonsContainer}>
-              <View style={styles.radioButton}>
-                <RadioButton
-                  value="Pledge"
-                  status={tobeGraded === true ? 'checked' : 'unchecked'}
-                  onPress={() => settobeGraded(true)}
-                />
+              <TouchableOpacity
+                style={styles.androidRadioButton}
+                onPress={() => settobeGraded(true)}
+              >
+                <View style={styles.androidRadioOuter}>
+                  {tobeGraded === true && <View style={styles.androidRadioInner} />}
+                </View>
                 <Text style={styles.radioButtonText}>{t('Yes')}</Text>
-              </View>
+              </TouchableOpacity>
 
-              <View style={styles.radioButton}>
-                <RadioButton
-                  value="Pledge"
-                  status={tobeGraded === false ? 'checked' : 'unchecked'}
-                  onPress={() => settobeGraded(false)}
-                />
+              <TouchableOpacity
+                style={styles.androidRadioButton}
+                onPress={() => settobeGraded(false)}
+              >
+                <View style={styles.androidRadioOuter}>
+                  {tobeGraded === false && <View style={styles.androidRadioInner} />}
+                </View>
                 <Text style={styles.radioButtonText}>{t('No')}</Text>
-              </View>
+              </TouchableOpacity>
             </View>
 
             <CustomButton
@@ -894,6 +890,27 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '600',
     color: '#1C1C1C',
+  },
+  androidRadioButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginVertical: 4,
+  },
+  androidRadioOuter: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 2,
+    borderColor: '#0C447D',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 12,
+  },
+  androidRadioInner: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: '#0C447D',
   },
   // radioButton: {
   //   flexDirection: 'row',

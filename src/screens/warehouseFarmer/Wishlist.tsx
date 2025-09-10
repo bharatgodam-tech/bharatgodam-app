@@ -211,7 +211,7 @@ export default Wishlist;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F7F7F7',
+    backgroundColor: '#FFFFFF',
     width: '95%',
     marginLeft: '2.5%',
   },
