@@ -65,7 +65,7 @@ const PendingTransitions = () => {
   const {t} = useTranslation();
   return (
     <SafeAreaView style={styles.container}>
-      <HeaderComponent title={'Pending transition'} backgroundColor="#F7F7F7" />
+      <HeaderComponent title={t('Pending transitions')} backgroundColor="#F7F7F7" />
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.instructionText}>
         {t("deposit_complete")}

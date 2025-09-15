@@ -170,7 +170,7 @@ export default function HomeMenu(props: HomeMenuProps) {
       styles.shift2,
       {fontFamily: '', color: ''},
       true,
-      ['New deposit', 'Pending transition', 'Grading and expiry details'],
+      ['New deposit', 'Pending transitions', 'Grading and expiry details'],
     ],
     ['Owner Dashboard', <DashBoard />, styles.shift1],
     ['Weight Verification', <WeightVerification />, styles.shift1],
@@ -519,7 +519,8 @@ const styles = StyleSheet.create({
     height: '5%',
     justifyContent: 'center',
     alignItems: 'flex-end',
-    paddingTop: '5%',
+    marginTop: '5%',
+    paddingRight: '5%',
   },
   ownerNamePhotoContainer: {
     width: '80%',

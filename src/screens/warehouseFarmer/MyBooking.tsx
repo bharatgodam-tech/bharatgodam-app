@@ -356,7 +356,7 @@ const MyBooking = () => {
       />
       <View style={styles.content}>
         <Text style={[textStyles.headingH6, {color: 'black'}]}>
-          {t('My bookings')}
+          {t('My Bookings')}
         </Text>
         {selectedButton == false ? (
           <></>

@@ -189,7 +189,7 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
            style={styles.addWarehouseButton}
            onPress={() => navigation.navigate('AddWarehouse')}
          >
-           <CustomText translationKey="Add warehouse" style={styles.buttonText} />
+           <CustomText translationKey="Add Warehouse" style={styles.buttonText} />
          </TouchableOpacity>
        </View>
      </View>

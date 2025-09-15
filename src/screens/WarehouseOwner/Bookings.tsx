@@ -454,7 +454,7 @@ const renderDropdownOptions = (option: string) => {
         />
         <View style={{flexDirection: 'row', alignItems: 'center'}}>
           <View style={{flex: 1}} />
-          <CustomText translationKey="My bookings" style={styles.heading} />
+          <CustomText translationKey={t('MyBooking')} style={styles.heading} />
           <View style={{flex: 1, alignItems: 'flex-end'}}>
             <TouchableOpacity
               onPress={() => printTable(heading, Staticdata as string[][])}>
