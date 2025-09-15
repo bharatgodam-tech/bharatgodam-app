@@ -146,83 +146,104 @@ const AddWarehouse = ({route}: {route: any}) => {
   };
 
   useEffect(() => {
-    if (Address && !autoSelectedState) {  // Only run if not already auto-selected
-      setInputs(prevInputs => ({
-        ...prevInputs,
-        locality_area: Address.locality_area,
-        landmark: Address.landmark,
-        pincode: Address.pincode,
-        city: Address.city,
-        State: Address.State,
-      }));
+    // Early return if no address or already auto-selected
+    if (!Address || autoSelectedState || !Address.State) {
+      return;
+    }
 
-      // Auto-select state from dropdown based on address
-      if (Address.State && statesOfIndia && !autoSelectedState) {
-        // Try exact match first
-        let matchingState = statesOfIndia.find(state =>
-          state.name.toLowerCase() === Address.State.toLowerCase()
+    // Only update inputs if address has changed
+    setInputs(prevInputs => ({
+      ...prevInputs,
+      locality_area: Address.locality_area || prevInputs.locality_area,
+      landmark: Address.landmark || prevInputs.landmark,
+      pincode: Address.pincode || prevInputs.pincode,
+      city: Address.city || prevInputs.city,
+      State: Address.State,
+    }));
+
+    // Auto-select state from dropdown based on address - only if states are loaded
+    if (Address.State && statesOfIndia && statesOfIndia.length > 0) {
+      const stateName = Address.State.toLowerCase().trim();
+
+      // Try exact match first
+      let matchingState = statesOfIndia.find(state =>
+        state.name.toLowerCase() === stateName
+      );
+
+      // If no exact match, try partial match
+      if (!matchingState) {
+        matchingState = statesOfIndia.find(state =>
+          state.name.toLowerCase().includes(stateName) ||
+          stateName.includes(state.name.toLowerCase())
         );
+      }
 
-        // If no exact match, try partial match
-        if (!matchingState) {
+      // If still no match, try common abbreviations/variations
+      if (!matchingState) {
+        const stateVariations: {[key: string]: string} = {
+          'delhi': 'Delhi',
+          'new delhi': 'Delhi',
+          'nct of delhi': 'Delhi',
+          'national capital territory of delhi': 'Delhi',
+          'maharashtra': 'Maharashtra',
+          'karnataka': 'Karnataka',
+          'tamil nadu': 'Tamil Nadu',
+          'andhra pradesh': 'Andhra Pradesh',
+          'telangana': 'Telangana',
+          'gujarat': 'Gujarat',
+          'rajasthan': 'Rajasthan',
+          'punjab': 'Punjab',
+          'haryana': 'Haryana',
+          'uttar pradesh': 'Uttar Pradesh',
+          'madhya pradesh': 'Madhya Pradesh',
+          'bihar': 'Bihar',
+          'west bengal': 'West Bengal',
+          'odisha': 'Odisha',
+          'jharkhand': 'Jharkhand',
+          'chhattisgarh': 'Chhattisgarh',
+          'uttarakhand': 'Uttarakhand',
+          'himachal pradesh': 'Himachal Pradesh',
+          'jammu and kashmir': 'Jammu and Kashmir',
+          'ladakh': 'Ladakh',
+          'chandigarh': 'Chandigarh',
+          'puducherry': 'Puducherry',
+          'goa': 'Goa',
+          'daman and diu': 'Daman and Diu',
+          'dadra and nagar haveli': 'Dadra and Nagar Haveli',
+          'lakshadweep': 'Lakshadweep',
+          'andaman and nicobar islands': 'Andaman and Nicobar Islands'
+        };
+
+        const normalizedState = stateVariations[stateName];
+        if (normalizedState) {
           matchingState = statesOfIndia.find(state =>
-            state.name.toLowerCase().includes(Address.State.toLowerCase()) ||
-            Address.State.toLowerCase().includes(state.name.toLowerCase())
+            state.name === normalizedState
           );
         }
+      }
 
-        // If still no match, try common abbreviations
-        if (!matchingState) {
-          const stateAbbreviations: {[key: string]: string} = {
-            'maharashtra': 'Maharashtra',
-            'karnataka': 'Karnataka',
-            'tamil nadu': 'Tamil Nadu',
-            'andhra pradesh': 'Andhra Pradesh',
-            'telangana': 'Telangana',
-            'gujarat': 'Gujarat',
-            'rajasthan': 'Rajasthan',
-            'punjab': 'Punjab',
-            'haryana': 'Haryana',
-            'uttar pradesh': 'Uttar Pradesh',
-            'madhya pradesh': 'Madhya Pradesh',
-            'bihar': 'Bihar',
-            'west bengal': 'West Bengal',
-            'odisha': 'Odisha',
-            'jharkhand': 'Jharkhand',
-            'chhattisgarh': 'Chhattisgarh',
-            'uttarakhand': 'Uttarakhand',
-            'himachal pradesh': 'Himachal Pradesh',
-            'jammu and kashmir': 'Jammu and Kashmir',
-            'ladakh': 'Ladakh',
-            'delhi': 'Delhi',
-            'chandigarh': 'Chandigarh',
-            'puducherry': 'Puducherry',
-            'goa': 'Goa',
-            'daman and diu': 'Daman and Diu',
-            'dadra and nagar haveli': 'Dadra and Nagar Haveli',
-            'lakshadweep': 'Lakshadweep',
-            'andaman and nicobar islands': 'Andaman and Nicobar Islands'
-          };
-
-          const normalizedState = Address.State.toLowerCase();
-          if (stateAbbreviations[normalizedState]) {
-            matchingState = statesOfIndia.find(state =>
-              state.name === stateAbbreviations[normalizedState]
-            );
-          }
-        }
-
-        if (matchingState) {
-          setSelectedItem(matchingState);
+      if (matchingState) {
+        setSelectedItem(matchingState);
+        setAutoSelectedState(true);
+        console.log('Auto-selected state:', matchingState.name);
+      } else {
+        // Special handling for Delhi and other NCR states
+        const stateName = Address.State.toLowerCase().trim();
+        if (stateName.includes('delhi') || stateName === 'delhi' || stateName === 'new delhi' || stateName === 'nct of delhi') {
+          // Create a Delhi state object directly
+          const delhiState = { id: 'DL', name: 'Delhi' };
+          setSelectedItem(delhiState);
           setAutoSelectedState(true);
-          console.log('Auto-selected state:', matchingState.name);
+          console.log('Auto-selected state: Delhi (special case)');
         } else {
-          console.log('Could not find matching state for:', Address.State);
-          setAutoSelectedState(false);
+          // Only log once to avoid spam for other unmatched states
+          if (!autoSelectedState) {
+            console.log('Could not find matching state for:', Address.State);
+          }
         }
       }
     }
-  }, [Address?.State, statesOfIndia, autoSelectedState]); // More specific dependencies
+  }, [Address?.State, Address?.locality_area, Address?.landmark, Address?.pincode, Address?.city, statesOfIndia, autoSelectedState]);
   
  const handleAddWarehouse = async () => {   
 

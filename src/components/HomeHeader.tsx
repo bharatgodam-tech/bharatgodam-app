@@ -12,8 +12,8 @@ interface HeaderProps {
 }
 const HomeHeader = (props: HeaderProps) => {
   return (
-    <View style={[styles.container, {height: props.occupy ? '25%' : '5%'}]}>
-      <TouchableOpacity onPress={props.menuCallBack}>
+    <View style={[styles.container, {height: props.occupy ? '35%' : '5%'}]}>
+      <TouchableOpacity onPress={props.menuCallBack} style={styles.menuButton}>
         <Menu />
       </TouchableOpacity>
       <MobileLogo />
@@ -34,5 +34,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     // padding: '3%',
     alignItems: 'center',
+  },
+  menuButton: {
+    paddingLeft: 8,
   },
 });

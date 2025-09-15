@@ -13,6 +13,7 @@ import {RootStackParamList} from '../../types/navigationTypes';
 import {getName, getRole, getToken} from '../../utils/auth';
 import ParentComponent from '../Test';
 import AcceptedBookingDetails from '../warehouseFarmer/AcceptedBookingDetails';
+import PendingBookingDetails from '../warehouseFarmer/PendingBookingDetails';
 import AcceptWithdrawal from '../warehouseFarmer/AcceptWithdrawal';
 import Bill from '../warehouseFarmer/Bill';
 import BookWarehouse from '../warehouseFarmer/BookWarehouse';
@@ -123,6 +124,10 @@ const UserStack = () => {
       <Stack.Screen
         name="AcceptedBookingDetails"
         component={AcceptedBookingDetails}
+      />
+      <Stack.Screen
+        name="PendingBookingDetails"
+        component={PendingBookingDetails}
       />
       <Stack.Screen
         name="RejectedBookingDetails"

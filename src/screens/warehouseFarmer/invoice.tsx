@@ -9,7 +9,11 @@ import {
   TouchableOpacity,
   View,
   Alert,
+  Platform,
 } from 'react-native';
+import RNHTMLtoPDF from 'react-native-html-to-pdf';
+import RNFS from 'react-native-fs';
+import Share from 'react-native-share';
 import RNPrint from 'react-native-print';
 import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
 import CustomButton from '../../components/CustomButton';
@@ -203,129 +207,212 @@ const Invoice: FC<InvoiceProps> = ({navigation, route}) => {
       ]
     : [];
 
-  const handlePrintInvoice = async (): Promise<void> => {
-    const html = `
-      <html>
-        <head>
-          <style>
-            body {
-              font-family: 'Arial', sans-serif;
-              padding: 20px;
-              margin: 0;
-              background-color: #f4f4f4;
-            }
-            .container {
-              background-color: white;
-              padding: 20px;
-              border-radius: 8px;
-              box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-              max-width: 800px;
-              margin: 40px auto;
-            }
-            h1, h2 {
-              margin: 0 0 10px;
-              color: #333;
-              text-align: center;
-            }
-            p {
-              font-size: 14px;
-              line-height: 1.6;
-              margin: 5px 0;
-              color: #555;
-            }
-            .invoice-header {
-              text-align: center;
-              margin-bottom: 20px;
-            }
-            .invoice-details {
-              margin-bottom: 30px;
-            }
-            table {
-              width: 100%;
-              border-collapse: collapse;
-              margin-top: 10px;
-            }
-            th, td {
-              padding: 12px;
-              text-align: left;
-              border-bottom: 1px solid #ddd;
-            }
-            th {
-              background-color: #f8f8f8;
-              font-weight: bold;
-            }
-            .payment-summary {
-              margin-top: 20px;
-            }
-            .total {
-              font-weight: bold;
-              font-size: 16px;
-              color: #333;
-            }
-            .footer-note {
-              margin-top: 20px;
-              font-style: italic;
-              color: #777;
-              text-align: center;
-            }
-          </style>
-        </head>
-        <body>
-          <div class="container">
-            <div class="invoice-header">
-              <h1>Invoice #${invoiceData?.invoice_no}</h1>
-              <p><strong>Date:</strong> ${formatDate(
-                invoiceData?.updatedAt,
-              )}</p>
-              <p><strong>From:</strong> Raunak, Gujarat-388001, India</p>
-              <p><strong>Bill to:</strong> Preshika Kumar</p>
-            </div>
-            
-            <div class="invoice-details">
-              <h2>Booking Payment Details</h2>
-              <table>
-                <thead>
-                  <tr>
-                    <th>Service</th>
-                    <th>Price</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${bookingPaymentDetails
-                    .map(
-                      booking => `
-                      <tr>
-                        <td>${booking.name}</td>
-                        <td>${booking.price}</td>
-                      </tr>
-                    `,
-                    )
-                    .join('')}
-                </tbody>
-              </table>
-            </div>
-            
-            <div class="payment-summary">
-              <p class="total"><strong>Total Paid:</strong> ₹${
-                invoiceData?.bookingId?.total_price || 0
-              }</p>
-             
-            </div>
-            
-            <p class="footer-note">Thank you for your business!</p>
-          </div>
-        </body>
-      </html>
-    `;
-
+  const handleDownloadPDF = async (): Promise<void> => {
     try {
-      await RNPrint.print({html});
-    } catch (error) {
-      console.error('Error while printing the invoice:', error);
-    }
-  };
+      Alert.alert('Generating PDF', 'Please wait while we generate your invoice PDF...');
 
-  return (
+      const html = `
+        <html>
+          <head>
+            <style>
+              body {
+                font-family: 'Arial', sans-serif;
+                padding: 20px;
+                margin: 0;
+                background-color: #f4f4f4;
+              }
+              .container {
+                background-color: white;
+                padding: 20px;
+                border-radius: 8px;
+                box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+                max-width: 800px;
+                margin: 40px auto;
+              }
+              h1, h2 {
+                margin: 0 0 10px;
+                color: #333;
+                text-align: center;
+              }
+              p {
+                font-size: 14px;
+                line-height: 1.6;
+                margin: 5px 0;
+                color: #555;
+              }
+              .invoice-header {
+                text-align: center;
+                margin-bottom: 20px;
+              }
+              .invoice-details {
+                margin-bottom: 30px;
+              }
+              table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-top: 10px;
+              }
+              th, td {
+                padding: 12px;
+                text-align: left;
+                border-bottom: 1px solid #ddd;
+              }
+              th {
+                background-color: #f8f8f8;
+                font-weight: bold;
+              }
+              .payment-summary {
+                margin-top: 20px;
+              }
+              .total {
+                font-weight: bold;
+                font-size: 16px;
+                color: #333;
+              }
+              .footer-note {
+                margin-top: 20px;
+                font-style: italic;
+                color: #777;
+                text-align: center;
+              }
+            </style>
+          </head>
+          <body>
+            <div class="container">
+              <div class="invoice-header">
+                <h1>Invoice #${invoiceData?.invoice_no}</h1>
+                <p><strong>Date:</strong> ${formatDate(
+                  invoiceData?.updatedAt,
+                )}</p>
+                <p><strong>From:</strong> Raunak, Gujarat-388001, India</p>
+                <p><strong>Bill to:</strong> Preshika Kumar</p>
+              </div>
+
+              <div class="invoice-details">
+                <h2>Booking Payment Details</h2>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Service</th>
+                      <th>Price</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${bookingPaymentDetails
+                      .map(
+                        booking => `
+                        <tr>
+                          <td>${booking.name}</td>
+                          <td>${booking.price}</td>
+                        </tr>
+                      `,
+                      )
+                      .join('')}
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="payment-summary">
+                <p class="total"><strong>Total Paid:</strong> ₹${
+                  invoiceData?.bookingId?.total_price || 0
+                }</p>
+
+              </div>
+
+              <p class="footer-note">Thank you for your business!</p>
+            </div>
+          </body>
+        </html>
+      `;
+
+      // Generate PDF from HTML
+      const options = {
+        html,
+        fileName: `Invoice_${invoiceData?.invoice_no || 'Unknown'}`,
+        directory: Platform.OS === 'android' ? 'Downloads' : 'Documents',
+      };
+
+      const file = await RNHTMLtoPDF.convert(options);
+      console.log('PDF generated at:', file.filePath);
+
+      // Handle platform-specific file access
+      if (Platform.OS === 'ios') {
+        // For iOS, use Share to make the PDF accessible
+        const shareOptions = {
+          title: `Invoice_${invoiceData?.invoice_no || 'Unknown'}.pdf`,
+          url: `file://${file.filePath}`,
+          type: 'application/pdf',
+        };
+
+        try {
+          await Share.open(shareOptions);
+          Alert.alert(
+            'PDF Generated Successfully!',
+            'Your invoice PDF has been generated and is ready to share or save.',
+            [
+              {
+                text: 'OK',
+                style: 'default',
+              },
+            ]
+          );
+        } catch (shareError) {
+          console.error('Error sharing PDF:', shareError);
+          // Fallback: move to documents directory and inform user
+          if (file.filePath) {
+            const newPath = `${RNFS.DocumentDirectoryPath}/Invoice_${invoiceData?.invoice_no || 'Unknown'}.pdf`;
+            await RNFS.moveFile(file.filePath, newPath);
+            Alert.alert(
+              'PDF Saved to Documents',
+              'Your invoice PDF has been saved to the Documents folder in the Files app.',
+              [
+                {
+                  text: 'OK',
+                  style: 'default',
+                },
+              ]
+            );
+          } else {
+            Alert.alert(
+              'Error',
+              'Unable to save PDF file.',
+              [
+                {
+                  text: 'OK',
+                  style: 'default',
+                },
+              ]
+            );
+          }
+        }
+      } else {
+        // For Android, file is already saved to Downloads folder
+        Alert.alert(
+          'PDF Downloaded Successfully!',
+          'Your invoice has been saved to the Downloads folder.',
+          [
+            {
+              text: 'OK',
+              style: 'default',
+            },
+          ]
+        );
+      }
+
+    } catch (error) {
+      console.error('Error generating PDF:', error);
+      Alert.alert(
+        'Download Failed',
+        'There was an error generating your PDF. Please try again.',
+        [
+          {
+            text: 'OK',
+            style: 'default',
+          },
+        ]
+      );
+    }
+  };  return (
     <SafeAreaView style={styles.safeArea}>
       <HeaderComponent title="Invoice" />
       
@@ -396,11 +483,11 @@ const Invoice: FC<InvoiceProps> = ({navigation, route}) => {
             </View>
             <CustomButton
               role="iButton"
-              text="Print invoice"
+              text="Download PDF"
               txtcolor="#FFFFFF"
               bgcolor="#0C447D"
               borderColor="#0C447D"
-              onPress={handlePrintInvoice}
+              onPress={handleDownloadPDF}
             />
           </View>
         </ScrollView>

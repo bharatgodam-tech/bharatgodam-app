@@ -7,7 +7,12 @@ import {
   StyleSheet,
   Text,
   View,
+  Alert,
+  Platform,
 } from 'react-native';
+import RNHTMLtoPDF from 'react-native-html-to-pdf';
+import RNFS from 'react-native-fs';
+import Share from 'react-native-share';
 import RNPrint from 'react-native-print';
 import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
 import CustomButton from '../../components/CustomButton';
@@ -40,8 +45,11 @@ const Bill: FC<InvoiceProps> = ({navigation, route}) => {
     getData();
   }, [route.params]);
 
-  const handlePrintInvoice = async (): Promise<void> => {
-    const html = `
+  const handleDownloadPDF = async (): Promise<void> => {
+    try {
+      Alert.alert('Generating PDF', 'Please wait while we generate your bill PDF...');
+
+      const html = `
         <html>
           <head>
             <style>
@@ -110,14 +118,14 @@ const Bill: FC<InvoiceProps> = ({navigation, route}) => {
           <body>
             <div class="container">
               <div class="invoice-header">
-                <h1>Invoice #${invoiceData?._id}</h1>
+                <h1>Bill #${invoiceData?._id}</h1>
                 <p><strong>Date:</strong> ${formatDate(
                   invoiceData?.updatedAt,
                 )}</p>
                 <p><strong>From:</strong> Raunak, Gujarat-388001, India</p>
                 <p><strong>Bill to:</strong> Preshika Kumar</p>
               </div>
-              
+
               <div class="invoice-details">
                 <h2>Booking Payment Details</h2>
                 <table>
@@ -141,24 +149,106 @@ const Bill: FC<InvoiceProps> = ({navigation, route}) => {
                   </tbody>
                 </table>
               </div>
-              
+
               <div class="payment-summary">
                 <p class="total"><strong>Total Paid:</strong> ₹${
                   invoiceData?.bookingId.total_price || 0
                 }</p>
-               
+
               </div>
-              
+
               <p class="footer-note">Thank you for your business!</p>
             </div>
           </body>
         </html>
       `;
 
-    try {
-      await RNPrint.print({html});
+      // Generate PDF from HTML
+      const options = {
+        html,
+        fileName: `Bill_${invoiceData?._id || 'Unknown'}`,
+        directory: Platform.OS === 'android' ? 'Downloads' : 'Documents',
+      };
+
+      const file = await RNHTMLtoPDF.convert(options);
+      console.log('PDF generated at:', file.filePath);
+
+      // Handle platform-specific file access
+      if (Platform.OS === 'ios') {
+        // For iOS, use Share to make the PDF accessible
+        const shareOptions = {
+          title: `Bill_${invoiceData?._id || 'Unknown'}.pdf`,
+          url: `file://${file.filePath}`,
+          type: 'application/pdf',
+        };
+
+        try {
+          await Share.open(shareOptions);
+          Alert.alert(
+            'PDF Generated Successfully!',
+            'Your bill PDF has been generated and is ready to share or save.',
+            [
+              {
+                text: 'OK',
+                style: 'default',
+              },
+            ]
+          );
+        } catch (shareError) {
+          console.error('Error sharing PDF:', shareError);
+          // Fallback: move to documents directory and inform user
+          if (file.filePath) {
+            const newPath = `${RNFS.DocumentDirectoryPath}/Bill_${invoiceData?._id || 'Unknown'}.pdf`;
+            await RNFS.moveFile(file.filePath, newPath);
+            Alert.alert(
+              'PDF Saved to Documents',
+              'Your bill PDF has been saved to the Documents folder in the Files app.',
+              [
+                {
+                  text: 'OK',
+                  style: 'default',
+                },
+              ]
+            );
+          } else {
+            Alert.alert(
+              'Error',
+              'Unable to save PDF file.',
+              [
+                {
+                  text: 'OK',
+                  style: 'default',
+                },
+              ]
+            );
+          }
+        }
+      } else {
+        // For Android, file is already saved to Downloads folder
+        Alert.alert(
+          'PDF Downloaded Successfully!',
+          'Your bill has been saved to the Downloads folder.',
+          [
+            {
+              text: 'OK',
+              style: 'default',
+            },
+          ]
+        );
+      }
+
     } catch (error) {
-      console.error('Error while printing the invoice:', error);
+      console.error('Error generating PDF:', error);
+      Alert.alert(
+        'Download Failed',
+        'There was an error generating your PDF. Please try again.',
+        [
+          {
+            text: 'OK',
+            style: 'default',
+          },
+        ]
+      );
     }
   };
 
@@ -279,11 +369,11 @@ const Bill: FC<InvoiceProps> = ({navigation, route}) => {
             </View>
             <CustomButton
               role="iButton"
-              text="Print Bill"
+              text="Download PDF"
               txtcolor="#FFFFFF"
               bgcolor="#0C447D"
               borderColor="#0C447D"
-              onPress={handlePrintInvoice}
+              onPress={handleDownloadPDF}
             />
           </View>
         </ScrollView>

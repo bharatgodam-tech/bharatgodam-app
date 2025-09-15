@@ -151,8 +151,9 @@ const AddCommodity = ({ route }) => {
                 {t('Available Options')}
               </Text>
               {weights.map(weight => (
-                <View
+                <TouchableOpacity
                   key={weight}
+                  onPress={() => handleWeightSelection(index, weight)}
                   style={{
                     flexDirection: 'row',
                     alignItems: 'center',
@@ -162,10 +163,9 @@ const AddCommodity = ({ route }) => {
                   }}>
                   <CustomCheckBox
                     value={commodity.selectedWeights.includes(weight)}
-                    onPress={() => handleWeightSelection(index, weight)}
                   />
                   <Text style={{marginLeft: 10, color: 'black' }}>{weight}</Text>
-                </View>
+                </TouchableOpacity>
               ))}
               {commodity.newWeights.map((newWeight, weightIndex) => (
                 <View

@@ -21,7 +21,7 @@ const TransitionScreen: React.FC<TransitionScreenProps> = () => {
   const {t} = useTranslation();
 
   const [SelectedBooking, setSelectedBooking] = useState<FarmerBooking>();
-  const [isClickedBooking, setIsClickedBooking] = useState<boolean | undefined>(false);
+  const [isClickedBooking, setIsClickedBooking] = useState<boolean>(false);
   const [bookings, setBookings] = useState<FarmerBooking[] | []>([]);
 
   const fetchBookings = async () => {

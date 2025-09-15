@@ -1,4 +1,8 @@
-import {NavigationProp, useFocusEffect, useNavigation} from '@react-navigation/native';
+import {
+  NavigationProp,
+  useFocusEffect,
+  useNavigation,
+} from '@react-navigation/native';
 import React, {useCallback, useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {
@@ -25,7 +29,7 @@ import textStyles from '../../components/textStyles';
 import {Booking} from '../../service/api';
 import {FarmerBooking} from '../../types/entities';
 
-const { width, height } = Dimensions.get('window');
+const {width, height} = Dimensions.get('window');
 
 function convertFormattedNumberToDateString(
   formattedDateNumber: number,
@@ -93,19 +97,25 @@ const MyBooking = () => {
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [totalPages, setTotalPages] = useState<number>(1);
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [refreshing, setRefreshing] = useState<boolean>(false);
   const {t} = useTranslation();
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    await fetchBookings(1, true);
+    setRefreshing(false);
+  };
 
   const fetchBookings = async (page = 1, refresh = false) => {
     setIsLoading(true);
     try {
       const response = await Booking.get_all_bookings_farmer(page, 10);
-      
+
       if (refresh || page === 1) {
         setbookings(response.data);
       } else {
         setbookings(prevBookings => [...prevBookings, ...response.data]);
       }
-      
+
       // Update pagination metadata
       setTotalPages(response.meta.totalPages || 1);
       setCurrentPage(page);
@@ -115,11 +125,11 @@ const MyBooking = () => {
       setIsLoading(false);
     }
   };
-  
+
   useFocusEffect(
     useCallback(() => {
       fetchBookings();
-    }, [])
+    }, []),
   );
 
   const handlePress = (button: boolean | ((prevState: boolean) => boolean)) => {
@@ -145,8 +155,8 @@ const MyBooking = () => {
   const renderFooter = () => {
     if (!isLoading) return null;
     return (
-      <View style={{ paddingVertical: 20 }}>
-        <Text style={{ textAlign: 'center', color: 'black' }}>
+      <View style={{paddingVertical: 20}}>
+        <Text style={{textAlign: 'center', color: 'black'}}>
           {t('Loading')}...
         </Text>
       </View>
@@ -170,12 +180,11 @@ const MyBooking = () => {
       default:
         filteredData = bookings;
     }
-
     return (
       <FlatList
         data={filteredData}
         keyExtractor={(item, index) => index.toString()}
-        renderItem={({ item, index }) => (
+        renderItem={({item, index}) => (
           <View
             key={index}
             style={{
@@ -186,7 +195,8 @@ const MyBooking = () => {
               marginBottom: 4,
               padding: 16,
             }}>
-            <View style={{ flexDirection: 'row', marginBottom: 12 }}>
+            {/* ...existing code for booking card... */}
+            <View style={{flexDirection: 'row', marginBottom: 12}}>
               <View
                 style={{
                   width: 72,
@@ -196,21 +206,24 @@ const MyBooking = () => {
                   marginRight: 12,
                 }}>
                 <Image
-                  source={{ uri: item.warehouse.main_photo && item.warehouse.main_photo[0] }}
-                  style={{ width: '100%', height: '100%', borderRadius: 8 }}
+                  source={{
+                    uri:
+                      item.warehouse.main_photo && item.warehouse.main_photo[0],
+                  }}
+                  style={{width: '100%', height: '100%', borderRadius: 8}}
                 />
               </View>
-              <View style={{ flex: 1 }}>
-                <View style={{ marginBottom: 4 }}>
-                  <Text style={[textStyles.headingH6_5, { color: 'black' }]}>
+              <View style={{flex: 1}}>
+                <View style={{marginBottom: 4}}>
+                  <Text style={[textStyles.headingH6_5, {color: 'black'}]}>
                     {item.warehouse.warehouse_name}
                   </Text>
                 </View>
-                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                  <View style={{ padding: 5 }}>
+                <View style={{flexDirection: 'row', alignItems: 'center'}}>
+                  <View style={{padding: 5}}>
                     <Location />
                   </View>
-                  <Text style={[textStyles.bodyB3, { color: 'black' }]}>
+                  <Text style={[textStyles.bodyB3, {color: 'black'}]}>
                     {item.warehouse.city}, {item.warehouse.State}
                   </Text>
                 </View>
@@ -223,9 +236,14 @@ const MyBooking = () => {
                 justifyContent: 'space-between',
                 alignItems: 'flex-start',
               }}>
-              <View style={{ flex: 1 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
-                  <View style={{ padding: 5 }}>
+              <View style={{flex: 1}}>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    marginBottom: 8,
+                  }}>
+                  <View style={{padding: 5}}>
                     <Calender />
                   </View>
                   <Text style={[textStyles.bodyB3, {color: 'black'}]}>
@@ -233,17 +251,23 @@ const MyBooking = () => {
                     {convertFormattedNumberToDateString(item.toDate)}
                   </Text>
                 </View>
-                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                  <View style={{ padding: 5 }}>
+                <View style={{flexDirection: 'row', alignItems: 'center'}}>
+                  <View style={{padding: 5}}>
                     <Weight />
                   </View>
-                  <Text style={[textStyles.bodyB3, { color: 'black' }]}>
+                  <Text style={[textStyles.bodyB3, {color: 'black'}]}>
                     {item.totalWeight} MT
                   </Text>
                 </View>
               </View>
             </View>
-            <View style={{flexDirection: 'row', alignItems: 'center', marginVertical: 12, paddingHorizontal: 4}}>
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                marginVertical: 12,
+                paddingHorizontal: 4,
+              }}>
               <Text
                 style={{
                   fontSize: 14,
@@ -262,8 +286,13 @@ const MyBooking = () => {
               </Text>
             </View>
             <View
-              style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12, marginTop: 16 }}>
-              <View style={{ flex: 1 }}>
+              style={{
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                gap: 12,
+                marginTop: 16,
+              }}>
+              <View style={{flex: 1}}>
                 <ButtonWithAutoWidth
                   disabled={item.status === 'Cancelled'}
                   role="iButton"
@@ -279,10 +308,9 @@ const MyBooking = () => {
                   }
                 />
               </View>
-              <View style={{ flex: 1 }}>
+              <View style={{flex: 1}}>
                 <ButtonWithAutoWidth
                   role="iButton"
-                  disabled={item.status === 'Pending'}
                   text="View details"
                   bgcolor="#0C447D"
                   borderColor="#0C447D"
@@ -295,9 +323,11 @@ const MyBooking = () => {
                           warehouse: item.warehouse,
                         });
                         break;
-                      // case 'Pending':
-                      //     navigation.navigate('PendingBookingDetails', { data: item });
-                      //     break;
+                      case 'Pending':
+                        navigation.navigate('PendingBookingDetails', {
+                          data: item,
+                        });
+                        break;
                       case 'Cancelled':
                         navigation.navigate('RejectedBookingDetails', {
                           booking: item,
@@ -310,29 +340,7 @@ const MyBooking = () => {
                 />
               </View>
             </View>
-            {/* <TouchableOpacity
-                            onPress={() => navigation.navigate('WarehouseDetails', {
-                                WarehouseName: item.warehouseName,
-                                warehouseLocation: item.warehouseLocation,
-                                availableCapacity: item.availableCapacity,
-                                totalCapacity: item.totalCapacity
-                            })}
-                            style={{ width: 328, height: 160, borderBottomLeftRadius: 8, borderBottomRightRadius: 8, paddingHorizontal: 8, paddingVertical: 12, flexDirection: 'column', justifyContent: 'space-evenly' }}
-                        >
-
-                            <View>
-                                <Text style={textStyles.bodyB4}>{item.availableCapacity} Available capacity</Text>
-                            </View>
-                            <View style={{ alignItems: 'flex-end' }}>
-                                <View style={{ flexDirection: 'row', marginBottom: 4 }}>
-                                    <Text style={[textStyles.headingH7, { color: 'black' }]}>{item.price}</Text>
-                                    <Text style={[textStyles.bodyB4, { color: 'black' }]}>{item.bagSize}</Text>
-                                </View>
-                                <View>
-                                    <Text style={textStyles.bodyB4}>{item.transportCharge}</Text>
-                                </View>
-                            </View>
-                        </TouchableOpacity> */}
+            {/* <TouchableOpacity ...existing code... /> */}
             <View
               style={{
                 borderTopWidth: 1,
@@ -344,12 +352,14 @@ const MyBooking = () => {
         onEndReached={handleLoadMore}
         onEndReachedThreshold={0.5}
         ListFooterComponent={renderFooter}
+        refreshing={refreshing}
+        onRefresh={handleRefresh}
       />
     );
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
+    <SafeAreaView style={{flex: 1, backgroundColor: '#FFFFFF'}}>
       <HomeHeader
         menuCallBack={handleMenu}
         notificationCallBack={handleNotification}
@@ -461,7 +471,7 @@ const MyBooking = () => {
                 borderColor: '#C1C4C2',
                 marginVertical: 24,
               }}></View>
-            <View style={{ marginBottom: '15%' }}>{renderContent()}</View>
+            <View style={{marginBottom: '15%'}}>{renderContent()}</View>
           </>
         )}
       </View>

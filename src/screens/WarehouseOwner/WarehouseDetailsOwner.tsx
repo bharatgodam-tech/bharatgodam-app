@@ -11,6 +11,8 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import * as Imagepicker from 'react-native-image-picker';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -450,8 +452,17 @@ const handleBulkAddCommodities = async () => {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#ffffff' }}>
       <HeaderComponent title={t('Add warehouse details')} />
-      <ScrollView scrollEnabled={!isClickedCommodity}>
-        <View style={{ marginHorizontal: 16, height: '100%' }}>
+      <KeyboardAvoidingView 
+        style={{ flex: 1 }} 
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 64 : 0}
+      >
+        <ScrollView 
+          scrollEnabled={!isClickedCommodity}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={true}
+        >
+          <View style={{ marginHorizontal: 16, height: '100%' }}>
           {loader && (
             <ActivityIndicator
               size={'large'}
@@ -1124,6 +1135,7 @@ const handleBulkAddCommodities = async () => {
           </View>
         </View>
       </ScrollView>
+      </KeyboardAvoidingView>
       <Modal
         animationType="fade"
         transparent={true}
