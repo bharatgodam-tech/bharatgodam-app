@@ -52,7 +52,7 @@ export type RootStackParamList = {
   };
   'New deposit': undefined;
   WeightBridgeData: undefined;
-  "Pending transition": undefined;
+  "Pending transitions": undefined;
   Grading: undefined;
   Bookings: {
     variant: string;

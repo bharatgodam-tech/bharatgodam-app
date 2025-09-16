@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Dimensions,
   KeyboardAvoidingView,
@@ -33,6 +34,8 @@ const GenerateInvoice: React.FC<InvoiceProps> = ({ navigation, route }) => {
   const { bookingId,type } = route.params;
   console.log("Booking : ", bookingId);
 
+  const { t } = useTranslation();
+
   const [servicecost, setServicecost] = useState('');
   const [booking, setBooking] = useState<FarmerBooking|null>(null);
   const [fumigationCharge, setFumigationCharge] = useState('');
@@ -57,15 +60,15 @@ const GenerateInvoice: React.FC<InvoiceProps> = ({ navigation, route }) => {
 
       Toast.show({
         type:'success',
-        text1: 'Success',
-        text2: 'Invoice Generated Successfully',
+        text1: t('Success'),
+        text2: t('Invoice Generated Successfully'),
       })
       navigation.goBack()
     } catch (error : any) {
       console.log(error);
       Toast.show({
         type: 'error',
-        text1: 'Error',
+        text1: t('Error'),
         text2: error.response?.data.error,
       })
     }
@@ -86,8 +89,8 @@ const GenerateInvoice: React.FC<InvoiceProps> = ({ navigation, route }) => {
 
       Toast.show({
         type:'success',
-        text1: 'Success',
-        text2: 'Bill Generated Successfully',
+        text1: t('Success'),
+        text2: t('Bill Generated Successfully'),
       })
       navigation.goBack()
     } catch (error : any) {
@@ -95,7 +98,7 @@ const GenerateInvoice: React.FC<InvoiceProps> = ({ navigation, route }) => {
       );
       Toast.show({
         type: 'error',
-        text1: 'Error',
+        text1: t('Error'),
         text2: error.response?.data.error,
       })
     }
@@ -104,31 +107,31 @@ const GenerateInvoice: React.FC<InvoiceProps> = ({ navigation, route }) => {
 
   const invoiceData = booking?[
     {
-      key: 'Customer name',
+      key: t('Customer name'),
       value: `${booking?.user?.firstName} ${booking?.user?.lastName}`,
     },
     {
-      key: 'Commodity',
+      key: t('Commodity'),
       value: booking.Commodity[0].name,
     },
     {
-      key: 'Requested capacity',
+      key: t('Requested capacity'),
       value: booking.requestcapacity + 'MT',
     },
     {
-      key: 'Start date',
+      key: t('Start date'),
       value: convertDate(booking.fromDate),
     },
     {
-      key: 'End date',
+      key: t('End date'),
       value: convertDate(booking.toDate),
     },
     {
-      key: 'Storage duration',
+      key: t('Storage duration'),
       value: '30 days',
     },
     {
-      key: 'Storage cost',
+      key: t('Storage cost'),
       value: '₹' + booking.total_price,
     },
     // {
@@ -136,11 +139,11 @@ const GenerateInvoice: React.FC<InvoiceProps> = ({ navigation, route }) => {
     //   value: '₹ 100',
     // },
     {
-      key: 'Past payment',
+      key: t('Past payment'),
       value: '₹ 2,500',
     },
     {
-      key: 'Pending amount',
+      key: t('Pending amount'),
       value: '₹'+  booking.pending_price,
     },
   ] :[];
@@ -177,7 +180,7 @@ console.log("Loading...")
 
   return (
     <SafeAreaView style={styles.container}>
-      <HeaderComponent title={type?'Update Billing':'Generate invoice'} />
+      <HeaderComponent title={type?t('Update Billing'):t('Generate invoice')} />
       {booking&&
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -187,7 +190,7 @@ console.log("Loading...")
           keyboardShouldPersistTaps="handled">
           <View style={styles.contentWrapper}>
             <View style={styles.bookingIdContainer}>
-              <Text style={styles.bookingIdText}>Booking ID</Text>
+              <Text style={styles.bookingIdText}>{t('Booking ID')}</Text>
               <Text style={styles.bookingId}>{booking.bookingId}</Text>
             </View>
             <View style={styles.invoiceContainer}>
@@ -212,7 +215,7 @@ console.log("Loading...")
             </View>
             {type &&<View style={styles.inputWrapper}>
               <CustomInputText
-                PlaceHolder="Partial Payment"
+                PlaceHolder={t('Partial Payment')}
                 txt={partialPay}
                 onTextChange={setpartialPay}
                 keyboard="numeric"
@@ -220,7 +223,7 @@ console.log("Loading...")
             </View>}
             <View style={styles.inputWrapper}>
               <CustomInputText
-                PlaceHolder="Service cost"
+                PlaceHolder={t('Service cost')}
                 txt={servicecost}
                 onTextChange={setServicecost}
                 keyboard="numeric"
@@ -228,7 +231,7 @@ console.log("Loading...")
             </View>
             <View style={styles.inputWrapper}>
               <CustomInputText
-                PlaceHolder="Fumigation charge"
+                PlaceHolder={t('Fumigation charge')}
                 txt={fumigationCharge}
                 onTextChange={setFumigationCharge}
                 keyboard="numeric"
@@ -236,7 +239,7 @@ console.log("Loading...")
             </View>
             <View style={styles.inputWrapper}>
               <CustomInputText
-                PlaceHolder="Expiry date monitoring charge"
+                PlaceHolder={t('Expiry date monitoring charge')}
                 txt={expiryDateMonitoringChange}
                 onTextChange={setExpiryDateMonitoringChange}
                 keyboard="numeric"
@@ -249,7 +252,7 @@ console.log("Loading...")
                 style={[styles.reject, { borderColor: '#989E9A' }]}
                 activeOpacity={0.7}>
                 <Text style={[styles.rejectText, { color: '#07294B' }]}>
-                  Cancel
+                  {t('Cancel')}
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
@@ -263,7 +266,7 @@ console.log("Loading...")
                 style={[styles.accept, { backgroundColor: '#0C447D' }]}
                 activeOpacity={0.7}>
                 <Text style={[styles.acceptText, { color: '#FFFFFF' }]}>
-                  {type?"Update Billing":"Generate invoice"}
+                  {type?t('Update Billing'):t('Generate invoice')}
                 </Text>
               </TouchableOpacity>
             </View>

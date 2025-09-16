@@ -225,7 +225,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
     <Layout>
       <View style={styles.container}>
         {/* <Text>KycFarmer</Text> */}
-        <HeaderComponent title={'Profile'} />
+        <HeaderComponent title={t('Profile')} />
         {!isClickedContinue ? (
           // Personal details and address container
           <View style={styles.container}>
@@ -548,7 +548,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                 }}
               />
             </View>
-            <View style={{margin: '5%'}}>
+            <View style={{margin: '6%'}}>
               <Text
                 style={{
                   fontSize: 18,
@@ -556,7 +556,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                   color: '#1C1C1C',
                   fontFamily: 'Poppins-SemiBold',
                 }}>
-                {t("Upload_documents")}
+                {t("Upload documents")}
               </Text>
             </View>
             <ScrollView style={{height: '70%', width: '100%', marginTop: 16}}>
@@ -694,7 +694,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                         lineHeight: 19.2,
                         fontFamily: 'Poppins-SemiBold',
                       }}>
-                      PAN card{' '}
+                      {t("PAN card")}
                     </Text>
                     <Text
                       style={{
@@ -733,7 +733,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                       }}>
                       {errorMessage
                         ? errorMessage
-                        : 'File size should not exceed 10MB'}
+                        : t("File size should not exceed 10MB")}
                     </Text>
                   </View>
                 </View>
@@ -761,7 +761,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                           fontSize: 16,
                           lineHeight: 19.2,
                         }}>
-                        PAN card
+                        {t("PAN card")}
                       </Text>
                       <Text style={[textStyles.bodyB3, {color: '#545554'}]}>
                         {(doc2.size / 1000 / 1000).toFixed(2)}MB
@@ -844,7 +844,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                       }}>
                       {errorMessage
                         ? errorMessage
-                        : 'File size should not exceed 10MB'}
+                        : t("File size should not exceed 10MB")}
                     </Text>
                   </View>
                 </View>
@@ -936,7 +936,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                 <View style={{width: '48%'}}>
                   <ButtonWithAutoWidth
                     role="iButton"
-                    text="Submit"
+                    text={t("Submit")}
                     bgcolor="#0C447D"
                     borderColor="#0C447D"
                     txtcolor="#FFFFFF"
@@ -980,12 +980,12 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
             </TouchableOpacity>
             <View style={styles.optionPosition}>
               <TouchableOpacity style={styles.option} onPress={() => {}}>
-                <Text style={{fontWeight: '600'}}>Gallery</Text>
-                <Text style={{fontWeight: '600'}}>Choose an existing file</Text>
+                <Text style={{fontWeight: '600'}}>{t("Gallery")}</Text>
+                <Text style={{fontWeight: '600'}}>{t("Choose an existing file")}</Text>
               </TouchableOpacity>
               <TouchableOpacity style={styles.option} onPress={() => {}}>
-                <Text style={{fontWeight: '600'}}>Camera</Text>
-                <Text style={{fontWeight: '600'}}>Take a picture</Text>
+                <Text style={{fontWeight: '600'}}>{t("Camera")}</Text>
+                <Text style={{fontWeight: '600'}}>{t("Take a picture")}</Text>
               </TouchableOpacity>
             </View>
           </View>

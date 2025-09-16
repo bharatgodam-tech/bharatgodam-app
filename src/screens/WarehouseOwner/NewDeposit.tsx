@@ -518,7 +518,7 @@ const NewDeposit = () => {
       console.log("Deposit response:", response);
       
       if (tobeGraded) {
-        navigation.navigate('Pending transition', {});
+        navigation.navigate('Pending transitions', {});
       } else {
         navigation.goBack();
       }

@@ -8,6 +8,7 @@ import CustomButton from '../../components/CustomButton';
 import HeaderComponent from '../../components/Header';
 import textStyles from '../../components/textStyles';
 import {RootStackParamList} from '../../types/navigationTypes';
+import { t } from 'i18next';
 type SearchScreenProps = NativeStackScreenProps<
   RootStackParamList,
   'RejectedBookingDetails'
@@ -41,7 +42,7 @@ const RejectedBookingDetails: React.FC<SearchScreenProps> = ({
 
   return (
     <SafeAreaView style={{flex: 1, backgroundColor: '#ffffff'}}>
-      <HeaderComponent title={'Booking rejected'} />
+      <HeaderComponent title={t('Booking rejected')} />
       <View style={{alignItems: 'center'}}>
         <View>
           <Text style={[textStyles.headingH6_5, {color: 'black'}]}>
@@ -69,37 +70,36 @@ const RejectedBookingDetails: React.FC<SearchScreenProps> = ({
             gap: 12,
           }}>
           <Text style={[textStyles.bodyB3, {color: '#1C1C1C'}]}>
-            We are sorry, your booking for the warehouse is rejected due to the
-            following reasons
+            {t("We are sorry, your booking for the warehouse is rejected due to the following reasons")}
           </Text>
           <View style={{gap: 4}}>
             <Text style={[textStyles.bodyB3, {color: '#1C1C1C'}]}>
               {' '}
-              &bull; Missing information
+              &bull; {t("Missing information")}
             </Text>
             <Text style={[textStyles.bodyB3, {color: '#1C1C1C'}]}>
               {' '}
-              &bull; Missing information
+              &bull; {t("Missing information")}
             </Text>
             <Text style={[textStyles.bodyB3, {color: '#1C1C1C'}]}>
               {' '}
-              &bull; Missing information
+              &bull; {t("Missing information")}
             </Text>
           </View>
         </View>
         <Text style={[textStyles.bodyB3, {color: '#1C1C1C', width: 328}]}>
-          Please revise your application according to the feedback provided.
+          {t("Please revise your application according to the feedback provided.")}
         </Text>
         <Text
           style={[
             textStyles.bodyB3,
             {color: '#1C1C1C', width: 328, marginTop: 24},
           ]}>
-          You can search for available warehouses and try booking again.
+          {t("You can search for available warehouses and try booking again.")}
         </Text>
         <View style={{marginTop: 16, marginBottom: 24}}>
           <CustomButton
-            text="Search warehouse"
+            text={t("Search warehouse")}
             txtcolor="#FFFFFF"
             bgcolor="#0C447D"
             borderColor="#0C447D"
@@ -109,7 +109,7 @@ const RejectedBookingDetails: React.FC<SearchScreenProps> = ({
         </View>
         <View style={{gap: 8, flexDirection: 'row'}}>
           <Text style={[textStyles.bodyB3, {color: '#1C1C1C'}]}>
-            For further inquiries,
+            {t("For further inquiries,")}
           </Text>
           <View style={{flexDirection: 'row', gap: 8}}>
             <Call />

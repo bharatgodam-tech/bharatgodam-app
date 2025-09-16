@@ -29,7 +29,7 @@
   "total_amount": "एकूण रक्कम",
   "pending_amount": "बाकी रक्कम",
   "action": "कृती",
-  "pending": "प्रलंबित",
+  "pending": "प्रलंबित", 
   "paid": "भरणा झाला",
   "withdrawal_data": "परत घेण्याचे डेटा",
   "deposit_id": "ठेव आयडी",

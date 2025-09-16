@@ -92,6 +92,8 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
       };
 
       const file = await RNHTMLtoPDF.convert(options);
+      console.log('[file]', JSON.stringify(file));
+
       await downloadPDF(file, `invoice_${invoice.invoice_no || invoice._id}`);
       setCompletedInvoice(prev => [...prev, invoiceId]);
       // await Share.open({
@@ -102,7 +104,7 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
       console.error('Error generating PDF:', error);
     } finally {
       setDownloadingInvoice('');
-      getData(variant);
+      // getData(variant);
     }
   };
 
@@ -314,31 +316,34 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
         let dataSource = [];
         
         try {
-          const users = await Promise.all(
-            invoices.map(item =>
-              authApi.getUser(item.User).catch(() => ({firstName: 'Unknown User'})),
-            ),
-          );
+          // const users = await Promise.all(
+          //   invoices.map(item =>
+          //     authApi.getUser(item.User).catch(() => ({firstName: 'Unknown User'})),
+          //   ),
+          // );
           
           // Process bookings data
-          console.log('Processing invoice data...');
+          console.log('Processing invoice data1...');
           
           if (variant === 'accepted') {
             for (const [index, item] of invoices.entries()) {
+              console.log('[typeof item.bookingId?.warehouse]', typeof item.bookingId?.warehouse);
               try {
-                const user = users[index];
+                // const user = users[index];
+                const user = item.bookingId.user;
                 let warehouse;
                 try {
                   // Check if warehouse is an object with _id or a string ID directly
                   let warehouseId: string = '';
                   if (typeof item.bookingId?.warehouse === 'object' && item.bookingId?.warehouse?._id) {
                     warehouseId = item.bookingId.warehouse._id as string;
+                    warehouse = item.bookingId.warehouse
                   } else if (typeof item.bookingId?.warehouse === 'string') {
+                    console.log('Fetching warehouse with ID:', warehouseId);
                     warehouseId = item.bookingId.warehouse;
+                    warehouse = await warehouseApi.getWarehouseById(warehouseId);
                   }
-                    
-                  console.log('Fetching warehouse with ID:', warehouseId);
-                  warehouse = await warehouseApi.getWarehouseById(warehouseId);
+                  
                 } catch (e) {
                   console.error('Error fetching warehouse:', e);
                   warehouse = { warehouse_name: 'Unknown' };
@@ -407,12 +412,14 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
                   let warehouseId: string = '';
                   if (typeof booking.bookingId?.warehouse === 'object' && booking.bookingId?.warehouse?._id) {
                     warehouseId = booking.bookingId.warehouse._id as string;
+                    warehouse = booking.bookingId?.warehouse
                   } else if (typeof booking.bookingId?.warehouse === 'string') {
+                    console.log('Fetching warehouse with ID (request tab):', warehouseId);
                     warehouseId = booking.bookingId.warehouse;
+                    warehouse = await warehouseApi.getWarehouseById(warehouseId);
                   }
                     
-                  console.log('Fetching warehouse with ID (request tab):', warehouseId);
-                  warehouse = await warehouseApi.getWarehouseById(warehouseId);
+                  // warehouse = await warehouseApi.getWarehouseById(warehouseId);
                 } catch (e) {
                   console.error('Error fetching warehouse for request:', e);
                   warehouse = { warehouse_name: 'Unknown' };

@@ -19,7 +19,7 @@ const WeightVerification = () => {
   const [StaticData, setStaticData] = useState<FarmerBooking[]>([]);
   const [bookingDetails, setBookingDetails] = useState<string[]>([]);
   const [isClickedCommodity, setIsClickedCommodity] = useState(false);
-  const [lot, setLot] = useState('');
+  // const [lot, setLot] = useState('');
 
   useEffect(() => {
     const getData = async () => {
@@ -132,12 +132,12 @@ const WeightVerification = () => {
               </View>
             )}
 
-            <View style={styles.inputContainer}>
+            {/* <View style={styles.inputContainer}>
               <CustomInputText
                 placeholder={t('Lot_number')}
                 onTextChange={setLot}
-              />
-            </View>
+              /> */}
+            {/* </View> */}
             <View style={styles.buttonContainer}>
             <CustomButton
               role="iButton"

@@ -161,9 +161,11 @@ const AddCommodity = ({ route }) => {
                     borderColor: '#E0E1E1',
                     height: 62,
                   }}>
-                  <CustomCheckBox
-                    value={commodity.selectedWeights.includes(weight)}
-                  />
+                  <View pointerEvents="none">
+                    <CustomCheckBox
+                      value={commodity.selectedWeights.includes(weight)}
+                    />
+                  </View>
                   <Text style={{marginLeft: 10, color: 'black' }}>{weight}</Text>
                 </TouchableOpacity>
               ))}

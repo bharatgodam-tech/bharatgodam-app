@@ -233,7 +233,7 @@ const Commodity_table = ({route}) => {
                 color: 'white',
                 textAlign: 'center',
               }}>
-              Yes
+              {t('yes')}
             </Text>
           </View>,
           item.name, // Adding the name again for the 5th column

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View, SafeAreaView, Dimensions } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View, SafeAreaView, Dimensions, Platform } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types';
 import Commodity from '../../assets/Commodity';
@@ -11,6 +11,7 @@ import { Booking } from '../../service/api';
 import { FarmerBooking } from '../../types/entities';
 import { RootStackParamList } from '../../types/navigationTypes';
 import { useTranslation } from 'react-i18next';
+import { useNavigation } from '@react-navigation/native';
 
 type TransitionScreenProps = NativeStackScreenProps<
   RootStackParamList,
@@ -21,9 +22,9 @@ const TransitionScreen: React.FC<TransitionScreenProps> = () => {
   const {t} = useTranslation();
 
   const [SelectedBooking, setSelectedBooking] = useState<FarmerBooking>();
-  const [isClickedBooking, setIsClickedBooking] = useState<boolean>(false);
+  const [isClickedBooking, setIsClickedBooking] = useState<boolean | undefined>(false);
   const [bookings, setBookings] = useState<FarmerBooking[] | []>([]);
-
+  const navigation = useNavigation()
   const fetchBookings = async () => {
     try {
       const response = await Booking.get_all_bookings_farmer();
@@ -50,9 +51,12 @@ const TransitionScreen: React.FC<TransitionScreenProps> = () => {
     console.log(bookings);
   }, []);
 
+  const handleBack = () => {
+    navigation.navigate('Dashboard')
+  }
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#ffffff' }}>
-      <HeaderComponent title={t("Transition History")} />
+      <HeaderComponent title={t("Transition History")} onPressBack={handleBack} />
       <TouchableOpacity
         style={{
           borderWidth: 0.5,
@@ -98,11 +102,14 @@ const TransitionScreen: React.FC<TransitionScreenProps> = () => {
           </View>
         </View>
       </TouchableOpacity>
-
+      <View style={{position: 'relative',  zIndex: 100}}>
       {isClickedBooking ? (
         <ScrollView
           showsVerticalScrollIndicator={false}
-          style={styles.commodityScrollView}>
+          style={[
+            styles.commodityScrollView,
+            { position: 'absolute', top: 0, zIndex: 100 } 
+          ]}>
           {bookings.map((item, index) => (
             <TouchableOpacity
               key={index}
@@ -115,7 +122,7 @@ const TransitionScreen: React.FC<TransitionScreenProps> = () => {
               }}
               onPress={() => {
                 setSelectedBooking(item);
-                setIsClickedBooking(!isClickedBooking);
+                setIsClickedBooking(false);
               }}>
               <Text style={{ fontWeight: 'bold', paddingLeft: 20, color: "#696969" }}>
                 {item.bookingId}
@@ -126,7 +133,7 @@ const TransitionScreen: React.FC<TransitionScreenProps> = () => {
       ) : (
         <></>
       )}
-
+      </View>
       {SelectedBooking && (
         <View style={{ width: '90%', alignSelf: 'center', backgroundColor: 'white' }}>
           <BookingDetails booking={SelectedBooking} />

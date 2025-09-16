@@ -1,7 +1,8 @@
+import React from 'react';
 import { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView, StyleSheet, Text, View } from 'react-native';
 import { ScrollView, TouchableOpacity } from 'react-native-gesture-handler';
-import { RadioButton } from 'react-native-paper';
+// Removed react-native-paper RadioButton
 import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types';
 import Plus from '../../assets/Plus';
 import CustomButton from '../../components/CustomButton';
@@ -75,70 +76,96 @@ const ListManager: React.FC<ListScreenProps> = ({ navigation, route }) => {
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#ffffff', gap: 4 }}>
-      <View
-        style={{
-          marginTop: 25,
-        }}>
-        <HeaderComponent title={t("List of managers")} />
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#ffffff' }}>
+      <View style={{ flex: 1, gap: 4 }}>
+        <View
+          style={{
+            marginTop: 25,
+          }}>
+          <HeaderComponent title={t("List of managers")} />
+        </View>
+
+        <Text
+          style={[
+            textStyles.bodyBoldB3,
+            {
+              marginLeft: 20,
+              color: 'black',
+              marginBottom: 10,
+            },
+          ]}>
+          {t('Select a manager from the following list')}
+        </Text>
+
+        <ScrollView style={styles.radioButtonsContainer}>
+          {managers.map(manager => (
+            <View style={styles.radioButton}>
+              <TouchableOpacity
+                style={styles.androidRadioOuter}
+                onPress={() => setChecked(manager._id)}
+                activeOpacity={0.7}
+              >
+                <View style={styles.androidRadioOuterCircle}>
+                  {checked === manager._id && <View style={styles.androidRadioInnerCircle} />}
+                </View>
+              </TouchableOpacity>
+              <Text style={styles.radioButtonText}>{manager.firstName}</Text>
+            </View>
+          ))}
+        </ScrollView>
+
+        <TouchableOpacity
+          style={{
+            gap: 4,
+            padding: 4,
+            flexDirection: 'row',
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}
+          onPress={() => {
+            navigation.navigate('Add Manager');
+          }}>
+          <Plus color={'#0C447D'} props={undefined} />
+          <Text style={[textStyles.buttonTextUnderline]}>{t('Add manager')}</Text>
+        </TouchableOpacity>
+
+        <View style={styles.buttonContainer}>
+          <CustomButton
+            role="iButton"
+            text={t("Select a manager")}
+            txtcolor="#FFFFFF"
+            bgcolor="#0C447D"
+            borderColor="#0C447D"
+            onPress={assignManager}
+            disabled={checked === ''}
+          />
+        </View>
       </View>
-
-      <Text
-        style={[
-          textStyles.bodyBoldB3,
-          {
-            marginLeft: 20,
-            color: 'black',
-            marginBottom: 10,
-          },
-        ]}>
-        {t('Select a manager from the following list')}
-      </Text>
-
-      <ScrollView style={styles.radioButtonsContainer}>
-        {managers.map(manager => (
-          <View style={styles.radioButton}>
-            <RadioButton
-              value={manager.name}
-              status={checked === manager._id ? 'checked' : 'unchecked'}
-              onPress={() => setChecked(manager._id)}
-            />
-            <Text style={styles.radioButtonText}>{manager.firstName}</Text>
-          </View>
-        ))}
-      </ScrollView>
-
-      <TouchableOpacity
-        style={{
-          gap: 4,
-          padding: 4,
-          flexDirection: 'row',
-          justifyContent: 'center',
-          alignItems: 'center',
-        }}
-        onPress={() => {
-          navigation.navigate('Add Manager');
-        }}>
-        <Plus color={'#0C447D'} props={undefined} />
-        <Text style={[textStyles.buttonTextUnderline]}>{t('Add manager')}</Text>
-      </TouchableOpacity>
-
-      <View style={styles.buttonContainer}>
-        <CustomButton
-          role="iButton"
-          text={t("Select a manager")}
-          txtcolor="#FFFFFF"
-          bgcolor="#0C447D"
-          borderColor="#0C447D"
-          onPress={assignManager}
-          disabled={checked === ''}
-        />
-      </View>
-    </View>
+    </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
+  androidRadioOuter: {
+    marginRight: 8,
+    padding: 4,
+  },
+  androidRadioOuterCircle: {
+    height: 22,
+    width: 22,
+    borderRadius: 11,
+    borderWidth: 2,
+    borderColor: '#0C447D',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#fff',
+  },
+  androidRadioInnerCircle: {
+    height: 12,
+    width: 12,
+    borderRadius: 6,
+    backgroundColor: '#0C447D',
+  },
   radioButtonsContainer: {
     padding: '1.5%',
     marginLeft: 10,

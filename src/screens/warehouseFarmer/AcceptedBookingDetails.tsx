@@ -13,6 +13,7 @@ import {RootStackParamList} from '../../types/navigationTypes';
 import {convertDate} from '../../utils/date';
 import { black } from 'react-native-paper/lib/typescript/styles/themes/v2/colors';
 import { Dimensions } from 'react-native';
+import { t } from 'i18next';
 
 const screenWidth = Dimensions.get('window').width;
 
@@ -76,63 +77,63 @@ const AcceptedBookingDetails: React.FC<AcceptedScreenProps> = ({
   );
 
   const bookingDetails: DetailRowProps[] = [
-    {label: 'Booking ID', value: booking?.bookingId || booking?._id || 'N/A'},
-    {label: 'Commodity', value: booking?.Commodity[0]?.name || 'N/A'},
-    {label: 'Requested capacity', value: `${booking?.totalWeight || 'N/A'} MT`},
-    {label: 'Start Date', value: convertDate(booking?.fromDate) || 'N/A'},
-    {label: 'End date', value: convertDate(booking?.toDate) || 'N/A'},
+    {label: t('Booking ID'), value: booking?.bookingId || booking?._id || 'N/A'},
+    {label: t('Commodity'), value: booking?.Commodity[0]?.name || 'N/A'},
+    {label: t('Requested capacity'), value: `${booking?.totalWeight || 'N/A'} MT`},
+    {label: t('Start Date'), value: convertDate(booking?.fromDate) || 'N/A'},
+    {label: t('End date'), value: convertDate(booking?.toDate) || 'N/A'},
     // { label: 'Truck type', value: '10 MT capacity truck' },
     // { label: 'Truck Arrival Time', value: convertDate(booking?.fromDate + 1) },
   ];
   const grade = [
     {
-      label: 'Overall grade',
+      label: t('Overall grade'),
       value: booking?.gradeDetails?.grade || 'N/A',
       isGrading: true,
     },
   ];
   const DepositDetails = [
     {
-      label: 'Expiry date',
+      label: t('Expiry date'),
       value: booking?.expiryDateOfDeposit
         ? convertExpiryDate(new Date(booking.expiryDateOfDeposit))
         : 'Not Deposited',
     },
     {
-      label: 'Total actual weight',
+      label: t('Total actual weight'),
       value: `${booking?.totalWeight || 'N/A'} MT`,
     },
-    {label: 'Total no of bags', value: booking?.noOfBags?.toString() || 'N/A'},
-    {label: 'Bag size', value: `${booking?.bagSize || 'N/A'} bag`},
-    {label: 'Deposit ID', value: booking?.depositId || 'Not Deposited'},
+    {label: t('Total no of bags'), value: booking?.noOfBags?.toString() || 'N/A'},
+    {label: t('Bag size'), value: `${booking?.bagSize || 'N/A'} bag`},
+    {label: t('Deposit ID'), value: booking?.depositId || 'Not Deposited'},
   ];
 
   const GradeDetails = [
     {
-      label: 'Foreign matter (% by weight)',
+      label: t('Foreign matter (% by weight)'),
       value: booking?.gradeDetails?.foreignMatter || 'N/A',
     },
     {
-      label: 'Other food grains (% by weight)',
+      label: t('Other food grains (% by weight)'),
       value: booking?.gradeDetails?.otherFoodGrain || 'N/A',
     },
     {
-      label: 'Other wheat(% by weight)',
+      label: t('Other wheat(% by weight)'),
       value: booking?.gradeDetails?.other || 'N/A',
     },
     {
-      label: `Immature and shrivelled grains (% by weight)`,
+      label: t('Immature and shrivelled grains (% by weight)'),
       value: booking?.gradeDetails?.weevilledGrain || 'Not Deposited',
     },
     {
-      label: 'Damaged grain(% by weight)',
+      label: t('Damaged grain(% by weight)'),
       value: booking?.gradeDetails?.damagedGrain || 'N/A',
     },
   ];
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <HeaderComponent title="Booking accepted" />
+      <HeaderComponent title={t("Booking accepted")} />
       <ScrollView contentContainerStyle={styles.scrollContainer}>
         <Text style={[textStyles.headingH6_5, styles.warehouseName]}>
           {warehouse?.warehouse_name}
@@ -148,7 +149,7 @@ const AcceptedBookingDetails: React.FC<AcceptedScreenProps> = ({
           style={styles.warehouseImage}
         />
         <Text style={[textStyles.bodyB3, styles.bookingDetailsText]}>
-          Your warehouse booking is accepted and the booking details are
+          {t("Your warehouse booking is accepted and the booking details are")}
         </Text>
         <View style={styles.detailsContainer}>
           {bookingDetails.map((detail, index) => (
@@ -192,10 +193,10 @@ const AcceptedBookingDetails: React.FC<AcceptedScreenProps> = ({
             ))}
         </View>
         <Text style={[textStyles.bodyB3, styles.updateText]}>
-          You will receive updates on your tracking ID by mail or message.
+          {t("You will receive updates on your tracking ID by mail or message.")}
         </Text>
         <Text style={[textStyles.bodyB3, styles.cancelText]}>
-          If you want to cancel the booking, you can cancel within 7 days{' '}
+          {t("If you want to cancel the booking, you can cancel within 7 days")}{' '}
           <Text
             style={textStyles.buttonTextUnderline}
             onPress={() => {
@@ -204,7 +205,7 @@ const AcceptedBookingDetails: React.FC<AcceptedScreenProps> = ({
                 warehouse: warehouse,
               });
             }}>
-            Cancel Booking
+            {t("Cancel Booking")}
           </Text>
         </Text>
       </ScrollView>

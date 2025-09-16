@@ -560,7 +560,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
   };
 
   
-  const withdrawalOptions = ['Partial withdrawal', 'Full withdrawal'];
+  const withdrawalOptions = [t('Partial withdrawal'), t('Full withdrawal')];
   const renderDropdownOptions = (option: string, deposite?: boolean) => {
     const isSelected = searchID === option || withdrawal === option;
     

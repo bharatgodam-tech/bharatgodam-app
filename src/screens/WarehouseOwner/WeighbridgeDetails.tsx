@@ -49,17 +49,7 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
   const [reload, setReload] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const rangeOptions = [
-    'Start date',
-    'End date',
-    'commodity type',
-    'Customer name : A to Z',
-    'Customer name : Z to A',
-    'Total weight : Low to high',
-    'Total weight : High to low',
-    'inbound',
-    'Rejected',
-  ];
+  
   let heading = [
     'Booking ID',
     'Warehouse',
@@ -77,6 +67,17 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
   >([]);
   const [data, setData] = useState<(string | boolean | undefined)[][]>([]);
   const {t} = useTranslation();
+  const rangeOptions = [
+    t('Start date'),
+    t('End date'),
+    t('commodity type'),
+    t('Customer name : A to Z'),
+    t('Customer name : Z to A'),
+    t('Total weight : Low to high'),
+    t('Total weight : High to low'),
+    t('inbound'),
+    t('Rejected'),
+  ];
   const handleMenu = () => {
     setMenu(!menu);
   };

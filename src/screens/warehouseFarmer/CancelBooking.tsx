@@ -11,6 +11,7 @@ import {Booking} from '../../service/api';
 import {RootStackParamList} from '../../types/navigationTypes';
 import {convertDate} from '../../utils/date';
 import { KeyboardAvoidingView } from 'react-native';
+import { t } from 'i18next';
 type CancelScreenProps = NativeStackScreenProps<
   RootStackParamList,
   'CancelBooking'
@@ -35,7 +36,7 @@ const CancelBooking: React.FC<CancelScreenProps> = ({navigation, route}) => {
   };
   return (
     <SafeAreaView style={{flex: 1, backgroundColor: 'white'}}>
-      <HeaderComponent title={'Cancel booking'} />
+      <HeaderComponent title={t('Cancel booking')} />
       <KeyboardAvoidingView
           style={{ flex: 1 }}
           behavior={Platform.OS === 'ios' ? 'height' : 'height'}
@@ -61,7 +62,7 @@ const CancelBooking: React.FC<CancelScreenProps> = ({navigation, route}) => {
               textStyles.headingH8,
               {color: '#1C1C1C', width: 328, marginVertical: 16},
             ]}>
-            Are you sure you want to cancel your warehouse booking?
+              {t("AreYouSure")}
           </Text>
           <View style={{gap: 8, marginHorizontal: 16}}>
             <View style={{flexDirection: 'row'}}>
@@ -71,7 +72,7 @@ const CancelBooking: React.FC<CancelScreenProps> = ({navigation, route}) => {
                     textStyles.bodyTable,
                     {color: '#1C1C1C', textAlign: 'left'},
                   ]}>
-                  Booking ID
+                  {t('Booking ID')}
                 </Text>
               </View>
               <View style={{width: 164, height: 24}}>
@@ -87,7 +88,7 @@ const CancelBooking: React.FC<CancelScreenProps> = ({navigation, route}) => {
                     textStyles.bodyTable,
                     {color: '#1C1C1C', textAlign: 'left'},
                   ]}>
-                  Start Date
+                  {t('Start Date')}
                 </Text>
               </View>
               <View style={{width: 164, height: 24}}>
@@ -108,8 +109,7 @@ const CancelBooking: React.FC<CancelScreenProps> = ({navigation, route}) => {
               gap: 12,
             }}>
             <Text style={[textStyles.bodyB3, {color: '#1C1C1C'}]}>
-              Please select a reason or mention the reasons to cancel the
-              booking.
+              {t('Please select a reason or mention the reasons to cancel the booking.')}
             </Text>
             <View style={{gap: 8}}>
               <View style={styles.radioButton}>
@@ -122,7 +122,7 @@ const CancelBooking: React.FC<CancelScreenProps> = ({navigation, route}) => {
                   </View>
                 </TouchableOpacity>
                 <Text style={[textStyles.bodyB3, {color: '#151515'}]}>
-                  Change in plans
+                  {t('Change in plans')}
                 </Text>
               </View>
               <View style={styles.radioButton}>
@@ -135,7 +135,7 @@ const CancelBooking: React.FC<CancelScreenProps> = ({navigation, route}) => {
                   </View>
                 </TouchableOpacity>
                 <Text style={[textStyles.bodyB3, {color: '#151515'}]}>
-                  No longer required
+                  {t('No longer required')}
                 </Text>
               </View>
               <View style={styles.radioButton}>
@@ -148,7 +148,7 @@ const CancelBooking: React.FC<CancelScreenProps> = ({navigation, route}) => {
                   </View>
                 </TouchableOpacity>
                 <Text style={[textStyles.bodyB3, {color: '#151515'}]}>
-                  Found a better alternative
+                  {t('Found a better alternative')}
                 </Text>
               </View>
               <View style={styles.radioButton}>
@@ -161,13 +161,13 @@ const CancelBooking: React.FC<CancelScreenProps> = ({navigation, route}) => {
                   </View>
                 </TouchableOpacity>
                 <Text style={[textStyles.bodyB3, {color: '#151515'}]}>
-                  other
+                  {t('other')}
                 </Text>
               </View>
             </View>
             <TextInput
               multiline={true}
-              placeholder="eg. Change in plans"
+              placeholder={t("eg. Change in plans")}
               placeholderTextColor={'#CCCCCC'}
               style={[
                 text === '' ? textStyles.bodyB3 : textStyles.headingH8,
@@ -200,7 +200,7 @@ const CancelBooking: React.FC<CancelScreenProps> = ({navigation, route}) => {
           <View style={{width: '48%'}}>
             <ButtonWithAutoWidth
               role="iButton"
-              text="Back"
+              text={t("Back")}
               borderColor="#07294B"
               txtcolor="#07294B"
               onPress={() => {
@@ -211,7 +211,7 @@ const CancelBooking: React.FC<CancelScreenProps> = ({navigation, route}) => {
           <View style={{width: '48%'}}>
             <ButtonWithAutoWidth
               role="iButton"
-              text="Cancel booking"
+              text={t("Cancel booking")}
               bgcolor="#0C447D"
               borderColor="#0C447D"
               txtcolor="#FFFFFF"

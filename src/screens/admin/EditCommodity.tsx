@@ -166,7 +166,7 @@ export default function AddCommodity({ route }) {
             <View style={{ padding: 10 }}>
                 <ButtonWithAutoWidth
                     role="iButton"
-                    text="Change"
+                    text={t("Change")}
                     bgcolor="#0C447D"
                     borderColor="#0C447D"
                     txtcolor="#FFFFFF"

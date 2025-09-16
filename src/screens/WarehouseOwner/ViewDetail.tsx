@@ -326,7 +326,7 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
           </View>
           <View style={{gap: 16, marginTop: 24}}>
             <Text style={[textStyles.headingH6_5, {color: '#1C1C1C'}]}>
-              Commodity details
+              {t('commodity details')}
             </Text>
             {warehouse?.Commodity?.map(commodity => (
               <>

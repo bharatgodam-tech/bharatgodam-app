@@ -89,6 +89,66 @@ const User_table = ({ route }) => {
   };
   // handle search logic here
 
+  // Helper function to create table row for a user
+  const createUserTableRow = (item: any) => {
+    return [
+      <Image
+        source={{uri: item.profilePicture || ''}}
+        style={{
+          width: 40,
+          height: 40,
+          borderRadius: 99,
+          backgroundColor: '#00000033',
+        }}
+      />,
+      item.firstName,
+      item.role,
+      <TouchableOpacity
+        style={{width: 40, height: 40, backgroundColor: '#D9D9D9'}}
+        onPress={async () => await openFile(item.kyc.aadharcard)}>
+        <ImageBackground
+          source={require('../../assets/images/aadhar.png')}
+          style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}
+        />
+      </TouchableOpacity>,
+      <TouchableOpacity
+        style={{width: 40, height: 40, backgroundColor: '#D9D9D9'}}
+        onPress={async () => await openFile(item.kyc.gst)}>
+        <ImageBackground
+          source={require('../../assets/images/gst.png')}
+          style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}
+        />
+      </TouchableOpacity>,
+      <TouchableOpacity
+        style={{width: 40, height: 40, backgroundColor: '#D9D9D9'}}
+        onPress={async () => await openFile(item.kyc.pancard)}>
+        <ImageBackground
+          source={require('../../assets/images/pancard.png')}
+          style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}
+        />
+      </TouchableOpacity>,
+      <Dropdown_btn
+        key={`kyc-${item._id}`}
+        onSelect={selectedOption => {
+          handleSelect(selectedOption, item._id);
+        }}
+        options={[t('Verify'), t('Reject')]}
+        title={item.isKycDone ? t('verified') : t('Rejected')}
+        bgcolor={item.isKycDone ? 'green' : 'rgba(255, 32, 32, 1)'}
+      />,
+      <Dropdown_btn
+        key={`active-${item._id}`}
+        onSelect={selectedOption => {
+          setLoading(true);
+          handleActiveStatusChange(selectedOption, item._id);
+        }}
+        options={[t('Active'), t('Inactive')]}
+        title={item.isActive ? t('Active'): t('Inactive')}
+      />,
+      item._id,
+    ];
+  };
+
   // Helper function to update KYC status optimistically
   const updateKycStatusLocally = (userId: string, isVerified: boolean) => {
     // Update the raw user data
@@ -101,65 +161,8 @@ const User_table = ({ route }) => {
     
     setRawUserData(updatedUserData);
     
-    // Create updated table data (reusing the same pattern as updateUserStatusLocally)
-    const updatedTempy = updatedUserData.map((item: any) => {
-      return [
-        <Image
-          source={{uri: item.profilePicture || ''}}
-          style={{
-            width: 40,
-            height: 40,
-            borderRadius: 99,
-            backgroundColor: '#00000033',
-          }}
-        />,
-        item.firstName,
-        item.role,
-        <TouchableOpacity
-          style={{width: 40, height: 40, backgroundColor: '#D9D9D9'}}
-          onPress={async () => await openFile(item.kyc.aadharcard)}>
-          <ImageBackground
-            source={require('../../assets/images/aadhar.png')}
-            style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}
-          />
-        </TouchableOpacity>,
-        <TouchableOpacity
-          style={{width: 40, height: 40, backgroundColor: '#D9D9D9'}}
-          onPress={async () => await openFile(item.kyc.gst)}>
-          <ImageBackground
-            source={require('../../assets/images/gst.png')}
-            style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}
-          />
-        </TouchableOpacity>,
-        <TouchableOpacity
-          style={{width: 40, height: 40, backgroundColor: '#D9D9D9'}}
-          onPress={async () => await openFile(item.kyc.pancard)}>
-          <ImageBackground
-            source={require('../../assets/images/pancard.png')}
-            style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}
-          />
-        </TouchableOpacity>,
-        <Dropdown_btn
-          key={`kyc-${item._id}`}
-          onSelect={selectedOption => {
-            handleSelect(selectedOption, item._id);
-          }}
-          options={[t('Verify'), t('Reject')]}
-          title={item.isKycDone ? t('verified') : t('Rejected')}
-          bgcolor={item.isKycDone ? 'green' : 'rgba(255, 32, 32, 1)'}
-        />,
-        <Dropdown_btn
-          key={`active-${item._id}`}
-          onSelect={selectedOption => {
-            setLoading(true);
-            handleActiveStatusChange(selectedOption, item._id);
-          }}
-          options={[t('Active'), t('Inactive')]}
-          title={item.isActive ? t('Active'): t('Inactive')}
-        />,
-        item._id,
-      ];
-    });
+    // Create updated table data using the helper function
+    const updatedTempy = updatedUserData.map(createUserTableRow);
     
     // Update the UI with optimistic data
     const max = updatedTempy.length >= 10 ? 10 : updatedTempy.length;
@@ -479,64 +482,7 @@ const User_table = ({ route }) => {
 
       console.log('userData', userData);
 
-      const tempy = userData.map((item: any) => {
-        console.log('item', item);
-        return [
-          <Image
-            source={{uri: item.profilePicture || ''}}
-            style={{
-              width: 40,
-              height: 40,
-              borderRadius: 99,
-              backgroundColor: '#00000033',
-            }}
-          />,
-          item.firstName,
-          item.role,
-          <TouchableOpacity
-            style={{width: 40, height: 40, backgroundColor: '#D9D9D9'}}
-            onPress={async () => await openFile(item.kyc.aadharcard)}>
-            <ImageBackground
-              source={require('../../assets/images/aadhar.png')}
-              style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}
-            />
-          </TouchableOpacity>,
-          <TouchableOpacity
-            style={{width: 40, height: 40, backgroundColor: '#D9D9D9'}}
-            onPress={async () => await openFile(item.kyc.gst)}>
-            <ImageBackground
-              source={require('../../assets/images/gst.png')}
-              style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}
-            />
-          </TouchableOpacity>,
-          <TouchableOpacity
-            style={{width: 40, height: 40, backgroundColor: '#D9D9D9'}}
-            onPress={async () => await openFile(item.kyc.pancard)}>
-            <ImageBackground
-              source={require('../../assets/images/pancard.png')}
-              style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}
-            />
-          </TouchableOpacity>,
-          <Dropdown_btn
-            key={`kyc-${item._id}`}
-            onSelect={selectedOption => {
-              handleSelect(selectedOption, item._id);
-            }}
-            options={[t('Verify'), t('Reject')]}
-            title={item.isKycDone ? t('verified') : t('Rejected')}
-            bgcolor={item.isKycDone ? 'green' : 'rgba(255, 32, 32, 1)'}
-          />,
-          <Dropdown_btn
-            key={`active-${item._id}`}
-            onSelect={selectedOption => {
-              handleActiveStatusChange(selectedOption, item._id);
-            }}
-            options={[t('Active'), t('Inactive')]}
-            title={item.isActive ? t('Active'): t('Inactive')}
-          />,
-          item._id,
-        ];
-      });
+      const tempy = userData.map(createUserTableRow);
 
       // Update the states for front pagination and the actual data
       const max = tempy.length >= 10 ? 10 : tempy.length;
@@ -571,7 +517,7 @@ const User_table = ({ route }) => {
     }
   };
 
-  // Helper function for optimistic UI updates
+  // Helper function for optimistic UI updates - updates user active status
   const updateUserStatusLocally = (userId: string, isActive: boolean) => {
     // Update the raw user data
     const updatedUserData = rawUserData.map(item => {
@@ -583,73 +529,14 @@ const User_table = ({ route }) => {
     
     setRawUserData(updatedUserData);
     
-    // Create updated table data
-    const updatedTempy = updatedUserData.map((item: any) => {
-      return [
-        <Image
-          source={{uri: item.profilePicture || ''}}
-          style={{
-            width: 40,
-            height: 40,
-            borderRadius: 99,
-            backgroundColor: '#00000033',
-          }}
-        />,
-        item.firstName,
-        item.role,
-        <TouchableOpacity
-          style={{width: 40, height: 40, backgroundColor: '#D9D9D9'}}
-          onPress={async () => await openFile(item.kyc.aadharcard)}>
-          <ImageBackground
-            source={require('../../assets/images/aadhar.png')}
-            style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}
-          />
-        </TouchableOpacity>,
-        <TouchableOpacity
-          style={{width: 40, height: 40, backgroundColor: '#D9D9D9'}}
-          onPress={async () => await openFile(item.kyc.gst)}>
-          <ImageBackground
-            source={require('../../assets/images/gst.png')}
-            style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}
-          />
-        </TouchableOpacity>,
-        <TouchableOpacity
-          style={{width: 40, height: 40, backgroundColor: '#D9D9D9'}}
-          onPress={async () => await openFile(item.kyc.pancard)}>
-          <ImageBackground
-            source={require('../../assets/images/pancard.png')}
-            style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}
-          />
-        </TouchableOpacity>,
-        <Dropdown_btn
-          key={`kyc-${item._id}`}
-          onSelect={selectedOption => {
-            handleSelect(selectedOption, item._id);
-          }}
-          options={[t('Verify'), t('Reject')]}
-          title={item.isKycDone ? t('verified') : t('Rejected')}
-          bgcolor={item.isKycDone ? 'green' : 'rgba(255, 32, 32, 1)'}
-        />,
-        <Dropdown_btn
-          key={`active-${item._id}`}
-          onSelect={selectedOption => {
-            setLoading(true);
-            handleActiveStatusChange(selectedOption, item._id);
-          }}
-          options={[t('Active'), t('Inactive')]}
-          title={item.isActive ? t('Active'): t('Inactive')}
-        />,
-        item._id,
-      ];
-    });
+    // Create updated table data using the helper function
+    const updatedTempy = updatedUserData.map(createUserTableRow);
     
     // Update the UI with optimistic data
     const max = updatedTempy.length >= 10 ? 10 : updatedTempy.length;
     setStaticData(updatedTempy);
     setData(updatedTempy.slice(min, Math.min(min + 10, updatedTempy.length)));
-  };
-
-  const handleActiveStatusChange = async (selectedOption: string, userId: string) => {
+  };  const handleActiveStatusChange = async (selectedOption: string, userId: string) => {
     // No more loading state
     // setLoading(true);
     
