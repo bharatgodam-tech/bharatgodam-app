@@ -128,7 +128,7 @@ const GenerateInvoice: React.FC<InvoiceProps> = ({ navigation, route }) => {
     },
     {
       key: t('Storage duration'),
-      value: '30 days',
+      value: t('30 days'),
     },
     {
       key: t('Storage cost'),
@@ -140,7 +140,7 @@ const GenerateInvoice: React.FC<InvoiceProps> = ({ navigation, route }) => {
     // },
     {
       key: t('Past payment'),
-      value: '₹ 2,500',
+      value: t('₹ 2,500'),
     },
     {
       key: t('Pending amount'),

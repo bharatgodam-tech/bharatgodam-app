@@ -55,15 +55,15 @@ const TotalFarmerFPOTraders = () => {
       horizontal={false}
       keyboardShouldPersistTaps="handled">
       <Text style={[textStyles.headingH6_5, styles.subtitle]}>
-        <Text>Total Farmers</Text>/FPOs/Traders
+        <Text>{t('Total_Farmers')}</Text>{t('FPOs_Traders')}
       </Text>
 
       <View style={styles.tableHeader}>
-        <Text style={[styles.headerCell]}>State</Text>
-        <Text style={[styles.headerCell]}>District</Text>
-        <Text style={[styles.headerCell]}>Total{'\n'}farmers</Text>
-        <Text style={[styles.headerCell]}>Total FPOs</Text>
-        <Text style={[styles.headerCell]}>Total traders</Text>
+        <Text style={[styles.headerCell]}>{t('State')}</Text>
+        <Text style={[styles.headerCell]}>{t('District')}</Text>
+        <Text style={[styles.headerCell]}>{t('Total')}{'\n'}{t('farmers')}</Text>
+        <Text style={[styles.headerCell]}>{t('Total_FPOs')}</Text>
+        <Text style={[styles.headerCell]}>{t('Total_traders')}</Text>
       </View>
 
       {sections.map(section => {

@@ -166,7 +166,7 @@ const ApplyLoan = () => {
       console.log('🚀 ~ handleSendRequest ~ response:', response.data);
       Toast.show({
         type: 'success',
-        text1: 'Loan Applied Successfully',
+        text1: t('Loan_Applied_Successfully'),
         text2: response.data.message,
       });
       navigation.goBack();
@@ -314,7 +314,7 @@ const ApplyLoan = () => {
 
     <View style={styles.inputWrapper}>
       <CustomInputText
-        PlaceHolder="Estimated loan amount"
+        PlaceHolder={t("Estimated_loan_amount")}
         txt={estimatedLoanAmount}
         onTextChange={setEstimatedLoanAmount}
         keyboard="numeric"
@@ -327,7 +327,7 @@ const ApplyLoan = () => {
         <View style={{alignItems:'center'}}>
           <CustomButton
             role="iButton"
-            text={t("send Request")}
+            text={t("send_Request")}
             txtcolor="#FFFFFF"
             bgcolor="#0C447D"
             borderColor="#0C447D"
@@ -393,16 +393,16 @@ const ApplyLoan = () => {
                       } else {
                         Toast.show({
                           type: 'error',
-                          text1: 'Error!',
-                          text2: 'Incorrect OTP',
+                          text1: t('Error'),
+                          text2: t('Incorrect_OTP'),
                         });
                       }
                     } catch (error) {
                       console.log(error);
                       Toast.show({
                         type: 'error',
-                        text1: 'Error!',
-                        text2: 'Invalid OTP',
+                        text1: t('Error'),
+                        text2: t('Invalid_OTP'),
                       });
                     }
                   }}>

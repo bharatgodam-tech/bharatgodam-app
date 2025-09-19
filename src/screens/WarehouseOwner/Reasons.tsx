@@ -7,6 +7,9 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
 } from 'react-native';
 import {useSelector} from 'react-redux';
 import CheckButton from '../../components/CheckButton';
@@ -31,51 +34,62 @@ export default function Reasons({route}) {
   return (
     <SafeAreaView style={styles.container}>
       <HeaderComponent title="Reasons to Reject" />
-      <View style={styles.contentContainer}>
-        <Text style={styles.desc}>
-          Please select a reason or mention the reasons to reject the booking.
-        </Text>
-        <View>
-          {[
-          'Missing Information',
-          'Incomplete application',
-          'Duplicate application',
-          'other',
-        ].map(item => {
-          return (
-            <View style={styles.option}>
-              <CheckButton
-                onPress={() => handleReason(item)}
-                single={true}
-                value={reason === item}
-              />
-              <Text style={styles.optionText}>{item}</Text>
-            </View>
-          );
-        })}
-      </View>
-      {reason === 'other' && (
-        <TextInput
-          style={styles.textBox}
-          placeholder="eg. missing information"
-          placeholderTextColor={'#989E9A'}
-          textAlignVertical="top"
-          multiline={true}
-          numberOfLines={4}
-          onChangeText={text => setOther(text)}
-        />
-      )}
-      <View style={styles.buttonContainer}>
-        <TouchableOpacity
-          style={styles.Back}
-          onPress={() => navigation.goBack()}>
-          <Text style={styles.BackText}>Back</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.Send} onPress={handleReject}>
-          <Text style={styles.SendText}>Send</Text>
-        </TouchableOpacity>
-      </View>
-      </View>
+      <KeyboardAvoidingView
+        style={styles.keyboardAvoidingView}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 60 : 0}
+      >
+        <ScrollView
+          contentContainerStyle={styles.scrollContainer}
+          keyboardShouldPersistTaps="handled"
+        >
+          <View style={styles.contentContainer}>
+            <Text style={styles.desc}>
+              Please select a reason or mention the reasons to reject the booking.
+            </Text>
+            <View>
+              {[
+              'Missing Information',
+              'Incomplete application',
+              'Duplicate application',
+              'other',
+            ].map(item => {
+              return (
+                <View style={styles.option}>
+                  <CheckButton
+                    onPress={() => handleReason(item)}
+                    single={true}
+                    value={reason === item}
+                  />
+                  <Text style={styles.optionText}>{item}</Text>
+                </View>
+              );
+            })}
+          </View>
+          {reason === 'other' && (
+            <TextInput
+              style={styles.textBox}
+              placeholder="eg. missing information"
+              placeholderTextColor={'#989E9A'}
+              textAlignVertical="top"
+              multiline={true}
+              numberOfLines={4}
+              onChangeText={text => setOther(text)}
+            />
+          )}
+          <View style={styles.buttonContainer}>
+            <TouchableOpacity
+              style={styles.Back}
+              onPress={() => navigation.goBack()}>
+              <Text style={styles.BackText}>Back</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.Send} onPress={handleReject}>
+              <Text style={styles.SendText}>Send</Text>
+            </TouchableOpacity>
+          </View>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -85,8 +99,14 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: 'white',
   },
-  contentContainer: {
+  keyboardAvoidingView: {
+    flex: 1,
+  },
+  scrollContainer: {
+    flexGrow: 1,
     paddingHorizontal: 16,
+  },
+  contentContainer: {
     flex: 1,
   },
   header: {
@@ -131,10 +151,12 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   buttonContainer: {
-    height: '7%',
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginTop: 10,
+    marginBottom: 20,
+    paddingHorizontal: 16,
+    minHeight: 40, // Ensure minimum height for buttons
   },
   Back: {
     width: '47%',
@@ -143,6 +165,8 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
+    minHeight: 50, // Ensure minimum button height
+    paddingVertical: 15,
   },
   BackText: {
     color: '#07294B',
@@ -155,6 +179,8 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
+    minHeight: 50, // Ensure minimum button height
+    paddingVertical: 15,
   },
   SendText: {
     color: 'white',

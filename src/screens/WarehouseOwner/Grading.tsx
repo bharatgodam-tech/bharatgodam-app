@@ -98,9 +98,9 @@ const Grading = ({route}) => {
   });
 
   const Overall_grade = [
-    {Grade: 'Grade I', backend: 'grade-I'},
-    {Grade: 'Grade II', backend: 'grade-II'},
-    {Grade: 'Grade III', backend: 'grade-III'},
+    {Grade: t('Grade I'), backend: 'grade-I'},
+    {Grade: t('Grade II'), backend: 'grade-II'},
+    {Grade: t('Grade III'), backend: 'grade-III'},
   ];
 
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
@@ -147,7 +147,7 @@ const Grading = ({route}) => {
         SelectedGrade,
       );
       Toast.show({
-        text1: 'Sent for acknowledgement',
+        text1: t('Sent for acknowledgement'),
         type: 'success',
         visibilityTime: 4000,
       });
@@ -155,7 +155,7 @@ const Grading = ({route}) => {
     } catch (error: any) {
       console.error(error.response?.data.error);
       Toast.show({
-        text1: 'AN errror occured',
+        text1: t('AN errror occured'),
         text2: error.response?.data?.error,
         type: 'error',
         visibilityTime: 4000,
@@ -208,7 +208,7 @@ const Grading = ({route}) => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <HeaderComponent title={'Grading'} backgroundColor="#FFFFFF" />
+      <HeaderComponent title={t('Grading')} backgroundColor="#FFFFFF" />
       <ScrollView ref={layoutRef}>
         <View style={styles.content}>
           <Text style={[textStyles.bodyB3, {color: '#1C1C1C'}]}>
@@ -226,7 +226,7 @@ const Grading = ({route}) => {
           <View
             style={{borderWidth: 1, borderRadius: 7, borderColor: '#707371'}}>
             <CustomInputText
-              PlaceHolder="Assayer name"
+              PlaceHolder={t('Assayer name')}
               onTextChange={handleTextChange('Assayer name')}
             />
           </View>
@@ -404,7 +404,7 @@ const Grading = ({route}) => {
             style={{borderWidth: 1, borderRadius: 7, borderColor: '#707371'}}>
             <CustomInputText
               keyboard="numeric"
-              PlaceHolder="Foreign matter (%  by weight)"
+              PlaceHolder={t('Foreign matter (%  by weight)')}
               onTextChange={handleTextChange('Foreign matter (%  by weight)')}
             />
           </View>
@@ -412,7 +412,7 @@ const Grading = ({route}) => {
             style={{borderWidth: 1, borderRadius: 7, borderColor: '#707371'}}>
             <CustomInputText
               keyboard="numeric"
-              PlaceHolder="Other food grains (% by  weight)"
+              PlaceHolder={t('Other food grains (% by  weight)')}
               onTextChange={handleTextChange(
                 'Other food grains (% by  weight)',
               )}
@@ -422,7 +422,7 @@ const Grading = ({route}) => {
             style={{borderWidth: 1, borderRadius: 7, borderColor: '#707371'}}>
             <CustomInputText
               keyboard="numeric"
-              PlaceHolder="Other wheat (% by  weight)"
+              PlaceHolder={t('Other wheat (% by  weight)')}
               onTextChange={handleTextChange('Other wheat (% by  weight)')}
             />
           </View>
@@ -430,7 +430,7 @@ const Grading = ({route}) => {
             style={{borderWidth: 1, borderRadius: 7, borderColor: '#707371'}}>
             <CustomInputText
               keyboard="numeric"
-              PlaceHolder="Damaged grains (% by  weight)"
+              PlaceHolder={t('Damaged grains (% by  weight)')}
               onTextChange={handleTextChange('Damaged grains (% by  weight)')}
             />
           </View>

@@ -695,9 +695,7 @@ const Warehouse = ({route}:any) => {
                             marginBottom: 16,
                             color: '#000',
                           }}>
-                          {`${t('confirmDelete')} ${
-                            selectedToDelete?.warehouse_name
-                          }`}
+                          {`${t('confirmDelete')}`}
                         </Text>
                         <View
                           style={{

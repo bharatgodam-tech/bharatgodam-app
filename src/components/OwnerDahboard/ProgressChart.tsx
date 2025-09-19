@@ -67,7 +67,7 @@ export const CapacityChart: React.FC<{warehouses ?: Warehouse[]}> = ({warehouses
               {t("Total")}
             </Text>
             <Text style={[textStyles.bodyBoldB3, {color: '#1C1C1C'}]}>
-              {totalCapacity} MT
+              {totalCapacity} {t('MT')}
             </Text>
           </View>
           <View style={styles.capacityRow}>
@@ -81,7 +81,7 @@ export const CapacityChart: React.FC<{warehouses ?: Warehouse[]}> = ({warehouses
               {t("Available")}
             </Text>
             <Text style={[textStyles.bodyBoldB3, {color: '#1C1C1C'}]}>
-             {totalRemainingCapacity} MT
+             {totalRemainingCapacity} {t('MT')}
             </Text>
           </View>
         </View>

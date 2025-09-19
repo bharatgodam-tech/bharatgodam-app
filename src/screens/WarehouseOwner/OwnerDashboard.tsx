@@ -36,6 +36,8 @@ import { useTranslation } from 'react-i18next';
 import Toast from 'react-native-toast-message';
 import moment from 'moment';
 import MobileLogo from '../../assets/MobileLogo';
+import RNFS from 'react-native-fs';
+import Share from 'react-native-share';
 
 
 const height = Dimensions.get('window').height;
@@ -76,6 +78,58 @@ const OwnerDashboard = () => {
       console.error('Failed to fetch stream URL:', error);
     } finally {
       setLoading(false);
+    }
+  };
+
+
+  const handleDownloadDashboard = async () => {
+    try {
+      // Prepare dashboard data for CSV
+      const dashboardData = [
+        ['Metric', 'Value'],
+        ['Total Warehouses', warehouses.length.toString()],
+        ['Total Bookings', bookings.length.toString()],
+        ['Expired Bookings', Expiredbookings.length.toString()],
+        ['Future Bookings', Futurebookings.length.toString()],
+        ['Total Bank Accounts', totalBankAccounts.toString()],
+        ['Date Range', range],
+        ['Generated On', new Date().toLocaleString()],
+      ];
+
+      // Create CSV content
+      const csvContent = dashboardData.map(row => 
+        row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')
+      ).join('\n');
+
+      // Create file path
+      const fileName = `dashboard_${new Date().toISOString().split('T')[0]}.csv`;
+      const filePath = `${RNFS.DocumentDirectoryPath}/${fileName}`;
+
+      // Write file
+      await RNFS.writeFile(filePath, csvContent, 'utf8');
+
+      // Share the file
+      await Share.open({
+        title: 'Dashboard Data',
+        message: 'Download dashboard performance data as CSV',
+        url: `file://${filePath}`,
+        type: 'text/csv',
+        filename: fileName,
+      });
+
+      Toast.show({
+        type: 'success',
+        text1: 'Download Successful',
+        text2: 'Dashboard data has been downloaded'
+      });
+
+    } catch (error) {
+      console.error('Error downloading dashboard:', error);
+      Toast.show({
+        type: 'error',
+        text1: 'Download Failed',
+        text2: 'Failed to download dashboard data'
+      });
     }
   };
 
@@ -283,7 +337,7 @@ const OwnerDashboard = () => {
               ]}>
                {t("overallPerformance")}
             </Text>
-            <TouchableOpacity>
+            <TouchableOpacity onPress={handleDownloadDashboard}>
               <Text style={textStyles.buttonTextUnderline}>
               {t("download")}
               </Text>

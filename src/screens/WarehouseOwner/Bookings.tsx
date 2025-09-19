@@ -11,7 +11,8 @@ import {
   View,
 } from 'react-native';
 import {ScrollView} from 'react-native-gesture-handler';
-import RNPrint from 'react-native-print';
+import RNFS from 'react-native-fs';
+import Share from 'react-native-share';
 import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
 import Next from '../../assets/Next';
 import Prev from '../../assets/Prev';
@@ -377,67 +378,42 @@ const renderDropdownOptions = (option: string) => {
     getData(variant, 1); // Start with the first page
   }, [route.params]);
 
-  const generateHTML = (headings: string[], data: string[][]): string => {
-    const tableHead = `<tr>${headings
-      .map(head => `<th>${head}</th>`)
-      .join('')}</tr>`;
-    const tableRows = data
-      .map(
-        row =>
-          `<tr>${row
-            .slice(0, -1)
-            .map(
-              cell =>
-                `<td style="border: 1px solid #ddd; padding: 8px;">${cell}</td>`,
-            )
-            .join('')}</tr>`,
-      )
-      .join('');
 
-    return `
-          <html>
-            <head>
-              <style>
-                table {
-                  width: 100%;
-                  border-collapse: collapse;
-                  margin: 20px 0;
-                  font-size: 18px;
-                  text-align: left;
-                }
-                th, td {
-                  border: 1px solid #ddd;
-                  padding: 8px;
-                }
-                th {
-                  background-color: #f4f4f4;
-                }
-              </style>
-            </head>
-            <body>
-              <h1>Booking Data</h1>
-              <table>
-                ${tableHead}
-                ${tableRows}
-              </table>
-            </body>
-          </html>
-        `;
-  };
 
-  const printTable = async (
+  const downloadTable = async (
     headings: string[],
     data: string[][],
   ): Promise<void> => {
     try {
-      const htmlContent = generateHTML(headings, data);
+      // Create CSV content
+      const csvContent = [
+        headings.join(','), // Header row
+        ...data.map(row => 
+          row.slice(0, -1).map(cell => 
+            // Escape commas and quotes in CSV
+            `"${String(cell).replace(/"/g, '""')}"`
+          ).join(',')
+        )
+      ].join('\n');
 
-      // Print the HTML content
-      await RNPrint.print({
-        html: htmlContent,
+      // Create file path
+      const fileName = `bookings_${new Date().toISOString().split('T')[0]}.csv`;
+      const filePath = `${RNFS.DocumentDirectoryPath}/${fileName}`;
+
+      // Write file
+      await RNFS.writeFile(filePath, csvContent, 'utf8');
+
+      // Share the file
+      await Share.open({
+        title: 'Booking Data',
+        message: 'Download booking data as CSV',
+        url: `file://${filePath}`,
+        type: 'text/csv',
+        filename: fileName,
       });
+
     } catch (error) {
-      console.error('Error printing table:', error);
+      console.error('Error downloading table:', error);
     }
   };
 
@@ -457,7 +433,7 @@ const renderDropdownOptions = (option: string) => {
           <CustomText translationKey={t('MyBooking')} style={styles.heading} />
           <View style={{flex: 1, alignItems: 'flex-end'}}>
             <TouchableOpacity
-              onPress={() => printTable(heading, Staticdata as string[][])}>
+              onPress={() => downloadTable(heading, Staticdata as string[][])}>
               <CustomText
                 translationKey={t('download')}
                 style={[textStyles.buttonTextUnderline, {marginRight: 24}]}

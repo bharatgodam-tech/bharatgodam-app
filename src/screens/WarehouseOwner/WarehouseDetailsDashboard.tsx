@@ -27,6 +27,9 @@ import {getliveWarehouse, Booking} from '../../service/api';
 import {useTranslation} from 'react-i18next';
 import { RouteProp, useRoute } from '@react-navigation/native';
 import { FarmerBooking } from '../../types/entities';
+import RNFS from 'react-native-fs';
+import Share from 'react-native-share';
+import Toast from 'react-native-toast-message';
 
 type WarehouseDetailsRouteProp = RouteProp<{
   params: {
@@ -122,6 +125,65 @@ const WarehouseDetailsDashboard = () => {
     }
   };
 
+  const handleDownloadWarehouseDetails = async () => {
+    try {
+      // Prepare warehouse details data for CSV
+      const warehouseData = [
+        [t('Warehouse_details'), ''],
+        [t('Warehouse_name'), warehouse?.warehouse_name || 'N/A'],
+        [t('Warehouse_ID'), warehouse?.warehouse_number || 'N/A'],
+        [t('Location'), warehouse?.location || 'N/A'],
+        [t('Total_Capacity'), warehouse?.total_capacity?.toString() || 'N/A'],
+        [t('Available_Capacity'), warehouse?.available_capacity?.toString() || 'N/A'],
+        [t('Banks'), warehouse?.bank_accounts?.length?.toString() || '0'],
+        ['', ''],
+        [t('Bookings'), ''],
+        [t('Total_bookings'), bookings.length.toString()],
+        [t('Accepted'), bookings.filter(b => b.isAccepted).length.toString()],
+        [t('Pending'), bookings.filter(b => !b.isAccepted).length.toString()],
+        [t('Expired'), bookings.filter(b => b.status === 'Expired').length.toString()],
+        ['', ''],
+        [t('Date'), range],
+        [t('Generated_On'), new Date().toLocaleString()],
+      ];
+
+      // Create CSV content
+      const csvContent = warehouseData.map(row => 
+        row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')
+      ).join('\n');
+
+      // Create file path
+      const fileName = `warehouse_${warehouse?.warehouse_number || 'details'}_${new Date().toISOString().split('T')[0]}.csv`;
+      const filePath = `${RNFS.DocumentDirectoryPath}/${fileName}`;
+
+      // Write file
+      await RNFS.writeFile(filePath, csvContent, 'utf8');
+
+      // Share the file
+      await Share.open({
+        title: t('Warehouse_details'),
+        message: t('Download_warehouse_details_csv'),
+        url: `file://${filePath}`,
+        type: 'text/csv',
+        filename: fileName,
+      });
+
+      Toast.show({
+        type: 'success',
+        text1: t('Download_Successful'),
+        text2: t('Warehouse_details_downloaded')
+      });
+
+    } catch (error) {
+      console.error('Error downloading warehouse details:', error);
+      Toast.show({
+        type: 'error',
+        text1: t('Download_Failed'),
+        text2: t('Failed_download_warehouse_details')
+      });
+    }
+  };
+
   const renderDropdownOptions = (option: string) => {
     return (
       <TouchableOpacity
@@ -137,7 +199,7 @@ const WarehouseDetailsDashboard = () => {
       <View style={{backgroundColor: '#F5F7FA33'}}>
 
       <HeaderComponent 
-      title={`${warehouse?.warehouse_name || 'Warehouse'} - ${warehouse?.warehouse_number || warehouse?._id || 'N/A'}`} 
+      title={`${warehouse?.warehouse_name || 'Warehouse'}`} 
       />
       </View>
       <TouchableOpacity
@@ -152,7 +214,7 @@ const WarehouseDetailsDashboard = () => {
         marginBottom: 10,
       }}>
       <Text style={{color: '#FFF', fontSize: 16, textAlign: 'center'}}>
-        View live
+        {t('View_Live')}
       </Text>
       </TouchableOpacity>
       <ScrollView
@@ -165,8 +227,8 @@ const WarehouseDetailsDashboard = () => {
         <Text style={styles.dropDownText}>{range}</Text>
         <Dropdown />
         </TouchableOpacity>
-        <TouchableOpacity>
-        <Text style={textStyles.buttonTextUnderline}>Download</Text>
+        <TouchableOpacity onPress={handleDownloadWarehouseDetails}>
+        <Text style={textStyles.buttonTextUnderline}>{t("download")}</Text>
         </TouchableOpacity>
         {toggleRange && (
         <View style={styles.dropDownOptionsContainer}>

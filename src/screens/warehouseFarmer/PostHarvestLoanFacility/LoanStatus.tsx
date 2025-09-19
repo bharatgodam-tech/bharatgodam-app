@@ -3,26 +3,28 @@ import {SafeAreaView, StyleSheet, Text, View} from 'react-native';
 import CheckMark from '../../../assets/CheckMark';
 import HeaderComponent from '../../../components/Header';
 import textStyles from '../../../components/textStyles';
+import { useTranslation } from 'react-i18next';
 
 const LoanStatus = ({route}) => {
   const status = route.params.status;
   console.log('status', status);
+  const { t } = useTranslation();
 
   const steps = [
-    {label: 'Apply_loan', statusKey: 'isLoanApplied'},
-    {label: 'Loan request', statusKey: 'isLoanRequested'},
-    {label: 'Loan approved', statusKey: 'isLoanApproved'},
-    {label: 'Loan disbursal', statusKey: 'isLoanDisbursed'},
-    {label: 'Active', statusKey: 'isLoanActive'},
-    {label: 'Closed', statusKey: 'isLoanClosed'},
+    {label: t('Apply_loan'), statusKey: 'isLoanApplied'},
+    {label: t('Loan_request'), statusKey: 'isLoanRequested'},
+    {label: t('Loan_approved'), statusKey: 'isLoanApproved'},
+    {label: t('Loan_disbursal'), statusKey: 'isLoanDisbursed'},
+    {label: t('Active'), statusKey: 'isLoanActive'},
+    {label: t('Closed'), statusKey: 'isLoanClosed'},
   ];
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <HeaderComponent title="Loan status" />
+      <HeaderComponent title={t('Loan_status')} />
       <View style={styles.container}>
         <Text style={[textStyles.headingH7, {color: '#1C1C1C'}]}>
-          Your loan has been approved
+          {t('Your_loan_approved')}
         </Text>
       </View>
       {steps.map((step, index) => (

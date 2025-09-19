@@ -4,6 +4,7 @@ import { ScrollView } from 'react-native-gesture-handler';
 import { FarmerBooking } from '../../types/entities.js';
 import { dummyWarehouses } from '../../utils/dummyData.js';
 import textStyles from '../textStyles';
+import { useTranslation } from 'react-i18next';
 
 const DepositAndWithdrawal: React.FC<{bookings?: FarmerBooking[]}> = ({
   bookings,
@@ -15,13 +16,14 @@ const DepositAndWithdrawal: React.FC<{bookings?: FarmerBooking[]}> = ({
   const [activeTab, setActiveTab] = useState<'Deposit' | 'Withdrawal'>(
     'Deposit',
   );
+  const { t } = useTranslation();
   return (
     <ScrollView style={styles.container}>
       <Text style={[textStyles.headingH7, styles.title]}>
-        Deposit & withdrawal
+        {t('Deposit_Withdrawal')}
       </Text>
       <Text style={[textStyles.bodyB3, styles.subtitle]}>
-        Total future bookings to be deposited {totalWeight} MT
+        {t('Total_future_bookings_deposited')} {totalWeight} {t('MT')}
       </Text>
       <View style={styles.tabContainer}>
         <TouchableOpacity
@@ -32,7 +34,7 @@ const DepositAndWithdrawal: React.FC<{bookings?: FarmerBooking[]}> = ({
               styles.tabText,
               activeTab === 'Deposit' && styles.activeTabText,
             ]}>
-            Deposit
+            {t('Deposit')}
           </Text>
         </TouchableOpacity>
 
@@ -44,7 +46,7 @@ const DepositAndWithdrawal: React.FC<{bookings?: FarmerBooking[]}> = ({
               styles.tabText,
               activeTab === 'Withdrawal' && styles.activeTabText,
             ]}>
-            Withdrawal
+            {t('Withdrawal')}
           </Text>
         </TouchableOpacity>
       </View>
@@ -60,14 +62,14 @@ const DepositAndWithdrawal: React.FC<{bookings?: FarmerBooking[]}> = ({
             <View style={styles.card}>
               <View style={styles.cardContent}>
                 <Text style={[textStyles.bodyB4, styles.bookingText]}>
-                  Booking ID
+                  {t('Booking_ID')}
                 </Text>
                 <View style={styles.cardDetails}>
                   <Text style={[textStyles.headingH8, styles.bookingID]}>
                     {item.bookingId}
                   </Text>
                   <Text style={[textStyles.headingH7, styles.quantity]}>
-                    {item.requestcapacity}MT
+                    {item.requestcapacity}{t('MT')}
                   </Text>
                 </View>
               </View>
@@ -82,14 +84,14 @@ const DepositAndWithdrawal: React.FC<{bookings?: FarmerBooking[]}> = ({
             <View style={styles.card}>
               <View style={styles.cardContent}>
                 <Text style={[textStyles.bodyB4, styles.bookingText]}>
-                  Booking ID
+                  {t('Booking_ID')}
                 </Text>
                 <View style={styles.cardDetails}>
                   <Text style={[textStyles.headingH8, styles.bookingID]}>
                     #277204
                   </Text>
                   <Text style={[textStyles.headingH7, styles.quantity]}>
-                    6MT
+                    6{t('MT')}
                   </Text>
                 </View>
               </View>
