@@ -393,7 +393,8 @@ const MyBooking = () => {
                   borderWidth: selectedStatusButton === 'Accepted' ? 0 : 1,
                   borderColor:
                     selectedStatusButton === 'Accepted' ? '' : '#C1C4C2',
-                }}>
+                }}
+                onPress={() => handlePressStatus('Accepted')}>
                 <Text
                   style={[
                     textStyles.headingH7,
@@ -403,8 +404,7 @@ const MyBooking = () => {
                           ? '#ffffff'
                           : '#1C1C1C',
                     },
-                  ]}
-                  onPress={() => handlePressStatus('Accepted')}>
+                  ]}>
                   {t('Accepted')}
                 </Text>
               </TouchableOpacity>
@@ -421,7 +421,8 @@ const MyBooking = () => {
                   borderWidth: selectedStatusButton === 'Pending' ? 0 : 1,
                   borderColor:
                     selectedStatusButton === 'Pending' ? '' : '#C1C4C2',
-                }}>
+                }}
+                onPress={() => handlePressStatus('Pending')}>
                 <Text
                   style={[
                     textStyles.headingH7,
@@ -431,8 +432,7 @@ const MyBooking = () => {
                           ? '#ffffff'
                           : '#1C1C1C',
                     },
-                  ]}
-                  onPress={() => handlePressStatus('Pending')}>
+                  ]}>
                   {t('Pending')}
                 </Text>
               </TouchableOpacity>
@@ -449,7 +449,8 @@ const MyBooking = () => {
                   borderWidth: selectedStatusButton === 'Rejected' ? 0 : 1,
                   borderColor:
                     selectedStatusButton === 'Rejected' ? '' : '#C1C4C2',
-                }}>
+                }}
+                onPress={() => handlePressStatus('Rejected')}>
                 <Text
                   style={[
                     textStyles.headingH7,
@@ -459,8 +460,7 @@ const MyBooking = () => {
                           ? '#ffffff'
                           : '#1C1C1C',
                     },
-                  ]}
-                  onPress={() => handlePressStatus('Rejected')}>
+                  ]}>
                   {t('Rejected')}
                 </Text>
               </TouchableOpacity>

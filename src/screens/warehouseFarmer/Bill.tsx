@@ -20,6 +20,7 @@ import HeaderComponent from '../../components/Header';
 import {warehouseApi} from '../../service/api';
 import {RootStackParamList} from '../../types/navigationTypes';
 import {formatDate} from '../../utils/date';
+import { useTranslation } from 'react-i18next';
 const {width, height} = Dimensions.get('window');
 
 interface BookingPaymentDetail {
@@ -29,6 +30,7 @@ interface BookingPaymentDetail {
 type InvoiceProps = NativeStackScreenProps<RootStackParamList, 'printBill'>;
 
 const Bill: FC<InvoiceProps> = ({navigation, route}) => {
+  const {t} = useTranslation();
   const {Bill} = route.params;
 
   console.log('Invoice : ', Bill?.bookingId.warehouse);
@@ -255,31 +257,31 @@ const Bill: FC<InvoiceProps> = ({navigation, route}) => {
   const bookingPaymentDetails: BookingPaymentDetail[] = invoiceData
     ? [
         {
-          name: `Storage cost : 30 days (April 21 - May 21) for ${invoiceData?.bookingId.requestcapacity} MT / ${invoiceData?.bookingId.noOfbags} (${invoiceData?.bookingId.bagSize})`,
+          name: `${t("Storage cost")}: 30 ${t("days")} (April 21 - May 21) ${t("for")} ${invoiceData?.bookingId.requestcapacity} MT / ${invoiceData?.bookingId.noOfbags} (${invoiceData?.bookingId.bagSize})`,
           price: invoiceData?.bookingId.total_price.toString(),
         },
         {
-          name: 'Transportation charge for 30 km',
+          name: `${t("Transportation charge for 30 km")}`,
           price: invoiceData?.transportation_charge || 100,
         },
         {
-          name: 'Service cost',
+          name: t("Service cost"),
           price: invoiceData?.service_cost || 100,
         },
         {
-          name: 'Fumigation/grading charges',
+          name: t("Fumigation/grading charges"),
           price:
             invoiceData?.grading_charge || invoiceData?.fumigation_cost || 100,
         },
         {
-          name: 'Expiry date monitoring charges',
+          name: t("Expiry date monitoring charges"),
           price:
             invoiceData?.expirydate_charge ||
             invoiceData?.expiry_date_monitoring_charge ||
             100,
         },
         {
-          name: 'Past amount',
+          name: t("Past amount"),
           price:
             invoiceData?.bookingId.total_price - invoiceData?.pending_payment ||
             invoiceData?.bookingId.total_price -
@@ -287,7 +289,7 @@ const Bill: FC<InvoiceProps> = ({navigation, route}) => {
             '',
         },
         {
-          name: 'Pending amount',
+          name: t("Pending amount"),
           price:
             invoiceData?.pending_payment ||
             invoiceData?.bookingId?.pending_price ||
@@ -298,7 +300,7 @@ const Bill: FC<InvoiceProps> = ({navigation, route}) => {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <HeaderComponent title="Bill" />
+      <HeaderComponent title={t("Bill")} />
       {invoiceData && (
         <ScrollView>
           <View style={styles.container}>
@@ -306,28 +308,28 @@ const Bill: FC<InvoiceProps> = ({navigation, route}) => {
               <View style={styles.rowSpaceBetween}>
                 <View>
                   <Text style={styles.sectionTitle}>
-                    Bill {invoiceData?.invoice_no}
+                    {t("Bill")} {invoiceData?.invoice_no}
                   </Text>
                   <Text style={styles.regularText}>
-                    Billing date: {formatDate(invoiceData?.updatedAt)}
+                    {t("Billing date")}: {formatDate(invoiceData?.updatedAt)}
                   </Text>
                 </View>
                 <Image source={{uri: warehouse?.logo}} style={styles.image} />
               </View>
               <View style={styles.addressContainer}>
-                <Text style={styles.header5}>From</Text>
+                <Text style={styles.header5}>{t("From")}</Text>
                 <Text style={styles.regularText}>
                   {`Raunak, Gujarat-388001 \nIndia \n+91 9082994158 \n${invoiceData.User.email}`}
                 </Text>
               </View>
               <View style={styles.addressContainer}>
-                <Text style={styles.header5}>Bill to</Text>
+                <Text style={styles.header5}>{t("Bill to")}</Text>
                 <Text style={styles.regularText}>
                   {'Preshika Kumar \nresho1767@gmail.com \n+91 866379999'}
                 </Text>
               </View>
               <View style={styles.bookingDetailsHeader}>
-                <Text style={styles.header3}>Booking payment details</Text>
+                <Text style={styles.header3}>{t("Booking payment details")}</Text>
               </View>
               <View style={styles.paymentDetailsContainer}>
                 {bookingPaymentDetails.map((booking, index) => (
@@ -348,7 +350,7 @@ const Bill: FC<InvoiceProps> = ({navigation, route}) => {
               <View style={styles.separatorLine} />
               <View style={styles.totalPaidContainer}>
                 <View style={styles.twoColRow}>
-                  <Text style={styles.header3}>Partial paid</Text>
+                  <Text style={styles.header3}>{t("Partial paid")}</Text>
                   <Text style={styles.header3}>
                     {' '}
                     ₹{' '}
@@ -360,7 +362,7 @@ const Bill: FC<InvoiceProps> = ({navigation, route}) => {
               </View>
               <View style={styles.additionalInfoContainer}>
                 <View style={styles.twoColRow}>
-                  <Text style={styles.additionalInfoLabel}>Tracking ID</Text>
+                  <Text style={styles.additionalInfoLabel}>{t("Tracking ID")}</Text>
                   <Text style={styles.additionalInfoValue}>
                     {invoiceData?.trackingid}
                   </Text>
@@ -369,7 +371,7 @@ const Bill: FC<InvoiceProps> = ({navigation, route}) => {
             </View>
             <CustomButton
               role="iButton"
-              text="Download PDF"
+              text={t("Download PDF")}
               txtcolor="#FFFFFF"
               bgcolor="#0C447D"
               borderColor="#0C447D"
@@ -410,7 +412,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     color: '#1C1C1C',
     fontFamily: 'Poppins-SemiBold',
-    fontSize: 20,
+    fontSize: 18,
     lineHeight: 24,
     marginVertical: 6,
   },
@@ -422,14 +424,14 @@ const styles = StyleSheet.create({
   },
   header3: {
     color: '#1C1C1C',
-    fontSize: 18,
+    fontSize: 16.5,
     lineHeight: 21.6,
     fontFamily: 'Poppins-SemiBold',
   },
   header5: {
     color: '#1C1C1C',
     fontFamily: 'Poppins-SemiBold',
-    fontSize: 14,
+    fontSize: 13,
     lineHeight: 16.8,
     marginVertical: 6,
   },

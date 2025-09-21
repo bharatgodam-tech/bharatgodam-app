@@ -29,17 +29,17 @@ import HomeMenu from '../../components/HomeMenu';
 import HomeNotification from '../../components/HomeNotification';
 import CustomModal from '../../components/LoadingModal';
 import textStyles from '../../components/textStyles';
-import { FileType, UploadUserData } from '../../service/fileupload';
-import { useTranslation } from 'react-i18next';
-import { getallusers, updateUserStatus, verifyKYC } from '../../service/api';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import {FileType, UploadUserData} from '../../service/fileupload';
+import {useTranslation} from 'react-i18next';
+import {getallusers, updateUserStatus, verifyKYC} from '../../service/api';
+import {useFocusEffect, useNavigation} from '@react-navigation/native';
 
 const height = Dimensions.get('window').height;
 
-const User_table = ({ route }) => {
-  const { t, i18n } = useTranslation();
+const User_table = ({route}) => {
+  const {t, i18n} = useTranslation();
   const navigation = useNavigation<any>();
-  
+
   const [fileUri, setFileUri] = useState<string | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
   const [menu, setMenu] = useState<boolean>(false);
@@ -90,7 +90,7 @@ const User_table = ({ route }) => {
   // handle search logic here
 
   // Helper function to create table row for a user
-  const createUserTableRow = (item: any) => {
+  const createUserTableRow = useCallback((item: any) => {
     return [
       <Image
         source={{uri: item.profilePicture || ''}}
@@ -129,110 +129,62 @@ const User_table = ({ route }) => {
       </TouchableOpacity>,
       <Dropdown_btn
         key={`kyc-${item._id}`}
-        onSelect={selectedOption => {
-          handleSelect(selectedOption, item._id);
-        }}
+        onSelect={(selectedOption) => handleSelect(selectedOption, item._id)}
         options={[t('Verify'), t('Reject')]}
         title={item.isKycDone ? t('verified') : t('Rejected')}
         bgcolor={item.isKycDone ? 'green' : 'rgba(255, 32, 32, 1)'}
       />,
       <Dropdown_btn
         key={`active-${item._id}`}
-        onSelect={selectedOption => {
+        onSelect={(selectedOption) => {
           setLoading(true);
           handleActiveStatusChange(selectedOption, item._id);
         }}
         options={[t('Active'), t('Inactive')]}
-        title={item.isActive ? t('Active'): t('Inactive')}
+        title={item.isActive ? t('Active') : t('Inactive')}
       />,
       item._id,
     ];
-  };
-
-  // Helper function to update KYC status optimistically
-  const updateKycStatusLocally = (userId: string, isVerified: boolean) => {
-    // Update the raw user data
-    const updatedUserData = rawUserData.map(item => {
-      if (item._id === userId) {
-        return { ...item, isKycDone: isVerified };
-      }
-      return item;
-    });
-    
-    setRawUserData(updatedUserData);
-    
-    // Create updated table data using the helper function
-    const updatedTempy = updatedUserData.map(createUserTableRow);
-    
-    // Update the UI with optimistic data
-    const max = updatedTempy.length >= 10 ? 10 : updatedTempy.length;
-    setStaticData(updatedTempy);
-    setData(updatedTempy.slice(min, Math.min(min + 10, updatedTempy.length)));
-  };
+  }, [t]);
 
   const handleSelect = async (option: string, userId: string) => {
-    // No more loading state
-    // setLoading(true);
-    
-    if (option === 'Verify') {
-      // Optimistically update the UI to show verification status
-      updateKycStatusLocally(userId, true);
-      
-      try {
-        const res = await verifyKYC(userId);
-        // No more success toast
-        // Toast.show({
-        //   type: 'success',
-        //   text1: t('Success!'),
-        //   text2: t('KYC verified successfully'),
-        // });
-      } catch (error: any) {
-        // No more error toast
-        // Toast.show({
-        //   type: 'error',
-        //   text1: t('Oops!'),
-        //   text2:
-        //     error.response?.data?.error ||
-        //     'An error occurred while verifying KYC',
-        // });
-        // Since the API call failed, revert the optimistic update by refreshing data
+    setLoading(true);
+
+    try {
+      if (option === 'Verify') {
+        await verifyKYC(userId);
+        // Refresh data to show updated status
         await getData(true);
-      } finally {
-        // No more loading state
-        // setLoading(false);
+        Toast.show({
+          type: 'success',
+          text1: t('Success!'),
+          text2: t('KYC verified successfully'),
+        });
+      } else if (option === 'Reject') {
+        // For reject, we might need to implement an API call
+        // For now, just refresh data
+        await getData(true);
+        Toast.show({
+          type: 'info',
+          text1: t('Info'),
+          text2: t('KYC rejection functionality is not implemented yet'),
+        });
       }
-    } else if (option === 'Reject') {
-      // Optimistically update the UI to show rejection
-      updateKycStatusLocally(userId, false);
-      
-      try {
-        // If there's an API for rejecting KYC, call it here
-        // No more info toast
-        // Toast.show({
-        //   type: 'info',
-        //   text1: t('Info'),
-        //   text2: t('KYC rejection functionality is not implemented yet'),
-        // });
-        // Since there's no real API call, revert the optimistic update
-        await getData(true);
-      } catch (error: any) {
-        // No more error toast
-        // Toast.show({
-        //   type: 'error',
-        //   text1: t('Oops!'),
-        //   text2: 'An error occurred while rejecting KYC',
-        // });
-        // Since the API call failed, revert the optimistic update
-        await getData(true);
-      } finally {
-        // No more loading state
-        // setLoading(false);
-      }
+    } catch (error: any) {
+      Toast.show({
+        type: 'error',
+        text1: t('Oops!'),
+        text2:
+          error.response?.data?.error ||
+          'An error occurred while updating KYC status',
+      });
+    } finally {
+      setLoading(false);
     }
   };
 
-  const openFile = async (fileUrl) => {
-    console.log(fileUrl)
+  const openFile = async fileUrl => {
+    console.log(fileUrl);
 
     try {
       // Open the file using the default browser or app
@@ -240,10 +192,10 @@ const User_table = ({ route }) => {
     } catch (error) {
       console.error('Error opening file:', error);
       Toast.show({
-          type: 'error',
-          text1: t('User has not uploaded this data')!,
-          text2: t(error),
-        });
+        type: 'error',
+        text1: t('User has not uploaded this data')!,
+        text2: t(error),
+      });
     }
   };
 
@@ -402,32 +354,45 @@ const User_table = ({ route }) => {
       } else {
         setLoadingMore(true);
       }
-      
+
       setError(null);
-      
+
       // Track API performance
       const startTime = Date.now();
       let userData: any[] = [];
-      
+
       try {
         console.log('Calling getallusers API...');
         const response = await getallusers();
         const endTime = Date.now();
         console.log(`User data fetched in ${endTime - startTime}ms`);
-        
+
         // Full response logging for debugging
-        console.log('FULL USER API RESPONSE:', JSON.stringify(response, null, 2));
-        
+        console.log(
+          'FULL USER API RESPONSE:',
+          JSON.stringify(response, null, 2),
+        );
+
         // Log API response structure
-        console.log('User API Response structure:', JSON.stringify({
-          isArray: Array.isArray(response),
-          hasData: response && response.data ? true : false,
-          hasMeta: response && response.meta ? true : false,
-          responseType: typeof response,
-          dataLength: Array.isArray(response) ? response.length : 
-                      (response && response.data ? response.data.length : 0)
-        }, null, 2));
-        
+        console.log(
+          'User API Response structure:',
+          JSON.stringify(
+            {
+              isArray: Array.isArray(response),
+              hasData: response && response.data ? true : false,
+              hasMeta: response && response.meta ? true : false,
+              responseType: typeof response,
+              dataLength: Array.isArray(response)
+                ? response.length
+                : response && response.data
+                ? response.data.length
+                : 0,
+            },
+            null,
+            2,
+          ),
+        );
+
         // Handle both old and new API response formats
         if (Array.isArray(response)) {
           // Old format (direct array)
@@ -437,13 +402,16 @@ const User_table = ({ route }) => {
           userData = response.data;
           // Set pagination metadata if available
           if (response.meta) {
-            console.log('Pagination metadata:', JSON.stringify(response.meta, null, 2));
+            console.log(
+              'Pagination metadata:',
+              JSON.stringify(response.meta, null, 2),
+            );
           }
         } else {
           console.error('Unexpected response format:', response);
           setError('Unexpected API response format');
         }
-        
+
         // Check if we have actual data
         if (!userData || userData.length === 0) {
           console.log('No user data available after format handling');
@@ -452,17 +420,24 @@ const User_table = ({ route }) => {
           setLoadingMore(false);
           return;
         }
-        
+
         // Log a sample user for debugging
         if (userData.length > 0) {
-          console.log('Sample user:', JSON.stringify({
-            _id: userData[0]._id,
-            firstName: userData[0].firstName,
-            role: userData[0].role,
-            isActive: userData[0].isActive,
-            isKycDone: userData[0].isKycDone,
-            hasKyc: !!userData[0].kyc
-          }, null, 2));
+          console.log(
+            'Sample user:',
+            JSON.stringify(
+              {
+                _id: userData[0]._id,
+                firstName: userData[0].firstName,
+                role: userData[0].role,
+                isActive: userData[0].isActive,
+                isKycDone: userData[0].isKycDone,
+                hasKyc: !!userData[0].kyc,
+              },
+              null,
+              2,
+            ),
+          );
         }
 
         // Filter users based on their role and KYC status
@@ -504,14 +479,14 @@ const User_table = ({ route }) => {
       setLoadingMore(false);
       setLoading(false);
       setReload(false);
-      
+
       // Debug check after state updates
       setTimeout(() => {
         console.log('Loading states after timeout:', {
           initialLoading,
           loadingMore,
           loading,
-          reload
+          reload,
         });
       }, 100);
     }
@@ -522,60 +497,53 @@ const User_table = ({ route }) => {
     // Update the raw user data
     const updatedUserData = rawUserData.map(item => {
       if (item._id === userId) {
-        return { ...item, isActive };
+        return {...item, isActive};
       }
       return item;
     });
-    
+
     setRawUserData(updatedUserData);
-    
+
     // Create updated table data using the helper function
     const updatedTempy = updatedUserData.map(createUserTableRow);
-    
+
     // Update the UI with optimistic data
     const max = updatedTempy.length >= 10 ? 10 : updatedTempy.length;
     setStaticData(updatedTempy);
     setData(updatedTempy.slice(min, Math.min(min + 10, updatedTempy.length)));
-  };  const handleActiveStatusChange = async (selectedOption: string, userId: string) => {
-    // No more loading state
-    // setLoading(true);
-    
-    const isActive = selectedOption === 'Active';
-    console.log(`Updating user ${userId} to status: ${selectedOption} (isActive: ${isActive})`);
+  };
 
-    // Optimistically update the UI first
-    updateUserStatusLocally(userId, isActive);
-    
-    // Call the API to update user status
+  const handleActiveStatusChange = async (
+    selectedOption: string,
+    userId: string,
+  ) => {
+    setLoading(true);
+
     try {
       // Call the API to update the user status
       const response = await updateUserStatus(userId, selectedOption);
       console.log('Status update response:', response);
-      
-      // No more success toast
-      // Toast.show({
-      //   type: 'success',
-      //   text1: t('Success!'),
-      //   text2: t('User status updated successfully'),
-      // });
+
+      // Refresh data to show updated status
+      await getData(true);
+
+      Toast.show({
+        type: 'success',
+        text1: t('Success!'),
+        text2: t('User status updated successfully'),
+      });
     } catch (error) {
       console.error('Error updating user status:', error);
-      
-      // No more error toast
-      // Toast.show({
-      //   type: 'error',
-      //   text1: t('Error'),
-      //   text2: t('Failed to update user status. Please try again.'),
-      // });
-      
-      // Since the API call failed, revert the optimistic update
-      // by refreshing the data from the server
-      await getData(true);
+
+      Toast.show({
+        type: 'error',
+        text1: t('Error'),
+        text2: t('Failed to update user status. Please try again.'),
+      });
     } finally {
       // Always reset loading states regardless of success or failure
       setReload(false);
-      // No more loading state
-      // setLoading(false);
+      setLoading(false);
     }
   };
 
@@ -595,25 +563,27 @@ const User_table = ({ route }) => {
         initialLoading,
         loadingMore,
         lastFetchTime,
-        dataLength: Staticdata.length
+        dataLength: Staticdata.length,
       });
-      
+
       // Only make the initial API call if we don't have cached data
       if (!lastFetchTime || Staticdata.length === 0) {
         getData();
       } else {
         setInitialLoading(false); // Ensure we're not stuck in loading state
       }
-    }, [lastFetchTime, Staticdata, initialLoading, loadingMore])
+    }, [lastFetchTime, Staticdata, initialLoading, loadingMore]),
   );
 
   // Add a safety mechanism to prevent infinite loading
   useEffect(() => {
     if (Staticdata.length > 0 && initialLoading) {
-      console.log('Safety mechanism: Data loaded but initialLoading still true. Fixing...');
+      console.log(
+        'Safety mechanism: Data loaded but initialLoading still true. Fixing...',
+      );
       setInitialLoading(false);
     }
-    
+
     // Fail-safe: Never show loading for more than 30 seconds
     let loadingTimeout: any = null;
     if (initialLoading) {
@@ -622,7 +592,7 @@ const User_table = ({ route }) => {
         setInitialLoading(false);
       }, 30000);
     }
-    
+
     return () => {
       if (loadingTimeout) clearTimeout(loadingTimeout);
     };
@@ -644,8 +614,12 @@ const User_table = ({ route }) => {
         />
         <View style={styles.rowContainer}>
           <Text style={styles.heading}>{t('Admin Panel')}</Text>
-          <TouchableOpacity style={styles.sortContainer} onPress={() => pickDocument()}>
-            <Text style={[textStyles.headingH6_5, { color: 'white' }]}>{t('Upload Data')}</Text>
+          <TouchableOpacity
+            style={styles.sortContainer}
+            onPress={() => pickDocument()}>
+            <Text style={[textStyles.headingH6_5, {color: 'white'}]}>
+              {t('Upload Data')}
+            </Text>
           </TouchableOpacity>
         </View>
         {fileUri && fileName && (
@@ -672,7 +646,7 @@ const User_table = ({ route }) => {
         <View style={styles.userKycContainer}>
           <Text style={textStyles.headingH6_5}>{t('User KYC Details')}</Text>
         </View>
-        
+
         {Staticdata.length === 0 && initialLoading ? (
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="large" color="#0C447D" />
@@ -681,7 +655,7 @@ const User_table = ({ route }) => {
         ) : error ? (
           <View style={styles.errorContainer}>
             <Text style={styles.errorText}>{error}</Text>
-            <TouchableOpacity 
+            <TouchableOpacity
               style={styles.retryButton}
               onPress={() => getData()}>
               <Text style={styles.retryButtonText}>Try Again</Text>
@@ -695,14 +669,14 @@ const User_table = ({ route }) => {
               data={data}
               componentIndexes={[0, 3, 4, 5, 6, 7]}
             />
-            
+
             {loadingMore && (
               <View style={styles.bottomLoader}>
                 <ActivityIndicator size="small" color="#0C447D" />
                 <Text style={styles.loadingText}>Refreshing data...</Text>
               </View>
             )}
-            
+
             <View style={styles.navigationContainer}>
               <TouchableOpacity
                 style={[
@@ -716,7 +690,8 @@ const User_table = ({ route }) => {
                 <Prev color={back && 'white'} />
               </TouchableOpacity>
               <Text style={styles.navText}>
-                {t('Showing')} {min + 1} {t('to')} {max} {t('of')} {Staticdata.length}
+                {t('Showing')} {min + 1} {t('to')} {max} {t('of')}{' '}
+                {Staticdata.length}
               </Text>
               <TouchableOpacity
                 style={[
@@ -730,8 +705,8 @@ const User_table = ({ route }) => {
                 <Next color={!front && '#C1C4C2'} />
               </TouchableOpacity>
             </View>
-            
-            <TouchableOpacity 
+
+            <TouchableOpacity
               style={styles.refreshButton}
               onPress={handleRefresh}>
               <Text style={styles.refreshButtonText}>Refresh Data</Text>
@@ -748,11 +723,9 @@ const User_table = ({ route }) => {
           />
         </Modal>
       </ScrollView>
-      
+
       {/* Loading indicators removed */}
     </SafeAreaView>
-
-
   );
 };
 

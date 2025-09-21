@@ -208,7 +208,7 @@ const Bank_table = ({ route }) => {
               setLoading(false);
             }
           }}
-          options={['Active', 'InActive']} title={item.status == 'Active' ? t('Active') : t('Inactive')} 
+          options={[t('Active'), t('Inactive')]} title={item.status == 'Active' ? t('Active') : t('Inactive')} 
           />,
           item._id,
         ];

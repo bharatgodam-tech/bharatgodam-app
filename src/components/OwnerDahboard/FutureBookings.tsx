@@ -1,22 +1,24 @@
 import React from 'react';
 import {FlatList, StyleSheet, Text, View} from 'react-native';
 import {ScrollView} from 'react-native-gesture-handler';
+import {useTranslation} from 'react-i18next';
 import {FarmerBooking} from '../../types/entities.js';
 import {dummyWarehouses} from '../../utils/dummyData.js';
 import textStyles from '../textStyles';
 
 const FutureBookings: React.FC<{bookings?: FarmerBooking[]}> = ({bookings}) => {
+  const {t} = useTranslation();
   const totalWeight = bookings?.reduce(
     (total, booking) => total + booking.totalWeight,
     0,
   );
   return (
     <ScrollView style={styles.container}>
-      <Text style={[textStyles.headingH7, styles.title]}>Future bookings</Text>
+      <Text style={[textStyles.headingH7, styles.title]}>{t('Future bookings')}</Text>
       <Text style={[textStyles.bodyB3, styles.subtitle]}>
-        Total future bookings to be deposited
+        {t('Total future bookings to be deposited')}
       </Text>
-      <Text style={[textStyles.headingH7, styles.title]}>{totalWeight} MT</Text>
+      <Text style={[textStyles.headingH7, styles.title]}>{totalWeight} {t('MT')}</Text>
       {bookings ? (
         <FlatList
           data={bookings}
@@ -25,14 +27,14 @@ const FutureBookings: React.FC<{bookings?: FarmerBooking[]}> = ({bookings}) => {
             <View style={styles.card}>
               <View style={styles.cardContent}>
                 <Text style={[textStyles.bodyB4, styles.bookingText]}>
-                  Booking ID
+                  {t('Booking ID')}
                 </Text>
                 <View style={styles.cardDetails}>
                   <Text style={[textStyles.headingH8, styles.bookingID]}>
                     {item.bookingId}
                   </Text>
                   <Text style={[textStyles.headingH7, styles.quantity]}>
-                    {item.totalWeight}MT
+                    {item.totalWeight}{t('MT')}
                   </Text>
                 </View>
               </View>
@@ -47,14 +49,14 @@ const FutureBookings: React.FC<{bookings?: FarmerBooking[]}> = ({bookings}) => {
             <View style={styles.card}>
               <View style={styles.cardContent}>
                 <Text style={[textStyles.bodyB4, styles.bookingText]}>
-                  Booking ID
+                  {t('Booking ID')}
                 </Text>
                 <View style={styles.cardDetails}>
                   <Text style={[textStyles.headingH8, styles.bookingID]}>
                     #277204
                   </Text>
                   <Text style={[textStyles.headingH7, styles.quantity]}>
-                    6MT
+                    6{t('MT')}
                   </Text>
                 </View>
               </View>

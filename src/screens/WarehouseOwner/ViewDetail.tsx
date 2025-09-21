@@ -1,6 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {
+  ActivityIndicator,
   BackHandler,
   FlatList,
   Image,
@@ -54,6 +55,12 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
 
   const [Manager, setManager] = useState<Manager>();
 
+  // Loading states for different sections
+  const [isLogoLoading, setIsLogoLoading] = useState<boolean>(true);
+  const [isBanksLoading, setIsBanksLoading] = useState<boolean>(true);
+  const [isPhotosLoading, setIsPhotosLoading] = useState<boolean>(true);
+  const [isCommoditiesLoading, setIsCommoditiesLoading] = useState<boolean>(true);
+
   const getManager = async () => {
     const warehouseId = warehouse?._id || warehouse?.fullData?._id;
     if (warehouseId) {
@@ -69,6 +76,21 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
   useEffect(() => {
     getManager();
   }, [warehouse]);
+
+  // Simulate loading states for different sections
+  useEffect(() => {
+    const timer1 = setTimeout(() => setIsLogoLoading(false), 1500);
+    const timer2 = setTimeout(() => setIsBanksLoading(false), 2000);
+    const timer3 = setTimeout(() => setIsPhotosLoading(false), 2500);
+    const timer4 = setTimeout(() => setIsCommoditiesLoading(false), 3000);
+
+    return () => {
+      clearTimeout(timer1);
+      clearTimeout(timer2);
+      clearTimeout(timer3);
+      clearTimeout(timer4);
+    };
+  }, []);
 
   const handleMenu = () => {
     setMenu(!menu);
@@ -200,7 +222,14 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
               {t('warehouse Logo')}
             </Text>
 
-            {warehouse?.logo || warehouse?.fullData?.logo ? (
+            {isLogoLoading ? (
+              <View style={{alignItems: 'center', padding: 20}}>
+                <ActivityIndicator size="large" color="#0C447D" />
+                <Text style={[textStyles.bodyB3, {color: '#707371', marginTop: 8}]}>
+                  Loading logo...
+                </Text>
+              </View>
+            ) : warehouse?.logo || warehouse?.fullData?.logo ? (
               <Image
                 source={{uri: warehouse.logo || warehouse.fullData.logo}}
                 style={{width: 56, height: 56, borderRadius: 4}}
@@ -217,129 +246,164 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
             <Text style={[textStyles.headingH6_5, {color: '#1C1C1C'}]}>
               {t('Banks')}
             </Text>
-            {warehouse?.bank_accounts?.map((bankAccount: any) => {
-              return (
-                <Text style={[textStyles.bodyB3, {color: '#1C1C1C'}]}>
-                  {t(bankAccount)}
+            {isBanksLoading ? (
+              <View style={{alignItems: 'center', padding: 20}}>
+                <ActivityIndicator size="large" color="#0C447D" />
+                <Text style={[textStyles.bodyB3, {color: '#707371', marginTop: 8}]}>
+                  Loading banks...
                 </Text>
-              );
-            }) || warehouse?.fullData?.bank_accounts?.map((bankAccount: any) => {
-              return (
-                <Text style={[textStyles.bodyB3, {color: '#1C1C1C'}]}>
-                  {t(bankAccount)}
-                </Text>
-              );
-            })}
+              </View>
+            ) : ((warehouse?.bank_accounts && warehouse.bank_accounts.length > 0) || (warehouse?.fullData?.bank_accounts && warehouse.fullData.bank_accounts.length > 0)) ? (
+              <>
+                {warehouse?.bank_accounts?.map((bankAccount: any) => {
+                  return (
+                    <Text style={[textStyles.bodyB3, {color: '#1C1C1C'}]}>
+                      {t(bankAccount)}
+                    </Text>
+                  );
+                }) || warehouse?.fullData?.bank_accounts?.map((bankAccount: any) => {
+                  return (
+                    <Text style={[textStyles.bodyB3, {color: '#1C1C1C'}]}>
+                      {t(bankAccount)}
+                    </Text>
+                  );
+                })}
+              </>
+            ) : (
+              <Text style={[textStyles.bodyB3, {color: '#707371'}]}>
+                No banks available
+              </Text>
+            )}
           </View>
           <View style={{gap: 16, marginTop: 24}}>
             <Text style={[textStyles.headingH6_5, {color: '#1C1C1C'}]}>
               {t('warehouse photos')}
             </Text>
-            <View style={{gap: 8}}>
-              <Text style={[textStyles.headingH7, {color: '#1C1C1C'}]}>
-                {t('Main photos')}
-              </Text>
-              {warehouse?.main_photo && warehouse.main_photo.length > 0 ? (
-                <FlatList
-                  data={warehouse.main_photo}
-                  keyExtractor={(item, index) => index.toString()}
-                  numColumns={5}
-                  renderItem={({item}) => (
-                    <View style={{marginRight: 12}}>
-                      <Image
-                        source={{uri: item}}
-                        style={{width: 56, height: 56, borderRadius: 4}}
-                        onLoad={() => console.log('Main photo loaded:', item)}
-                        onError={(error) => console.log('Main photo load error:', error.nativeEvent, 'URL:', item)}
-                      />
-                    </View>
-                  )}
-                  contentContainerStyle={{flexGrow: 1}}
-                />
-              ) : warehouse?.fullData?.main_photo && warehouse.fullData.main_photo.length > 0 ? (
-                <FlatList
-                  data={warehouse.fullData.main_photo}
-                  keyExtractor={(item, index) => index.toString()}
-                  numColumns={5}
-                  renderItem={({item}) => (
-                    <View style={{marginRight: 12}}>
-                      <Image
-                        source={{uri: item}}
-                        style={{width: 56, height: 56, borderRadius: 4}}
-                        onLoad={() => console.log('Main photo loaded:', item)}
-                        onError={(error) => console.log('Main photo load error:', error.nativeEvent, 'URL:', item)}
-                      />
-                    </View>
-                  )}
-                  contentContainerStyle={{flexGrow: 1}}
-                />
-              ) : (
-                <Text style={[textStyles.bodyB3, {color: '#707371'}]}>
-                  No main photos available
+            {isPhotosLoading ? (
+              <View style={{alignItems: 'center', padding: 20}}>
+                <ActivityIndicator size="large" color="#0C447D" />
+                <Text style={[textStyles.bodyB3, {color: '#707371', marginTop: 8}]}>
+                  Loading photos...
                 </Text>
-              )}
-            </View>
-            <View style={{gap: 8}}>
-              <Text style={[textStyles.headingH7, {color: '#1C1C1C'}]}>
-                {t('Other photos')}
-              </Text>
-              {warehouse?.other_photo && warehouse.other_photo.length > 0 ? (
-                <FlatList
-                  data={warehouse.other_photo}
-                  keyExtractor={(item, index) => index.toString()}
-                  numColumns={5}
-                  renderItem={({item}) => (
-                    <View style={{marginRight: 12}}>
-                      <Image
-                        source={{uri: item}}
-                        style={{width: 56, height: 56, borderRadius: 4}}
-                        onLoad={() => console.log('Other photo loaded:', item)}
-                        onError={(error) => console.log('Other photo load error:', error.nativeEvent, 'URL:', item)}
-                      />
-                    </View>
+              </View>
+            ) : (
+              <>
+                <View style={{gap: 8}}>
+                  <Text style={[textStyles.headingH7, {color: '#1C1C1C'}]}>
+                    {t('Main photos')}
+                  </Text>
+                  {warehouse?.main_photo && warehouse.main_photo.length > 0 ? (
+                    <FlatList
+                      data={warehouse.main_photo}
+                      keyExtractor={(item, index) => index.toString()}
+                      numColumns={5}
+                      renderItem={({item}) => (
+                        <View style={{marginRight: 12}}>
+                          <Image
+                            source={{uri: item}}
+                            style={{width: 56, height: 56, borderRadius: 4}}
+                            onLoad={() => console.log('Main photo loaded:', item)}
+                            onError={(error) => console.log('Main photo load error:', error.nativeEvent, 'URL:', item)}
+                          />
+                        </View>
+                      )}
+                      contentContainerStyle={{flexGrow: 1}}
+                    />
+                  ) : warehouse?.fullData?.main_photo && warehouse.fullData.main_photo.length > 0 ? (
+                    <FlatList
+                      data={warehouse.fullData.main_photo}
+                      keyExtractor={(item, index) => index.toString()}
+                      numColumns={5}
+                      renderItem={({item}) => (
+                        <View style={{marginRight: 12}}>
+                          <Image
+                            source={{uri: item}}
+                            style={{width: 56, height: 56, borderRadius: 4}}
+                            onLoad={() => console.log('Main photo loaded:', item)}
+                            onError={(error) => console.log('Main photo load error:', error.nativeEvent, 'URL:', item)}
+                          />
+                        </View>
+                      )}
+                      contentContainerStyle={{flexGrow: 1}}
+                    />
+                  ) : (
+                    <Text style={[textStyles.bodyB3, {color: '#707371'}]}>
+                      No main photos available
+                    </Text>
                   )}
-                  contentContainerStyle={{justifyContent: 'space-between'}}
-                />
-              ) : warehouse?.fullData?.other_photo && warehouse.fullData.other_photo.length > 0 ? (
-                <FlatList
-                  data={warehouse.fullData.other_photo}
-                  keyExtractor={(item, index) => index.toString()}
-                  numColumns={5}
-                  renderItem={({item}) => (
-                    <View style={{marginRight: 12}}>
-                      <Image
-                        source={{uri: item}}
-                        style={{width: 56, height: 56, borderRadius: 4}}
-                        onLoad={() => console.log('Other photo loaded:', item)}
-                        onError={(error) => console.log('Other photo load error:', error.nativeEvent, 'URL:', item)}
-                      />
-                    </View>
+                </View>
+                <View style={{gap: 8}}>
+                  <Text style={[textStyles.headingH7, {color: '#1C1C1C'}]}>
+                    {t('Other photos')}
+                  </Text>
+                  {warehouse?.other_photo && warehouse.other_photo.length > 0 ? (
+                    <FlatList
+                      data={warehouse.other_photo}
+                      keyExtractor={(item, index) => index.toString()}
+                      numColumns={5}
+                      renderItem={({item}) => (
+                        <View style={{marginRight: 12}}>
+                          <Image
+                            source={{uri: item}}
+                            style={{width: 56, height: 56, borderRadius: 4}}
+                            onLoad={() => console.log('Other photo loaded:', item)}
+                            onError={(error) => console.log('Other photo load error:', error.nativeEvent, 'URL:', item)}
+                          />
+                        </View>
+                      )}
+                      contentContainerStyle={{justifyContent: 'space-between'}}
+                    />
+                  ) : warehouse?.fullData?.other_photo && warehouse.fullData.other_photo.length > 0 ? (
+                    <FlatList
+                      data={warehouse.fullData.other_photo}
+                      keyExtractor={(item, index) => index.toString()}
+                      numColumns={5}
+                      renderItem={({item}) => (
+                        <View style={{marginRight: 12}}>
+                          <Image
+                            source={{uri: item}}
+                            style={{width: 56, height: 56, borderRadius: 4}}
+                            onLoad={() => console.log('Other photo loaded:', item)}
+                            onError={(error) => console.log('Other photo load error:', error.nativeEvent, 'URL:', item)}
+                          />
+                        </View>
+                      )}
+                      contentContainerStyle={{justifyContent: 'space-between'}}
+                    />
+                  ) : (
+                    <Text style={[textStyles.bodyB3, {color: '#707371'}]}>
+                      No other photos available
+                    </Text>
                   )}
-                  contentContainerStyle={{justifyContent: 'space-between'}}
-                />
-              ) : (
-                <Text style={[textStyles.bodyB3, {color: '#707371'}]}>
-                  No other photos available
-                </Text>
-              )}
-            </View>
+                </View>
+              </>
+            )}
           </View>
           <View style={{gap: 16, marginTop: 24}}>
             <Text style={[textStyles.headingH6_5, {color: '#1C1C1C'}]}>
               {t('commodity details')}
             </Text>
-            {warehouse?.Commodity?.map(commodity => (
+            {isCommoditiesLoading ? (
+              <View style={{alignItems: 'center', padding: 20}}>
+                <ActivityIndicator size="large" color="#0C447D" />
+                <Text style={[textStyles.bodyB3, {color: '#707371', marginTop: 8}]}>
+                  Loading commodities...
+                </Text>
+              </View>
+            ) : (warehouse?.Commodity && warehouse.Commodity.length > 0) || (warehouse?.fullData?.Commodity && warehouse.fullData.Commodity.length > 0) ? (
               <>
-                <View
-                  style={{flexDirection: 'row', alignItems: 'flex-end', gap: 8}}>
-                  <Text style={[textStyles.bodyB2, {color: '#1C1C1C'}]}>
-                    {t('Commodity')} :
-                  </Text>
-                  <Text style={[textStyles.headingH7, {color: '#1C1C1C'}]}>
-                    {commodity?.name}
-                  </Text>
-                </View>
-                <View style={{ gap: 4 }}>
+                {warehouse?.Commodity?.map((commodity: any) => (
+                  <>
+                    <View
+                      style={{flexDirection: 'row', alignItems: 'flex-end', gap: 8}}>
+                      <Text style={[textStyles.bodyB2, {color: '#1C1C1C'}]}>
+                        {t('Commodity')} :
+                      </Text>
+                      <Text style={[textStyles.headingH7, {color: '#1C1C1C'}]}>
+                        {commodity?.name}
+                      </Text>
+                    </View>
+                    <View style={{ gap: 4 }}>
   {/* Table Header */}
   <View
     style={{
@@ -394,7 +458,7 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
   </View>
 
   {/* Table Rows */}
-  {commodity.price_perday.map(item => (
+  {commodity.price_perday.map((item: any) => (
     <View
       key={item._id}
       style={{
@@ -451,19 +515,19 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
   ))}
 </View>
 
-              </>
-            )) || warehouse?.fullData?.Commodity?.map((commodity: any) => (
-              <>
-                <View
-                  style={{flexDirection: 'row', alignItems: 'flex-end', gap: 8}}>
-                  <Text style={[textStyles.bodyB2, {color: '#1C1C1C'}]}>
-                    {t('Commodity')} :
-                  </Text>
-                  <Text style={[textStyles.headingH7, {color: '#1C1C1C'}]}>
-                    {commodity?.name}
-                  </Text>
-                </View>
-                <View style={{ gap: 4 }}>
+                  </>
+                )) || warehouse?.fullData?.Commodity?.map((commodity: any) => (
+                  <>
+                    <View
+                      style={{flexDirection: 'row', alignItems: 'flex-end', gap: 8}}>
+                      <Text style={[textStyles.bodyB2, {color: '#1C1C1C'}]}>
+                        {t('Commodity')} :
+                      </Text>
+                      <Text style={[textStyles.headingH7, {color: '#1C1C1C'}]}>
+                        {commodity?.name}
+                      </Text>
+                    </View>
+                    <View style={{ gap: 4 }}>
   {/* Table Header */}
   <View
     style={{
@@ -518,7 +582,7 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
   </View>
 
   {/* Table Rows */}
-  {commodity.price_perday.map(item => (
+  {commodity.price_perday.map((item: any) => (
     <View
       key={item._id}
       style={{
@@ -575,8 +639,14 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
   ))}
 </View>
 
+                  </>
+                ))}
               </>
-            ))}
+            ) : (
+              <Text style={[textStyles.bodyB3, {color: '#707371'}]}>
+                No commodities available
+              </Text>
+            )}
           </View>
         </View>
       </ScrollView>

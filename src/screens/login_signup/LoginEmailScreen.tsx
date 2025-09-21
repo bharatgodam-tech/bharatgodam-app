@@ -48,12 +48,9 @@ const Home = () => {
 
   const handleValidation = (text: string) => {
     console.log('📧 EMAIL VALIDATION - Input:', text);
-    const lowerCaseText = text.toLowerCase(); // Convert to lowercase
-    console.log('📧 EMAIL VALIDATION - Lowercase:', lowerCaseText);
-    
-    if (isValidEmail(lowerCaseText)) {
+    if (isValidEmail(text)) {
       console.log('✅ Email is valid');
-      setEmail(lowerCaseText); // Store the lowercase version
+      setEmail(text);
       setErr(''); // Clear error message if email is valid
     } else {
       console.log('❌ Email is invalid');

@@ -93,16 +93,52 @@ const KycOwner: React.FC<SearchScreenProps> = ({route, navigation}) => {
   });
 
   const formatPhone = (phone: string | number) => {
+    console.log('formatPhone input:', phone);
     if (!phone) return '';
     const phoneStr = phone.toString();
-    if (phoneStr.startsWith('91') && phoneStr.length === 12) {
-      return `+91 ${phoneStr.slice(2)}`;
+    console.log('formatPhone phoneStr:', phoneStr);
+    
+    // If it's already a 10-digit number, add +91 prefix
+    if (phoneStr.length === 10 && /^\d{10}$/.test(phoneStr)) {
+      const formatted = `+91 ${phoneStr}`;
+      console.log('formatPhone: 10-digit number, formatted to:', formatted);
+      return formatted;
     }
+    
+    // Handle numbers starting with '91' and exactly 12 digits
+    if (phoneStr.startsWith('91') && phoneStr.length === 12) {
+      const formatted = `+91 ${phoneStr.slice(2)}`;
+      console.log('formatPhone: 12-digit with 91 prefix, formatted to:', formatted);
+      return formatted;
+    }
+    
+    // Handle numbers with extra '91' prefix (e.g., '9191919429602570' -> '+91 919429602570')
+    if (phoneStr.startsWith('9191') && phoneStr.length > 12) {
+      const cleanedNumber = phoneStr.slice(2); // Remove first '91'
+      if (cleanedNumber.startsWith('91') && cleanedNumber.length === 12) {
+        const formatted = `+91 ${cleanedNumber.slice(2)}`;
+        console.log('formatPhone: extra 91 prefix removed, formatted to:', formatted);
+        return formatted;
+      }
+    }
+    
+    console.log('formatPhone: no formatting applied, returning:', phoneStr);
     return phoneStr;
   };
 
   const parsePhone = (formattedPhone: string) => {
-    return formattedPhone.replace(/\+91\s?/, '').replace(/\s/g, '');
+    console.log('parsePhone input:', formattedPhone);
+    let result = formattedPhone.replace(/\+91\s?/, '').replace(/\s/g, '');
+    console.log('parsePhone after +91 removal:', result);
+    
+    // Remove all leading '91' prefixes until we get to the actual number
+    while (result.startsWith('91') && result.length > 10) {
+      result = result.slice(2);
+      console.log('parsePhone after 91 removal:', result);
+    }
+    
+    console.log('parsePhone final result:', result);
+    return result;
   };
 
   const saveKycStatus = async (status: boolean) => {
@@ -146,8 +182,12 @@ const KycOwner: React.FC<SearchScreenProps> = ({route, navigation}) => {
     ) =>
     (text: string) => {
       if (field === 'phone') {
+        console.log('handleTextChange - Original phone input:', text);
         const parsed = parsePhone(text);
-        text = '91' + parsed;
+        console.log('handleTextChange - Parsed phone:', parsed);
+        // Don't add '91' prefix here since parsePhone already handles it
+        text = parsed;
+        console.log('handleTextChange - Final phone:', text);
       }
       setUserData(prevUserData => ({
         ...prevUserData,
@@ -199,6 +239,9 @@ const KycOwner: React.FC<SearchScreenProps> = ({route, navigation}) => {
     const fetchUserProfile = async () => {
       try {
         const user = await authApi.getUserProfile();
+        console.log('API Response - Full user object:', user);
+        console.log('API Response - Raw phone number:', user.phone);
+        console.log('API Response - Phone type:', typeof user.phone);
         setUserData({
             firstName: user.firstName || '',
             lastName: user.lastName || '',
@@ -210,9 +253,10 @@ const KycOwner: React.FC<SearchScreenProps> = ({route, navigation}) => {
               state: user.Address?.state || '',
               buildingName: user.Address?.buildingName || '',
             },
-            phone: user.phone ? '91' + parsePhone(user.phone.toString()) : '',
+            phone: user.phone ? parsePhone(user.phone.toString()) : '',
             email: user.email || '',
           });
+        console.log('After processing - userData.phone:', userData.phone);
         } catch (error) {
           console.error('Failed to fetch user profile:', error);
         }

@@ -141,8 +141,7 @@ export default function HomeNotification(props: HomeMenuProps) {
         </View>
 
         <View style={styles.notificationOptionsContainer}>
-         {['All'].map(type => (
-          // {['All', 'Unread'].map(type => (
+           {['All', 'UnRead'].map(type => (
             <TouchableOpacity
               key={type}
               style={styles.notificationOptions}

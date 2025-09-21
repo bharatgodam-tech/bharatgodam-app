@@ -11,9 +11,10 @@ import {
   ActivityIndicator,
   Image,
   FlatList,
+  Share,
 } from 'react-native';
 import {ScrollView} from 'react-native-gesture-handler';
-import RNPrint from 'react-native-print';
+import RNHTMLtoPDF from 'react-native-html-to-pdf';
 import Toast from 'react-native-toast-message';
 import Next from '../../assets/Next';
 import Prev from '../../assets/Prev';
@@ -216,9 +217,38 @@ const Transition_Table = ({route}: any) => {
 
       const htmlContent = generateHTML(headings, cleanedData);
 
-      await RNPrint.print({html: htmlContent});
+      // Generate PDF from HTML
+      const options = {
+        html: htmlContent,
+        fileName: 'Transition_Data',
+        directory: 'Documents',
+      };
+
+      const file = await RNHTMLtoPDF.convert(options);
+
+      if (file.filePath) {
+        // Share the PDF file
+        await Share.share({
+          title: 'Transition Data PDF',
+          url: `file://${file.filePath}`,
+          message: 'Here is the transition data PDF',
+        });
+
+        Toast.show({
+          type: 'success',
+          text1: 'Success',
+          text2: 'PDF generated and ready to share',
+        });
+      } else {
+        throw new Error('PDF generation failed');
+      }
     } catch (error) {
-      console.error('Error printing table:', error);
+      console.error('Error generating PDF:', error);
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Failed to generate PDF. Please try again.',
+      });
     }
   };
 

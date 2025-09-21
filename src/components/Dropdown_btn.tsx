@@ -20,7 +20,7 @@ interface InvoiceDropdownProps {
 
 const width = Dimensions.get('window').width;
 
-const Dropdown_btn: React.FC<InvoiceDropdownProps> = ({
+const Dropdown_btn: React.FC<InvoiceDropdownProps> = React.memo(({
   onSelect,
   options,
   title,
@@ -36,10 +36,8 @@ const Dropdown_btn: React.FC<InvoiceDropdownProps> = ({
   } | null>(null);
   const buttonRef = useRef<TouchableOpacity>(null);
 
-  // const options = ['Generate Bill', 'Generate Invoice', 'Download Invoice'];
-
   useEffect(() => {
-    if (buttonRef.current) {
+    if (buttonRef.current && isOpen) {
       buttonRef.current.measure((fx, fy, width, height, px, py) => {
         setButtonLayout({x: px, y: py, width, height});
       });
@@ -51,18 +49,18 @@ const Dropdown_btn: React.FC<InvoiceDropdownProps> = ({
     onSelect(option);
   };
 
+  const handlePress = () => {
+    if (dropdown) {
+      setIsOpen(!isOpen);
+    }
+  };
+
   return (
     <View style={{position: 'relative'}}>
       <TouchableOpacity
         ref={buttonRef}
         style={[styles.dropdownButton, {backgroundColor: bgcolor}]}
-        onPress={() => {
-          if (dropdown) {
-            setIsOpen(!isOpen);
-          } else {
-            console.log('.....');
-          }
-        }} // Toggle dropdown
+        onPress={handlePress}
       >
         <Text style={styles.text}>{title || 'Actions'}</Text>
         {dropdown &&
@@ -70,7 +68,7 @@ const Dropdown_btn: React.FC<InvoiceDropdownProps> = ({
       </TouchableOpacity>
 
       {/* Show dropdown if open */}
-      {buttonLayout && (
+      {buttonLayout && isOpen && (
         <Modal
           transparent={true}
           animationType="fade"
@@ -101,7 +99,9 @@ const Dropdown_btn: React.FC<InvoiceDropdownProps> = ({
       )}
     </View>
   );
-};
+});
+
+Dropdown_btn.displayName = 'Dropdown_btn';
 
 export default Dropdown_btn;
 

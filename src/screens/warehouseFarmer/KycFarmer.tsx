@@ -179,17 +179,15 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
 
   const handleSubmit = async () => {
     try {
-      const data = [doc1, doc2];
+      const data = [doc1, doc2, doc3];
       await UploadKycFiles(data, t);
       navigation.navigate('Dashboard');
-     
+
     } catch (error) {
       console.error(error);
-           
-    }
-     };
 
-  const mappingFunction = (item: {name: any; id: any}) => `${item.name}`;
+    }
+  };  const mappingFunction = (item: {name: any; id: any}) => `${item.name}`;
   const allFieldsFilled1 =
     Object.values(userData).every(input => input !== '') &&
     selectedItem !== null;
@@ -255,7 +253,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
             <View style={{margin: '5%'}}>
               <Text
                 style={{
-                  fontSize: 18,
+                  fontSize: 16,
                   lineHeight: 21.6,
                   color: '#1C1C1C',
                   fontFamily: 'Poppins-SemiBold',
@@ -512,7 +510,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                   <ButtonWithAutoWidth
                     role="iButton"
                     text="Continue"
-                    bgcolor="#0C447D"
+                    bgcolor={allFieldsFilled1 ? "#0C447D" : "#C1C4C2"}
                     borderColor="#0C447D"
                     txtcolor="#FFFFFF"
                     onPress={handleUpdate}
@@ -937,7 +935,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                   <ButtonWithAutoWidth
                     role="iButton"
                     text={t("Submit")}
-                    bgcolor="#0C447D"
+                    bgcolor={allFieldsFilled ? "#0C447D" : "#C1C4C2"}
                     borderColor="#0C447D"
                     txtcolor="#FFFFFF"
                     onPress={handleSubmit}
