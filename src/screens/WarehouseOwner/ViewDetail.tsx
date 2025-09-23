@@ -238,7 +238,7 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
               />
             ) : (
               <Text style={[textStyles.bodyB3, {color: '#707371'}]}>
-                No logo available
+                {t('No logo available')}
               </Text>
             )}
           </View>
@@ -271,7 +271,7 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
               </>
             ) : (
               <Text style={[textStyles.bodyB3, {color: '#707371'}]}>
-                No banks available
+                {t('No banks available')}
               </Text>
             )}
           </View>
@@ -328,7 +328,7 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
                     />
                   ) : (
                     <Text style={[textStyles.bodyB3, {color: '#707371'}]}>
-                      No main photos available
+                      {t('No main photos available')}
                     </Text>
                   )}
                 </View>
@@ -372,7 +372,7 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
                     />
                   ) : (
                     <Text style={[textStyles.bodyB3, {color: '#707371'}]}>
-                      No other photos available
+                      {t('No other photos available')}
                     </Text>
                   )}
                 </View>
@@ -644,7 +644,7 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
               </>
             ) : (
               <Text style={[textStyles.bodyB3, {color: '#707371'}]}>
-                No commodities available
+                {t('No commodities available')}
               </Text>
             )}
           </View>

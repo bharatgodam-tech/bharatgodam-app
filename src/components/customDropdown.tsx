@@ -80,13 +80,14 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
     ? selectedValue
     : [selectedValue];
 
-  const handleCheckboxPress = (item: string) => {
-    if (selectedValues.includes(item)) {
-      setSelectedValue(selectedValues.filter((value) => value !== item));
-    } else {
-      setSelectedValue([...selectedValues, item]);
-    }
-  };
+  // Sort items to show selected values at the top, then reverse for latest first
+  const sortedItems = [...items].reverse().sort((a, b) => {
+    const aSelected = selectedValues.includes(a);
+    const bSelected = selectedValues.includes(b);
+    if (aSelected && !bSelected) return -1;
+    if (!aSelected && bSelected) return 1;
+    return 0; // Keep reversed order for non-selected items
+  });
 
   const handleClose = () => {
     setIsClicked(false);
@@ -202,7 +203,7 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
                     />
                   </View>
                 ) : (
-                  items.map((item, index) => (
+                  sortedItems.map((item, index) => (
                     <TouchableOpacity
                       key={index}
                       style={{

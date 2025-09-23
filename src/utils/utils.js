@@ -54,10 +54,10 @@ export async function downloadPDF(file, fileName) {
        await RNFS.moveFile(file.filePath, destinationPath);
       Alert.alert('Success', `PDF saved to:\n${destinationPath}`);
       console.log('PDF saved to:', destinationPath);
-      } else {
-      // iOS → trigger Share sheet so user can "Save to Files"
+    } else {
+      const tempPath = file.filePath; 
       await Share.open({
-        url: `file://${destinationPath}`,
+        url: `file://${tempPath}`,
         type: 'application/pdf',
         filename: fileName,
         saveToFiles: true,

@@ -1081,7 +1081,7 @@ const styles = StyleSheet.create({
   deleteButton: {
     position: 'absolute',
     right: 0,
-    bottom: screenHeight * 0.032,
+    bottom: screenHeight * 0.06,
     backgroundColor: 'red',
     borderWidth: 1,
     borderRadius: 8,

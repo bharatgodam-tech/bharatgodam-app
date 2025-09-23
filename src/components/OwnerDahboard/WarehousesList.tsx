@@ -1,7 +1,6 @@
 import { NavigationProp, useNavigation } from '@react-navigation/native';
 import React from 'react';
 import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { ScrollView } from 'react-native-gesture-handler';
 import Next from '../../assets/Next';
 import { Warehouse } from '../../types/entities.js';
 import { RootStackParamList } from '../../types/navigationTypes.js';
@@ -15,7 +14,7 @@ const WarehousesList: React.FC<{
    const { t } = useTranslation();
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   return (
-    <ScrollView style={styles.container}>
+    <View style={styles.container}>
       <Text style={[textStyles.headingH7, styles.heading]}>{t("Warehouses")}</Text>
       <FlatList
         data={warehouses}
@@ -47,7 +46,7 @@ const WarehousesList: React.FC<{
           </View>
         )}
       />
-    </ScrollView>
+    </View>
   );
 };
 
