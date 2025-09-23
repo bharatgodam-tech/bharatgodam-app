@@ -85,7 +85,9 @@ const AddUser: React.FC<AddBankScreenProps> = ({navigation}) => {
 
  const fetchdata = async()=>{
   const response = await getAllBanks();
-  setBanks(response.data.data)
+  // Sort by latest (newest createdAt first)
+  const sortedBanks = response.data.data.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  setBanks(sortedBanks);
  }
 
   useEffect(() => {

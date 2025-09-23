@@ -209,6 +209,8 @@ const WeightBridgeData: React.FC<WeightBridgeDataProps> = ({
         );
         console.log('After inbound filter:', temp.length, 'bookings');
       }
+      // Sort by latest (newest fromDate first)
+      temp = temp.sort((a, b) => new Date(b.fromDate) - new Date(a.fromDate));
       const tempy = temp.map(item => {
         return [
           item.bookingId,

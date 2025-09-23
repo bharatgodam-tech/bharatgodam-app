@@ -31,15 +31,21 @@ const TransitionScreen: React.FC<TransitionScreenProps> = () => {
       console.log("bookings response:", response);
       
       // Handle paginated response format
+      let bookingsData: FarmerBooking[] = [];
       if (response && response.data) {
-        setBookings(response.data);
+        bookingsData = response.data;
       } else if (Array.isArray(response)) {
         // Fallback for backward compatibility
-        setBookings(response);
+        bookingsData = response;
       } else {
         console.error('Unexpected response format:', response);
-        setBookings([]);
+        bookingsData = [];
       }
+
+      // Sort by latest (newest fromDate first)
+      bookingsData = bookingsData.sort((a, b) => new Date(b.fromDate) - new Date(a.fromDate));
+
+      setBookings(bookingsData);
     } catch (error) {
       console.error('Error fetching bookings:', error);
       setBookings([]);

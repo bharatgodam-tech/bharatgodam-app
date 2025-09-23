@@ -38,7 +38,9 @@ const EditBank: React.FC = ({ navigation }) => {
   useEffect(() => {
     const fetchData = async () => {
       const response = await getAllBanks();
-      setBanks(response.data.data);
+      // Sort by latest (newest createdAt first)
+      const sortedBanks = response.data.data.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      setBanks(sortedBanks);
     };
     fetchData();
   }, []);
