@@ -10,16 +10,11 @@ import textStyles from '../../components/textStyles';
 import CustomInputText from '../../components/CustomInputText';
 import Layout from '../../layouts/layout';
 import { authApi } from '../../service/api';
-import { RootState } from '../../redux/store';
 import { updateLoggedIn,setRole,setToken,setName  } from '../../redux/slices/user';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { ActivityIndicator } from 'react-native-paper';
 import CustomModal from '../../components/LoadingModal';
 import { storeRole,storeToken,storeName} from '../../utils/auth';
 import { AxiosError } from 'axios';
 import Toast from 'react-native-toast-message';
-import { cacheNotifications, fetchNotificationsFromAPI } from '../../utils/Notification';
-
 const Home = () => {
     const { width, height } = Dimensions.get('window')
     const [Pass, setPass] = useState<string>("");
@@ -88,7 +83,7 @@ const Home = () => {
                 }
             }
         } catch (error) {
-            console.log('[error]', error);
+            console.log('[error]', JSON.stringify(error));
             if(error instanceof AxiosError){
                 Toast.show({
                     type:'error',

@@ -4,7 +4,6 @@ import { Provider, useDispatch, useSelector } from 'react-redux';
 import { NavigationContainer } from '@react-navigation/native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import AuthStack from './src/screens/navigation/AuthStack';
-import UserStack from './src/screens/navigation/UserStack';
 import { store, RootState } from './src/redux/store';
 import { updateLoggedIn } from './src/redux/slices/user';
 import { getToken } from './src/utils/auth';
@@ -14,7 +13,6 @@ import PledgeStack from './src/screens/navigation/PledgeStack';
 import { I18nextProvider } from 'react-i18next';
 import i18n from './src/i18n/i18n';
 import { initializeI18n } from './src/i18n/i18n';
-import AdminStack from './src/screens/navigation/AdminStack';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 const AppContent: React.FC = () => {

@@ -27,12 +27,12 @@ import Toast from 'react-native-toast-message';
 
 const api: AxiosInstance = axios.create({
   // baseURL: BASE_URL,
-  baseURL: 'http://43.205.67.42:8000',
+  baseURL: 'https://backend.bharatgodam.com/',
   headers: {
     'Content-Type': 'application/json',
   },
 });
-api.defaults.baseURL = 'http://43.205.67.42:8000';
+api.defaults.baseURL = 'https://backend.bharatgodam.com/';
 api.defaults.headers.common['Content-Type'] = 'application/json';
 
 api.interceptors.request.use(async config => {
