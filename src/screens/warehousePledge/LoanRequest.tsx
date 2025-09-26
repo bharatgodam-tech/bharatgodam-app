@@ -92,7 +92,7 @@ const LoanRequest = () => {
           </View>
           <View style={styles.requestTextContainer}>
             <Text style={styles.desc}>{t("Bag size")}</Text>
-            <Text style={styles.value}>{data?.item?.bookingId?.bagSize +' Bag'} bag</Text>
+            <Text style={styles.value}>{data?.item?.bookingId?.bagSize?.replace(/ KG$/i, '')}</Text>
           </View>
           <View style={styles.requestTextContainer}>
             <Text style={styles.desc}>{t("KYC_verification")}</Text>
@@ -108,7 +108,7 @@ const LoanRequest = () => {
         <View style={styles.buttonModalContainer}>
           <TouchableOpacity
             onPress={() =>
-              navigation.navigate('RejectLoan', {loanId: data?.item?.loanId})
+              navigation.navigate('RejectLoan', {loanId: data?.item?._id})
             }
             style={[styles.reject, {borderColor: '#07294B'}]}
             activeOpacity={0.7}>
@@ -116,7 +116,7 @@ const LoanRequest = () => {
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() =>
-              navigation.navigate('AcceptLoan', {loanId: data?.item?.loanId})
+              navigation.navigate('AcceptLoan', {loanId: data?.item?._id})
             }
             style={[styles.accept, {backgroundColor: '#0C447D'}]}
             activeOpacity={0.7}>

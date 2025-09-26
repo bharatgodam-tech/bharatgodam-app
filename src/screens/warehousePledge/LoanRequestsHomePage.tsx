@@ -106,9 +106,9 @@ const LoanRequestsHomePage = () => {
       <Text style={[textStyles.bodyB4, {color: '#989E9A'}]}>
         {timeAgo(item.createdAt)}
       </Text>
-      {renderDetailRow('Commodity', item?.bookingId?.Commodity?.map(commodity => commodity.name))}
-      {renderDetailRow('Warehouse name', item.warehouseName)}
-      {renderDetailRow('Loan amount', `₹${item.loanAmount}`)}
+      {renderDetailRow(t('Commodity'), item?.bookingId?.Commodity?.map(commodity => commodity.name))}
+      {renderDetailRow(t('Warehouse name'), item.warehouseName)}
+      {renderDetailRow(t('Loan amount'), `₹${item.loanAmount}`)}
       <View style={styles.buttonsContainer}>
         <TouchableOpacity
           onPress={() => navigation.navigate('RejectLoan', {loanId: item._id})}

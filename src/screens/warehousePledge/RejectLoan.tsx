@@ -1,5 +1,7 @@
 import {
   Dimensions,
+  KeyboardAvoidingView,
+  Platform,
   SafeAreaView,
   StyleSheet,
   Text,
@@ -79,17 +81,19 @@ const RejectLoan = () => {
           {t("Pleasementionreasons")}
         </Text>
 
-        <TextInput
-          multiline={true}
-          placeholder="e.g., change of plans, incomplete details"
-          placeholderTextColor={'#CCCCCC'}
-          style={[
-            rejectReason === '' ? textStyles.bodyB3 : textStyles.headingH8,
-            styles.textInput,
-          ]}
-          onChangeText={text => setRejectReason(text)}
-          value={rejectReason}
-        />
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+          <TextInput
+            multiline={true}
+            placeholder="e.g., change of plans, incomplete details"
+            placeholderTextColor={'#CCCCCC'}
+            style={[
+              rejectReason === '' ? textStyles.bodyB3 : textStyles.headingH8,
+              styles.textInput,
+            ]}
+            onChangeText={text => setRejectReason(text)}
+            value={rejectReason}
+          />
+        </KeyboardAvoidingView>
         <View style={styles.buttonModalContainer}>
           <TouchableOpacity
             onPress={() => navigation.goBack()}

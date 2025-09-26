@@ -9,6 +9,7 @@ import { NavigationProp, useNavigation } from '@react-navigation/native';
 import { RootStackParamList } from '../types/navigationTypes';
 import { convertDate } from '../utils/Notification';
 import { timeAgo } from '../utils/date';
+import { useTranslation } from 'react-i18next';
 
 EStyleSheet.build({ $rem: Dimensions.get('window').width / 380 });
 
@@ -26,6 +27,7 @@ interface HomeMenuProps {
 
 export default function HomeNotification(props: HomeMenuProps) {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>()
+  const {t} = useTranslation();
   // Dummy data
 
   const [notificationAll, setNotificationAll] = useState<Notification[]>([]);
@@ -91,7 +93,7 @@ export default function HomeNotification(props: HomeMenuProps) {
       <View style={styles.notification}>
         <View style={styles.notificationHeader}>
           <View style={styles.notificationHeaderTextContainer}>
-            <Text style={styles.notificationHeaderText}>{"Notifications"}</Text>
+            <Text style={styles.notificationHeaderText}>{t('Notifications')}</Text>
           </View>
           <TouchableOpacity
             style={styles.headerButton}
@@ -109,7 +111,7 @@ export default function HomeNotification(props: HomeMenuProps) {
                   ? styles.notificationOptionsTextActive
                   : styles.notificationOptionsTextIdle
               }>
-              All
+              {t('All')}
             </Text>
             {notificationUnRead.length>0&&<View style={styles.notificationOptionCountContainer}>
               <Text style={styles.notificationOptionCount}>
@@ -126,7 +128,7 @@ export default function HomeNotification(props: HomeMenuProps) {
                   ? styles.notificationOptionsTextActive
                   : styles.notificationOptionsTextIdle
               }>
-              Unread
+              {t('Unread')}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -138,7 +140,7 @@ export default function HomeNotification(props: HomeMenuProps) {
                   ? styles.notificationOptionsTextActive
                   : styles.notificationOptionsTextIdle
               }>
-              Read
+              {t('Read')}
             </Text>
           </TouchableOpacity>
         </View>

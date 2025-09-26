@@ -1,5 +1,7 @@
 import {
   Dimensions,
+  KeyboardAvoidingView,
+  Platform,
   SafeAreaView,
   ScrollView,
   StyleSheet,
@@ -53,7 +55,8 @@ const AcceptLoan = () => {
   return (
     <SafeAreaView style={styles.safeArea}>
       <HeaderComponent title="Accept loan" />
-      <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{flex:1}}>
+        <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
       <View style={styles.container}>
       
         <View>
@@ -137,7 +140,8 @@ const AcceptLoan = () => {
           </TouchableOpacity>
         </View>
       </View>
-      </ScrollView>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 };

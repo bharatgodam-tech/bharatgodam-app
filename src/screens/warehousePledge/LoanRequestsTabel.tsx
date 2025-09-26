@@ -120,7 +120,7 @@ const LoanRequestsTabel = () => {
           formaLoanDate(item?.bookingId?.toDate),
           item?.bookingId?.totalWeight + ' MT',
           item?.bookingId?.noOfBags,
-          item?.bookingId?.bagSize +' Bag',
+          item?.bookingId?.bagSize.replace(' kg bag', '') +' Bag',
           '₹' + item.loanAmount?.toLocaleString(),
           <Dropdown_btn onSelect={(selectedOption) => {
             console.log(selectedOption, item._id);
@@ -171,7 +171,7 @@ const LoanRequestsTabel = () => {
             <Searching />
             <TextInput
               style={styles.search}
-              placeholder="Search"
+              placeholder={t('Search')}
               placeholderTextColor={'#707371'}
               onChangeText={text => setSearch(text)}
               onSubmitEditing={handleSearch}

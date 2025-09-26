@@ -1,7 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, {useEffect, useState} from 'react';
 import {
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -253,6 +255,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                   lineHeight: 21.6,
                   color: '#1C1C1C',
                   fontFamily: 'Poppins-SemiBold',
+                  paddingTop: '5%',
                 }}>
                 {t('Personal_details')}
               </Text>
@@ -269,9 +272,12 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                 {t('Your_address_must_match')}
               </Text>
             </View>
-            <ScrollView
-              scrollEnabled={!isClicked}
-              style={{width: '100%', marginTop: '3%'}}>
+            <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{flex:1}}>
+              <ScrollView
+                scrollEnabled={!isClicked}
+                style={{width: '100%', marginTop: '3%'}}
+                contentContainerStyle={{ flexGrow: 1 }}
+                keyboardShouldPersistTaps="handled">
               <View>
                 {/* <Text>KycPersonalDetail</Text> */}
                 <View
@@ -515,6 +521,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                 </View>
               </View>
             </ScrollView>
+            </KeyboardAvoidingView>
           </View>
         ) : (
           // Upload document container
@@ -553,7 +560,8 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                 {t('Upload documents')}
               </Text>
             </View>
-            <ScrollView style={{height: '70%', width: '100%', marginTop: 16}}>
+            <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{flex:1}}>
+              <ScrollView style={{flex:1, width: '100%', marginTop: 16}} contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
               {/* Aadhar card  upload container */}
               {doc1 == null ? (
                 <View>
@@ -926,6 +934,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                 </View>
               </View>
             </ScrollView>
+            </KeyboardAvoidingView>
           </View>
         )}
         <Modal

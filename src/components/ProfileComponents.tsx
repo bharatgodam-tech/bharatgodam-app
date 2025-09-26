@@ -10,6 +10,7 @@ import { UpdateProfilePicture } from '../service/fileupload';
 import Toast from 'react-native-toast-message';
 import { authApi } from '../service/api';
 import CustomText from './Customtext';
+import { useTranslation } from 'react-i18next';
 
 type FileType = {
     uri: string;
@@ -27,22 +28,24 @@ type Camera = [
 ];
 
 export const Verified = () => {
+    const {t} = useTranslation();
     return (
         <>
             <View style={styles.statusIconVerfiedContainer}>
                 <CheckMark color={"white"} />
             </View>
-            <Text style={styles.statusIconVerfiedText}>verified</Text>
+            <Text style={styles.statusIconVerfiedText}>{t('verified')}</Text>
         </>
     )
 }
 export const NotVerified = () => {
+    const {t} = useTranslation();
     return (
         <>
             <View style={styles.statusIconNotVerfiedContainer}>
                 <Cross color={"white"} />
             </View>
-            <Text style={styles.statusIconNotVerfiedText}>Not verified</Text>
+            <Text style={styles.statusIconNotVerfiedText}>{t('Not verified')}</Text>
         </>
     )
 }
@@ -53,6 +56,7 @@ interface CameraModalProps {
 
 const CameraModal: React.FC<CameraModalProps> = (props) => {
     const [mainPhotos, setMainPhotos] = useState<FileType[]>([]);
+    const {t} = useTranslation();
 
     const pickImage = async (setImages: React.Dispatch<React.SetStateAction<FileType[]>>) => {
         let result = await Imagepicker.launchImageLibrary({
@@ -99,13 +103,13 @@ const CameraModal: React.FC<CameraModalProps> = (props) => {
         console.log(response);
         Toast.show({
             type: 'info',
-            text1: "Image deleted",
+            text1: t('Image deleted'),
         })
         } catch (error : any) {
             console.log(error.response.data.error);
             Toast.show({
                 type: 'error',
-                text1: "Oops!",
+                text1: t('Oops!'),
                 text2: error.response.data.error,
             })
         }
@@ -135,7 +139,7 @@ const CameraModal: React.FC<CameraModalProps> = (props) => {
                 <TouchableOpacity style={styles.cameraHeader} onPress={props.exitCallBack}>
                     <Cross />
                 </TouchableOpacity>
-                <Text style={styles.cameraHeaderText}>Select profile photo</Text>
+                <Text style={styles.cameraHeaderText}>{t('Select profile photo')}</Text>
                 {cameraOptions.map((item, index) => (
                     <TouchableOpacity
                         key={index}
@@ -146,8 +150,8 @@ const CameraModal: React.FC<CameraModalProps> = (props) => {
                     >
                         {item[2]}
                         <View>
-                            <CustomText translationKey={item[0]} style={styles.cameraOptionText}/>
-                            <CustomText translationKey={item[1]} style={styles.cameraOptionDesc}/>
+                            <Text style={styles.cameraOptionText}>{t(item[0])}</Text>
+                            <Text style={styles.cameraOptionDesc}>{t(item[1])}</Text>
                         </View>
                     </TouchableOpacity>
                 ))}

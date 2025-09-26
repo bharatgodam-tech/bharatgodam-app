@@ -9,6 +9,7 @@ import {
   SafeAreaView
 } from 'react-native';
 import React, { ReactNode, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import User from '../assets/User';
 import Cross from '../assets/Cross';
 import MyBookings from '../assets/MyBookings';
@@ -63,6 +64,7 @@ export default function HomeMenu(props: HomeMenuProps) {
   const variant = useSelector((state: RootState) => state.user.role);
   const name = useSelector((state: RootState) => state.user.name);
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
+  const {t} = useTranslation();
   const handleNavigation = async (route: any) => {
     props.exitCallBack();
     if (route === 'Log out') {
@@ -215,7 +217,7 @@ export default function HomeMenu(props: HomeMenuProps) {
                       style={[styles.menuOptions, item[2]]}
                       onPress={() => handleNavigation(item[0])}>
                       {item[1]}
-                      <CustomText translationKey={item[0]} style={[styles.menuOptionText, logout]}/>
+                      <Text style={[styles.menuOptionText, logout]}>{t(item[0])}</Text>
                     </TouchableOpacity>
                   </>
                 );
@@ -247,7 +249,7 @@ export default function HomeMenu(props: HomeMenuProps) {
                       style={[styles.menuOptions, item[2]]}
                       onPress={() => handleNavigation(item[0])}>
                       {/* {item[1]} */}
-                      <CustomText translationKey={item[0]} style={[styles.menuOptionText, logout]}/>
+                      <Text style={[styles.menuOptionText, logout]}>{t(item[0])}</Text>
                     </TouchableOpacity>
                   </>
                 );
@@ -279,7 +281,7 @@ export default function HomeMenu(props: HomeMenuProps) {
                       style={[styles.menuOptions, item[2]]}
                       onPress={() => handleNavigation(item[0])}>
                       {item[1]}
-                      <CustomText translationKey={item[0]} style={[styles.menuOptionText, logout]}/>
+                      <Text style={[styles.menuOptionText, logout]}>{t(item[0])}</Text>
                     </TouchableOpacity>
                   </>
                 );
@@ -314,7 +316,7 @@ export default function HomeMenu(props: HomeMenuProps) {
                         !item[4] && handleNavigation(item[0]);
                       }}>
                       {item[1]}
-                      <CustomText translationKey={item[0]} style={[styles.menuOptionText, logout]}/>
+                      <Text style={[styles.menuOptionText, logout]}>{t(item[0])}</Text>
                       {item[4] && <Dropdown />}
                     </TouchableOpacity>
                     {visible &&
@@ -323,7 +325,7 @@ export default function HomeMenu(props: HomeMenuProps) {
                         <TouchableOpacity
                           style={styles.dropDownOption}
                           onPress={() => handleNavigation(item)}>
-                          <CustomText translationKey={item} style={[styles.menuOptionText, { flexGrow: 0 }]}/>
+                          <Text style={[styles.menuOptionText, { flexGrow: 0 }]}>{t(item)}</Text>
                            
                         </TouchableOpacity>
                       ))}
@@ -372,7 +374,7 @@ export default function HomeMenu(props: HomeMenuProps) {
                         <TouchableOpacity
                           style={styles.dropDownOption}
                           onPress={() => handleNavigation(item)}>
-                          <CustomText translationKey={item} style={[styles.menuOptionText, { flexGrow: 0 }]}/>
+                          <Text style={[styles.menuOptionText, { flexGrow: 0 }]}>{t(item)}</Text>
                         </TouchableOpacity>
                       ))}
                   </>
