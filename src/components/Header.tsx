@@ -47,7 +47,7 @@ const styles = StyleSheet.create({
     transform: [{ translateY: -12 }], // Center vertically
   },
   title: {
-    fontSize: 20,
+    fontSize: 19.2 ,
     color: '#1C1C1C',
     fontWeight: 'bold',
     lineHeight: 24,

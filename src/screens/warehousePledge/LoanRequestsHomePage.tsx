@@ -51,7 +51,7 @@ const LoanRequestsHomePage = () => {
   const fetchLoanRequests = async () => {
     try {
       const response = await getPendingLoanRequests();
-      // console.log('[response]', JSON.stringify(response));
+      console.log('[response]', JSON.stringify(response));
       // console.log(
       //   '🚀 ~ fetchLoanRequests ~ response:',
       //   JSON.stringify(response.data, null, 2),
@@ -104,7 +104,7 @@ const LoanRequestsHomePage = () => {
         
       </View> */}
       <Text style={[textStyles.bodyB4, {color: '#989E9A'}]}>
-        {timeAgo(item.createdAt)}
+        {(() => { const ta = timeAgo(item.createdAt); return t(ta.key, {count: ta.count}); })()}
       </Text>
       {renderDetailRow(t('Commodity'), item?.bookingId?.Commodity?.map(commodity => commodity.name))}
       {renderDetailRow(t('Warehouse name'), item.warehouseName)}

@@ -92,17 +92,17 @@ const LoanRequestsTabel = () => {
   };
 
   const headings = [
-    'Name',
-    'Warehouse name',
-    'Warehouse ID',
-    'Commodity',
-    'Start date',
-    'End date',
-    'Total weight',
-    'No. of bags',
-    'Bag size',
-    'Loan amount',
-    'status',
+    t('Name'),
+    t('Warehouse name'),
+    t('Warehouse ID'),
+    t('Commodity'),
+    t('Start date'),
+    t('End date'),
+    t('Total weight'),
+    t('No. of bags'),
+    t('Bag size'),
+    t('Loan amount'),
+    t('status'),
   ]
 
   const getData = async () => {
@@ -140,6 +140,7 @@ const LoanRequestsTabel = () => {
       setMin(0)
       setStaticData(tempy);
       setData(tempy.slice(0, max));
+      setFilteredData(tempy);
       setReload(false);
     } catch (error) {
       console.error('[getLoanRequests-error]', error);
@@ -199,7 +200,7 @@ const LoanRequestsTabel = () => {
             <Prev color={back && 'white'} />
           </TouchableOpacity>
           <Text style={styles.navText}>
-            {t("Showing")} {min + 1} {t("to")} {max} {t("of")} {Staticdata.length}
+            {t("Showing")} {min + 1} {t("to")} {max} {t("of")} {filteredData.length}
           </Text>
           <TouchableOpacity
             style={[

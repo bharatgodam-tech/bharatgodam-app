@@ -171,7 +171,7 @@ export const Profile: React.FC<ProfileProps> = ({navigation}) => {
           <Text style={styles.addressText}>{user.Address?.buildingName}</Text>
           <Text style={styles.addressText}>{user.Address?.street}</Text>
           <Text style={styles.addressText}>
-            {t('Near')}
+            {t('Near ')}
             {user.Address?.landmark}
           </Text>
           <Text style={styles.addressText}>

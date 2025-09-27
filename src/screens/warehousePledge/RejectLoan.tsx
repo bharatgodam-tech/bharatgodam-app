@@ -1,5 +1,6 @@
 import {
   Dimensions,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   SafeAreaView,
@@ -7,6 +8,7 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
+  TouchableWithoutFeedback,
   View,
 } from 'react-native';
 import React, {useState} from 'react';
@@ -36,7 +38,7 @@ const RejectLoan = () => {
       console.log('🚀 ~ onClickRejectLoanRequest ~ response:', response);
       Toast.show({
         type: 'success',
-        text1: 'Loan Request Rejected',
+        text1: t('loan_request_rejected'),
         text2: response.message,
       });
       navigation.goBack();
@@ -47,8 +49,9 @@ const RejectLoan = () => {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <HeaderComponent title="Reject loan" />
-      <View style={styles.container}>
+      <HeaderComponent title={t("Reject loan")} />
+      <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+        <View style={styles.container}>
         <View>
           <View style={styles.row}>
             <View style={styles.columnLeft}>
@@ -66,12 +69,12 @@ const RejectLoan = () => {
           <View style={styles.row}>
             <View style={styles.columnLeft}>
               <Text style={[textStyles.bodyTable, styles.textColor]}>
-                
+                {t("Booking Date")}
               </Text>
             </View>
             <View style={styles.columnRight}>
               <Text style={[textStyles.headingH8, styles.textColor]}>
-                20 Mar, Wed
+                {t("20 Mar, Wed")}
               </Text>
             </View>
           </View>
@@ -84,7 +87,7 @@ const RejectLoan = () => {
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
           <TextInput
             multiline={true}
-            placeholder="e.g., change of plans, incomplete details"
+            placeholder={t("reject_reason_placeholder")}
             placeholderTextColor={'#CCCCCC'}
             style={[
               rejectReason === '' ? textStyles.bodyB3 : textStyles.headingH8,
@@ -92,6 +95,11 @@ const RejectLoan = () => {
             ]}
             onChangeText={text => setRejectReason(text)}
             value={rejectReason}
+            onKeyPress={(e) => {
+              if (e.nativeEvent.key === 'Enter' || e.nativeEvent.key === 'return') {
+                Keyboard.dismiss();
+              }
+            }}
           />
         </KeyboardAvoidingView>
         <View style={styles.buttonModalContainer}>
@@ -121,6 +129,7 @@ const RejectLoan = () => {
           </TouchableOpacity>
         </View>
       </View>
+      </TouchableWithoutFeedback>
     </SafeAreaView>
   );
 };

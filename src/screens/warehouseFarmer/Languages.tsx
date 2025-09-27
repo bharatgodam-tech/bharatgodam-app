@@ -10,10 +10,12 @@ import {
   import HeaderComponent from '../../components/Header';
   import BlueTick from '../../assets/BlueTick';
   import AsyncStorage from '@react-native-async-storage/async-storage';
-import i18n from '../../i18n/i18n';
+  import i18n from '../../i18n/i18n';
+  import {useTranslation} from 'react-i18next';
   
   const Languages = () => {
     const [selectedLanguage, setSelectedLanguage] = useState('');
+    const {t} = useTranslation();
   
     const languages = [
       {displayName: 'English', languageCode: 'en'},
@@ -58,7 +60,7 @@ import i18n from '../../i18n/i18n';
   
     return (
       <SafeAreaView style={styles.safeArea}>
-        <HeaderComponent title="Select language" />
+        <HeaderComponent title={t("Select language")} />
         <View style={styles.container}>
           <FlatList
             data={languages}

@@ -152,7 +152,7 @@ export default function HomeNotification(props: HomeMenuProps) {
               onPress={() => handleNotificationPress(item)}
             >
               <Text style={styles.notificationTitle}>{item.message}</Text>
-              <Text style={styles.notificationsTime}>{timeAgo(new Date(item.createdAt))}</Text>
+              <Text style={styles.notificationsTime}>{(() => { const ta = timeAgo(new Date(item.createdAt)); return t(ta.key, {count: ta.count}); })()}</Text>
             </TouchableOpacity>
           )}
         />}

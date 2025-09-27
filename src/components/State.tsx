@@ -38,6 +38,7 @@ const useTranslatedStates = () => {
     {name: t('Delhi'), id: 32},
     {name: t('Lakshadweep'), id: 33},
     {name: t('Puducherry'), id: 34},
+    {name: t('New delhi'), id: 35},
   ];
 
   return statesOfIndia;

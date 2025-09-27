@@ -86,17 +86,23 @@ export default function Table(props: TableProps) {
                         </Text>
                         {cell === 'Action' && <Dropdown color={'white'} />}
                       </TouchableOpacity>
+                    ) : cellIndex === props.commodity ? (
+                      <View style={styles.commodity}>
+                        <Text style={styles.commodityText}>{cell}</Text>
+                      </View>
+                    ) : cellIndex === props.expiry ? (
+                      <View style={styles.expiry}>
+                        <Text style={styles.expiryText}>{cell}</Text>
+                      </View>
+                    ) : cellIndex === props.grading ? (
+                      <View style={styles.grading}>
+                        <Text style={styles.gradingText}>{cell}</Text>
+                      </View>
                     ) : (
                       <Text
                         style={
-                          cellIndex === props.commodity
-                            ? styles.commodity
-                            : cellIndex === props.weight
+                          cellIndex === props.weight
                             ? styles.weight
-                            : cellIndex === props.expiry
-                            ? styles.expiry
-                            : cellIndex === props.grading
-                            ? styles.grading
                             : styles.text1
                         }
                       >
@@ -161,13 +167,17 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   commodity: {
+    backgroundColor: '#FFE4F2',
+    padding: 4,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  commodityText: {
     fontFamily: 'NotoSerif-Regular',
     color: 'black',
     fontSize: 14,
     textAlign: 'center',
-    backgroundColor: '#FFE4F2',
-    padding: 4,
-    borderRadius: 10,
   },
   weight: {
     fontFamily: 'NotoSerif-Regular',
@@ -212,21 +222,29 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   expiry: {
-    fontFamily: 'NotoSerif-Regular',
-    color: 'black',
-    fontSize: 14,
-    textAlign: 'center',
     backgroundColor: '#FFE3AC',
     padding: 4,
     borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  grading: {
+  expiryText: {
     fontFamily: 'NotoSerif-Regular',
     color: 'black',
     fontSize: 14,
     textAlign: 'center',
+  },
+  grading: {
     backgroundColor: '#C8FFF5',
     padding: 4,
     borderRadius: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  gradingText: {
+    fontFamily: 'NotoSerif-Regular',
+    color: 'black',
+    fontSize: 14,
+    textAlign: 'center',
   },
 });

@@ -275,8 +275,8 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
             <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{flex:1}}>
               <ScrollView
                 scrollEnabled={!isClicked}
-                style={{width: '100%', marginTop: '3%'}}
-                contentContainerStyle={{ flexGrow: 1 }}
+                style={{flex: 1, width: '100%', marginTop: '3%'}}
+                contentContainerStyle={{paddingBottom: 115}}
                 keyboardShouldPersistTaps="handled">
               <View>
                 {/* <Text>KycPersonalDetail</Text> */}
@@ -561,7 +561,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
               </Text>
             </View>
             <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{flex:1}}>
-              <ScrollView style={{flex:1, width: '100%', marginTop: 16}} contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
+              <ScrollView style={{flex:1, width: '100%', marginTop: 16}} contentContainerStyle={{paddingBottom: 100}} keyboardShouldPersistTaps="handled">
               {/* Aadhar card  upload container */}
               {doc1 == null ? (
                 <View>
@@ -584,6 +584,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                         fontSize: 16,
                         lineHeight: 19.2,
                         fontFamily: 'Poppins-SemiBold',
+                        paddingTop: 8,
                       }}>
                       {t('Aadhar_card')}
                     </Text>
@@ -597,7 +598,8 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                       }}>
                       {t('file_format')}
                     </Text>
-                    <View style={{width: '42%'}}>
+                        
+                    <View style={{width: '42%',}}>
                       <ButtonWithAutoWidth
                         text={t('upload')}
                         role="iButton"
@@ -692,6 +694,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                         color: 'black',
                         fontSize: 16,
                         lineHeight: 19.2,
+                        paddingTop: 8,
                         fontFamily: 'Poppins-SemiBold',
                       }}>
                       {t('pan')}{' '}
@@ -800,6 +803,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                         fontWeight: '500',
                         color: 'black',
                         fontSize: 16,
+                        paddingTop: 8,
                         lineHeight: 19.2,
                         fontFamily: 'Poppins-SemiBold',
                       }}>

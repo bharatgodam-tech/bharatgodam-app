@@ -958,6 +958,8 @@ PODS:
     - React-Core
   - react-native-maps (1.15.3):
     - React-Core
+  - react-native-mlkit-translate (1.0.10):
+    - React
   - react-native-print (0.11.0):
     - React-Core
   - react-native-safe-area-context (4.9.0):
@@ -1215,6 +1217,7 @@ DEPENDENCIES:
   - "react-native-geolocation (from `../node_modules/@react-native-community/geolocation`)"
   - react-native-image-picker (from `../node_modules/react-native-image-picker`)
   - react-native-maps (from `../node_modules/react-native-maps`)
+  - react-native-mlkit-translate (from `../node_modules/react-native-mlkit-translate`)
   - react-native-print (from `../node_modules/react-native-print`)
   - react-native-safe-area-context (from `../node_modules/react-native-safe-area-context`)
   - React-nativeconfig (from `../node_modules/react-native/ReactCommon`)
@@ -1329,6 +1332,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native-image-picker"
   react-native-maps:
     :path: "../node_modules/react-native-maps"
+  react-native-mlkit-translate:
+    :path: "../node_modules/react-native-mlkit-translate"
   react-native-print:
     :path: "../node_modules/react-native-print"
   react-native-safe-area-context:
@@ -1437,6 +1442,7 @@ SPEC CHECKSUMS:
   react-native-geolocation: 52795f4d0d1e40a42b020e6063bfaa0c33c8ed6d
   react-native-image-picker: 16b817ac5df3f835fc9d187349e7d9ce8836a260
   react-native-maps: d67cea75a33320c6ada8031c810306f66d766a62
+  react-native-mlkit-translate: ee9004d7ee06cbc142d43c2b31554e9ca14e7f95
   react-native-print: 692e8782bc89872ea01738c6759631388e77358c
   react-native-safe-area-context: 435f4c13ac75ceed6135382ee77d57d1a5b5b2d6
   React-nativeconfig: b4d4e9901d4cabb57be63053fd2aa6086eb3c85f

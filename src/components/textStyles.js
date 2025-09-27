@@ -13,7 +13,7 @@ const textStyles = StyleSheet.create({
     },
     headingH6: {
         fontFamily: 'Poppins-Regular',
-        fontSize: 20,
+        fontSize: 19,
         fontWeight: '600',
         lineHeight: 24,
         letterSpacing: -0.01,

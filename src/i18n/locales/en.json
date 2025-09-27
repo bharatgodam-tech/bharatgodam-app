@@ -554,5 +554,18 @@
   "Accept":"Accept",
   "Loan requests":"Loan requests",
   "Please mention the reasons to reject the loan.":"Please mention the reasons to reject the loan.",
-  "Reject loan":"Reject loan"
+  "Reject loan":"Reject loan",
+  "years_ago": "{{count}} year ago",
+  "years_ago_plural": "{{count}} years ago",
+  "months_ago": "{{count}} month ago",
+  "months_ago_plural": "{{count}} months ago",
+  "days_ago": "{{count}} day ago",
+  "days_ago_plural": "{{count}} days ago",
+  "hours_ago": "{{count}} hour ago",
+  "hours_ago_plural": "{{count}} hours ago",
+  "minutes_ago": "{{count}} minute ago",
+  "minutes_ago_plural": "{{count}} minutes ago",
+  "just_now": "Just now",
+  "reject_reason_placeholder": "e.g., change of plans, incomplete details",
+  "loan_request_rejected": "Loan Request Rejected"
 }
