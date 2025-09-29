@@ -286,21 +286,33 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
 
   const parseDateString = (dateStr: string) => {
     const [day, monthStr, year] = dateStr.split(" ");
+    
+    // Month mappings for different locales
     const months: { [key: string]: number } = {
+      // English months
       Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5,
-      Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11
+      Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11,
+      
+      // Hindi months (Devanagari script - short forms used by toLocaleString)
+      'जन॰': 0, 'फर॰': 1, 'मार्च': 2, 'अप्रैल': 3, 'मई': 4, 'जून': 5,
+      'जुल॰': 6, 'अग॰': 7, 'सित॰': 8, 'अक्तू॰': 9, 'नव॰': 10, 'दिस॰': 11,
     };
   
     const month = months[monthStr];
+    if (month === undefined) {
+      console.warn(`Unknown month abbreviation: ${monthStr}. Date string: ${dateStr}`);
+      return new Date(NaN); // Return invalid date to trigger validation error
+    }
+    
     return new Date(parseInt(year), month, parseInt(day));
   };
   const handleotp = async() => {
-    console.log('🔓 OTP MODAL OPEN ATTEMPT');
-    console.log('📅 Current Date:', today);
-    console.log('📅 Start Date:', startDate);
-    console.log('📅 End Date:', endDate);
-    console.log('📝 Tentative Date:', tentative);
-    console.log('🔄 Current OTP Modal State:', otp);
+    // console.log('🔓 OTP MODAL OPEN ATTEMPT');
+    // console.log('📅 Current Date:', today);
+    // console.log('📅 Start Date:', startDate);
+    // console.log('📅 End Date:', endDate);
+    // console.log('📝 Tentative Date:', tentative);
+    // console.log('🔄 Current OTP Modal State:', otp);
 
     const iniDate = new Date(today).setHours(0, 0, 0, 0);
     const sDate = startDate ? new Date(startDate) : null;
@@ -309,11 +321,11 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
     sDate?.setHours(0, 0, 0, 0);
     eDate?.setHours(0, 0, 0, 0);
 
-    console.log('🔍 Date Validation:');
-    console.log('  - Initial Date (normalized):', new Date(iniDate));
-    console.log('  - Start Date (normalized):', sDate);
-    console.log('  - End Date (normalized):', eDate);
-    console.log('  - Is initial date equal to start date?', sDate ? iniDate === sDate.getTime() : 'No start date');
+    // console.log('🔍 Date Validation:');
+    // console.log('  - Initial Date (normalized):', new Date(iniDate));
+    // console.log('  - Start Date (normalized):', sDate);
+    // console.log('  - End Date (normalized):', eDate);
+    // console.log('  - Is initial date equal to start date?', sDate ? iniDate === sDate.getTime() : 'No start date');
 
     // throw error if initial date = start date
     if (sDate && iniDate === sDate.getTime()) {

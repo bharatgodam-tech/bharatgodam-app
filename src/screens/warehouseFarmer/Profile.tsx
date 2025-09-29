@@ -33,6 +33,7 @@ import {authApi} from '../../service/api';
 import {User} from '../../types/entities';
 import {RootStackParamList} from '../../types/navigationTypes';
 import HeaderComponent from '../../components/Header';
+import { translateCity, translateState } from '../../utils/locationTranslations';
 
 type ProfileProps = NativeStackScreenProps<RootStackParamList, 'Profile'>;
 
@@ -48,7 +49,7 @@ export const Profile: React.FC<ProfileProps> = ({navigation}) => {
   const [camera, setCamera] = useState(false);
   const [isModalVisible, setModalVisible] = useState(false);
   const scaleAnim = useRef(new Animated.Value(0)).current;
-  const {t} = useTranslation();
+  const {t, i18n} = useTranslation();
 
   const fetchUser = async () => {
     setLoading(true);
@@ -155,6 +156,21 @@ export const Profile: React.FC<ProfileProps> = ({navigation}) => {
     }).start(() => setModalVisible(false));
   };
 
+  const formatPhoneNumber = (phone: string | undefined) => {
+    if (!phone) return '';
+    
+    // Remove any leading + or 91 duplicates
+    let cleanedPhone = phone.replace(/^\+?91/, '');
+    
+    // If it still starts with 91, remove it again (for cases like 91918140960748)
+    if (cleanedPhone.startsWith('91')) {
+      cleanedPhone = cleanedPhone.substring(2);
+    }
+    
+    // Format as 91 XXXXXXXX
+    return `91 ${cleanedPhone}`;
+  };
+
   const handleCamera = () => setCamera(!camera);
 
   const openDocument = async (fileUrl) => {
@@ -209,7 +225,7 @@ export const Profile: React.FC<ProfileProps> = ({navigation}) => {
           <View>
             <Text style={styles.headerText}>{user.firstName}</Text>
             <Text style={styles.detailsMail}>{user.email}</Text>
-            <Text style={styles.detailsNumber}>+{user.phone}</Text>
+            <Text style={styles.detailsNumber}>+{formatPhoneNumber(user.phone)}</Text>
           </View>
 
           <TouchableOpacity
@@ -233,9 +249,9 @@ export const Profile: React.FC<ProfileProps> = ({navigation}) => {
           <Text style={styles.addressText}>{user.Address?.street}</Text>
           <Text style={styles.addressText}>{t('Near')} {user.Address?.landmark}</Text>
           <Text style={styles.addressText}>
-            {user.Address?.city} - {user.Address?.pincode}
+            {translateCity(user.Address?.city || '', i18n.language)} - {user.Address?.pincode}
           </Text>
-          <Text style={styles.addressText}>{user.Address?.state}</Text>
+          <Text style={styles.addressText}>{translateState(user.Address?.state || '', i18n.language)}</Text>
         </View>
 
         <View style={styles.documentsContainer}>

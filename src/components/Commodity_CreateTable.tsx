@@ -107,7 +107,7 @@ export default function Commodity_CreateTable(props: TableProps) {
                         ? styles.grading
                         : styles.text1
                     }>
-                    {cell} 
+                    {cellIndex === props.commodity ? t(String(cell || '')) : cell} 
                   </Text>
                 )}
               </View>

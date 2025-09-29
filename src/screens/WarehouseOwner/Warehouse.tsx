@@ -792,7 +792,10 @@ const Warehouse = ({route}:any) => {
                               isLoading: !!loadingWarehouses[item._id]
                             });
                             
-                            return `${locality || 'N/A'}, ${city || 'N/A'}, ${state || 'N/A'} ${pincode ? `- ${pincode}` : ''}`;
+                            const addressString = `${locality || 'N/A'}, ${t(city) || 'N/A'}, ${t(state) || 'N/A'} ${pincode ? `- ${pincode}` : ''}`;
+                            console.log(`[LOCATION DEBUG] Final address string: "${addressString}"`);
+                            
+                            return addressString;
                           })()}
                         </Text>
                       </View>

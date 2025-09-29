@@ -2,6 +2,7 @@ import {NavigationProp, useNavigation} from '@react-navigation/native';
 import React from 'react';
 import {Dimensions, ScrollView, StyleSheet, View} from 'react-native';
 import {TouchableOpacity} from 'react-native-gesture-handler';
+import {useTranslation} from 'react-i18next';
 import Dropdown from '../assets/Dropdown';
 import CustomText from './Customtext';
 import InvoiceDropdown from './InvoiceDropdown';
@@ -24,6 +25,7 @@ export default function Table(props: TableProps) {
   //console.log(props.invoiceAction);
 
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
+  const {t} = useTranslation();
   const data = props.data;
   const heading = props.heading;
   const height =
@@ -119,7 +121,11 @@ export default function Table(props: TableProps) {
                     </View>
                   ) : (
                     <CustomText
-                      translationKey={String(items || '')}
+                      translationKey={
+                        index === props.commodity || index === props.weight
+                          ? t(String(items || ''))
+                          : String(items || '')
+                      }
                       style={
                         index === props.commodity
                           ? styles.commodity

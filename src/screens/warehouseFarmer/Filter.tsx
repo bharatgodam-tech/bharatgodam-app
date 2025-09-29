@@ -155,10 +155,6 @@ const Filter: React.FC<FilterProps> = ({navigation}) => {
     'Seperate guard room',
     'Brokerage room',
   ];
-  const filtersWithSilder: string[] = [
-    'Distance from rake point (km)',
-    'Distance from APMC point (km)',
-  ];
   const renderFilterWithCheckBox = (
     filterHeader: string,
     filterContent: string[],
@@ -225,6 +221,11 @@ const Filter: React.FC<FilterProps> = ({navigation}) => {
   const {t} = useTranslation();
   const [facilitiesArr, setFacilitiesArr] = useState<string[]>([])
   console.log('[facilitiesArr]', facilitiesArr);
+
+  const filtersWithSilder: string[] = [
+    t('Distance from rake point (km)'),
+    t('Distance from APMC point (km)'),
+  ];
 
   // write search logic here for now it goes back to the search page
   // facilitiesArr and filterNumericData contains all filter data for query
@@ -324,7 +325,7 @@ useEffect(() => {
         )} */}
         {filtersWithSilder.map(item => renderFilterWithSilder(item))}
         <TouchableOpacity style={styles.filterButton} onPress={handleSearch}>
-          <Text style={styles.filterButtonText}>View 25 warehouses</Text>
+          <Text style={styles.filterButtonText}>{t('View Warehouses')}</Text>
         </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>

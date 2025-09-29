@@ -566,7 +566,7 @@ const KycOwner: React.FC<SearchScreenProps> = ({route, navigation}) => {
                   <ButtonWithAutoWidth
                     role="iButton"
                     text={t("Continue")}
-                    bgcolor="#0C447D"
+                    bgcolor={!allFieldsFilled1 ? "grey" : "#0C447D"}
                     borderColor="#0C447D"
                     txtcolor={!allFieldsFilled1 ? "#000000" : "#ffffff"}
                     onPress={handleUpdate}

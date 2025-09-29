@@ -182,7 +182,13 @@ const handlePrev = () => {
             return;
           }
           
-          const bagSizes = commodity.bags.join(', '); // Creates something like "25kg, 50kg, 75kg"
+          const bagSizes = commodity.bags.map((bag: string) => {
+            const match = bag.match(/^(\d+)(kg|MT|QT)$/i);
+            if (match) {
+              return `${match[1]}${t(match[2])}`;
+            }
+            return bag;
+          }).join(', '); // Creates something like "25किलोग्राम, 50किलोग्राम, 75किलोग्राम"
 
           tempy.push([
             commodity.name,

@@ -170,6 +170,10 @@ const AddWarehouse = ({ route }) => {
         latitude: coordinates.latitude,
         longitude: coordinates.longitude
       }));
+      const stateItem = statesOfIndia.find(item => item.name === Address.State);
+      if (stateItem) {
+        setSelectedItem(stateItem);
+      }
     }
   }, [Address, coordinates]);
 

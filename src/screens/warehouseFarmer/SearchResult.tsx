@@ -28,12 +28,6 @@ type SearchScreenProps = NativeStackScreenProps<
   'SearchResult'
 >;
 
-const rangeOptions = [
-  'Cost : Low to high',
-  'Cost : High to low',
-  'Highest User Ratings',
-];
-
 function calculateCostPerBagPerDay(
   warehouse: Warehouse,
   bookingdata: NavigationData,
@@ -81,19 +75,19 @@ const SearchResult: React.FC<SearchScreenProps> = ({ route, navigation }) => {
   const handleRating = (option: string) => {
     console.log(option);
     let sortedData;
-    if (option === '3 star') {
+    if (option === t('3 star')) {
       // console.log('h');
       // console.log(filteredWarehouses.filter((item)=>item.avgRating));
       sortedData = filteredWarehouses.filter(
         item => item.avgRating && item.avgRating >= 3 && item.avgRating < 4,
       );
-    } else if (option === '4 star') {
+    } else if (option === t('4 star')) {
       sortedData = [
         ...filteredWarehouses.filter(
           item => item.avgRating && item.avgRating >= 4 && item.avgRating < 5,
         ),
       ];
-    } else if (option === '5 star') {
+    } else if (option === t('5 star')) {
       sortedData = [
         ...filteredWarehouses.filter(
           item => item.avgRating && item.avgRating == 5,
@@ -145,6 +139,12 @@ const SearchResult: React.FC<SearchScreenProps> = ({ route, navigation }) => {
   const [Rating, setRating] = useState(false);
   const [warehouses, setWarehouse] = useState([]);
   const facilities = useSelector((state: RootState) => state.user.facilities);
+
+  const rangeOptions = [
+    t('Cost : Low to high'),
+    t('Cost : High to low'),
+    t('Highest User Ratings'),
+  ];
 
   const handleSort = (option: string) => {
     let sortedData;
@@ -326,7 +326,7 @@ const SearchResult: React.FC<SearchScreenProps> = ({ route, navigation }) => {
           </TouchableOpacity>
           {Rating && (
             <View style={[styles.RatingsContainer]}>
-              {[3, 4, 5].map(option => renderRatings(`${option} star`))}
+              {[3, 4, 5].map(option => renderRatings(t(`${option} star`)))}
             </View>
           )}
         </View>

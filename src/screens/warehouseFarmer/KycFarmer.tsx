@@ -6,6 +6,8 @@ import {
   Text,
   TouchableOpacity,
   View,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import DocumentPicker from 'react-native-document-picker';
 import {NativeStackScreenProps} from 'react-native-screens/lib/typescript/native-stack/types';
@@ -273,10 +275,15 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                 {t("Your_address_must_match")}
               </Text>
             </View>
-            <ScrollView
-              scrollEnabled={!isClicked}
-              style={{width: '100%', marginTop: '3%'}}>
-              <View>
+            <KeyboardAvoidingView
+              style={{flex: 1}}
+              behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+              keyboardVerticalOffset={Platform.OS === 'ios' ? 40 : 0}
+            >
+              <ScrollView
+                scrollEnabled={!isClicked}
+                style={{width: '100%', marginTop: '3%'}}>
+                <View>
                 {/* <Text>KycPersonalDetail</Text> */}
                 <View
                   style={{
@@ -512,13 +519,14 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                     text="Continue"
                     bgcolor={allFieldsFilled1 ? "#0C447D" : "#C1C4C2"}
                     borderColor="#0C447D"
-                    txtcolor="#FFFFFF"
+                    txtcolor={allFieldsFilled1 ? "#fff" : "#000"}
                     onPress={handleUpdate}
                     disabled={!allFieldsFilled1}
                   />
                 </View>
               </View>
             </ScrollView>
+            </KeyboardAvoidingView>
           </View>
         ) : (
           // Upload document container
@@ -580,6 +588,8 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                         fontSize: 16,
                         lineHeight: 19.2,
                         fontFamily: 'Poppins-SemiBold',
+                        paddingTop:'3%'
+
                       }}>
                       {t("Aadhar_card")}
                     </Text>
@@ -647,6 +657,8 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                           color: 'black',
                           fontSize: 16,
                           lineHeight: 19.2,
+                        paddingTop:'3%'
+
                         }}>
                         {t("aadhar")}
                       </Text>
@@ -683,6 +695,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                       borderColor: '#86A2BE',
                       borderRadius: 8,
                       backgroundColor: 'UI',
+
                     }}>
                     <Text
                       style={{
@@ -691,6 +704,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                         fontSize: 16,
                         lineHeight: 19.2,
                         fontFamily: 'Poppins-SemiBold',
+                        paddingTop:'3%'
                       }}>
                       {t("PAN card")}
                     </Text>
@@ -802,6 +816,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                         fontSize: 16,
                         lineHeight: 19.2,
                         fontFamily: 'Poppins-SemiBold',
+                        paddingTop:'3%'
                       }}>
                       {t("GST")}
                     </Text>

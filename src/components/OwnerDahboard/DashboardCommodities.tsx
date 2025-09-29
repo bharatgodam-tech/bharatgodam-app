@@ -47,7 +47,7 @@ const DashboardCommodities = ({bookings}:any) => {
         renderItem={({item}) => (
           <View style={styles.listItem}>
             <Text style={[textStyles.bodyB3, styles.itemText]}>
-              {item.commodity}
+              {t(item.commodity)}
             </Text>
             <Text style={[textStyles.bodyBoldB3, styles.itemText]}>
               {item.totalWeight} MT

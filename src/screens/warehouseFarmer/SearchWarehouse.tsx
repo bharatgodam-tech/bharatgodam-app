@@ -33,6 +33,7 @@ import {Warehouse} from '../../types/entities';
 import Toast from 'react-native-toast-message';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../redux/store';
+import { translateCity, translateState } from '../../utils/locationTranslations';
 
 interface DateObject {
   dateString: string;
@@ -58,7 +59,7 @@ const today = new Date().toISOString().split('T')[0];
 
 const {width, height} = Dimensions.get('window');
 const SearchWarehouse = () => {
-  const [addr, setAddr] = useState<string>('');
+  const [addr, setAddr] = useState<any>(null);
   const [warehouse, setWarehouse] = useState<Warehouse[] | null>(null);
   const [isClickedCommodity, setIsClickedCommodity] = useState<
     boolean | undefined
@@ -81,7 +82,7 @@ const SearchWarehouse = () => {
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
   const [allFieldsFilled, setAllFieldsFilled] = useState<boolean>(false);
-  const {t} = useTranslation();
+  const {t, i18n} = useTranslation();
     const [commodities, setCommodities] = useState([])
   const handleMenu = () => {
     setMenu(!menu);
@@ -125,7 +126,7 @@ const SearchWarehouse = () => {
     console.log('[warehouses]', JSON.stringify(warehouses))
 
     navigation.navigate('SearchResult', {
-      addr: `${addr.city}, ${addr.State}`,
+      addr: `${translateCity(addr.city || '', i18n.language)}, ${translateState(addr.State || '', i18n.language)}`,
       Bookingdata: data,
     });
     return warehouses;
@@ -302,7 +303,7 @@ const SearchWarehouse = () => {
               }}>
               <CustomInput
                 PlaceHolder={
-                  addr ? `${addr.city}, ${addr.State} ` : t('Fetching_data')
+                  addr ? `${translateCity(addr.city || '', i18n.language)}, ${translateState(addr.State || '', i18n.language)}` : t('Fetching_data')
                 }
                 //txt={addr ? `${addr.city}, ${addr.State} ` : "Fetching_data"}
                 readonly={true}
@@ -521,7 +522,7 @@ const SearchWarehouse = () => {
                 <Text
                   style={{
                     fontWeight: '600',
-                    fontSize: 20,
+                    fontSize: 19,
                     lineHeight: 24,
                     color: '#1C1C1C',
                   }}>

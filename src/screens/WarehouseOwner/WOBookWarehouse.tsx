@@ -884,7 +884,7 @@ const handleCommodityChange = (selectedCommodityName: string) => {
                           Bookingdata?.SelectedUnit
                         } / ${Bookingdata.numberOfBags} (${
                           Bookingdata.SelectedBagsize
-                        }kg bag)`}
+                        } )`}
                       </Text>
                       <Text style={[textStyles.bodyB2, {color: 'black'}]}>
                         ₹{' '}
@@ -918,7 +918,7 @@ const handleCommodityChange = (selectedCommodityName: string) => {
                           textStyles.bodyB3,
                           {width: 206, color: 'black'},
                         ]}>
-                        {'Transport charge for 20 km'}
+                        {t('Transport charge for 20 km')}
                       </Text>
                       <Text style={[textStyles.bodyB2, {color: 'black'}]}>
                         + ₹ 100
@@ -940,7 +940,7 @@ const handleCommodityChange = (selectedCommodityName: string) => {
                           textStyles.headingH6_5,
                           {width: 206, color: 'black'},
                         ]}>
-                        {'Total'}
+                        {t('Total')}
                       </Text>
                       <Text style={[textStyles.headingH6_5, {color: 'black'}]}>
                         ₹{' '}
@@ -972,9 +972,9 @@ const handleCommodityChange = (selectedCommodityName: string) => {
                         marginBottom: 16,
                       }}>
                       <Text style={[textStyles.bodyB3, {color: '#545554'}]}>
-                        {
+                        {t(
                           'Request will be accepted or rejected within 24 hours by the warehouse owner'
-                        }
+                        )}
                       </Text>
                     </View>
                   </View>

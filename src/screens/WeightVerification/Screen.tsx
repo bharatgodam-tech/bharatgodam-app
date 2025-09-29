@@ -13,7 +13,7 @@ import {
   Image
 } from "react-native";
 import axios from "axios";
-import { t } from "i18next";
+import { useTranslation } from "react-i18next";
 
 interface DataType {
   Commodity: any;
@@ -32,6 +32,7 @@ export default function WeightVerification() {
   const [Data, setData] = useState<DataType >('');
   const [sackcount, setSackCount] = useState(Number);
   const [bagCount, setBagCount] = useState(Number);
+  const { t } = useTranslation();
 
 
   const data1 = () => {
@@ -151,7 +152,7 @@ export default function WeightVerification() {
               </View>
               <View style={{ flexDirection: "row" }}>
                 <Text style={styles.modalText}>Commodity</Text>
-                <Text style={styles.modalText}>{Data.data.Commodity[0].name}</Text>
+                <Text style={styles.modalText}>{t(Data.data.Commodity[0].name)}</Text>
               </View>
               <View style={{ flexDirection: "row" }}>
                 <Text style={styles.modalText}>Capacity</Text>

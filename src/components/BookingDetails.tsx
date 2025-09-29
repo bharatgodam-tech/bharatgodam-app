@@ -1,5 +1,6 @@
 import React from 'react';
 import {StyleSheet, View} from 'react-native';
+import {useTranslation} from 'react-i18next';
 import {FarmerBooking} from '../types/entities';
 import CustomText from './Customtext';
 
@@ -22,9 +23,11 @@ const formatDate = (dateNumber: number): string => {
 };
 
 const BookingDetails: React.FC<BookingDetailsProps> = ({booking}) => {
+  const {t} = useTranslation();
+  
   return (
     <View style={styles.container}>
-      <DetailRow label="Commodity" value={booking.Commodity[0]?.name || ''} />
+      <DetailRow label="Commodity" value={t(booking.Commodity[0]?.name || '')} />
       <DetailRow label="Start Date" value={formatDate(booking.fromDate)} />
       <DetailRow label="End Date" value={formatDate(booking.toDate)} />
       <DetailRow

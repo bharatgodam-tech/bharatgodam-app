@@ -36,7 +36,7 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
   const [data, setData] = useState<any[]>([]);
   const [graphData, setGraphData] = useState([
     {value: 7},
-    {value: 7},
+    {value: 4},
     {value: 2},
   ]);
   const [menu, setMenu] = useState<boolean>(false);
@@ -112,7 +112,7 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
       months.push({
         month: date.getMonth(), // Month index (0-11)
         year: date.getFullYear(), // Year
-        label: date.toLocaleString('default', {month: 'short'}), // Short month name
+        label: date.toLocaleString(i18n.language, {month: 'short'}), // Short month name
       });
     }
 
@@ -129,7 +129,7 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
     setGraphData(counts.map(value => ({value})));
     setXAxisLabels(months.map(({label}) => label));
     console.log(graphData);
-  }, [bookings]);
+  }, [bookings, i18n.language]);
 
   useEffect(() => {
     const getData = async () => {

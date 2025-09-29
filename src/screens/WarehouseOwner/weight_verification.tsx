@@ -44,16 +44,16 @@ const WeightVerification = () => {
   }, []);
 
   const heading = [
-    'Name',
-    'Email id',
-    'Warehouse name',
-    'Commodity',
-    'Start date',
-    'End date',
-    'Total weight',
-    'Total actual weight',
-    'Total no of bags',
-    'Bag size',
+    t('Name'),
+    t('Email_id'),
+    t('warehouse_name'),
+    t('Commodity'),
+    t('Start date'),
+    t('End date'),
+    t('Total weight'),
+    t('Total actual weight'),
+    t('Total no of bags'),
+    t('Bag size'),
   ];
 
   const handleSelected = async (item: string | string[]) => {
