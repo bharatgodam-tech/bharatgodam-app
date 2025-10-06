@@ -58,6 +58,7 @@ const HeaderComponent: React.FC<HeaderComponentProps> = ({
 
 const styles = StyleSheet.create({
   wrapper: {
+    paddingTop: 20,
     width: '100%',
     backgroundColor: '#fff',
   },

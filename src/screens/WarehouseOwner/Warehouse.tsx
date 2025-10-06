@@ -53,21 +53,26 @@ const Warehouse = ({route}:any) => {
   const role = useSelector((state: RootState) => state.user.role);
 const getData = async () => {
       let temp = null;
-      if (role === 'manager') {
-        temp = await warehouseApi.getAllWarehousesForManager();
+      if (data && typeof data === 'string') {
+        temp = await warehouseApi.getWarehouseById(data);
+        setBooking(temp ? [temp] : null);
       } else {
-        temp = await warehouseApi.getAllWarehousesForOwner();
+        if (role === 'manager') {
+          temp = await warehouseApi.getAllWarehousesForManager();
+        } else {
+          temp = await warehouseApi.getWarehouseById(data);
+        }
+        setBooking(temp);
       }
       console.log('1===',temp);
       
-      setBooking(temp);
       const user = await authApi.getUserProfile();
       setKycStatus(user.isKycDone);
     };
   useEffect(() => {
     
     getData();
-  }, [booking]);
+  }, []);
 
   const deleteWarehouse = async (id: any) => {
     try {

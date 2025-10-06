@@ -662,6 +662,19 @@ const warehouseApi = {
     }
   },
 
+  getAllCommodities: async (): Promise<any[] | null> => {
+    const url = `/api/commodity/fetch-all`;
+    try {
+      const response: AxiosResponse<ApiRes<any[]>> = await api.get<
+        ApiRes<any[]>
+      >(url);
+      return response.data.data;
+    } catch (error) {
+      console.error('Error fetching all commodities:', error?.response?.data);
+      return null;
+    }
+  },
+
   FETCH_ALL_WAREHOUSES_BY_WAREHOUSE_OWNER_ID: (
     id: string,
   ): Promise<AxiosResponse<ApiResponse>> => {

@@ -112,24 +112,21 @@ const handlePrev = () => {
     setLoading(true);
     setError(null);
     try {
-      let temp = await warehouseApi.getAllWarehousesForOwner();
+      let temp = await warehouseApi.getAllCommodities();
       let tempy: Tempy = [];
       temp &&
-        temp.forEach(warehouse => {
-          warehouse.Commodity.forEach(commodity => {
-            const bagSizes = commodity.price_perday
-              .map(price => `${price.weight.split(' ')[0]} kg`)
-              .join(', '); // Creates something like "25kg, 50kg, 75kg"
+        temp.forEach(commodity => {
+          const bagSizes = commodity.bags
+            .join(', '); // Join bags directly
 
-            tempy.push([
-              commodity.name,
-              bagSizes || 'No bag info',
-              warehouse.warehouse_name || 'Unknown',
-              warehouse.isArchived ? 'Yes' : 'No',
-              warehouse.isActive ? 'Yes' : 'No',
-              warehouse._id,
-            ]);
-          });
+          tempy.push([
+            commodity.name,
+            bagSizes || 'No bag info',
+            'N/A', // No added by info
+            'No', // No archived field
+            commodity.active ? 'Yes' : 'No',
+            commodity._id,
+          ]);
         });
       setStaticData(tempy);
       setFilteredData(tempy); // Sync filteredData with Staticdata

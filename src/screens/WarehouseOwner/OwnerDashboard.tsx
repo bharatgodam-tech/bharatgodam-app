@@ -29,7 +29,7 @@ import SvgComponent from '../../assets/Notification';
 import TotalFarmerFPOTraders from '../../components/OwnerDahboard/TotalFarmerFPOTraders';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
 import { Booking, getliveWarehouse, warehouseApi } from '../../service/api';
-import { FarmerBooking } from '../../types/entities';
+import { FarmerBooking, Warehouse } from '../../types/entities';
 import NavBar from '../../components/NavBar';
 import VideoStreamModal from '../../components/OwnerDahboard/LiveStreamModal';
 import { useTranslation } from 'react-i18next';
@@ -46,7 +46,7 @@ const OwnerDashboard = () => {
   const [warehouseNumber, setWarehouseNumber] = useState('');
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
-  const [warehouses, setWarehouses] = useState([]);
+  const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
   const [bookings, setBookings] = useState<FarmerBooking[] | []>([]);
   const [Expiredbookings, setExpiredBookings] = useState<FarmerBooking[] | []>([]);
   const [Futurebookings, setFutureBookings] = useState<FarmerBooking[] | []>([]);
@@ -197,7 +197,7 @@ const OwnerDashboard = () => {
   
 
   const totalBankAccounts = warehouses.reduce(
-    (total, warehouse) => total + warehouse.bank_accounts.length,
+    (total, warehouse: any) => total + (warehouse.bank_accounts?.length || 0),
     0
   );
   
@@ -324,6 +324,7 @@ export default OwnerDashboard;
 
 const styles = StyleSheet.create({
   safeArea: {
+    marginTop: 20,
     flex: 1,
     backgroundColor: '#F5F7FA',
   },

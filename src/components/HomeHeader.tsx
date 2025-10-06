@@ -12,7 +12,7 @@ interface HeaderProps {
 }
 const HomeHeader = (props: HeaderProps) => {
   return (
-    <View style={[styles.container, {height: props.occupy ? '25%' : '5%'}]}>
+    <View style={[styles.container, {height: props.occupy ? '45%' : '5%'}]}>
       <TouchableOpacity onPress={props.menuCallBack}>
         <Menu />
       </TouchableOpacity>

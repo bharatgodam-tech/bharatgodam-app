@@ -334,7 +334,7 @@ export default function HomeMenu(props: HomeMenuProps) {
           <>
             <View style={styles.menuHeaderOwner}>
               <TouchableOpacity onPress={props.exitCallBack}>
-                <Cross width={32} height={32} />
+                <Cross width={32} height={32} marginTop={135} marginRight={28} />
               </TouchableOpacity>
             </View>
             <View style={styles.ownerNamePhotoContainer}>
