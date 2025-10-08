@@ -5,6 +5,7 @@ import {
   FlatList,
   Image,
   Modal,
+  RefreshControl,
   SafeAreaView,
   ScrollView,
   StyleSheet,
@@ -18,9 +19,10 @@ import Location from '../../assets/Location';
 import HeaderComponent from '../../components/Header';
 import textStyles from '../../components/textStyles';
 import {warehouseApi} from '../../service/api';
-import {Manager} from '../../types/entities';
+import {Manager, Warehouse} from '../../types/entities';
 import {RootStackParamList} from '../../types/navigationTypes';
 import { useFocusEffect } from '@react-navigation/native';
+import { BASE_URL } from '@env';
 
 type DetailsScreenProps = NativeStackScreenProps<
   RootStackParamList,
@@ -28,7 +30,7 @@ type DetailsScreenProps = NativeStackScreenProps<
 >;
 
 const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
-  const {warehouse} = route?.params;
+  const {warehouse: warehouseParam} = route?.params;
 
   const {t} = useTranslation();
 
@@ -38,21 +40,50 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
   const [isClickedCommodity, setIsClickedCommodity] = useState<
     boolean | undefined
   >(false);
+  const [refreshing, setRefreshing] = useState<boolean>(false);
+  const [warehouse, setWarehouse] = useState<Warehouse | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
 
   const [Manager, setManager] = useState<Manager>();
 
-  const getManager = async () => {
+  const getWarehouseDetails = async (id: string) => {
     try {
-      const res = await warehouseApi.getWarehouseManager(warehouse?._id);
+      setLoading(true);
+      const res = await warehouseApi.getWarehouseById(id);
+      setWarehouse((res as any)?.fullData);
+    } catch (error) {
+      console.error('Error fetching warehouse details:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const getManager = async (id: string) => {
+    try {
+      const res = await warehouseApi.getWarehouseManager(id);
       setManager(res);
     } catch (error) {
       console.error(error);
     }
   };
 
+  const onRefresh = async () => {
+    if (warehouseParam?._id) {
+      setRefreshing(true);
+      await Promise.all([
+        getWarehouseDetails(warehouseParam._id),
+        getManager(warehouseParam._id)
+      ]);
+      setRefreshing(false);
+    }
+  };
+
   useEffect(() => {
-    getManager();
-  }, [warehouse]);
+    if (warehouseParam?._id) {
+      getWarehouseDetails(warehouseParam._id);
+      getManager(warehouseParam._id);
+    }
+  }, [warehouseParam]);
 
   const handleMenu = () => {
     setMenu(!menu);
@@ -63,9 +94,14 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
 
   useFocusEffect(
     React.useCallback(() => {
+      if (warehouseParam?._id) {
+        getWarehouseDetails(warehouseParam._id);
+        getManager(warehouseParam._id);
+      }
+
       const onBackPress = () => {
-        navigation.goBack(); // Go back to the previous screen
-        return true; // Indicate we've handled the back action
+        navigation.goBack();
+        return true;
       };
   
       const backHandler = BackHandler.addEventListener(
@@ -73,14 +109,19 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
         onBackPress,
       );
   
-      return () => backHandler.remove(); // Proper cleanup
-    }, [navigation])
+      return () => backHandler.remove();
+    }, [navigation, warehouseParam])
   );
 
   return (
     <SafeAreaView style={{flex: 1}}>
       <HeaderComponent title={'Warehouse details'} />
-      <ScrollView scrollEnabled={!isClickedCommodity}>
+      <ScrollView 
+        scrollEnabled={!isClickedCommodity}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
+      >
         <View style={{marginHorizontal: 16, marginBottom: 97, flex: 1}}>
           <View style={{alignItems: 'center'}}>
             <View style={{alignItems: 'center'}}>
@@ -185,7 +226,7 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
             </Text>
 
             <Image
-              source={{uri: warehouse?.logo}}
+              source={{uri: warehouse?.logo?.startsWith('http') ? warehouse.logo : `${BASE_URL}${warehouse?.logo}`}}
               style={{width: 56, height: 56, borderRadius: 4}}
             />
           </View>
@@ -216,7 +257,7 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
                 renderItem={({item}) => (
                   <View style={{marginRight: 12}}>
                     <Image
-                      source={{uri: item}}
+                      source={{uri: item?.startsWith('http') ? item : `${BASE_URL}${item}`}}
                       style={{width: 56, height: 56, borderRadius: 4}}
                     />
                   </View>
@@ -235,7 +276,7 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
                 renderItem={({item}) => (
                   <View style={{marginRight: 12}}>
                     <Image
-                      source={{uri: item}}
+                      source={{uri: item?.startsWith('http') ? item : `${BASE_URL}${item}`}}
                       style={{width: 56, height: 56, borderRadius: 4}}
                     />
                   </View>

@@ -91,6 +91,8 @@ export interface Warehouse extends MongoDocument {
   Facilities: string[];
   main_photo: string[];
   other_photo: string[];
+  logo?: string;
+  bank_accounts?: string[];
   isActive: boolean;
   isArchived: boolean;
   Commodity: Commodity[];
@@ -113,19 +115,36 @@ export interface Bookings {
 }
 
 export interface WeighbridgeDetails {
-  booking_id: {
-    isItemInWarehouse: boolean;
-    name: string;
-    fromDate: string;
-    fromTime: string;
-    totalWeight: string;
-    productname: string;
-  };
   _id: string;
-  gross_weight: string;
-  tore_weight: string;
-  truck_number?: string;
-  driver_name?: string;
+  booking_id: {
+    _id: string;
+    user: string;
+    bookingId: string;
+    warehouse: string;
+    Commodity: Array<{
+      name: string;
+      AddedBy: string;
+      price_perday: Array<{
+        weight: string;
+        _id: string;
+      }>;
+      _id: string;
+    }>;
+    // Add other fields as needed
+  };
+  User: string;
+  today_date: string;
+  time: string;
+  gross_weight: number;
+  gross_weight_unit: string;
+  tore_weight: number;
+  tore_weight_unit: string;
+  net_weight: number;
+  net_weight_unit: string;
+  truck_number: string;
+  driver_name: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 

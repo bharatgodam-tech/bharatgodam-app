@@ -1,6 +1,6 @@
 import {NavigationProp, useNavigation} from '@react-navigation/native';
 import React from 'react';
-import {Dimensions, ScrollView, StyleSheet, View} from 'react-native';
+import {Dimensions, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {TouchableOpacity} from 'react-native-gesture-handler';
 import Dropdown from '../assets/Dropdown';
 import CustomText from './Customtext';
@@ -87,9 +87,6 @@ export default function Table(props: TableProps) {
         return (
           <View style={[styles.rowContainer, {height: `${proportion}%`}]}>
             {item.map((items, index) => {
-              if (index === item.length - 1) {
-                return;
-              }
               return (
                 <View style={styles.row}>
                   {index === 7 && props.action ? (
@@ -104,7 +101,7 @@ export default function Table(props: TableProps) {
                       onPress={() => handleAction(item)}
                       disabled={items !== 'Action' && true}>
                       <CustomText
-                        translationKey={items || ''}
+                        translationKey={String(items || '')}
                         style={items === 'Action' ? styles.text2 : styles.text3}
                       />
                       {items === 'Action' && <Dropdown color={'white'} />}
@@ -118,8 +115,7 @@ export default function Table(props: TableProps) {
                       />
                     </View>
                   ) : (
-                    <CustomText
-                      translationKey={items || ''}
+                    <Text
                       style={
                         index === props.commodity
                           ? styles.commodity
@@ -130,8 +126,9 @@ export default function Table(props: TableProps) {
                           : index === props.grading
                           ? styles.grading
                           : styles.text1
-                      }
-                    />
+                      }>
+                      {String(items || '')}
+                    </Text>
                   )}
                 </View>
               );

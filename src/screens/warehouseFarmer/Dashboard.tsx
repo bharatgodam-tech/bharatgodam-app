@@ -3,6 +3,7 @@ import {useTranslation} from 'react-i18next';
 import {
   Dimensions,
   Modal,
+  Platform,
   SafeAreaView,
   ScrollView,
   StyleSheet,
@@ -288,6 +289,7 @@ const styles = StyleSheet.create({
     height: height * 0.2,
     alignItems: 'center',
     marginBottom: height * 0.16,
+    paddingTop: Platform.OS === 'android' ? 15 : 0,
   },
 
   managerHeadContainer: {

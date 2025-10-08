@@ -250,16 +250,16 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
           const bookingId = item.booking_id?.bookingId;          
           if (!bookingId) return null;
 
-          const warehouse = await fetchWarehouse(bookingId);          
+          const warehouse = await fetchWarehouse(item.booking_id.warehouse);          
           return [
             bookingId ?? 'N/A',
             warehouse?.warehouse_name ?? 'Unknown Warehouse',
-            warehouse?.Commodity?.[0]?.name ?? 'N/A', 
+            item.booking_id.Commodity?.[0]?.name ?? 'N/A', 
             convertDate(item?.today_date),        
             item?.time ?? 'N/A',
-            item.gross_weight ?? '0',
-            item.tore_weight ?? '0',
-            (parseInt(item.gross_weight) || 0) - (parseInt(item.tore_weight) || 0),
+            String(item.gross_weight ?? '-'),
+            String(item.tore_weight ?? '-'),
+            String(item.net_weight ?? '-'),
           ];
         } catch (err) {
           console.error(`Error processing item ${i}:`, err);
@@ -275,6 +275,8 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
     setMax(max);
     setStaticData(filteredResults);
     setData(filteredResults?.slice(min, max));
+    console.log('filteredResults:', filteredResults);
+    console.log('data to display:', filteredResults?.slice(min, max));
   } catch (error) {
     console.error('Failed to fetch weighbridge data:', error);
   } finally {

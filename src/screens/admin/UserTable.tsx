@@ -538,6 +538,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: 'white',
+    paddingTop: Platform.OS === 'android' ? 15 : 0,
   },
   heading: {
     fontFamily: 'Poppins-SemiBold',
