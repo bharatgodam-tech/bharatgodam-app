@@ -61,11 +61,13 @@ type MenuOption = [
 ];
 const {height} = Dimensions.get('window');
 export default function HomeMenu(props: HomeMenuProps) {
+  
   const dispatch = useDispatch();
   const variant = useSelector((state: RootState) => state.user.role);
   const name = useSelector((state: RootState) => state.user.name);
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const [userData, setUserData] = useState<Partial<UserValue>>({});
+  const [visibleDropdowns, setVisibleDropdowns] = useState<Record<string, boolean>>({});
   const {t} = useTranslation();
 
   const fetchUser = async () => {
@@ -234,21 +236,20 @@ export default function HomeMenu(props: HomeMenuProps) {
               </View>
             </View>
             <View style={styles.menus}>
-              {MenuOptions.map(item => {
+              {MenuOptions.map((item, index) => {
                 const logout =
                   item[3] === styles.menuLogout ? styles.menuLogout : {};
                 return (
-                  <>
-                    <TouchableOpacity
-                      style={[styles.menuOptions, item[2]]}
-                      onPress={() => handleNavigation(item[0])}>
-                      {item[1]}
-                      <CustomText
-                        translationKey={item[0]}
-                        style={[styles.menuOptionText, logout]}
-                      />
-                    </TouchableOpacity>
-                  </>
+                  <TouchableOpacity
+                    key={index}
+                    style={[styles.menuOptions, item[2]]}
+                    onPress={() => handleNavigation(item[0])}>
+                    {item[1]}
+                    <CustomText
+                      translationKey={item[0]}
+                      style={[styles.menuOptionText, logout]}
+                    />
+                  </TouchableOpacity>
                 );
               })}
             </View>
@@ -272,21 +273,20 @@ export default function HomeMenu(props: HomeMenuProps) {
               </View>
             </View>
             <View style={styles.menus}>
-              {MenuAdminOptions.map(item => {
+              {MenuAdminOptions.map((item, index) => {
                 const logout =
                   item[3] === styles.menuLogout ? styles.menuLogout : {};
                 return (
-                  <>
-                    <TouchableOpacity
-                      style={[styles.menuOptions, item[2]]}
-                      onPress={() => handleNavigation(item[0])}>
-                      {/* {item[1]} */}
-                      <CustomText
-                        translationKey={item[0]}
-                        style={[styles.menuOptionText, logout]}
-                      />
-                    </TouchableOpacity>
-                  </>
+                  <TouchableOpacity
+                    key={index}
+                    style={[styles.menuOptions, item[2]]}
+                    onPress={() => handleNavigation(item[0])}>
+                    {/* {item[1]} */}
+                    <CustomText
+                      translationKey={item[0]}
+                      style={[styles.menuOptionText, logout]}
+                    />
+                  </TouchableOpacity>
                 );
               })}
             </View>
@@ -310,21 +310,20 @@ export default function HomeMenu(props: HomeMenuProps) {
               </View>
             </View>
             <View style={styles.menus}>
-              {MenuPledge.map(item => {
+              {MenuPledge.map((item, index) => {
                 const logout =
                   item[3] === styles.menuLogout ? styles.menuLogout : {};
                 return (
-                  <>
-                    <TouchableOpacity
-                      style={[styles.menuOptions, item[2]]}
-                      onPress={() => handleNavigation(item[0])}>
-                      {item[1]}
-                      <CustomText
-                        translationKey={item[0]}
-                        style={[styles.menuOptionText, logout]}
-                      />
-                    </TouchableOpacity>
-                  </>
+                  <TouchableOpacity
+                    key={index}
+                    style={[styles.menuOptions, item[2]]}
+                    onPress={() => handleNavigation(item[0])}>
+                    {item[1]}
+                    <CustomText
+                      translationKey={item[0]}
+                      style={[styles.menuOptionText, logout]}
+                    />
+                  </TouchableOpacity>
                 );
               })}
             </View>
@@ -351,18 +350,24 @@ export default function HomeMenu(props: HomeMenuProps) {
             </View>
 
             <ScrollView contentContainerStyle={styles.menus}>
-              {MenuOwnerOptions.map(item => {
+              {MenuOwnerOptions.map((item, index) => {
                 const logout =
                   item[3] == styles.menuLogout ? styles.menuLogout : {};
-                const [visible, setVisible] = useState<boolean>(false);
+                const isVisible = visibleDropdowns[`owner-${index}`] || false;
 
                 return (
-                  <>
+                  <View key={index}>
                     <TouchableOpacity
                       style={[styles.menuOptions, item[2]]}
                       onPress={() => {
-                        setVisible(!visible);
-                        !item[4] && handleNavigation(item[0]);
+                        if (item[4]) {
+                          setVisibleDropdowns(prev => ({
+                            ...prev,
+                            [`owner-${index}`]: !prev[`owner-${index}`]
+                          }));
+                        } else {
+                          handleNavigation(item[0]);
+                        }
                       }}
                       >
                       {item[1]}
@@ -372,19 +377,20 @@ export default function HomeMenu(props: HomeMenuProps) {
                       />
                       {item[4] && <Dropdown />}
                     </TouchableOpacity>
-                    {visible &&
+                    {isVisible &&
                       item[4] &&
-                      item[5]?.map(item => (
+                      item[5]?.map((subItem, subIndex) => (
                         <TouchableOpacity
+                          key={subIndex}
                           style={styles.dropDownOption}
-                          onPress={() => handleNavigation(item)}>
+                          onPress={() => handleNavigation(subItem)}>
                           <CustomText
-                            translationKey={item}
+                            translationKey={subItem}
                             style={[styles.menuOptionText, {flexGrow: 0}]}
                           />
                         </TouchableOpacity>
                       ))}
-                  </>
+                  </View>
                 );
               })}
             </ScrollView>
@@ -404,18 +410,24 @@ export default function HomeMenu(props: HomeMenuProps) {
               <Text style={styles.ownerName}>{name}</Text>
             </View>
             <ScrollView contentContainerStyle={styles.menus}>
-              {MenuManagerOptions.map(item => {
+              {MenuManagerOptions.map((item, index) => {
                 const logout =
                   item[3] == styles.menuLogout ? styles.menuLogout : {};
-                const [visible, setVisible] = useState<boolean>(false);
+                const isVisible = visibleDropdowns[`manager-${index}`] || false;
 
                 return (
-                  <>
+                  <View key={index}>
                     <TouchableOpacity
                       style={[styles.menuOptions, item[2]]}
                       onPress={() => {
-                        setVisible(!visible);
-                        !item[4] && handleNavigation(item[0]);
+                        if (item[4]) {
+                          setVisibleDropdowns(prev => ({
+                            ...prev,
+                            [`manager-${index}`]: !prev[`manager-${index}`]
+                          }));
+                        } else {
+                          handleNavigation(item[0]);
+                        }
                       }}>
                       {item[1]}
                       <CustomText
@@ -425,19 +437,20 @@ export default function HomeMenu(props: HomeMenuProps) {
 
                       {item[4] && <Dropdown />}
                     </TouchableOpacity>
-                    {visible &&
+                    {isVisible &&
                       item[4] &&
-                      item[5]?.map(item => (
+                      item[5]?.map((subItem, subIndex) => (
                         <TouchableOpacity
+                          key={subIndex}
                           style={styles.dropDownOption}
-                          onPress={() => handleNavigation(item)}>
+                          onPress={() => handleNavigation(subItem)}>
                           <CustomText
-                            translationKey={item}
+                            translationKey={subItem}
                             style={[styles.menuOptionText, {flexGrow: 0}]}
                           />
                         </TouchableOpacity>
                       ))}
-                  </>
+                  </View>
                 );
               })}
             </ScrollView>
