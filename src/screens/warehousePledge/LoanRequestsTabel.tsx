@@ -9,7 +9,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useState, useCallback, useMemo} from 'react';
 import HeaderComponent from '../../components/Header';
 import Searching from '../../assets/Searching';
 import {getLoanRequests} from '../../service/api';
@@ -20,21 +20,84 @@ import Prev from '../../assets/Prev';
 import Next from '../../assets/Next';
 import { convertDate, formaLoanDate } from '../../utils/date';
 import { useTranslation } from 'react-i18next';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { RefreshControl, ScrollView as RNScrollView } from 'react-native';
 
 const height = Dimensions.get('window').height;
 
 const LoanRequestsTabel = () => {
   const {t} = useTranslation();  
   const [search, setSearch] = useState('');
-  const [data, setData] = useState<(string | boolean)[][]>([]);
-  const [Staticdata, setStaticData] = useState<(string | boolean)[][]>([]);
+  const [data, setData] = useState<(string | boolean | React.ReactNode)[][]>([]);
+  const [Staticdata, setStaticData] = useState<(string | boolean | React.ReactNode)[][]>([]);
   const [back, setBack] = useState(false);
   const [front, setFront] = useState(true);
   const [min, setMin] = useState(0);
   const [max, setMax] = useState(10);
   const [reload, setReload] = useState(true);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [cachedData, setCachedData] = useState<(string | boolean | React.ReactNode)[][] | null>(null);
   const [filteredData, setFilteredData] = useState(Staticdata);
+
+  const CACHE_KEY = 'loan_requests_cache';
+  const CACHE_DURATION = 2 * 60 * 1000; // 2 minutes cache
+
+  const saveToCache = async (data: any[]) => {
+    try {
+      const cacheData = {
+        data: data,
+        timestamp: Date.now(),
+      };
+      await AsyncStorage.setItem(CACHE_KEY, JSON.stringify(cacheData));
+    } catch (error) {
+      console.error('Error saving to cache:', error);
+    }
+  };
+
+  const getFromCache = async (): Promise<any[] | null> => {
+    try {
+      const cached = await AsyncStorage.getItem(CACHE_KEY);
+      if (cached) {
+        const cacheData = JSON.parse(cached);
+        const now = Date.now();
+        if (now - cacheData.timestamp < CACHE_DURATION) {
+          return cacheData.data;
+        } else {
+          // Cache expired, remove it
+          await AsyncStorage.removeItem(CACHE_KEY);
+        }
+      }
+      return null;
+    } catch (error) {
+      console.error('Error reading from cache:', error);
+      return null;
+    }
+  };
+
+  // Helper function to transform raw API data into table format
+  const transformDataForTable = (rawData: any[]) => {
+    return rawData.map(item => [
+      item.userName,
+      item.warehouseName,
+      item.bookingId?.warehouse,
+      item.bookingId?.Commodity?.map((commodity: any) => commodity.name),
+      formaLoanDate(item?.bookingId?.fromDate),
+      formaLoanDate(item?.bookingId?.toDate),
+      item?.bookingId?.totalWeight + ' MT',
+      item?.bookingId?.noOfBags,
+      item?.bookingId?.bagSize.replace(' kg bag', '') +' Bag',
+      '₹' + item.loanAmount?.toLocaleString(),
+      <Dropdown_btn onSelect={(selectedOption) => {
+        console.log(selectedOption, item._id);
+      }} options={['Verify', 'Reject']} title={item.status.isLoanApproved
+        ? 'Accepted'
+        : item.status.isLoanRejected
+        ? 'Rejected'
+        : 'Pending'} bgcolor={item.status.isLoanApproved ? 'green' : item.status.isLoanRejected?'rgba(255, 32, 32, 1)':'#0C447D'} dropdown={false}/>,
+      item._id,
+    ]);
+  };
 
 
   const fetchLoanRequests = async () => {
@@ -47,7 +110,7 @@ const LoanRequestsTabel = () => {
   };
 
 
-  const updatePageData = (start, end, dataSource) => {
+  const updatePageData = (start: number, end: number, dataSource: (string | boolean | React.ReactNode)[][]) => {
     setMin(start);
     setMax(end);
     setData(dataSource.slice(start, end));
@@ -105,34 +168,40 @@ const LoanRequestsTabel = () => {
     t('status'),
   ]
 
-  const getData = async () => {
+  const getData = async (forceRefresh = false) => {
     try {
       setLoading(true);
-      let temp = await getLoanRequests();
-      const tempy = [];
-      for (const item of temp.data) {
-        const data = [
-          item.userName,
-          item.warehouseName,
-          item.bookingId?.warehouse,
-          item.bookingId?.Commodity?.map(commodity => commodity.name),
-          formaLoanDate(item?.bookingId?.fromDate),
-          formaLoanDate(item?.bookingId?.toDate),
-          item?.bookingId?.totalWeight + ' MT',
-          item?.bookingId?.noOfBags,
-          item?.bookingId?.bagSize.replace(' kg bag', '') +' Bag',
-          '₹' + item.loanAmount?.toLocaleString(),
-          <Dropdown_btn onSelect={(selectedOption) => {
-            console.log(selectedOption, item._id);
-          }} options={['Verify', 'Reject']} title={item.status.isLoanApproved
-            ? 'Accepted'
-            : item.status.isLoanRejected
-            ? 'Rejected'
-            : 'Pending'} bgcolor={item.status.isLoanApproved ? 'green' : item.status.isLoanRejected?'rgba(255, 32, 32, 1)':'#0C447D'} dropdown={false}/>,
-          item._id,
-        ];
-        tempy.push(data);
+
+      // Check cache first unless force refresh
+      if (!forceRefresh) {
+        const cached = await getFromCache();
+        if (cached) {
+          console.log('Using cached loan requests data');
+          const tableData = transformDataForTable(cached);
+          const max = tableData.length >= 10 ? 10 : tableData.length;
+          const condition = tableData.length >= 10;
+          setFront(condition);
+          setMax(max);
+          setMin(0);
+          setStaticData(tableData);
+          setData(tableData.slice(0, max));
+          setFilteredData(tableData);
+          setReload(false);
+          setLoading(false);
+          return;
+        }
       }
+
+      // Fetch from API if no cache or force refresh
+      console.log('Fetching loan requests from API');
+      let temp = await getLoanRequests();
+      
+      // Save raw API data to cache
+      await saveToCache(temp.data);
+      
+      // Transform data for table display
+      const tempy = transformDataForTable(temp.data);
+
       const max = tempy.length >= 10 ? 10 : tempy.length;
       const condition = tempy.length >= 10;
       setFront(condition);
@@ -150,8 +219,13 @@ const LoanRequestsTabel = () => {
   };
 
   useEffect(() => {
-    fetchLoanRequests();
     getData();
+  }, []);
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await getData(true); // Force refresh
+    setRefreshing(false);
   }, []);
 
   const formatDate = (dateNumber: number) => {
@@ -166,7 +240,10 @@ const LoanRequestsTabel = () => {
       <HeaderComponent title="Loan requests" />
       <ScrollView
         style={styles.container}
-        contentContainerStyle={{alignItems: 'center'}}>
+        contentContainerStyle={{alignItems: 'center'}}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }>
         <View style={styles.filterContainer}>
           <View style={styles.searchContainer}>
             <Searching />

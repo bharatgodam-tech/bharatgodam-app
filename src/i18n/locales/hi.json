@@ -18,6 +18,7 @@
   "Last 1 year": "अंतिम 1 वर्ष",
   "Bookings in MT": "बुकिंग एमटी में",
   "Warehouses": "गोदाम",
+  "Goa": "गोवा",
   "Total capacity": "कुल क्षमता",
   "Filled capacity": "भर चुकी क्षमता",
   "Remaining capacity": "शेष क्षमता",
@@ -490,5 +491,6 @@
   "Warehouse ID": "गोदाम आईडी",
   "reject_reason_placeholder": "उदाहरण के लिए, योजनाओं में बदलाव, अधूरी जानकारी",
   "loan_request_rejected": "ऋण अनुरोध अस्वीकृत",
-  "Select language": "भाषा चुनें"
+  "Select language": "भाषा चुनें",
+  "Select State": "राज्य चुनें"
 }

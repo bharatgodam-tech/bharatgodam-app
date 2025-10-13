@@ -481,7 +481,7 @@ const KycFarmer: React.FC<SearchScreenProps> = ({route, navigation}) => {
                             : [textStyles.headingH8, {color: 'black'}]
                         }>
                         {selectedItem == null
-                          ? userData.Address.state
+                          ? t('Select State')
                           : mappingFunction(selectedItem)}
                       </Text>
                     </View>

@@ -48,7 +48,7 @@ const textStyles = StyleSheet.create({
         fontFamily: 'Poppins-Regular',
         padding: 0,
         margin: 0,
-        fontSize: 14,
+        fontSize: 13.1,
         fontWeight: '500',
         lineHeight: 16.8,
         letterSpacing: -0.02,
