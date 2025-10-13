@@ -85,8 +85,8 @@ const Loan = () => {
       navigateTo: 'LoansSummary',
     },
     {
-      title: 'Loan_status',
-      desc: 'Track_your_loan',
+      title: t('Loan_status'),
+      desc: t('Track_your_loan'),
       icon: <ApplyLoan />,
       image: '',
       bgColor: '#E3CAFF',
@@ -133,7 +133,7 @@ const Loan = () => {
                   </Text>
                   <Text style={styles.bodyText}>
                     {
-                      'You have to pay the loan amount \nbefore 5th of this month'
+                      t('pay_loan_reminder')
                     }
                   </Text>
                   <TouchableOpacity
@@ -275,6 +275,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'column',
     justifyContent: 'center',
+height: 80,
   },
 
   princeText: {fontSize: 20, lineHeight: 24, color: '#1C1C1C'},

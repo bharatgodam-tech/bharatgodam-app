@@ -123,7 +123,7 @@ export default function Table(props: TableProps) {
                     <CustomText
                       translationKey={
                         index === props.commodity || index === props.weight
-                          ? t(String(items || ''))
+                          ? t(String(items || '').toLowerCase())
                           : String(items || '')
                       }
                       style={

@@ -35,7 +35,7 @@ const getStateColor = state => {
 };
 
 const TotalFarmerFPOTraders = () => {
-  const [sections, setSections] = useState([]);
+  const [sections, setSections] = useState<any[]>([]);
   const {t} = useTranslation();
 
   useEffect(() => {
@@ -80,7 +80,7 @@ const TotalFarmerFPOTraders = () => {
               getStateColor(section.title),
               { height: containerHeight },
             ]}>
-            <Text style={styles.stateText}>{section.title}</Text>
+            <Text style={styles.stateText}>{t(section.title)}</Text>
           </View>
 
           <View style={{flex: 1}}>
