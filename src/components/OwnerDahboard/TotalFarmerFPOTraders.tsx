@@ -91,7 +91,7 @@ const TotalFarmerFPOTraders = () => {
                 <Text style={styles.cell}>{item.totalFPOs}</Text>
                 <Text style={styles.cell}>{item.totalTraders}</Text>
               </View>
-            ))}
+            ))}d
           </View>
         </View>
         )
