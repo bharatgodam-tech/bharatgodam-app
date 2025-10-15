@@ -790,9 +790,13 @@ const GradeAndDeposit = {
       throw error;
     }
   },
-  get_deposit: async (): Promise<addDeposit[]> => {
+  get_deposit: async (page: number = 1, limit: number = 10): Promise<addDeposit[]> => {
     try {
-      const url = `/api/deposit/`;
+      const params = new URLSearchParams({
+        page: page.toString(),
+        limit: limit.toString()
+      });
+      const url = `/api/deposit/?${params.toString()}`;
       const response = await api.get<ApiResponse>(url);
       return response.data.data;
     } catch (error) {
@@ -820,9 +824,13 @@ const GradeAndDeposit = {
   }
 };
 const Booking = {
-  get_all_bookings: async (): Promise<FarmerBooking[]> => {
+  get_all_bookings: async (page: number = 1, limit: number = 10): Promise<FarmerBooking[]> => {
     try {
-      const url = `/api/booking/owner-warehouses/all-bookings`;
+      const params = new URLSearchParams({
+        page: page.toString(),
+        limit: limit.toString()
+      });
+      const url = `/api/booking/owner-warehouses/all-bookings?${params.toString()}`;
       // const url = `/api/booking/all-bookings`;
       const response = await api.get<ApiRes<FarmerBooking[]>>(url);
       return response.data.data;
@@ -1145,12 +1153,16 @@ const InvoiceApi = {
       throw error;
     }
   },
-  get_all_invoice_and_bill: async (params: any): Promise<Invoice[]> => {
+  get_all_invoice_and_bill: async (params: any = {}, page: number = 1, limit: number = 10): Promise<Invoice[]> => {
     console.log(1);
-    const searchParams = new URLSearchParams(params as any).toString();
+    const searchParams = new URLSearchParams({
+      ...params,
+      page: page.toString(),
+      limit: limit.toString()
+    });
     try {
       const url = `/api/invoice/fetch-invoice-bill`;
-      const response = await api.get<ApiRes<Invoice[]>>(`${url}?${searchParams}`);
+      const response = await api.get<ApiRes<Invoice[]>>(`${url}?${searchParams.toString()}`);
       console.log(response.data.data);
       return response.data.data;
     } catch (error) {
@@ -1540,8 +1552,12 @@ const searchWarehousesForFarmer = async (city: string, total_capacity: number, s
   }
 };
 
-const getallusers = async () => {
-  const url = '/api/admin/getAll/users'
+const getallusers = async (page: number = 1, limit: number = 10) => {
+  const params = new URLSearchParams({
+    page: page.toString(),
+    limit: limit.toString()
+  });
+  const url = `/api/admin/getAll/users?${params.toString()}`;
   const token = await getToken();
   console.log('Token:', token);
 
@@ -1705,8 +1721,12 @@ const AdminSideUpdateBank = async (bankId: string, status: string) => {
 //   }
 // };
 
-const getallWarehouses = async () => {
-  const url = '/api/admin/fetchAll-warehouses'
+const getallWarehouses = async (page: number = 1, limit: number = 10) => {
+  const params = new URLSearchParams({
+    page: page.toString(),
+    limit: limit.toString()
+  });
+  const url = `/api/admin/fetchAll-warehouses?${params.toString()}`;
 
   try {
     const response = await api.get<ApiRes<Warehouse[]>>(url);

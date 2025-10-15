@@ -164,7 +164,7 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
                   scrollViewStyle,
                   {
                     position: 'absolute',
-                    top: dropdownPosition.y + dropdownPosition.height,
+                    top: dropdownPosition.y + dropdownPosition.height - 50, // Reduced by 5 pixels
                     left: leftt ?? dropdownPosition.x,
                     width: dropdownPosition.width,
                     zIndex: 1002,
@@ -181,7 +181,7 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
                       justifyContent: 'flex-start',
                       flexDirection: 'row',
                       alignItems: 'center',
-                      paddingLeft: 8,
+                      paddingLeft: 38,
                     }}
                     onPress={() => {
                       if (checkbox) {

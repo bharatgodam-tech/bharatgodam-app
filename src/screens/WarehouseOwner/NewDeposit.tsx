@@ -204,7 +204,7 @@ const NewDeposit = () => {
       temp.totalWeight + 'MT',
       temp.totalWeight + 'MT',
       temp.noOfBags,
-      temp.bagSize,
+      temp.bagSize.replace('kg', '').trim(),
     ]);
     console.log(1);
     setIsClickedCommodity(!isClickedCommodity);
@@ -262,7 +262,7 @@ const NewDeposit = () => {
     // <Layout>
     <PaperProvider>
     <View style={{flex: 1, backgroundColor: '#FFFFFF'}}>
-      <View >
+      <View style={{flex: 1}}>
         <HeaderComponent title={'New deposit'} />
         <ScrollView scrollEnabled={true}>
           <View style={{gap: 16, paddingHorizontal: 16,marginBottom:20}}>
@@ -606,7 +606,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     paddingLeft: '5%',
     paddingVertical: '5%',
-    // marginTop: 24,
+    marginTop: 24,
   },
   requestTextContainer: {
     height: height * 0.045,
