@@ -203,7 +203,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
       parseFloat(temp.totalWeight).toFixed(2) + ' MT',
       //(temp.totalWeight) + ' MT',
       temp.noOfBags,
-      temp.bagSize,
+      (temp as any).bagSize ? (temp as any).bagSize.replace(/ kg$/i, '') : (temp as any).bagSize,
     ]);
     const startDateStr = `${temp.fromDate}`;
     const startyear = parseInt(startDateStr.substring(0, 4));

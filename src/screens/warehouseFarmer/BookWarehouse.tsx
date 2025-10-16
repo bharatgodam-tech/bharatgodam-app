@@ -327,7 +327,7 @@ const BookWarehouse: React.FC<SearchScreenProps> = ({navigation, route}) => {
                   <Weight />
                 </View>
                 <CustomInputText
-                  PlaceHolder="Weight"
+                  PlaceHolder={t('Weight')}
                   txt={Bookingdata.weight || ''}
                   readonly={true}
                 />
@@ -400,7 +400,7 @@ const BookWarehouse: React.FC<SearchScreenProps> = ({navigation, route}) => {
                   <Bag />
                 </View>
                 <CustomInputText
-                  PlaceHolder="No of bags"
+                  PlaceHolder={t('No of bags')}
                   txt={Bookingdata.numberOfBags?.toLocaleString()}
                   readonly={true}
                 />
@@ -415,7 +415,7 @@ const BookWarehouse: React.FC<SearchScreenProps> = ({navigation, route}) => {
                   justifyContent: 'center',
                 }}
                 onPress={() => {}}>
-                <Text style={textStyles.bodyB4}>Bag size</Text>
+                <Text style={textStyles.bodyB4}>{t('Bag size')}</Text>
                 <Text
                   style={
                     SelectedBagsize == ''
@@ -469,13 +469,15 @@ const BookWarehouse: React.FC<SearchScreenProps> = ({navigation, route}) => {
                 style={[
                   textStyles.bodyB3,
                   {width: 206, color: 'black'},
-                ]}>{`${Totaldays} days ${formatDate(
-                Bookingdata?.startDate?.dateString || '',
-              )} - ${formatDate(Bookingdata?.endDate?.dateString || '')} for ${
-                Bookingdata?.weight
-              } ${Bookingdata?.SelectedUnit}  / ${Bookingdata.numberOfBags} (${
-                Bookingdata.SelectedBagsize
-              })`}</Text>
+                ]}>{t('{{days}} days {{startDate}} - {{endDate}} for {{weight}} {{unit}} / {{bags}} ({{bagSize}})', {
+                days: Totaldays,
+                startDate: formatDate(Bookingdata?.startDate?.dateString || ''),
+                endDate: formatDate(Bookingdata?.endDate?.dateString || ''),
+                weight: Bookingdata?.weight,
+                unit: Bookingdata?.SelectedUnit,
+                bags: Bookingdata.numberOfBags,
+                bagSize: Bookingdata.SelectedBagsize
+              })}</Text>
               <Text style={[textStyles.bodyB2, {color: 'black'}]}>
                 ₹ {TotalCost}
               </Text>
@@ -502,7 +504,7 @@ const BookWarehouse: React.FC<SearchScreenProps> = ({navigation, route}) => {
               style={{flexDirection: 'row', justifyContent: 'space-between'}}>
               <Text
                 style={[textStyles.headingH6_5, {width: 206, color: 'black'}]}>
-                {'Total'}
+                {t('Total')}
               </Text>
               <Text style={[textStyles.headingH6_5, {color: 'black'}]}>
                 ₹ {TotalCost}
@@ -516,15 +518,13 @@ const BookWarehouse: React.FC<SearchScreenProps> = ({navigation, route}) => {
                 marginBottom: 16,
               }}>
               <Text style={[textStyles.bodyB3, {color: '#545554'}]}>
-                {
-                  'Request will be accepted or rejected within 24 hours by the warehouse owner'
-                }
+                {t('Request will be accepted or rejected within 24 hours by the warehouse owner')}
               </Text>
             </View>
 
             <ButtonWithAutoWidth
               role="iButton"
-              text="Submit request"
+              text={t('Submit request')}
               txtcolor="#FFFFFF"
               bgcolor="#0C447D"
               borderColor="#0C447D"
@@ -549,14 +549,14 @@ const BookWarehouse: React.FC<SearchScreenProps> = ({navigation, route}) => {
           <View style={styles.optionPosition}>
             <View style={styles.modalTitle}>
               <Text style={styles.modalText}>
-                Are you sure you want to submit the booking request
+                {t('Are you sure you want to submit the booking request')}
               </Text>
               <View style={styles.buttonRow}>
                 <View style={styles.buttonHalf}>
                   <ButtonWithAutoWidth
                     txtcolor="#07294B"
                     borderColor="#07294B"
-                    text="Go back"
+                    text={t('Go back')}
                     role="iButton"
                     onPress={() => {
                       setIsVisible(false);
@@ -567,7 +567,7 @@ const BookWarehouse: React.FC<SearchScreenProps> = ({navigation, route}) => {
                 <View style={styles.buttonHalf}>
                   <ButtonWithAutoWidth
                     role="iButton"
-                    text="Yes, submit"
+                    text={t('Yes, submit')}
                     bgcolor="#0C447D"
                     borderColor="#0C447D"
                     txtcolor="#FFFFFF"

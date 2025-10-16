@@ -9,6 +9,8 @@ import {
   Text,
   TouchableOpacity,
   View,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import {Calendar} from 'react-native-calendars';
 import DocumentPicker from 'react-native-document-picker';
@@ -209,8 +211,13 @@ const Grading = ({route}) => {
   return (
     <SafeAreaView style={styles.container}>
       <HeaderComponent title={t('Grading')} backgroundColor="#FFFFFF" />
-      <ScrollView ref={layoutRef}>
-        <View style={styles.content}>
+      <KeyboardAvoidingView
+        style={{flex: 1}}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 40 : 0}
+      >
+        <ScrollView ref={layoutRef}>
+          <View style={styles.content}>
           <Text style={[textStyles.bodyB3, {color: '#1C1C1C'}]}>
             {t('Enter grading information for the')}{' '}
             <Text style={[textStyles.headingH7, {color: '#000000'}]}>{t('deposit ID')} {formatDepositId(Data._id)}</Text>
@@ -542,7 +549,8 @@ const Grading = ({route}) => {
             disabled={!allFieldsFilled}
           />
         </View>
-      </ScrollView>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 };

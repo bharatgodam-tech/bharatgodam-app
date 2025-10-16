@@ -25,6 +25,14 @@ const formatDate = (dateNumber: number): string => {
 const BookingDetails: React.FC<BookingDetailsProps> = ({booking}) => {
   const {t} = useTranslation();
   
+  // Format price to max 2 decimals, remove trailing zeros
+  const formatPrice = (price: any) => {
+    const numPrice = parseFloat(price);
+    if (isNaN(numPrice)) return '0';
+    if (Number.isInteger(numPrice)) return numPrice.toLocaleString();
+    return numPrice.toFixed(2).replace(/\.00$/, '.0').replace(/(\.\d[1-9]?)0+$/, '$1');
+  };
+
   return (
     <View style={styles.container}>
       <DetailRow label="Commodity" value={t(booking.Commodity[0]?.name || '')} />
@@ -32,7 +40,7 @@ const BookingDetails: React.FC<BookingDetailsProps> = ({booking}) => {
       <DetailRow label="End Date" value={formatDate(booking.toDate)} />
       <DetailRow
         label="Price"
-        value={`₹${booking.total_price.toLocaleString()}`}
+        value={`₹${formatPrice(booking.total_price)}`}
       />
     </View>
   );

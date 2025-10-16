@@ -72,7 +72,10 @@ const WeightVerification = () => {
       `${temp.totalWeight} MT`,
       `${temp.totalWeight} MT`,
       `${(temp as any).noOfBags || (temp as any).numberOfBags || 'N/A'}`,
-      (temp as any).bagSize || (temp as any).bag_size || 'N/A',
+      (() => {
+        const bagSize = (temp as any).bagSize || (temp as any).bag_size || 'N/A';
+        return bagSize !== 'N/A' ? bagSize.replace(/ kg$/i, '') : bagSize;
+      })(),
     ]);
     setIsClickedCommodity(prev => !prev);
   };
