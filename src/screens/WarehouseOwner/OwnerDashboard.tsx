@@ -33,6 +33,9 @@ import { FarmerBooking, Warehouse } from '../../types/entities';
 import NavBar from '../../components/NavBar';
 import VideoStreamModal from '../../components/OwnerDahboard/LiveStreamModal';
 import { useTranslation } from 'react-i18next';
+import RNHTMLtoPDF from 'react-native-html-to-pdf';
+import RNFS from 'react-native-fs';
+import Share from 'react-native-share';
 import Toast from 'react-native-toast-message';
 import moment from 'moment';
 import MobileLogo from '../../assets/MobileLogo';
@@ -200,7 +203,211 @@ const OwnerDashboard = () => {
     (total, warehouse: any) => total + (warehouse.bank_accounts?.length || 0),
     0
   );
-  
+
+  const generatePDF = async () => {
+    try {
+      const htmlContent = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <meta charset="utf-8">
+          <title>Warehouse Owner Dashboard Report</title>
+          <style>
+            body { font-family: Arial, sans-serif; margin: 20px; }
+            .header { text-align: center; margin-bottom: 30px; }
+            .section { margin-bottom: 20px; }
+            .section-title { font-size: 18px; font-weight: bold; margin-bottom: 10px; color: #0C447D; }
+            table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+            th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+            th { background-color: #f2f2f2; font-weight: bold; }
+            .summary { background-color: #f9f9f9; padding: 15px; border-radius: 5px; }
+            .metric { display: inline-block; margin-right: 20px; margin-bottom: 10px; }
+            .metric-label { font-weight: bold; color: #666; }
+            .metric-value { font-size: 18px; color: #0C447D; }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <h1>Warehouse Owner Dashboard Report</h1>
+            <p>Generated on: ${moment().format('MMMM Do YYYY, h:mm:ss a')}</p>
+            <p>Time Range: ${range}</p>
+          </div>
+
+          <div class="summary">
+            <div class="section-title">Overall Performance Summary</div>
+            <div class="metric">
+              <span class="metric-label">Total Warehouses:</span>
+              <span class="metric-value">${warehouses.length}</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Total Bookings:</span>
+              <span class="metric-value">${bookings.length}</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Accepted Bookings:</span>
+              <span class="metric-value">${bookings.filter(b => b.isAccepted).length}</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Expired Bookings:</span>
+              <span class="metric-value">${Expiredbookings.length}</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Future Bookings:</span>
+              <span class="metric-value">${Futurebookings.length}</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Total Bank Accounts:</span>
+              <span class="metric-value">${totalBankAccounts}</span>
+            </div>
+          </div>
+
+          ${warehouses.length > 0 ? `
+          <div class="section">
+            <div class="section-title">Warehouses</div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Warehouse Name</th>
+                  <th>Location</th>
+                  <th>Total Capacity</th>
+                  <th>Available Capacity</th>
+                  <th>Bank Accounts</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${warehouses.map(warehouse => `
+                  <tr>
+                    <td>${warehouse.warehouse_name || 'N/A'}</td>
+                    <td>${warehouse.city || 'N/A'}, ${warehouse.State || 'N/A'}</td>
+                    <td>${warehouse.total_capacity || 0} MT</td>
+                    <td>${warehouse.remainingCapacity || 0} MT</td>
+                    <td>${warehouse.bank_accounts?.length || 0}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+          ` : ''}
+
+          ${bookings.filter(b => b.isAccepted).length > 0 ? `
+          <div class="section">
+            <div class="section-title">Accepted Bookings & Commodities</div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Booking ID</th>
+                  <th>Commodity</th>
+                  <th>Weight</th>
+                  <th>Status</th>
+                  <th>Start Date</th>
+                  <th>End Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${bookings.filter(b => b.isAccepted).map(booking => `
+                  <tr>
+                    <td>${booking.bookingId || 'N/A'}</td>
+                    <td>${booking.Commodity?.[0]?.name || 'N/A'}</td>
+                    <td>${booking.totalWeight || 0} MT</td>
+                    <td>${booking.status || 'N/A'}</td>
+                    <td>${booking.fromDate ? moment(booking.fromDate).format('MMM DD, YYYY') : 'N/A'}</td>
+                    <td>${booking.toDate ? moment(booking.toDate).format('MMM DD, YYYY') : 'N/A'}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+          ` : ''}
+
+          ${Expiredbookings.length > 0 ? `
+          <div class="section">
+            <div class="section-title">Expired Bookings</div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Booking ID</th>
+                  <th>Commodity</th>
+                  <th>Weight</th>
+                  <th>Expired Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${Expiredbookings.map(booking => `
+                  <tr>
+                    <td>${booking.bookingId || 'N/A'}</td>
+                    <td>${booking.Commodity?.[0]?.name || 'N/A'}</td>
+                    <td>${booking.totalWeight || 0} MT</td>
+                    <td>${booking.toDate ? moment(booking.toDate).format('MMM DD, YYYY') : 'N/A'}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+          ` : ''}
+
+          ${Futurebookings.length > 0 ? `
+          <div class="section">
+            <div class="section-title">Future Bookings</div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Booking ID</th>
+                  <th>Commodity</th>
+                  <th>Weight</th>
+                  <th>Start Date</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${Futurebookings.map(booking => `
+                  <tr>
+                    <td>${booking.bookingId || 'N/A'}</td>
+                    <td>${booking.Commodity?.[0]?.name || 'N/A'}</td>
+                    <td>${booking.totalWeight || 0} MT</td>
+                    <td>${booking.fromDate ? moment(booking.fromDate).format('MMM DD, YYYY') : 'N/A'}</td>
+                    <td>${booking.status || 'N/A'}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+          ` : ''}
+        </body>
+        </html>
+      `;
+
+      const options = {
+        html: htmlContent,
+        fileName: `dashboard-report-${moment().format('YYYY-MM-DD-HH-mm')}`,
+        directory: 'Documents',
+      };
+
+      const file = await RNHTMLtoPDF.convert(options);
+      
+      if (file.filePath) {
+        // Share the PDF file
+        await Share.open({
+          url: `file://${file.filePath}`,
+          type: 'application/pdf',
+          title: 'Dashboard Report',
+          message: 'Download your dashboard report',
+        });
+        
+        Toast.show({
+          type: 'success',
+          text1: 'Success',
+          text2: 'PDF generated and ready for download!',
+        });
+      }
+    } catch (error) {
+      console.error('Error generating PDF:', error);
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Failed to generate PDF report',
+      });
+    }
+  };
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -247,7 +454,7 @@ const OwnerDashboard = () => {
               ]}>
                {t("overallPerformance")}
             </Text>
-            <TouchableOpacity>
+            <TouchableOpacity onPress={generatePDF}>
               <Text style={textStyles.buttonTextUnderline}>
               {t("download")}
               </Text>
@@ -294,7 +501,7 @@ const OwnerDashboard = () => {
             {bookings.some(item => !item.isAccepted && item.status !== 'Expired') && <FutureBookings bookings={bookings.filter(item => !item.isAccepted && item.status !== 'Expired')} />}
           </>
         ) : (
-          <Text>No Data Available</Text>
+          <Text>{t("No Data Available")}</Text>
         )}
 
         </ScrollView>
@@ -383,6 +590,7 @@ const styles = StyleSheet.create({
   },
   navButton: {
     // width: 24,
+    marginVertical: 8,
     aspectRatio: 1,
     borderRadius: 100,
     alignItems: 'center',

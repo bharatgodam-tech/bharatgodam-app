@@ -313,7 +313,7 @@ const renderDropdownOptions = (option: string) => {
           item._id,
         ];
 
-        tempy.push(variant === 'accepted' ? data.slice(0, 9) : data.slice(1));
+        tempy.push(variant === 'accepted' ? data.slice(0, 8) : data.slice(1, 9));
       }
       const max = tempy.length >= 10 ? 10 : tempy.length;
       const condition = tempy.length >= 10;
@@ -414,12 +414,12 @@ const renderDropdownOptions = (option: string) => {
         />
         <View style={{flexDirection: 'row', alignItems: 'center'}}>
           <View style={{flex: 1}} />
-          <CustomText translationKey="My bookings" style={styles.heading} />
+          <CustomText translationKey="My Bookings" style={styles.heading} />
           <View style={{flex: 1, alignItems: 'flex-end'}}>
             <TouchableOpacity
               onPress={() => printTable(heading, Staticdata as string[][])}>
               <CustomText
-                translationKey={t('download')}
+                translationKey="download"
                 style={[textStyles.buttonTextUnderline, {marginRight: 24}]}
               />
             </TouchableOpacity>

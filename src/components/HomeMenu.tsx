@@ -125,7 +125,7 @@ export default function HomeMenu(props: HomeMenuProps) {
   };
 
   const MenuOptions: MenuOption[] = [
-    [t('My Bookings'), <MyBookings />, styles.shift1],
+    ['My Bookings', <MyBookings />, styles.shift1],
     ['Loan', <Loan />, styles.shift1],
     ['Wishlist', <WishList />, styles.shift1],
     ['Withdrawal', <Withdrawal />, styles.shift1],
@@ -139,7 +139,7 @@ export default function HomeMenu(props: HomeMenuProps) {
     ['Bank User details', <Loan />, styles.shift1],
     ['Warehouses', <WishList />, styles.shift1],
     ['Transition details', <Withdrawal />, styles.shift1],
-    ['Commodities', <Invoices />, styles.shift2],
+    ['Commodities', <Comodities />, styles.shift2],
     ['Language', <Language />, styles.shift2],
     ['Log out', <Logout />, {}, styles.menuLogout],
   ];
@@ -195,7 +195,7 @@ export default function HomeMenu(props: HomeMenuProps) {
       {},
       {fontFamily: '', color: ''},
       true,
-      [t('New weighbridge data'), t('Weighbridge details')]
+      ['New weighbridge data', 'Weighbridge details']
     ],
     [
       'Deposit',
@@ -204,17 +204,17 @@ export default function HomeMenu(props: HomeMenuProps) {
       {fontFamily: '', color: ''},
       true,
       [
-        t('New_deposit'),
-        t('Pending_transactions'),
-        t('Grading_and_expiry_details'),
+        'New deposit',
+        'Pending transactions',
+        'Grading and expiry details',
       ],
     ],
-    ['Owner Dashboard', <DashBoard />, styles.shift1],
+    [t('Owner Dashboard'), <DashBoard />, styles.shift1],
     //['Weight Verification',<WeightVerification/>,styles.shift1],
-    ['Withdrawal', <Withdrawal />, styles.shift1],
-    ['Invoices', <Invoices />, styles.shift2],
-    ['Documents', <Documents />, styles.shift2],
-    ['Log out', <Logout />, {}, styles.menuLogout],
+    [t('Withdrawal'), <Withdrawal />, styles.shift1],
+    [t('Invoices'), <Invoices />, styles.shift2],
+    [t('Documents'), <Documents />, styles.shift2],
+    [t('Log out'), <Logout />, {}, styles.menuLogout],
   ];
   return (
     <SafeAreaView style={styles.menuContainer}>

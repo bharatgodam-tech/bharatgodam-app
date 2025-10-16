@@ -115,7 +115,7 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
 
   return (
     <SafeAreaView style={{flex: 1}}>
-      <HeaderComponent title={'Warehouse details'} />
+      <HeaderComponent title={t('Warehouse details')} />
       <ScrollView 
         scrollEnabled={!isClickedCommodity}
         refreshControl={
@@ -287,7 +287,7 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
           </View>
           <View style={{gap: 16, marginTop: 24}}>
             <Text style={[textStyles.headingH6_5, {color: '#1C1C1C'}]}>
-              Commodity details
+              {t('Commodity details')}
             </Text>
             {warehouse?.Commodity?.map(commodity => (
               <>
@@ -448,18 +448,18 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
           <View style={styles.optionPosition}>
             <TouchableOpacity style={styles.option} onPress={() => {}}>
               <Text style={[textStyles.headingH7, {color: '#1C1C1C'}]}>
-                Gallery
+                {t('Gallery')}
               </Text>
               <Text style={[textStyles.bodyB3, {color: '#707371'}]}>
-                Choose an existing file
+                {t('Choose an existing file')}
               </Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.option} onPress={() => {}}>
               <Text style={[textStyles.headingH7, {color: '#1C1C1C'}]}>
-                Camera
+                {t('Camera')}
               </Text>
               <Text style={[textStyles.bodyB3, {color: '#707371'}]}>
-                Take a picture
+                {t('Take a picture')}
               </Text>
             </TouchableOpacity>
           </View>

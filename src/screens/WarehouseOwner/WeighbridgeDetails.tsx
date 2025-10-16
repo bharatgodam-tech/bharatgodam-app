@@ -49,16 +49,17 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
   const [reload, setReload] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const {t} = useTranslation();
   const rangeOptions = [
-    'Start date',
-    'End date',
-    'commodity type',
-    'Customer name : A to Z',
-    'Customer name : Z to A',
-    'Total weight : Low to high',
-    'Total weight : High to low',
-    'inbound',
-    'Rejected',
+    t('Start date'),
+    t('End date'),
+    t('commodity type'),
+    t('Customer name : A to Z'),
+    t('Customer name : Z to A'),
+    t('Total weight : Low to high'),
+    t('Total weight : High to low'),
+    t('inbound'),
+    t('Rejected'),
   ];
   let heading = [
     'Booking ID',
@@ -74,7 +75,6 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
     (string | boolean | undefined)[][]
   >([]);
   const [data, setData] = useState<(string | boolean | undefined)[][]>([]);
-  const {t} = useTranslation();
   const handleMenu = () => {
     setMenu(!menu);
   };
@@ -100,41 +100,41 @@ const WeighbridgeDetails: React.FC<WeighbridgeDetailsProps> = ({
     let sortedData = [...Staticdata];
 
     switch (option) {
-      case 'Customer name : A to Z':
+      case t('Customer name : A to Z'):
         sortedData.sort((a, b) => String(a[1]).localeCompare(String(b[1])));
         break;
 
-      case 'Customer name : Z to A':
+      case t('Customer name : Z to A'):
         sortedData.sort((a, b) => String(b[1]).localeCompare(String(a[1])));
         break;
 
-      case 'Total weight : Low to high':
+      case t('Total weight : Low to high'):
         sortedData.sort(
           (a, b) => parseFloat(String(a[7])) - parseFloat(String(b[7])),
         );
         break;
 
-      case 'Total weight : High to low':
+      case t('Total weight : High to low'):
         sortedData.sort(
           (a, b) => parseFloat(String(b[7])) - parseFloat(String(a[7])),
         );
         break;
 
-      case 'Start date':
+      case t('Start date'):
         sortedData.sort(
           (a, b) =>
             new Date(String(b[3])).getTime() - new Date(String(a[3])).getTime(),
         );
         break;
 
-      case 'End date':
+      case t('End date'):
         sortedData.sort(
           (a, b) =>
             new Date(String(a[3])).getTime() - new Date(String(b[3])).getTime(),
         );
         break;
 
-      case 'commodity type':
+      case t('commodity type'):
         sortedData.sort((a, b) => String(a[2]).localeCompare(String(b[2])));
         break;
 
