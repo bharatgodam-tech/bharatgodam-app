@@ -55,6 +55,8 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
 
   const [Manager, setManager] = useState<Manager>();
 
+  const [warehouseData, setWarehouseData] = useState(warehouse);
+
   // Loading states for different sections
   const [isLogoLoading, setIsLogoLoading] = useState<boolean>(true);
   const [isBanksLoading, setIsBanksLoading] = useState<boolean>(true);
@@ -73,7 +75,22 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
     }
   };
 
+  const fetchWarehouseData = async () => {
+    const id = warehouse?._id || warehouse?.fullData?._id;
+    if (id) {
+      try {
+        const data = await warehouseApi.getWarehouseById(id);
+        if (data) {
+          setWarehouseData(data);
+        }
+      } catch (error) {
+        console.error('Error fetching warehouse data:', error);
+      }
+    }
+  };
+
   useEffect(() => {
+    fetchWarehouseData();
     getManager();
   }, [warehouse]);
 
@@ -110,6 +127,9 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
         'hardwareBackPress',
         onBackPress,
       );
+
+      // Refetch warehouse data when screen gains focus
+      fetchWarehouseData();
   
       return () => backHandler.remove(); // Proper cleanup
     }, [navigation])
@@ -128,7 +148,7 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
                     textStyles.headingH6_5,
                     {color: 'black', fontWeight: '900'},
                   ]}>
-                  {`${warehouse?.warehouse_name || warehouse?.fullData?.warehouse_name}`}
+                  {`${warehouseData?.warehouse_name || warehouseData?.fullData?.warehouse_name}`}
                 </Text>
               </View>
               <View>
@@ -136,7 +156,7 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
                   style={[
                     {color: 'black', textAlign: 'center'},
                   ]}>
-                  {t("Warehouse_ID")}:{warehouse?.warehouse_id || warehouse?.fullData?.warehouse_id}
+                  {t("Warehouse_ID")}:{warehouseData?.warehouse_id || warehouseData?.fullData?.warehouse_id}
                 </Text>
               </View>
               <View style={{flexDirection: 'row', alignItems: 'center'}}>
@@ -147,7 +167,7 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
                   style={[
                     textStyles.bodyB3,
                     {color: 'black'},
-                  ]}>{`${warehouse?.locality_area || warehouse?.fullData?.locality_area} ${warehouse?.city || warehouse?.fullData?.city}`}</Text>
+                  ]}>{`${warehouseData?.locality_area || warehouseData?.fullData?.locality_area} ${warehouseData?.city || warehouseData?.fullData?.city}`}</Text>
               </View>
             </View>
           </View>
@@ -179,7 +199,7 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
                 {t('Total capacity')}
               </Text>
               <Text style={[textStyles.headingH7, {color: '#1C1C1C'}]}>
-                {warehouse?.total_capacity || warehouse?.fullData?.total_capacity} MT
+                {warehouseData?.total_capacity || warehouseData?.fullData?.total_capacity} MT
               </Text>
             </View>
             <View
@@ -196,7 +216,7 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
                 {t('Filled capacity')}
               </Text>
               <Text style={[textStyles.headingH7, {color: '#1C1C1C'}]}>
-                {warehouse?.filled_capacity || warehouse?.fullData?.filled_capacity} MT
+                {warehouseData?.filled_capacity || warehouseData?.fullData?.filled_capacity} MT
               </Text>
             </View>
             <View
@@ -213,7 +233,7 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
                 {t('Remaining capacity')}
               </Text>
               <Text style={[textStyles.headingH7, {color: '#1C1C1C'}]}>
-                {warehouse?.remainingCapacity || warehouse?.fullData?.remainingCapacity} MT
+                {warehouseData?.remainingCapacity || warehouseData?.fullData?.remainingCapacity} MT
               </Text>
             </View>
           </View>
@@ -229,9 +249,9 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
                   Loading logo...
                 </Text>
               </View>
-            ) : warehouse?.logo || warehouse?.fullData?.logo ? (
+            ) : warehouseData?.logo || warehouseData?.fullData?.logo ? (
               <Image
-                source={{uri: warehouse.logo || warehouse.fullData.logo}}
+                source={{uri: warehouseData.logo || warehouseData.fullData.logo}}
                 style={{width: 56, height: 56, borderRadius: 4}}
                 onLoad={() => console.log('Logo loaded successfully')}
                 onError={(error) => console.log('Logo load error:', error.nativeEvent)}
@@ -253,15 +273,15 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
                   Loading banks...
                 </Text>
               </View>
-            ) : ((warehouse?.bank_accounts && warehouse.bank_accounts.length > 0) || (warehouse?.fullData?.bank_accounts && warehouse.fullData.bank_accounts.length > 0)) ? (
+            ) : ((warehouseData?.bank_accounts && warehouseData.bank_accounts.length > 0) || (warehouseData?.fullData?.bank_accounts && warehouseData.fullData.bank_accounts.length > 0)) ? (
               <>
-                {warehouse?.bank_accounts?.map((bankAccount: any) => {
+                {warehouseData?.bank_accounts?.map((bankAccount: any) => {
                   return (
                     <Text style={[textStyles.bodyB3, {color: '#1C1C1C'}]}>
                       {t(bankAccount)}
                     </Text>
                   );
-                }) || warehouse?.fullData?.bank_accounts?.map((bankAccount: any) => {
+                }) || warehouseData?.fullData?.bank_accounts?.map((bankAccount: any) => {
                   return (
                     <Text style={[textStyles.bodyB3, {color: '#1C1C1C'}]}>
                       {t(bankAccount)}
@@ -292,9 +312,9 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
                   <Text style={[textStyles.headingH7, {color: '#1C1C1C'}]}>
                     {t('Main photos')}
                   </Text>
-                  {warehouse?.main_photo && warehouse.main_photo.length > 0 ? (
+                  {warehouseData?.main_photo && warehouseData.main_photo.length > 0 ? (
                     <FlatList
-                      data={warehouse.main_photo}
+                      data={warehouseData.main_photo}
                       keyExtractor={(item, index) => index.toString()}
                       numColumns={5}
                       renderItem={({item}) => (
@@ -309,9 +329,9 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
                       )}
                       contentContainerStyle={{flexGrow: 1}}
                     />
-                  ) : warehouse?.fullData?.main_photo && warehouse.fullData.main_photo.length > 0 ? (
+                  ) : warehouseData?.fullData?.main_photo && warehouseData.fullData.main_photo.length > 0 ? (
                     <FlatList
-                      data={warehouse.fullData.main_photo}
+                      data={warehouseData.fullData.main_photo}
                       keyExtractor={(item, index) => index.toString()}
                       numColumns={5}
                       renderItem={({item}) => (
@@ -336,9 +356,9 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
                   <Text style={[textStyles.headingH7, {color: '#1C1C1C'}]}>
                     {t('Other photos')}
                   </Text>
-                  {warehouse?.other_photo && warehouse.other_photo.length > 0 ? (
+                  {warehouseData?.other_photo && warehouseData.other_photo.length > 0 ? (
                     <FlatList
-                      data={warehouse.other_photo}
+                      data={warehouseData.other_photo}
                       keyExtractor={(item, index) => index.toString()}
                       numColumns={5}
                       renderItem={({item}) => (
@@ -353,9 +373,9 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
                       )}
                       contentContainerStyle={{justifyContent: 'space-between'}}
                     />
-                  ) : warehouse?.fullData?.other_photo && warehouse.fullData.other_photo.length > 0 ? (
+                  ) : warehouseData?.fullData?.other_photo && warehouseData.fullData.other_photo.length > 0 ? (
                     <FlatList
-                      data={warehouse.fullData.other_photo}
+                      data={warehouseData.fullData.other_photo}
                       keyExtractor={(item, index) => index.toString()}
                       numColumns={5}
                       renderItem={({item}) => (
@@ -390,9 +410,9 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
                   Loading commodities...
                 </Text>
               </View>
-            ) : (warehouse?.Commodity && warehouse.Commodity.length > 0) || (warehouse?.fullData?.Commodity && warehouse.fullData.Commodity.length > 0) ? (
+            ) : (warehouseData?.Commodity && warehouseData.Commodity.length > 0) || (warehouseData?.fullData?.Commodity && warehouseData.fullData.Commodity.length > 0) ? (
               <>
-                {warehouse?.Commodity?.map((commodity: any) => (
+                {warehouseData?.Commodity?.map((commodity: any) => (
                   <>
                     <View
                       style={{flexDirection: 'row', alignItems: 'flex-end', gap: 8}}>
@@ -516,7 +536,7 @@ const ViewDetails: React.FC<DetailsScreenProps> = ({navigation, route}) => {
 </View>
 
                   </>
-                )) || warehouse?.fullData?.Commodity?.map((commodity: any) => (
+                )) || warehouseData?.fullData?.Commodity?.map((commodity: any) => (
                   <>
                     <View
                       style={{flexDirection: 'row', alignItems: 'flex-end', gap: 8}}>
