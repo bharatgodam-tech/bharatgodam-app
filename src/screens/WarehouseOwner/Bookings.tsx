@@ -122,7 +122,7 @@ const handleSort = (option: string) => {
   const endDateIndex = variant === 'accepted' ? 5 : 4;
   const statusIndex = variant === 'accepted' ? 6 : 7;
 
-  if (option === 'Accepted' || option === 'Rejected') {
+  if (option === t('Accepted') || option === t('Rejected')) {
     sortedData = allBookingsData.filter(
       item => item[statusIndex] === option
     );

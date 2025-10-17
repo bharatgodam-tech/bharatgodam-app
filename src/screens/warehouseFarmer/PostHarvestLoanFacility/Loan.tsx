@@ -133,7 +133,7 @@ const Loan = () => {
                   </Text>
                   <Text style={styles.bodyText}>
                     {
-                      'You have to pay the loan amount \nbefore 5th of this month'
+                      t('You have to pay the loan amount before 5th of this month')
                     }
                   </Text>
                   <TouchableOpacity

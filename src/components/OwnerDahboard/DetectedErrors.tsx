@@ -1,17 +1,19 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import Next from '../../assets/Next';
 import textStyles from '../textStyles';
 
 const DetectedErrors = () => {
+  const { t } = useTranslation();
   return (
     <View style={styles.container}>
-      <Text style={[textStyles.headingH7, styles.title]}>Errors detected</Text>
+      <Text style={[textStyles.headingH7, styles.title]}>{t('Errors detected')}</Text>
       <View style={styles.errorContainer}>
         <View>
-          <Text style={[textStyles.headingH7, styles.errorText]}>4 errors</Text>
+          <Text style={[textStyles.headingH7, styles.errorText]}>4 {t('errors')}</Text>
           <Text style={[textStyles.bodyB3, styles.subtitle]}>
-            during counting
+            {t('during counting')}
           </Text>
         </View>
         <TouchableOpacity style={styles.navButton}>
@@ -20,9 +22,9 @@ const DetectedErrors = () => {
       </View>
       <View style={styles.errorContainer}>
         <View>
-          <Text style={[textStyles.headingH7, styles.errorText]}>4 errors</Text>
+          <Text style={[textStyles.headingH7, styles.errorText]}>4 {t('errors')}</Text>
           <Text style={[textStyles.bodyB3, styles.subtitle]}>
-            during counting
+            {t('during counting')}
           </Text>
         </View>
         <TouchableOpacity style={styles.navButton}>

@@ -6,8 +6,15 @@ import {useTranslation} from 'react-i18next';
 import {getAllWarehousesForManager, warehouseApi} from '../../service/api';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const groupByState = data => {
-  const groupedData = data.reduce((acc, item) => {
+const groupByState = (data: any[]) => {
+  // Filter out items with undefined or null district/state
+  const validData = data.filter((item: any) =>
+    item.state && item.district &&
+    item.state.trim() !== '' &&
+    item.district.trim() !== ''
+  );
+
+  const groupedData = validData.reduce((acc: any, item: any) => {
     const {state, ...rest} = item;
     if (!acc[state]) {
       acc[state] = [];
@@ -27,7 +34,7 @@ const getRandomLightColor = () => {
   return {backgroundColor: `#${randomColor}33`};
 };
 
-const getStateColor = state => {
+const getStateColor = (state: string) => {
   switch (state) {
     default:
       return getRandomLightColor();
@@ -35,8 +42,15 @@ const getStateColor = state => {
 };
 
 const TotalFarmerFPOTraders = () => {
-  const [sections, setSections] = useState([]);
+  const [sections, setSections] = useState<{title: string, data: any[]}[]>([]);
   const {t} = useTranslation();
+
+  // Function to translate location names, fallback to original if no translation exists
+  const translateLocation = (locationName: string) => {
+    // Try to get translation, if it returns the same key, it means no translation exists
+    const translated = t(locationName);
+    return translated === locationName ? locationName : translated;
+  };
 
   useEffect(() => {
     const getData = async () => {
@@ -55,15 +69,15 @@ const TotalFarmerFPOTraders = () => {
       horizontal={false}
       keyboardShouldPersistTaps="handled">
       <Text style={[textStyles.headingH6_5, styles.subtitle]}>
-        <Text>Total Farmers</Text>/FPOs/Traders
+        <Text>{t('Total Farmers')}</Text>/{t('FPOs')}/{t('Traders')}
       </Text>
 
       <View style={styles.tableHeader}>
-        <Text style={[styles.headerCell]}>State</Text>
-        <Text style={[styles.headerCell]}>District</Text>
-        <Text style={[styles.headerCell]}>Total{'\n'}farmers</Text>
-        <Text style={[styles.headerCell]}>Total FPOs</Text>
-        <Text style={[styles.headerCell]}>Total traders</Text>
+        <Text style={[styles.headerCell]}>{t('State')}</Text>
+        <Text style={[styles.headerCell]}>{t('District')}</Text>
+        <Text style={[styles.headerCell]}>{t('Total')}{'\n'}{t('farmers')}</Text>
+        <Text style={[styles.headerCell]}>{t('Total FPOs')}</Text>
+        <Text style={[styles.headerCell]}>{t('Total traders')}</Text>
       </View>
 
       {sections.map(section => {
@@ -80,13 +94,13 @@ const TotalFarmerFPOTraders = () => {
               getStateColor(section.title),
               { height: containerHeight },
             ]}>
-            <Text style={styles.stateText}>{section.title}</Text>
+            <Text style={styles.stateText}>{translateLocation(section.title)}</Text>
           </View>
 
           <View style={{flex: 1}}>
             {section.data.map((item, index) => (
               <View key={index} style={styles.row}>
-                <Text style={styles.cell}>{item.district}</Text>
+                <Text style={styles.cell}>{translateLocation(item.district)}</Text>
                 <Text style={styles.cell}>{item.totalFarmers}</Text>
                 <Text style={styles.cell}>{item.totalFPOs}</Text>
                 <Text style={styles.cell}>{item.totalTraders}</Text>
