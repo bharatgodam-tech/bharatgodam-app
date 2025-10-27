@@ -116,7 +116,7 @@ const OwnerDashboard = () => {
       try {
         setLoading(true); // Start loading
   
-        const res = await warehouseApi.getAllWarehousesForOwner();
+        const res = await warehouseApi.getAllWarehouses();
         const allBookings = await Booking.get_all_bookings_farmer();
   
         if (!res || !allBookings) {

@@ -26,7 +26,7 @@ import Dissmiss from '../../assets/Dissmiss';
 import { NativeStackScreenProps } from 'react-native-screens/lib/typescript/native-stack/types';
 import { RootStackParamList } from '../../types/navigationTypes';
 import Toast from 'react-native-toast-message';
-import { Booking } from '../../service/api';
+import { Booking, warehouseApi } from '../../service/api';
 import { Warehouse } from '../../types/entities';
 import { NavigationData } from '../warehouseFarmer/SearchWarehouse';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -78,8 +78,8 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
   const [menu, setMenu] = useState<boolean>(false);
   const [notification, setNotification] = useState<boolean>(false);
   const [noOfBags, setNoOfBags] = useState<string>('');
-const [BagSizeDropdownData, setBagSizeDropdownData] = useState([]);
-
+  const [BagSizeDropdownData, setBagSizeDropdownData] = useState([]);
+  const [fullWarehouse, setFullWarehouse] = useState<Warehouse | null>(null);
 
   const handleMenu = () => {
     setMenu(!menu);
@@ -118,7 +118,19 @@ const [BagSizeDropdownData, setBagSizeDropdownData] = useState([]);
       setweight(calculatedWeight);
     }    
   }, [noOfBags, SelectedBagsize]);
-  
+
+  // Try using get_all_bookings_farmer endpoint
+  useEffect(() => {
+    const fetchFarmerBookings = async () => {
+      try {
+        const bookings = await Booking.get_all_bookings_farmer();
+        console.log('Farmer bookings:', bookings);
+      } catch (error) {
+        console.error('Error fetching farmer bookings:', error);
+      }
+    };
+    fetchFarmerBookings();
+  }, []);
 
   const Bookingdata = {
     SelectedBagsize,
@@ -178,6 +190,29 @@ const [BagSizeDropdownData, setBagSizeDropdownData] = useState([]);
   const { warehouse } = route.params;
   console.log('para==',warehouse);
   
+  // Fetch full warehouse data using getWarehouseById endpoint
+  useEffect(() => {
+    const fetchWarehouse = async () => {
+      console.log('Warehouse from params:', warehouse);
+      console.log('Warehouse _id:', warehouse?._id);
+      if (warehouse?._id) {
+        console.log('Starting fetch for warehouse:', warehouse._id);
+        try {
+          const data = await warehouseApi.getWarehouseById(warehouse._id);
+          console.log('getWarehouseById returned:', data);
+          setFullWarehouse(data);
+          console.log('Full warehouse data set:', data);
+        } catch (error) {
+          console.error('Error fetching warehouse:', error);
+        }
+        console.log('Fetch attempt completed');
+      } else {
+        console.log('No _id found, skipping fetch');
+      }
+    };
+    fetchWarehouse();
+  }, [warehouse]);
+  
   const [loading, setLoading] = useState(false)
   const handleBooking = async () => {    
     const calculatedWeight = GetWeight(SelectedBagsize,  GetNoOfBags(SelectedBagsize, weight));
@@ -193,8 +228,13 @@ const [BagSizeDropdownData, setBagSizeDropdownData] = useState([]);
       Bookingdata?.startDate?.dateString, 
       Bookingdata?.endDate?.dateString,
     );
+    const wh = fullWarehouse || warehouse;
+    if (!wh) {
+      console.error('Warehouse not available');
+      return;
+    }
     const totalCost =
-      calculateCostPerBagPerDay(warehouse, Bookingdata) *
+      calculateCostPerBagPerDay(wh as Warehouse, Bookingdata) *
       totalDays *
       Bookingdata?.numberOfBags;
     try {
@@ -232,7 +272,7 @@ const [BagSizeDropdownData, setBagSizeDropdownData] = useState([]);
 const handleCommodityChange = (selectedCommodityName: string) => {
   setSelectedCommodity(selectedCommodityName);
 
-  const selectedCommodity = warehouse?.Commodity?.find(
+  const selectedCommodity = (fullWarehouse || warehouse)?.Commodity?.find(
     c => c.name === selectedCommodityName
   );
 
@@ -352,7 +392,7 @@ const handleCommodityChange = (selectedCommodityName: string) => {
               style={{alignItems: 'center', justifyContent: 'space-between'}}>
               <View>
                 <Text style={[textStyles.headingH6_5, {color: 'black'}]}>
-                  {warehouse?.warehouse_name}
+                  {(console.log(warehouse?.warehouse_id), warehouse?.warehouse_name)}
                 </Text>
               </View>
               <View style={{flexDirection: 'row', alignItems: 'center'}}>
@@ -475,7 +515,7 @@ const handleCommodityChange = (selectedCommodityName: string) => {
                   <DropdownInput
                     selectedValue={SelectedCommodity}
                     setSelectedValue={value => handleCommodityChange(value)}
-                    items={warehouse?.Commodity?.map(c => c.name)}
+                    items={(fullWarehouse || warehouse)?.Commodity?.map(c => c.name)}
                     label={t('Commodity')}
                     placeholder="Commodity"
                     icon={<Commodity />}
@@ -601,11 +641,10 @@ const handleCommodityChange = (selectedCommodityName: string) => {
                           Bookingdata.SelectedBagsize
                         }kg bag)`}
                       </Text>
-                      <Text style={[textStyles.bodyB2, {color: 'black'}]}>
-                        ₹{' '}
                         {(() => {
+                          // @ts-ignore
                           const total =
-                            calculateCostPerBagPerDay(warehouse, Bookingdata) *
+                            calculateCostPerBagPerDay((fullWarehouse || warehouse)!, Bookingdata) *
                             calculateDaysBetweenDates(
                               Bookingdata?.startDate?.dateString,
                               Bookingdata?.endDate?.dateString,
@@ -613,7 +652,6 @@ const handleCommodityChange = (selectedCommodityName: string) => {
                             parseInt(Bookingdata?.numberOfBags, 10);
                           return total > 0 ? total.toFixed(2) : '3500';
                         })()}
-                      </Text>
                     </View>
                     <View
                       style={{

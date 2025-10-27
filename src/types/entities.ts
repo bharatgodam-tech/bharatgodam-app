@@ -287,6 +287,11 @@ export interface Invoice extends MongoDocument{
   trackingid: string;
   estimated_truck_arrival: string;
   status: string;
+  warehouseName?: string;
+  pending_payment?: number;
+  invoice_type?: string;
+  fromDate?: string;
+  fumigation_cost?: number;
 }
 
 export interface InvoiceDetails {

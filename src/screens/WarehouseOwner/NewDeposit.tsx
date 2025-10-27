@@ -20,7 +20,7 @@ import HeaderComponent from '../../components/Header';
 import textStyles from '../../components/textStyles';
 import Layout from '../../layouts/layout';
 import {Booking, GradeAndDeposit, authApi} from '../../service/api';
-import {WithdrawalDetails, addDeposit} from '../../types/entities';
+import {WithdrawalDetails, addDeposit, FarmerBooking} from '../../types/entities';
 import {convertDate} from '../../utils/date';
 import DropdownInput from '../../components/customDropdown';
 
@@ -47,7 +47,7 @@ const NewDeposit = () => {
   const navigation = useNavigation<NavigationProp<Record<string, object>>>();
   const [checked, setChecked] = useState('');
   const [booking, setBooking] = useState<string[]>([]);
-  const [StaticData, setStaticData] = useState<WithdrawalDetails[]>([]);
+  const [StaticData, setStaticData] = useState<FarmerBooking[]>([]);
   const [bookingDetails, setBookingDetails] = useState<string[]>([]);
   const [bookingId, setBookingId] = useState<string[]>([]);
   const [bookingid, setbookingid] = useState<string>('');
@@ -163,6 +163,7 @@ const NewDeposit = () => {
     SelectedCommodity !== '' &&
     DepositDate !== '' &&
     ExpiryDate !== '' &&
+    checked !== '' && // Make sure commodity type is selected
     (checked === 'non-exchangeCommodity' ? RevalidationDate !== '' : true);
 
   console.log(bookingDetails, 868);
@@ -187,30 +188,77 @@ const NewDeposit = () => {
     );
   };
   const handleSelected = async (item: string) => {
-    console.log('[item]', item);
-    setSelectedCommodity(item);
-    setbookingid(bookingId[booking.indexOf(item)]);
-    const temp: WithdrawalDetails = StaticData[booking.indexOf(item)];
-    console.log(temp, 990);
-    const user_id = temp.user;
-    const userDetails = await authApi.getUser(user_id);
-    setBookingDetails([
-      userDetails.firstName,
-      userDetails.email,
-      temp.warehouse.warehouse_name,
-      temp.Commodity[0].name,
-      convertDate(temp.fromDate),
-      convertDate(temp.toDate),
-      temp.totalWeight + 'MT',
-      temp.totalWeight + 'MT',
-      temp.noOfBags,
-      temp.bagSize.replace('kg', '').trim(),
-    ]);
-    console.log(1);
-    setIsClickedCommodity(!isClickedCommodity);
+    try {
+      console.log('[item]', item);
+      setSelectedCommodity(item);
+      setbookingid(bookingId[booking.indexOf(item)]);
+      const temp: FarmerBooking = StaticData[booking.indexOf(item)];
+      console.log(temp, 'temp data');
+
+      if (!temp) {
+        console.error('No booking data found for selected item');
+        return;
+      }
+
+      const user_id = temp.user;
+      console.log('user_id:', user_id);
+
+      const userDetails = await authApi.getUser(user_id);
+      console.log('userDetails:', userDetails);
+
+      // Safely access nested properties with fallbacks
+      const bookingData = [
+        userDetails?.firstName || 'N/A',
+        userDetails?.email || 'N/A',
+        temp.warehouse?.warehouse_name || 'N/A',
+        temp.Commodity?.[0]?.name || temp.productname || 'N/A',
+        convertDate(temp.fromDate?.toString() || ''),
+        convertDate(temp.toDate?.toString() || ''),
+        (temp.totalWeight || 0) + ' MT',
+        (temp.totalWeight || 0) + ' MT',
+        temp.requestcapacity || 'N/A', // Using requestcapacity as noOfBags equivalent
+        'N/A', // No direct bagSize equivalent, using N/A
+      ];
+
+      console.log('Setting booking details:', bookingData);
+      setBookingDetails(bookingData);
+      setIsClickedCommodity(!isClickedCommodity);
+    } catch (error) {
+      console.error('Error in handleSelected:', error);
+      // Set some default values or show error
+      setBookingDetails(['Error loading data', '', '', '', '', '', '', '', '', '']);
+    }
+  };
+
+  const handleDropdownSelect = (item: string | string[]) => {
+    if (typeof item === 'string') {
+      handleSelected(item);
+    }
   };
   const handleSubmit = async () => {
     console.log(bookingDetails);
+
+    console.log('DEBUG: Current bookingid value:', bookingid);
+    console.log('DEBUG: bookingid type:', typeof bookingid);
+    console.log('DEBUG: bookingid length:', bookingid ? bookingid.length : 'null/undefined');
+
+    if (!bookingid || bookingid.trim() === '') {
+      Toast.show({
+        type: 'error',
+        text1: 'No Booking Selected',
+        text2: 'Please select a booking first.',
+      });
+      return;
+    }
+
+    if (!checked) {
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Please select a commodity type (Exchange or Non-exchange)',
+      });
+      return;
+    }
 
     const payload: addDeposit = {
       bookingId: bookingid,
@@ -268,7 +316,7 @@ const NewDeposit = () => {
           <View style={{gap: 16, paddingHorizontal: 16,marginBottom:20}}>
             <DropdownInput
               selectedValue={SelectedCommodity}
-              setSelectedValue={handleSelected}
+              setSelectedValue={handleDropdownSelect}
               items={booking}
               label={t('Booking ID')}
               placeholder="Booking ID"
@@ -453,34 +501,28 @@ const NewDeposit = () => {
               </TouchableOpacity>
             </View>
             <View style={{gap: -5}}>
-              {/* <View style={styles.radioButton}>
-                <RadioButton
-                  value="Pledge"
-                  status={
-                    checked === 'exchangeCommodity' ? 'checked' : 'unchecked'
-                  }
-                  onPress={() => setChecked('exchangeCommodity')}
-                />
+              <TouchableOpacity
+                style={styles.androidRadioButton}
+                onPress={() => setChecked('exchangeCommodity')}
+              >
+                <View style={styles.androidRadioOuter}>
+                  {checked === 'exchangeCommodity' && <View style={styles.androidRadioInner} />}
+                </View>
                 <Text style={styles.radioButtonText}>
                   {t('Exchange commodity')}
                 </Text>
-              </View>
-              <View style={styles.radioButton}>
-                <RadioButton
-                  value="Pledge"
-                  status={
-                    checked === 'non-exchangeCommodity'
-                      ? 'checked'
-                      : 'unchecked'
-                  }
-                  onPress={() => setChecked('non-exchangeCommodity')}
-                />
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.androidRadioButton}
+                onPress={() => setChecked('non-exchangeCommodity')}
+              >
+                <View style={styles.androidRadioOuter}>
+                  {checked === 'non-exchangeCommodity' && <View style={styles.androidRadioInner} />}
+                </View>
                 <Text style={styles.radioButtonText}>
                   {t('Non-exchange commodity')}
                 </Text>
-              </View> */}
-
-              
+              </TouchableOpacity>
             </View>
             <View>
               <Text
@@ -588,6 +630,27 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '600',
     color: '#1C1C1C',
+  },
+  androidRadioButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginVertical: 4,
+  },
+  androidRadioOuter: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 2,
+    borderColor: '#0C447D',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 12,
+  },
+  androidRadioInner: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: '#0C447D',
   },
   // radioButton: {
   //   flexDirection: 'row',

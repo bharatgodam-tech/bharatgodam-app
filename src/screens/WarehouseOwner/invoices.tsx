@@ -82,7 +82,7 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
     try {
       console.log('invoice==', invoice);
       setDownloadingInvoice(invoiceId);
-      const htmlContent = generateHTMLContent(invoice.bookingId, user);
+      const htmlContent = generateHTMLContent(invoice, user);
       const options = {
         html: htmlContent,
         fileName: `invoice_${invoice.invoice_no || invoice._id}`,
@@ -137,7 +137,6 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
       case 'Generate Bill':
         navigation.navigate('generateInvoice', {
           bookingId: item.bookingId?._id,
-          type: 'bill',
         });
         break;
 
@@ -258,7 +257,7 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
   const getData = async (variant: string) => {
     try {
       setLoading(true);
-      const invoices = await InvoiceApi.get_all_invoice();
+      const invoices = await InvoiceApi.get_all_invoice_and_bill();
       const users = await Promise.all(
         invoices.map(item =>
           authApi.getUser(item.User).catch(() => ({firstName: 'Unknown User'})),
@@ -274,26 +273,29 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
       console.log('[invoices]', JSON.stringify(pendingInvoices));
       if (variant === 'accepted') {
         for (const [index, item] of invoices.entries()) {
-          const user = users[index];
-          const warehouse = await warehouseApi.getWarehouseById(
-            item.bookingId.warehouse,
-          );
+          const user = users[index] as User;
+          // Use warehouseName from API response if available, otherwise fetch from warehouse API
+          const warehouseName = item.warehouseName;
+          let warehouse = null;
+          if (!warehouseName && item.bookingId?.warehouse?._id) {
+            warehouse = await warehouseApi.getWarehouseById(item.bookingId.warehouse._id);
+          }
           const action = 'View';
           const data = [
             item.bookingId.bookingId || item.bookingId.bookingId,
             item.invoice_no,
             user.firstName,
             item.bookingId.Commodity[0].name,
-            warehouse?.warehouse_name || '',
+            warehouseName || warehouse?.warehouse_name || '',
             convertDate(item.bookingId.updatedAt),
             '₹ ' + Number(item.bookingId.total_price).toFixed(2),
-            '₹ ' + Number(item?.pending_payment).toFixed(2),
+            '₹ ' + Number(item?.pending_payment || 0).toFixed(2),
             <TouchableOpacity
               onPress={() => {
                 if (item.invoice_type === 'bill') {
                   navigation.navigate('printBill', {Bill: item});
                 } else {
-                  navigation.navigate('printInvoice', {invoice: item._id});
+                  navigation.navigate('printInvoice', {invoice: item});
                 }
               }}>
               <Text style={textStyles.buttonTextUnderline}>{t("View")}</Text>
@@ -309,19 +311,22 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
       } else {
         for (const booking of pendingInvoices) {
           const action = 'Action';
-          const warehouse = await warehouseApi.getWarehouseById(
-            booking.bookingId.warehouse,
-          );
-          const username = booking.bookingId?.user?.firstName;
+          // Use warehouseName from API response if available, otherwise fetch from warehouse API
+          const warehouseName = booking.warehouseName;
+          let warehouse = null;
+          if (!warehouseName && booking.bookingId?.warehouse?._id) {
+            warehouse = await warehouseApi.getWarehouseById(booking.bookingId.warehouse._id);
+          }
+          const username = booking.bookingId?.name || 'Unknown User';
           const data = [
             booking.bookingId?.bookingId || booking._id,
             booking?.invoice_no || '',
             username,
             booking.bookingId?.Commodity[0].name,
-            warehouse?.warehouse_name || '',
+            warehouseName || warehouse?.warehouse_name || '',
             convertDate(booking.bookingId.toDate),
             '₹ ' + Number(booking?.bookingId?.total_price).toFixed(2),
-            '₹ ' + Number(booking?.bookingId.pending_price).toFixed(2) || Number(booking?.bookingId?.pending_payment).toFixed(2),
+            '₹ ' + Number(booking?.pending_payment || 0).toFixed(2),
             <InvoiceDropdown
               onSelect={selectedOption => {
                 handleInvoiceOptionSelect(selectedOption, booking);

@@ -31,6 +31,7 @@ export const api: AxiosInstance = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
+  timeout: 10000, // 10 seconds timeout
 });
 api.defaults.baseURL = BASE_URL;
 console.log('base URL===', BASE_URL);
@@ -444,18 +445,33 @@ const warehouseApi = {
   },
 
   getWarehouseById: async (id: string): Promise<Warehouse | null> => {
-    const url = `/api/warehouse/${id}`;
+    const url = `https://backend.bharatgodam.com/api/warehouse/${id}`;
+    console.log('Making fetch call to:', url);
     try {
-      const response: AxiosResponse<ApiRes<Warehouse>> = await api.get<
-        ApiRes<Warehouse>
-      >(url);
-      return response.data.data;
-    } catch (error) {
-      if (error instanceof AxiosError) {
-        console.error('Error fetching  warehouses:', error?.response?.data.error);
-      } else {
-        console.log(error);
+      const response = await fetch(url, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
       }
+
+      const data = await response.json();
+      console.log('Fetch call successful, response:', data);
+      
+      // Map API response to match TypeScript interface
+      // API returns "commodities" but interface expects "Commodity"
+      if (data.data && data.data.commodities) {
+        data.data.Commodity = data.data.commodities;
+        delete data.data.commodities;
+      }
+      
+      return data.data;
+    } catch (error) {
+      console.error('Fetch error:', error);
       return null;
     }
   },

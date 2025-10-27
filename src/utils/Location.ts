@@ -5,23 +5,36 @@ import { set } from './auth';
 
 const GOOGLE_MAPS_API_KEY = 'AIzaSyA45cVTPi8-ePUls0EQsv2q7nSAZIUux9Y';
 
-async function getAddressFromLocation(cb) {
+async function getAddressFromLocation(cb: (address: any, location: any) => void) {
   const granted = await requestLocationPermission();
   if (!granted) {
     console.warn('Location permission not granted');
+    cb(null, null); // Call callback with null values
     return;
   }
   try {
-    const position = Geolocation.getCurrentPosition(async(location) => {
+    Geolocation.getCurrentPosition(async(location) => {
       const { latitude, longitude } = location.coords;
       console.log(latitude,longitude)
-      const temp = await fetchGeocodeData(latitude, longitude);
-      console.log(temp,111)
-      cb(temp, { latitude, longitude })
+      try {
+        const temp = await fetchGeocodeData(latitude, longitude);
+        console.log(temp,111)
+        cb(temp, { latitude, longitude })
+      } catch (geocodeError) {
+        console.error('Error fetching geocode data:', geocodeError);
+        cb(null, { latitude, longitude }); // Call with location but no address
+      }
+    }, (error) => {
+      console.error('Error getting current position:', error);
+      cb(null, null); // Call with null values on error
+    }, {
+      enableHighAccuracy: true,
+      timeout: 15000,
+      maximumAge: 10000
     });
-    console.log(position,102)
   } catch (error) {
     console.error('Error getting location:', error);
+    cb(null, null); // Call with null values on error
   }
 }
 

@@ -1,6 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {StyleSheet, View} from 'react-native';
 import MapView, {Marker, Region} from 'react-native-maps';
+import {ActivityIndicator} from 'react-native-paper';
 import getAddressFromLocation, {fetchGeocodeData} from '../utils/Location';
 
 export type Address = {
@@ -17,33 +18,36 @@ export type Location = {
 };
 
 interface MapComponentProps {
-  onAddressSelected: (address: Address | undefined) => void;
+  onAddressSelected: (address: Address | undefined, markerPos?: Location) => void;
 }
 
 const MapComponent: React.FC<MapComponentProps> = ({onAddressSelected}) => {
   const mapRef = useRef<MapView | null>(null); // Reference for MapView
 
   const [region, setRegion] = useState<Region>({
-    latitude: 37.78825,
-    longitude: -122.4324,
+    latitude: 20.5937, // Default to India coordinates
+    longitude: 78.9629,
     latitudeDelta: 0.0922,
     longitudeDelta: 0.0421,
   });
 
   const [markerPosition, setMarkerPosition] = useState<Location>({
-    latitude: 37.78825,
-    longitude: -122.4324,
+    latitude: 20.5937, // Default to India coordinates
+    longitude: 78.9629,
   });
+
+  const [isLoadingLocation, setIsLoadingLocation] = useState(true);
 
   useEffect(() => {
     console.log('Fetching user location...');
+    setIsLoadingLocation(true);
 
     getAddressFromLocation((address: Address, location: Location) => {
       if (address && location) {
         console.log('User location:', location.latitude, location.longitude);
 
         setMarkerPosition(location);
-        onAddressSelected(address, markerPosition);
+        onAddressSelected(address, location);
 
         const newRegion = {
           latitude: location.latitude,
@@ -59,7 +63,15 @@ const MapComponent: React.FC<MapComponentProps> = ({onAddressSelected}) => {
           mapRef.current.animateToRegion(newRegion, 1000);
         }
       }
+      setIsLoadingLocation(false);
     });
+
+    // Set a timeout to stop loading if location takes too long
+    const timeout = setTimeout(() => {
+      setIsLoadingLocation(false);
+    }, 10000);
+
+    return () => clearTimeout(timeout);
   }, []);
 
   const handleDragEnd = async (e: any) => {
@@ -100,6 +112,11 @@ const MapComponent: React.FC<MapComponentProps> = ({onAddressSelected}) => {
           onDragEnd={handleDragEnd}
         />
       </MapView>
+      {isLoadingLocation && (
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color="#0C447D" />
+        </View>
+      )}
     </View>
   );
 };
@@ -114,6 +131,15 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
     height: '100%',
     width: '100%',
+  },
+  loadingContainer: {
+    position: 'absolute',
+    top: '50%',
+    left: '50%',
+    transform: [{ translateX: -25 }, { translateY: -25 }],
+    backgroundColor: 'rgba(255, 255, 255, 0.8)',
+    borderRadius: 50,
+    padding: 10,
   },
 });
 
