@@ -53,8 +53,9 @@ const {width, height} = Dimensions.get('window');
 
 const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
   const variant = useSelector((state: RootState) => state.user.role);
+  const { t, i18n } = useTranslation();
   const today = new Date();
-  const month = today.toLocaleString('default', {month: 'short'});
+  const month = today.toLocaleString(i18n.language, {month: 'short'});
   const day = today.getDate();
   const year = today.getFullYear();
   const date = `${day} ${month} ${year}`;
@@ -75,11 +76,11 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
   const [StaticData, setStaticData] = useState<WithdrawalDetails[]>([]);
   const [withdrawal, setWithdrawal] = useState('');
   const [tentative, setTentative] = useState('');
+  const [tentativeDisplay, setTentativeDisplay] = useState('');
   const [withdrawalValue, setWithdrawalValue] = useState('');
   const [otp, setOtp] = useState(false);
   const [verifyOtp, setVerifyOtp] = useState(false);
   const [error, setError] = useState(false);
-  const { t, i18n } = useTranslation();
   const [condition,setCondition] = useState(false)
   const [startDate, setStartDate] = useState<Date | null>(null)
   const [endDate, setEndDate] = useState<Date | null>(null)
@@ -96,6 +97,22 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
     t('Total no of bags'),
     t('Bag size'),
   ];
+
+  // Update tentativeDisplay when tentative or language changes
+  useEffect(() => {
+    if (tentative) {
+      const dateObj = new Date(tentative);
+      const formatted = dateObj.toLocaleDateString(i18n.language, {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric'
+      });
+      setTentativeDisplay(formatted);
+    } else {
+      setTentativeDisplay('');
+    }
+  }, [tentative, i18n.language]);
+
   const [code, setCode] = useState('');
   const ref = useBlurOnFulfill({value: code, cellCount: 4});
   const [props, getCellOnLayoutHandler] = useClearByFocusCell({
@@ -285,26 +302,8 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
   }
 
   const parseDateString = (dateStr: string) => {
-    const [day, monthStr, year] = dateStr.split(" ");
-    
-    // Month mappings for different locales
-    const months: { [key: string]: number } = {
-      // English months
-      Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5,
-      Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11,
-      
-      // Hindi months (Devanagari script - short forms used by toLocaleString)
-      'जन॰': 0, 'फर॰': 1, 'मार्च': 2, 'अप्रैल': 3, 'मई': 4, 'जून': 5,
-      'जुल॰': 6, 'अग॰': 7, 'सित॰': 8, 'अक्तू॰': 9, 'नव॰': 10, 'दिस॰': 11,
-    };
-  
-    const month = months[monthStr];
-    if (month === undefined) {
-      console.warn(`Unknown month abbreviation: ${monthStr}. Date string: ${dateStr}`);
-      return new Date(NaN); // Return invalid date to trigger validation error
-    }
-    
-    return new Date(parseInt(year), month, parseInt(day));
+    // Since dateStr is now ISO format (e.g., "2024-09-15"), parse directly
+    return new Date(dateStr);
   };
   const handleotp = async() => {
     // console.log('🔓 OTP MODAL OPEN ATTEMPT');
@@ -691,15 +690,15 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
             <Calender />
             <View
               style={{
-                justifyContent: tentative ? 'space-between' : 'center',
+                justifyContent: tentativeDisplay ? 'space-between' : 'center',
                 height: '70%',
                 width: '75%',
               }}>
-              <Text style={tentative ? styles.sortText1 : styles.sortText2}>
+              <Text style={tentativeDisplay ? styles.sortText1 : styles.sortText2}>
                 {t('tentative_withdrawal')}
               </Text>
-              {tentative && (
-                <Text style={styles.selectedText}>{tentative}</Text>
+              {tentativeDisplay && (
+                <Text style={styles.selectedText}>{tentativeDisplay}</Text>
               )}
             </View>
           </TouchableOpacity>
@@ -734,7 +733,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
         {withdrawal === 'Partial withdrawal' && data.length > 0 && (
           <View style={[styles.sortby, {marginTop: 16}]}>
             <CustomInputText
-              PlaceHolder={t('weight_to_be_withdrawn')}
+              PlaceHolder='weight_to_be_withdrawn'
               onTextChange={handleValue}
               keyboard="numeric"
               metric={

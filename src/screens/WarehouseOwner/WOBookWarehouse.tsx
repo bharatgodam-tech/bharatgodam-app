@@ -779,7 +779,7 @@ const handleCommodityChange = (selectedCommodityName: string) => {
                       <Weight />
                     </View>
                     <CustomInput
-                      PlaceHolder="Weight"
+                      PlaceHolder={t('Weight')}
                       onTextChange={setweight}
                       keyboardType="numeric"
                       txt={weight}
@@ -819,7 +819,7 @@ const handleCommodityChange = (selectedCommodityName: string) => {
                       <Bag />
                     </View>
                     <CustomInput
-                      PlaceHolder="No. of bags"
+                      PlaceHolder={t('No. of bags')}
                       txt={
                         weight && SelectedUnit && SelectedBagsize
                           ? GetNoOfBags(SelectedBagsize, weight)

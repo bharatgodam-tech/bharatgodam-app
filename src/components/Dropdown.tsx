@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   View,
   ViewStyle,
+  ActivityIndicator,
 } from 'react-native';
 import Dropdown from '../assets/Dropdown';
 import CustomCheckBox from './customCheckBox';
@@ -26,6 +27,7 @@ interface DropdownInputProps {
   checkbox?: boolean;
   isOpen: boolean;
   setIsOpen: (value: boolean) => void;
+  loading?: boolean;
 }
 
 const DropdownInput: React.FC<DropdownInputProps> = ({
@@ -42,6 +44,7 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
   checkbox = false,
   isOpen,
   setIsOpen,
+  loading = false,
 }) => {
   const selectedValues = Array.isArray(selectedValue)
     ? selectedValue
@@ -121,40 +124,46 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
           showsVerticalScrollIndicator={true}
           nestedScrollEnabled={true}
         >
-          {items.map((item, index) => (
-            <TouchableOpacity
-              key={index}
-              activeOpacity={0.7}
-              style={{
-                width: '100%',
-                height: 50,
-                justifyContent: 'flex-start',
-                flexDirection: 'row',
-                alignItems: 'center',
-                paddingHorizontal: 10,
-              }}
-              onPress={() => {
-                if (checkbox) {
-                  handleCheckboxPress(item);
-                } else {
-                  setSelectedValue(item);
-                  setIsOpen(false);
-                }
-              }}
-            >
-              {checkbox && (
-                <CustomCheckBox
-                  style={{ marginRight: 10 }}
-                  value={selectedValues.includes(item)}
-                  onPress={() => handleCheckboxPress(item)}
+          {loading ? (
+            <View style={{ padding: 20, alignItems: 'center' }}>
+              <ActivityIndicator size="small" color="#0C447D" />
+            </View>
+          ) : (
+            items.map((item, index) => (
+              <TouchableOpacity
+                key={index}
+                activeOpacity={0.7}
+                style={{
+                  width: '100%',
+                  height: 50,
+                  justifyContent: 'flex-start',
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  paddingHorizontal: 10,
+                }}
+                onPress={() => {
+                  if (checkbox) {
+                    handleCheckboxPress(item);
+                  } else {
+                    setSelectedValue(item);
+                    setIsOpen(false);
+                  }
+                }}
+              >
+                {checkbox && (
+                  <CustomCheckBox
+                    style={{ marginRight: 10 }}
+                    value={selectedValues.includes(item)}
+                    onPress={() => handleCheckboxPress(item)}
+                  />
+                )}
+                <CustomText
+                  translationKey={item}
+                  style={{ fontWeight: 'bold', color: 'black' }}
                 />
-              )}
-              <CustomText
-                translationKey={item}
-                style={{ fontWeight: 'bold', color: 'black' }}
-              />
-            </TouchableOpacity>
-          ))}
+              </TouchableOpacity>
+            ))
+          )}
         </ScrollView>
       )}
     </View>

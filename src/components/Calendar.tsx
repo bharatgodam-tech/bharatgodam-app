@@ -62,13 +62,8 @@ export default function CalendarModal({
               setError(true);
               return;
             }
-            const selectedDate = new Date(days.dateString);
-            const month = selectedDate.toLocaleString('default', {
-              month: 'short',
-            });
-            const day = selectedDate.getDate();
-            const year = selectedDate.getFullYear();
-            setDate(`${day} ${month} ${year}`);
+            // Pass ISO date string instead of formatted string
+            setDate(days.dateString);
             handleToggleCalendar();
             setError(false);
           }}

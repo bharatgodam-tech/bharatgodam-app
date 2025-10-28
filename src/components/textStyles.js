@@ -8,7 +8,7 @@ const textStyles = StyleSheet.create({
         fontWeight: '600',
         lineHeight: 19,
         color: '#0C447D',
-        paddingVertical: 8,
+        paddingVertical: 2,
         paddingLeft: 6,
     },
     headingH6: {

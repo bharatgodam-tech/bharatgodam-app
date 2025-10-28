@@ -52,8 +52,13 @@ const OwnerDashboard = () => {
   const [bookings, setBookings] = useState<FarmerBooking[] | []>([]);
   const [Expiredbookings, setExpiredBookings] = useState<FarmerBooking[] | []>([]);
   const [Futurebookings, setFutureBookings] = useState<FarmerBooking[] | []>([]);
-  const [range, setRange] = useState(t('Last 3 months'));
+  const [range, setRange] = useState('Last 3 months');
   const [toggleRange, setToggleRange] = useState(false);
+
+  // Update range when language changes
+  useEffect(() => {
+    setRange(t('Last 3 months'));
+  }, [t]);
 
 
   const rangeOptions = [

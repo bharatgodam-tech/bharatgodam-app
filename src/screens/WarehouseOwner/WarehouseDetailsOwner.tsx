@@ -38,7 +38,7 @@ import textStyles from '../../components/textStyles';
 import { RootState } from '../../redux/store';
 import { getAllBanks, getallCommodity, warehouseApi } from '../../service/api';
 import { FileType, UploadMultipleFiles } from '../../service/fileupload';
-import { Manager } from '../../types/entities';
+import { Manager, Warehouse } from '../../types/entities';
 import { RootStackParamList } from '../../types/navigationTypes';
 import { useFocusEffect } from '@react-navigation/native';
 
@@ -48,13 +48,14 @@ type DetailsScreenProps = NativeStackScreenProps<
 >;
 
 interface WeightPrice {
-  weight: number;
+  weight: string;
   price: string;
 }
 
 interface Commodity {
   name: string;
-  weightsAndPrices: WeightPrice[];
+  bags: string[];
+  price_perday: WeightPrice[];
 }
 const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
   navigation,
@@ -72,7 +73,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
     boolean | undefined
   >(false);
   const [SelectedCommodity, setSelectedCommodity] = useState<string>('');
-  const [SelectedCommodityObject, setSelectedCommodityObject] = useState([]);
+  const [SelectedCommodityObject, setSelectedCommodityObject] = useState<Commodity | null>(null);
   const [SelectedWeight, setSelectedWeight] = useState<number>(0);
   const [selectAll, setSelectAll] = useState<boolean>(false);
   const [Manager, setManager] = useState<Manager>();
@@ -87,20 +88,86 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
   const [selectedBank, setSelectedBank] = useState<string[] | [] | ''>([]);
   const [Banks, setBanks] = useState<any>([]);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
-  const [Commodities, setcommodities] = useState([]);
+  const [Commodities, setcommodities] = useState<Commodity[]>([]);
   const [imageUris, setImageUris] = useState<string[]>([]);
   const [imageDelete, setImageDelete] = useState<string[]>([]);
   const [loader, setLoader] = useState<boolean>(false);
+  const [commodityLoading, setCommodityLoading] = useState<boolean>(true);
+  const [banksLoading, setBanksLoading] = useState<boolean>(true);
+  const [fullWarehouse, setFullWarehouse] = useState<Warehouse | null>(null);
+
   useEffect(() => {
     if (warehouse) {
-      setImageUris([
-        ...(warehouse.other_photo || []),
-        ...(warehouse.main_photo || []),
-      ]);
+      console.log('Warehouse ID:', warehouse._id);
+      if (warehouse.main_photo || warehouse.other_photo) {
+        console.log('Warehouse already has photos, setting fullWarehouse');
+        setFullWarehouse(warehouse);
+      } else {
+        console.log('Warehouse missing photos, fetching full data');
+        // Fetch full warehouse data
+        const fetchFullWarehouse = async () => {
+          try {
+            console.log('Fetching full warehouse data for ID:', warehouse._id);
+            const full = await warehouseApi.getWarehouseById(warehouse._id);
+            console.log('Fetched warehouse data:', full);
+            if (full) {
+              setFullWarehouse(full);
+              console.log('fullWarehouse set with data');
+            } else {
+              console.log('Fetched data is null');
+            }
+          } catch (error) {
+            console.error('Error fetching full warehouse:', error);
+          }
+        };
+        fetchFullWarehouse();
+      }
+    }
+  }, [warehouse]);
+
+  const currentWarehouse = fullWarehouse || warehouse;
+  console.log('currentWarehouse:', currentWarehouse ? 'exists' : 'null', currentWarehouse?.main_photo, currentWarehouse?.other_photo);
+  console.log('📸 Image URIs:', imageUris);
+  useEffect(() => {
+    console.log('useEffect for imageUris running, currentWarehouse:', currentWarehouse ? 'has data' : 'no data');
+    if (currentWarehouse) {
+      console.log('Current warehouse logo:', currentWarehouse.logo);
+      console.log('Current warehouse main_photo:', currentWarehouse.main_photo);
+      console.log('Current warehouse other_photo:', currentWarehouse.other_photo);
+      console.log('Current warehouse object keys:', Object.keys(currentWarehouse));
+      const photos = [
+        currentWarehouse.logo,
+        ...(currentWarehouse.other_photo || []),
+        ...(currentWarehouse.main_photo || []),
+      ].filter(Boolean);
+      setImageUris(photos);
+      console.log('imageUris set to:', photos);
+    } else {
+      console.log('No currentWarehouse, skipping setImageUris');
     }
     const getData = async () => {
-      const commodities = await getallCommodity();
-      setcommodities(commodities);
+      console.log('⏱️ Starting commodity fetch...');
+      const startTime = Date.now();
+      
+      // Add a timeout to detect hanging
+      const timeout = setTimeout(() => {
+        console.log('⏳ Commodity fetch still running after 10 seconds...');
+      }, 10000);
+      
+      try {
+        const commodities = await getallCommodity();
+        clearTimeout(timeout);
+        const endTime = Date.now();
+        console.log('✅ Commodity fetch completed in:', endTime - startTime, 'ms');
+        console.log('📦 Commodities data length:', commodities?.length || 'undefined');
+        setcommodities(commodities);
+        setCommodityLoading(false);
+      } catch (error) {
+        clearTimeout(timeout);
+        console.log('❌ Commodity fetch failed:', error);
+        console.log('🔍 Error details:', JSON.stringify(error, null, 2));
+        setCommodityLoading(false);
+      }
     };
     getData();
   }, [warehouse]);
@@ -249,9 +316,11 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
       );
       
       setBanks(uniqueBanks);
+      setBanksLoading(false);
       
     } catch (error) {
       console.error(error);
+      setBanksLoading(false);
     }
   };
 
@@ -274,7 +343,7 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
         c => c.name.toLocaleLowerCase() === SelectedCommodity,
       );
       if (commodity) {
-        setWeightsAndPrices(commodity?.price_perday);
+        setWeightsAndPrices(commodity?.price_perday?.map(p => ({ weight: p.weight, price: p.price.toString() })) || []);
       }
     }
   }, [SelectedCommodity]);
@@ -305,11 +374,11 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
       ).map((weight: number) => {
         // Check if the weight already exists in the current state
         const existingEntry = weightsAndPrices.find(
-          entry => entry.weight == weight,
+          entry => entry.weight === weight.toString(),
         );
 
         return {
-          weight,
+          weight: weight.toString(),
           price: existingEntry?.price || '', // Retain existing price or reset to empty
         };
       });
@@ -328,15 +397,15 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
 
   const handleWeightChange = (weight: number, checked: boolean) => {
     if (checked) {
-      setWeightsAndPrices(prev => [...prev, { weight, price: '' }]);
+      setWeightsAndPrices(prev => [...prev, { weight: weight.toString(), price: '' }]);
     } else {
-      setWeightsAndPrices(prev => prev.filter(wp => wp.weight != weight));
+      setWeightsAndPrices(prev => prev.filter(wp => wp.weight !== weight.toString()));
     }
   };
 
   const handlePriceChange = (weight: number, price: string) => {
     setWeightsAndPrices(prev =>
-      prev.map(wp => (wp.weight == weight ? { ...wp, price: price } : wp)),
+      prev.map(wp => (wp.weight === weight.toString() ? { ...wp, price: price } : wp)),
     );
   };
 
@@ -346,11 +415,12 @@ const WarehouseDetailsOwner: React.FC<DetailsScreenProps> = ({
       ...prev,
       {
         name: SelectedCommodity,
-        weightsAndPrices,
+        bags: SelectedCommodityObject ? SelectedCommodityObject.bags : [],
+        price_perday: weightsAndPrices,
       },
     ]);
     setSelectedCommodity('');
-    setSelectedCommodityObject([]);
+    setSelectedCommodityObject(null);
     setWeightsAndPrices([]);
   };
 const handleBulkAddCommodities = async () => {
@@ -374,13 +444,13 @@ const handleBulkAddCommodities = async () => {
     const allCommodities = [
       {
         name: SelectedCommodity,
-        weightsAndPrices,
+        price_perday: weightsAndPrices,
       },
       ...commodities,
     ];
 
     for (const commodity of allCommodities) {
-      for (const wp of commodity.weightsAndPrices) {
+      for (const wp of commodity.price_perday || []) {
         if (!wp.price) {
           priceMissing = true;
           continue;
@@ -429,7 +499,7 @@ const handleBulkAddCommodities = async () => {
     Toast.show({
       type: 'error',
       text1: 'Error',
-      text2: error?.response?.data?.error || 'Failed to process request.',
+      text2: typeof error?.response?.data?.error === 'string' ? error.response.data.error : error?.message || 'Failed to process request.',
     });
   }
 };
@@ -851,13 +921,18 @@ const handleBulkAddCommodities = async () => {
             <Text style={[textStyles.headingH7, { color: 'black' }]}>
               {t("Delete_Photos")}
             </Text>
+            {/* <Text style={{ color: 'black' }}>Number of photos: {imageUris.length}</Text> */}
             <FlatList
               data={imageUris}
               horizontal
               keyExtractor={(item, index) => index.toString()}
               renderItem={({ item, index }) => (
                 <View style={styles.imageContainer}>
-                  <Image source={{ uri: item }} style={styles.image} />
+                  <Image 
+                    source={{ uri: item }} 
+                    style={styles.image} 
+                    onError={(error) => console.log('Image load error:', error.nativeEvent, 'for URI:', item)}
+                  />
                   <TouchableOpacity
                     style={styles.removeButton}
                     onPress={() => onRemove(index)}>
@@ -908,6 +983,7 @@ const handleBulkAddCommodities = async () => {
               scrollViewStyle={{ maxHeight: 300, zIndex:1 }}
               placeholder={t("Select_Banks")}
               checkbox={true}
+              loading={banksLoading}
               isOpen={openDropdown === 'banks'}
               setIsOpen={isOpen => setOpenDropdown(isOpen ? 'banks' : null)}
             />
@@ -965,6 +1041,7 @@ const handleBulkAddCommodities = async () => {
                 label="Commodity"
                 placeholder="Commodity"
                 icon={<Commodity />}
+                loading={commodityLoading}
                 isOpen={openDropdown === 'commodities'}
                 setIsOpen={isOpen =>
                   setOpenDropdown(isOpen ? 'commodities' : null)
@@ -1011,13 +1088,13 @@ const handleBulkAddCommodities = async () => {
           </View>
 
   {/* Table Rows */}
-  {(SelectedCommodity
+  {(SelectedCommodity && SelectedCommodityObject
     ? SelectedCommodityObject.bags.map((bag: any) =>
         parseInt(bag.replace('kg', '')),
       )
     : [25, 50, 75, 100]
   ).map((weight: any) => {
-    const isChecked = weightsAndPrices.some(wp => wp.weight == weight);
+    const isChecked = weightsAndPrices.some(wp => wp.weight === weight.toString());
     return (
       <View
         key={weight}
@@ -1052,7 +1129,9 @@ const handleBulkAddCommodities = async () => {
           <TextInput
             keyboardType="decimal-pad"
             value={
-              weightsAndPrices.find(wp => wp.weight == weight)?.price.toString() || ''
+
+              weightsAndPrices.find(wp => wp.weight === weight.toString())?.price.toString() || ''
+
             }
             onChangeText={text => {
               handlePriceChange(weight, text);
