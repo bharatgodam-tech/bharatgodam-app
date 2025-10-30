@@ -259,7 +259,7 @@ const getData = async () => {
                       <View style={styles.addressContainer}>
                         <Location />
                         <Text style={[textStyles.bodyB3, styles.addressText]}>
-                          {`${item.locality_area}, ${item.city}, ${item.State}`}
+                           {[item.locality_area, item.city, item.State].filter(Boolean).join(', ')}
                         </Text>
                       </View>
                     </View>

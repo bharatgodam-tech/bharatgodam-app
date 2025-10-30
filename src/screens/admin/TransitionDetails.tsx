@@ -254,7 +254,7 @@ const Transition_Table = ({route}) => {
       );
       const tempy = [];
 
-      console.log('temp1', temp1);
+      console.log('temp1', JSON.stringify(temp1?.data?.data));
 
       for (const item of temp1.data.data.filter(
         item => item.status !== 'Expired' && item.isBookingWithdrawn,
@@ -270,10 +270,10 @@ const Transition_Table = ({route}) => {
           console.log(`Valid Withdrawal ID: ${withdrawalID}`);
         }
 
-        const warehouseName = await getwarehousename(item?.warehouse);
+        // const warehouseName = await getwarehousename(item?.warehouse);
 
         const data = [
-          warehouseName,
+          item?.warehouse?.warehouse_name,
           formatDate(item?.gradeDetails?.depositDate),
           item?.gradeDetails?.slotNumber,
           withdrawalID,

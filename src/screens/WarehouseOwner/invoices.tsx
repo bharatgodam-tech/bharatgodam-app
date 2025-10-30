@@ -317,7 +317,8 @@ const InvoiceScreen: React.FC<BookingsProps> = ({route, navigation}) => {
           if (!warehouseName && booking.bookingId?.warehouse?._id) {
             warehouse = await warehouseApi.getWarehouseById(booking.bookingId.warehouse._id);
           }
-          const username = booking.bookingId?.name || 'Unknown User';
+          console.log('[booking.bookingId]', JSON.stringify(booking.bookingId));
+          const username = (booking.bookingId?.user?.firstName + booking.bookingId?.user?.lastName) || 'Unknown User';
           const data = [
             booking.bookingId?.bookingId || booking._id,
             booking?.invoice_no || '',

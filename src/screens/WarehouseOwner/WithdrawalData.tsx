@@ -336,12 +336,10 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
         return;
       }
       let temp = await GradeAndDeposit.get_deposit();
-      console.log('12==1',temp);
       
       temp = temp.filter(
         item=> !item.bookingId.isBookingWithdrawn
       )
-      console.log('21===',temp);
       
       setDepositId(temp.map((item) => item.depositId))
       setStaticData(temp)
