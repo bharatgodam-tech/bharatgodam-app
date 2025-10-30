@@ -669,5 +669,18 @@
   "Photo": "ഫോട്ടോ",
   "Overall grade": "മൊത്തം ഗ്രേഡ്",
   "Accept": "സ്വീകരിക്കുക",
-  "AreYouSure": "ഗ്രേഡിംഗ് & കാലഹരണ തീയതി അഭ്യർത്ഥന തള്ളണോ എന്ന് നിങ്ങൾക്കു ഉറപ്പാണോ?"
+  "AreYouSure": "ഗ്രേഡിംഗ് & കാലഹരണ തീയതി അഭ്യർത്ഥന തള്ളണോ എന്ന് നിങ്ങൾക്കു ഉറപ്പാണോ?",
+  "month_short_jan": "ജനു",
+"month_short_feb": "ഫെബ്ര",
+"month_short_mar": "മാർ",
+"month_short_apr": "ഏപ്രി",
+"month_short_may": "മേയ്",
+"month_short_jun": "ജൂൺ",
+"month_short_jul": "ജൂലൈ",
+"month_short_aug": "ഓഗ",
+"month_short_sep": "സെപ്റ്റ്",
+"month_short_oct": "ഒക്ടോ",
+"month_short_nov": "നവം",
+"month_short_dec": "ഡിസം"
+
 }

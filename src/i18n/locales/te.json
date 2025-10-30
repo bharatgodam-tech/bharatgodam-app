@@ -606,5 +606,18 @@
   "Photo": "ఫోటో",
   "Overall grade": "మొత్తం గ్రేడ్",
   "Accept": "అంగీకరించండి",
-  "AreYouSure": "గ్రేడింగ్ & గడువు తేదీ అభ్యర్థనను మీరు నిజంగా తిరస్కరించాలని నిశ్చయమా?"
+  "AreYouSure": "గ్రేడింగ్ & గడువు తేదీ అభ్యర్థనను మీరు నిజంగా తిరస్కరించాలని నిశ్చయమా?",
+  "month_short_jan": "జన",
+"month_short_feb": "ఫిబ్ర",
+"month_short_mar": "మార్చి",
+"month_short_apr": "ఏప్రి",
+"month_short_may": "మే",
+"month_short_jun": "జూన్",
+"month_short_jul": "జులై",
+"month_short_aug": "ఆగ",
+"month_short_sep": "సెప్టెం",
+"month_short_oct": "అక్టో",
+"month_short_nov": "నవం",
+"month_short_dec": "డిసెం"
+
 }

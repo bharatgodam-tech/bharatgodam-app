@@ -579,5 +579,18 @@
   "Photo": "ଫଟୋ",
   "Overall grade": "ସମ୍ପୂର୍ଣ୍ଣ ଗ୍ରେଡ୍",
   "Accept": "ଅନୁମୋଦନ କରନ୍ତୁ",
-  "AreYouSure": "ଗ୍ରେଡିଂ ଏବଂ ଶେଷ ତାରିଖ ପାଇଁ ଅନୁରୋଧକୁ ଆପଣ ନିଶ୍ଚିତ ଭାବରେ ପ୍ରତ୍ୟାଖ୍ୟାନ କରିବାକୁ ଚାହାଁଛନ୍ତି କି?"
+  "AreYouSure": "ଗ୍ରେଡିଂ ଏବଂ ଶେଷ ତାରିଖ ପାଇଁ ଅନୁରୋଧକୁ ଆପଣ ନିଶ୍ଚିତ ଭାବରେ ପ୍ରତ୍ୟାଖ୍ୟାନ କରିବାକୁ ଚାହାଁଛନ୍ତି କି?",
+  "month_short_jan": "ଜାନ",
+"month_short_feb": "ଫେବ୍",
+"month_short_mar": "ମାର୍",
+"month_short_apr": "ଅପ୍ରି",
+"month_short_may": "ମେ",
+"month_short_jun": "ଜୁନ",
+"month_short_jul": "ଜୁଲା",
+"month_short_aug": "ଅଗ",
+"month_short_sep": "ସେପ୍",
+"month_short_oct": "ଅକ୍ଟୋ",
+"month_short_nov": "ନଭେ",
+"month_short_dec": "ଡିସେ"
+
 }

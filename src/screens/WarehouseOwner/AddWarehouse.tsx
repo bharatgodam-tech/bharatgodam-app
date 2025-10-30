@@ -155,6 +155,10 @@ const AddWarehouse = ({route}: {route: any}) => {
         city: Address.city,
         State: Address.State,
       }));
+      const userState = statesOfIndia?.find(state => state?.name === Address.State)
+      if(userState){
+        setSelectedItem(userState)
+      }
     }
   }, [Address]);
   
@@ -246,6 +250,7 @@ const AddWarehouse = ({route}: {route: any}) => {
     inputs.mobile_number !== '' &&
     selectedItem !== null &&
     SelectedUnit !== '';
+
 return (
   <View style={{flex: 1, backgroundColor: '#ffffff'}}>
     <Layout>

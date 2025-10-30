@@ -555,5 +555,18 @@
   "Photo": "ફોટો",
   "Overall grade": "સામાન્ય ગ્રેડ",
   "Accept": "સ્વીકારો",
-  "AreYouSure": "શું તમે ખરેખર ગ્રેડિંગ અને સમાપ્તિ તારીખ માટેની વિનંતી સ્વીકારવા માગતા નથી?"
+  "AreYouSure": "શું તમે ખરેખર ગ્રેડિંગ અને સમાપ્તિ તારીખ માટેની વિનંતી સ્વીકારવા માગતા નથી?",
+  "month_short_jan": "જાન",
+"month_short_feb": "ફેબ્રુ",
+"month_short_mar": "માર્ચ",
+"month_short_apr": "એપ્રિલ",
+"month_short_may": "મે",
+"month_short_jun": "જૂન",
+"month_short_jul": "જુલાઈ",
+"month_short_aug": "ઑગ",
+"month_short_sep": "સપ્ટે",
+"month_short_oct": "ઑક્ટો",
+"month_short_nov": "નવે",
+"month_short_dec": "ડિસે"
+
 }

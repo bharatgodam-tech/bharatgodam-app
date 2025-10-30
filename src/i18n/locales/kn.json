@@ -608,5 +608,18 @@
   "Photo": "ಫೋಟೋ",
   "Overall grade": "ಒಟ್ಟು ಗ್ರೇಡ್",
   "Accept": "ಒಪ್ಪಿಸಿ",
-  "AreYouSure": "ಗ್ರೇಡಿಂಗ್ ಮತ್ತು ಅವಧಿಯ ದಿನಾಂಕದ ವಿನಂತಿಯನ್ನು ನೀವು ಖಂಡಿತವಾಗಿ ತಿರಸ್ಕರಿಸಲು ಇಚ್ಛಿಸುತ್ತೀರಾ?"
+  "AreYouSure": "ಗ್ರೇಡಿಂಗ್ ಮತ್ತು ಅವಧಿಯ ದಿನಾಂಕದ ವಿನಂತಿಯನ್ನು ನೀವು ಖಂಡಿತವಾಗಿ ತಿರಸ್ಕರಿಸಲು ಇಚ್ಛಿಸುತ್ತೀರಾ?",
+  "month_short_jan": "ಜನ",
+"month_short_feb": "ಫೆಬ್ರ",
+"month_short_mar": "ಮಾರ್ಚ್",
+"month_short_apr": "ಏಪ್ರಿ",
+"month_short_may": "ಮೇ",
+"month_short_jun": "ಜೂನ್",
+"month_short_jul": "ಜುಲೈ",
+"month_short_aug": "ಆಗ",
+"month_short_sep": "ಸೆಪ್ಟೆ",
+"month_short_oct": "ಅಕ್ಟೋ",
+"month_short_nov": "ನವೆಂ",
+"month_short_dec": "ಡಿಸೆಂ"
+
 }

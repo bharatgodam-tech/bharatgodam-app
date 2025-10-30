@@ -608,5 +608,18 @@
   "Photo": "புகைப்படம்",
   "Overall grade": "மொத்த தரம்",
   "Accept": "ஏற்கவும்",
-  "AreYouSure": "காலாவதி தேதி மற்றும் தரநிலை கோரிக்கையை நீங்கள் நிச்சயமாக மறுக்க விரும்புகிறீர்களா?"
+  "AreYouSure": "காலாவதி தேதி மற்றும் தரநிலை கோரிக்கையை நீங்கள் நிச்சயமாக மறுக்க விரும்புகிறீர்களா?",
+  "month_short_jan": "ஜன",
+"month_short_feb": "பிப்",
+"month_short_mar": "மார்",
+"month_short_apr": "ஏப்",
+"month_short_may": "மே",
+"month_short_jun": "ஜூன்",
+"month_short_jul": "ஜூலை",
+"month_short_aug": "ஆக",
+"month_short_sep": "செப்",
+"month_short_oct": "அக்",
+"month_short_nov": "நவ்",
+"month_short_dec": "டிச"
+
 }

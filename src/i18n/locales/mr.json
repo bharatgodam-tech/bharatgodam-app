@@ -593,5 +593,18 @@
   "Photo": "फोटो",
   "Overall grade": "एकूण ग्रेड",
   "Accept": "स्वीकारा",
-  "AreYouSure": "तुम्हाला खात्री आहे की तुम्ही ग्रेडिंग व समाप्ती तारखेची विनंती नाकारायची आहे?"
+  "AreYouSure": "तुम्हाला खात्री आहे की तुम्ही ग्रेडिंग व समाप्ती तारखेची विनंती नाकारायची आहे?",
+  "month_short_jan": "जाने",
+"month_short_feb": "फेब्रु",
+"month_short_mar": "मार्च",
+"month_short_apr": "एप्रि",
+"month_short_may": "मे",
+"month_short_jun": "जून",
+"month_short_jul": "जुलै",
+"month_short_aug": "ऑग",
+"month_short_sep": "सप्टें",
+"month_short_oct": "ऑक्टो",
+"month_short_nov": "नोव्हें",
+"month_short_dec": "डिसें"
+
 }

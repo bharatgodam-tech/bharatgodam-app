@@ -559,5 +559,18 @@
   "Photo": "Photo",
   "Overall grade": "Overall grade",
   "Accept": "Accept",
-  "AreYouSure": "Are you sure you want to reject the request for grading & expiry date?"
+  "AreYouSure": "Are you sure you want to reject the request for grading & expiry date?",
+  "month_short_jan": "Jan",
+"month_short_feb": "Feb",
+"month_short_mar": "Mar",
+"month_short_apr": "Apr",
+"month_short_may": "May",
+"month_short_jun": "Jun",
+"month_short_jul": "Jul",
+"month_short_aug": "Aug",
+"month_short_sep": "Sep",
+"month_short_oct": "Oct",
+"month_short_nov": "Nov",
+"month_short_dec": "Dec"
+
 }
