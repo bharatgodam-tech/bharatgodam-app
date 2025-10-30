@@ -80,6 +80,8 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
   const [noOfBags, setNoOfBags] = useState<string>('');
   const [BagSizeDropdownData, setBagSizeDropdownData] = useState([]);
   const [fullWarehouse, setFullWarehouse] = useState<Warehouse | null>(null);
+  const [loadingWarehouse, setLoadingWarehouse] = useState(false);
+  const [loadingBagSize, setLoadingBagSize] = useState(false);
 
   const handleMenu = () => {
     setMenu(!menu);
@@ -153,31 +155,34 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
     return result ? `${result[1]} kg` : bagSize;
   }
 
-  function calculateCostPerBagPerDay(
-    warehouse: Warehouse,
-    bookingdata: NavigationData,
-  ): number | null {
-    const selectedCommodity = warehouse.Commodity.find(
-      commodity => commodity.name === bookingdata.SelectedCommodity,
-    );
-    if (!selectedCommodity) {
-      console.error('Commodity not found in the warehouse');
-      return null;
-    }
-
-    const bagWeight = parseFloat(bookingdata.SelectedBagsize);
-    const pricePerDay = selectedCommodity.price_perday.find(
-      price => parseFloat(price.weight) === bagWeight,
-    );
-    if (!pricePerDay) {
-      console.error('Price per day not found for the selected bag size');
-      return null;
-    }
-
-    return pricePerDay.price;
+function calculateCostPerBagPerDay(
+  warehouse: Warehouse,
+  bookingdata: NavigationData,
+): number | null {
+  if (!warehouse?.Commodity) {
+    console.error('Warehouse Commodity data not available');
+    return null;
   }
 
-  function calculateDaysBetweenDates(
+  const selectedCommodity = warehouse.Commodity.find(
+    commodity => commodity.name === bookingdata.SelectedCommodity,
+  );
+  if (!selectedCommodity) {
+    console.error('Commodity not found in the warehouse');
+    return null;
+  }
+
+  const bagWeight = parseFloat(bookingdata.SelectedBagsize);
+  const pricePerDay = selectedCommodity.price_perday.find(
+    price => parseFloat(price.weight) === bagWeight,
+  );
+  if (!pricePerDay) {
+    console.error('Price per day not found for the selected bag size');
+    return null;
+  }
+
+  return pricePerDay.price;
+}  function calculateDaysBetweenDates(
     startDate: string | undefined,
     endDate: string | undefined,
   ): number {
@@ -197,6 +202,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
       console.log('Warehouse _id:', warehouse?._id);
       if (warehouse?._id) {
         console.log('Starting fetch for warehouse:', warehouse._id);
+        setLoadingWarehouse(true);
         try {
           const data = await warehouseApi.getWarehouseById(warehouse._id);
           console.log('getWarehouseById returned:', data);
@@ -204,6 +210,8 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
           console.log('Full warehouse data set:', data);
         } catch (error) {
           console.error('Error fetching warehouse:', error);
+        } finally {
+          setLoadingWarehouse(false);
         }
         console.log('Fetch attempt completed');
       } else {
@@ -233,10 +241,30 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
       console.error('Warehouse not available');
       return;
     }
+    
+    // Ensure we have complete warehouse data with commodities
+    if (!wh.Commodity || wh.Commodity.length === 0) {
+      Toast.show({
+        type: 'error',
+        text1: 'Loading...',
+        text2: 'Please wait for warehouse data to load completely.',
+      });
+      return;
+    }
+    
     const totalCost =
       calculateCostPerBagPerDay(wh as Warehouse, Bookingdata) *
       totalDays *
       Bookingdata?.numberOfBags;
+    
+    if (!totalCost || totalCost <= 0) {
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: 'Unable to calculate booking cost. Please try again.',
+      });
+      return;
+    }
     try {
       setLoading(true);
       const booking = await Booking.create_booking(warehouse?._id || '', {
@@ -270,6 +298,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
     { id: 3, color: '#C8FFF5' },
   ];
 const handleCommodityChange = (selectedCommodityName: string) => {
+  setLoadingBagSize(true);
   setSelectedCommodity(selectedCommodityName);
 
   const selectedCommodity = (fullWarehouse || warehouse)?.Commodity?.find(
@@ -292,6 +321,7 @@ const handleCommodityChange = (selectedCommodityName: string) => {
   } else {
     setBagSizeDropdownData([]);
   }
+  setLoadingBagSize(false);
 };
 
 
@@ -515,10 +545,11 @@ const handleCommodityChange = (selectedCommodityName: string) => {
                   <DropdownInput
                     selectedValue={SelectedCommodity}
                     setSelectedValue={value => handleCommodityChange(value)}
-                    items={(fullWarehouse || warehouse)?.Commodity?.map(c => c.name)}
+                    items={(fullWarehouse || warehouse)?.Commodity?.map(c => c.name) || []}
                     label={t('Commodity')}
                     placeholder="Commodity"
                     icon={<Commodity />}
+                    loading={loadingWarehouse}
                   />
                 </View>
                 <View
@@ -599,6 +630,7 @@ const handleCommodityChange = (selectedCommodityName: string) => {
                     placeholder={t('Bag Size')}
                     height="100%"
                     width="35%"
+                    loading={loadingBagSize}
                   />
                 </View>
               </View>
@@ -642,15 +674,27 @@ const handleCommodityChange = (selectedCommodityName: string) => {
                         }kg bag)`}
                       </Text>
                         {(() => {
+                          const wh = fullWarehouse || warehouse;
+                          if (!wh?.Commodity || wh.Commodity.length === 0) {
+                            return (
+                              <Text style={[textStyles.headingH6_5, {color: 'black'}]}>
+                                ₹ 3500
+                              </Text>
+                            );
+                          }
                           // @ts-ignore
                           const total =
-                            calculateCostPerBagPerDay((fullWarehouse || warehouse)!, Bookingdata) *
+                            calculateCostPerBagPerDay(wh as Warehouse, Bookingdata) *
                             calculateDaysBetweenDates(
                               Bookingdata?.startDate?.dateString,
                               Bookingdata?.endDate?.dateString,
                             ) *
                             parseInt(Bookingdata?.numberOfBags, 10);
-                          return total > 0 ? total.toFixed(2) : '3500';
+                          return (
+                            <Text style={[textStyles.headingH6_5, {color: 'black'}]}>
+                              ₹ {total > 0 ? total.toFixed(2) : '3500'}
+                            </Text>
+                          );
                         })()}
                     </View>
                     <View
@@ -690,15 +734,25 @@ const handleCommodityChange = (selectedCommodityName: string) => {
                       </Text>
                       <Text style={[textStyles.headingH6_5, {color: 'black'}]}>
                         ₹{' '}
-                        {(
-                          calculateCostPerBagPerDay(warehouse, Bookingdata) *
-                            calculateDaysBetweenDates(
-                              Bookingdata?.startDate?.dateString,
-                              Bookingdata?.endDate?.dateString,
-                            ) *
-                            Bookingdata?.numberOfBags +
-                          100
-                        ).toFixed(2)}
+                        {(() => {
+                          const wh = fullWarehouse || warehouse;
+                          if (!wh?.Commodity || wh.Commodity.length === 0) {
+                            return '3600.00';
+                          }
+                          const cost = calculateCostPerBagPerDay(wh as Warehouse, Bookingdata);
+                          if (!cost || cost <= 0) {
+                            return '3600.00';
+                          }
+                          return (
+                            calculateCostPerBagPerDay(wh as Warehouse, Bookingdata) *
+                              calculateDaysBetweenDates(
+                                Bookingdata?.startDate?.dateString,
+                                Bookingdata?.endDate?.dateString,
+                              ) *
+                              Bookingdata?.numberOfBags +
+                            100
+                          ).toFixed(2);
+                        })()}
                       </Text>
                     </View>
                     <View

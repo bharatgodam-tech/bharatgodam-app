@@ -8,6 +8,7 @@ import {
   ViewStyle,
   Modal,
   TouchableWithoutFeedback,
+  ActivityIndicator,
 } from 'react-native';
 import Dropdown from '../assets/Dropdown';
 import CustomCheckBox from './customCheckBox';
@@ -28,6 +29,7 @@ interface DropdownInputProps {
   width?: string | number;
   height?: string | number;
   checkbox?: boolean;
+  loading?: boolean;
 }
 
 const DropdownInput: React.FC<DropdownInputProps> = ({
@@ -44,6 +46,7 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
   leftt,
   height = 60,
   checkbox = false,
+  loading = false,
 }) => {
   const [isClicked, setIsClicked] = useState(false);
   const [dropdownPosition, setDropdownPosition] = useState<{
@@ -171,40 +174,46 @@ const DropdownInput: React.FC<DropdownInputProps> = ({
                   },
                 ]}
               >
-                {items?.map((item, index) => (
-                  <TouchableOpacity
-                    key={index}
-                    style={{
-                      width: '100%',
-                      borderRadius: 8,
-                      height: 50,
-                      justifyContent: 'flex-start',
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      paddingLeft: 38,
-                    }}
-                    onPress={() => {
-                      if (checkbox) {
-                        handleCheckboxPress(item);
-                      } else {
-                        setSelectedValue(item);
-                        handleClose();
-                      }
-                    }}
-                  >
-                    {checkbox && (
-                      <CustomCheckBox
-                        style={{ marginRight: 8 }}
-                        value={selectedValues.includes(item)}
-                        onPress={() => handleCheckboxPress(item)}
+                {loading ? (
+                  <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', height: 100 }}>
+                    <ActivityIndicator size="large" color="#0C447D" />
+                  </View>
+                ) : (
+                  items?.map((item, index) => (
+                    <TouchableOpacity
+                      key={index}
+                      style={{
+                        width: '100%',
+                        borderRadius: 8,
+                        height: 50,
+                        justifyContent: 'flex-start',
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        paddingLeft: 38,
+                      }}
+                      onPress={() => {
+                        if (checkbox) {
+                          handleCheckboxPress(item);
+                        } else {
+                          setSelectedValue(item);
+                          handleClose();
+                        }
+                      }}
+                    >
+                      {checkbox && (
+                        <CustomCheckBox
+                          style={{ marginRight: 8 }}
+                          value={selectedValues.includes(item)}
+                          onPress={() => handleCheckboxPress(item)}
+                        />
+                      )}
+                      <CustomText
+                        translationKey={item}
+                        style={{ fontWeight: 'bold', color: 'black' }}
                       />
-                    )}
-                    <CustomText
-                      translationKey={item}
-                      style={{ fontWeight: 'bold', color: 'black' }}
-                    />
-                  </TouchableOpacity>
-                ))}
+                    </TouchableOpacity>
+                  ))
+                )}
               </ScrollView>
             </View>
           </TouchableWithoutFeedback>
