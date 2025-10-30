@@ -27,14 +27,14 @@ import { performLogout } from '../utils/logout';
 // an Axios instance
 
 export const api: AxiosInstance = axios.create({
-  baseURL: BASE_URL,
+  baseURL: "https://backend.bharatgodam.com/",
   headers: {
     'Content-Type': 'application/json',
   },
   timeout: 10000, // 10 seconds timeout
 });
-api.defaults.baseURL = BASE_URL;
-console.log('base URL===', BASE_URL);
+api.defaults.baseURL = "https://backend.bharatgodam.com/";
+// console.log('base URL===', BASE_URL);
 
 api.defaults.headers.common['Content-Type'] = 'application/json';
 
