@@ -102,12 +102,26 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
     setValue: setCode,
   });
   const renderText = (item: string, index: number) => {
-    return (
-      <View style={styles.requestTextContainer}>
-        <Text style={styles.desc}>{item}</Text>
-        <Text style={styles.value}>{data[index]}</Text>
-      </View>
-    );
+    if (item === 'Bag size') {
+      const bagsize =
+        data[index] &&
+        ((data[index].match(/kg/gi) || []).length > 1
+          ? data[index].replace(/ kg$/i, '')
+          : data[index]);
+      return (
+        <View style={styles.requestTextContainer}>
+          <Text style={styles.desc}>{item}</Text>
+          <Text style={styles.value}>{bagsize}</Text>
+        </View>
+      );
+    } else {
+      return (
+        <View style={styles.requestTextContainer}>
+          <Text style={styles.desc}>{item}</Text>
+          <Text style={styles.value}>{data[index]}</Text>
+        </View>
+      );
+    }
   };
 
   const handleToggleDeposite = () => {

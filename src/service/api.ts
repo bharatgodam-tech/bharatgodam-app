@@ -1524,14 +1524,29 @@ const getallCommodity = async () => {
 
 
 
-const getallBookings = async () => {
+const getallBookings = async (page: number = 1, limit: number = 10): Promise<{data: any[], meta: any}> => {
   const url = '/api/admin/get-all-bookings'
 
   try {
-    const response = await api.get<ApiRes<Bookings[]>>(url);
-    return response.data.data;
+    const response = await api.get<ApiRes<any[]>>(url, {
+      params: {
+        page,
+        limit
+      }
+    });
+    
+    // Return both data and pagination metadata
+    return {
+      data: response.data.data,
+      meta: response.data.meta || {
+        currentPage: page,
+        totalPages: 1,
+        totalItems: response.data.data?.length || 0,
+        pageSize: limit
+      }
+    };
   } catch (error: any) {
-    console.log(error.response.data.error);
+    // console.log(error.response.data.error);
     throw error;
   }
 }
@@ -1891,7 +1906,6 @@ const getliveWarehouse = async () => {
 }
 
 
-
 export {
   authApi,
   warehouseApi,
@@ -1929,5 +1943,6 @@ export {
   getallCommodity,
   AddBagsizeAdmin,
   searchWarehousesForFarmer,
-  checkEmailExists
+  checkEmailExists,
+  getallBookings
 };

@@ -239,7 +239,10 @@ const ApplyLoan = () => {
       <View style={styles.requestTextContainer}>
         <Text style={styles.desc}>{t('Bag size')}</Text>
         <Text style={styles.value}>
-          {SelectedBooking.bagSize}
+        {SelectedBooking.bagSize && 
+ ((SelectedBooking.bagSize.match(/kg/gi) || []).length > 1
+   ? SelectedBooking.bagSize.replace(/ kg$/i, '')
+   : SelectedBooking.bagSize)}
         </Text>
       </View>
 
