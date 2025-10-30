@@ -26,6 +26,21 @@ import {Booking, DashboardData} from '../../service/api';
 import {FarmerBooking} from '../../types/entities';
 import {RootStackParamList} from '../../types/navigationTypes';
 
+const MONTH_LABEL_KEYS = [
+  'month_short_jan',
+  'month_short_feb',
+  'month_short_mar',
+  'month_short_apr',
+  'month_short_may',
+  'month_short_jun',
+  'month_short_jul',
+  'month_short_aug',
+  'month_short_sep',
+  'month_short_oct',
+  'month_short_nov',
+  'month_short_dec',
+];
+
 const height = Dimensions.get('window').height;
 type DashboardProps = NativeStackScreenProps<RootStackParamList, 'Dashboard'>;
 
@@ -34,8 +49,8 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
   const {t, i18n} = useTranslation();
   const variant = useSelector((state: RootState) => state.user.role);
   const width = Dimensions.get('window').width;
-  const [data, setData] = useState([]);
-  const [graphData, setGraphData] = useState([
+  const [data, setData] = useState<number[]>([]);
+  const [graphData, setGraphData] = useState<{value: number}[]>([
     {value: 7},
     {value: 7},
     {value: 2},
@@ -44,8 +59,8 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
   const [notification, setNotification] = useState<boolean>(false);
   const [range, setRange] = useState(t('Last 3 months'));
   const [toggleRange, setToggleRange] = useState(false);
-  const [bookings, setbookings] = useState<Partial<FarmerBooking[]>>([]);
-  const [XAxisLabels, setXAxisLabels] = useState([]);
+  const [bookings, setbookings] = useState<FarmerBooking[]>([]);
+  const [XAxisLabels, setXAxisLabels] = useState<string[]>([]);
   const [, forceUpdate] = useState(0);
 
   const rangeOptions = [
@@ -103,34 +118,35 @@ const Dashboard: React.FC<DashboardProps> = ({navigation}) => {
   };
 
   useEffect(() => {
-    // Get the current date
     const now = new Date();
+    const months = [] as {
+      month: number;
+      year: number;
+      labelKey: string;
+    }[];
 
-    // Get the last three months
-    const months = [];
     for (let i = 2; i >= 0; i--) {
       const date = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const monthIndex = date.getMonth();
       months.push({
-        month: date.getMonth(), // Month index (0-11)
-        year: date.getFullYear(), // Year
-        label: date.toLocaleString('default', {month: 'short'}), // Short month name
+        month: monthIndex,
+        year: date.getFullYear(),
+        labelKey: MONTH_LABEL_KEYS[monthIndex],
       });
     }
 
-    // Count bookings for each month
-    const counts = months.map(({month, year}) => {
-      return bookings.filter(booking => {
-        const createdAt = new Date(booking!.createdAt);
+    const counts = months.map(({month, year}) =>
+      bookings.filter(booking => {
+        const createdAt = new Date(booking.createdAt);
         return (
           createdAt.getMonth() === month && createdAt.getFullYear() === year
         );
-      }).length;
-    });
+      }).length,
+    );
 
     setGraphData(counts.map(value => ({value})));
-    setXAxisLabels(months.map(({label}) => label));
-    console.log(graphData);
-  }, [bookings]);
+    setXAxisLabels(months.map(({labelKey}) => t(labelKey)));
+  }, [bookings, i18n.language, t]);
 
   useEffect(() => {
     const getData = async () => {
