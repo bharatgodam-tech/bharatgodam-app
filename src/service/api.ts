@@ -1059,10 +1059,12 @@ const Withdrawalapi = {
     }
   },
   add_shipping: async (payload: addShipping, params: addShippingParams) => {
-    console.log("Withdrawal payload : ", payload);
-
+    const whId =
+      typeof params.warehouse_id === 'string'
+        ? params.warehouse_id
+        : params.warehouse_id?._id;
     try {
-      const url = `api/shipping/${params.warehouse_id}/${params.booking_id}`;
+      const url = `api/shipping/${whId}/${params.booking_id}`;
       console.log(url);
       const response = await api.post<ApiResponse>(url, payload);
       console.log(response.data.message);

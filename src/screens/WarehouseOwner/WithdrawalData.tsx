@@ -267,7 +267,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
   
   const handleverifyotp = async () => {
     try {
-      const response = await Withdrawalapi.verifyOTP(code, phone);      
+      const response = await Withdrawalapi.verifyOTP(code, phone);
       setCode('');
       if (response?.message) {
         const payloadWithWithdrawalStatus = {
@@ -284,7 +284,7 @@ const WithdrawalData: React.FC<WithdrawalDataProps> = ({navigation, route}) => {
           withdrawlStatus:
             withdrawal === 'Partial withdrawal' ? 'partial' : 'full',
         };
-
+        console.log('[payloadWithWithdrawalStatus]', payloadWithWithdrawalStatus);
         await Withdrawalapi.add_shipping(payloadWithWithdrawalStatus, params);
         setVerifyOtp(!verifyOtp);
         navigation.navigate('Dashboard');
