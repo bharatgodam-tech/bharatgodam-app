@@ -1073,8 +1073,7 @@ const Booking = {
         console.error("Status: ", error.response?.status);
         Toast.show({
           type: 'error',
-          text1: "An error occured !",
-          text2: error.response?.data?.error
+          text1: error.response?.data?.error || 'An error occured !',
         })
       } else {
         console.error("Unknown error: ", error);
@@ -1104,8 +1103,7 @@ const Booking = {
         console.error("Status: ", error.response?.status);
         Toast.show({
           type: 'error',
-          text1: "An error occured !",
-          text2: error.response?.data?.error
+          text1: error.response?.data?.error || 'An error occured !',
         })
       } else {
         console.error("Unknown error: ", error);
@@ -1148,8 +1146,7 @@ const Booking = {
     } catch (err) {
       Toast.show({
         type: "error",
-        text1: "Oops",
-        text2: (err as AxiosError<ErrorResponse>).response?.data?.error
+        text1: (err as AxiosError<ErrorResponse>).response?.data?.error || 'Oops',
       })
       throw err;
     }
@@ -1198,10 +1195,8 @@ const Weighbridge = {
         console.error("Status: ", error.response?.status);
         Toast.show({
           type: 'error',
-          text1: "An error occured !",
-          text2: error.response?.data?.error,
-          visibilityTime: 4000
-
+          text1: error.response?.data?.error || 'An error occured !',
+          visibilityTime: 4000,
         })
       } else {
         console.error("Unknown error: ", error);
@@ -1242,10 +1237,8 @@ const Withdrawalapi = {
         console.error("Status: ", error.response?.status);
         Toast.show({
           type: 'error',
-          text1: "An error occured !",
-          text2: error.response?.data?.error,
-          visibilityTime: 4000
-
+          text1: error.response?.data?.error || 'An error occured !',
+          visibilityTime: 4000,
         })
       } else {
         console.error("Unknown error: ", error);
@@ -1405,15 +1398,13 @@ const InvoiceApi = {
         console.error("Status: ", error.response?.status);
         Toast.show({
           type: 'error',
-          text1: "An error occured !",
-          text2: error.response?.data?.error
+          text1: error.response?.data?.error || 'An error occured !',
         })
       } else {
         console.error("Unknown error: ", error);
         Toast.show({
           type: 'error',
-          text1: "An error occured !",
-          //text2:error.response?.data?.error
+          text1: 'An error occured !',
         })
       }
       throw error;
