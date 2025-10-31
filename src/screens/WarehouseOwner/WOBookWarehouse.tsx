@@ -129,7 +129,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
     endDate,
     startDate,
     weight: weight || '',
-    numberOfBags: parseInt(GetNoOfBags(SelectedBagsize, weight)),
+    numberOfBags: parseInt(noOfBags || '0'),
   };
 
   function convertDateStringToFormattedString(dateString: string): string {
@@ -211,8 +211,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
         console.error('No warehouse ID available');
         Toast.show({
           type: 'error',
-          text1: 'Error',
-          text2: 'No warehouse ID available',
+          text1: 'No warehouse ID available',
         });
         setIsLoading(false);
         return;
@@ -267,16 +266,14 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
           console.error('API returned empty data');
           Toast.show({
             type: 'error',
-            text1: 'Error',
-            text2: 'Failed to load warehouse data',
+            text1: 'Failed to load warehouse data',
           });
         }
       } catch (error: any) {
         console.error('Error fetching warehouse data:', error);
         Toast.show({
           type: 'error',
-          text1: 'Error',
-          text2: error.message || 'Failed to load warehouse data',
+          text1: error.message || 'Failed to load warehouse data',
         });
       } finally {
         setIsLoading(false);
@@ -292,8 +289,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
     if (!warehouse || !warehouse._id) {
       Toast.show({
         type: 'error',
-        text1: 'Error',
-        text2: 'Warehouse data is missing or invalid',
+        text1: 'Warehouse data is missing or invalid',
       });
       return;
     }
@@ -302,8 +298,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
     if (startDate && endDate && new Date(startDate.dateString) > new Date(endDate.dateString)) {
       Toast.show({
         type: 'error',
-        text1: 'Mismatch!',
-        text2: 'Weight should match the calculated weight!',
+        text1: 'Weight should match the calculated weight!',
       });
       return;
     }
@@ -319,8 +314,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
       console.log('Warehouse data incomplete for calculation');
       Toast.show({
         type: 'error',
-        text1: 'Error',
-        text2: 'Warehouse data is incomplete. Please try again.',
+        text1: 'Warehouse data is incomplete. Please try again.',
       });
       return;
     }
@@ -329,8 +323,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
     if (costPerBagPerDay === null) {
       Toast.show({
         type: 'error',
-        text1: 'Error',
-        text2: 'Could not calculate cost for the selected options',
+        text1: 'Could not calculate cost for the selected options',
       });
       return;
     }
@@ -452,18 +445,16 @@ const handleCommodityChange = (selectedCommodityName: string) => {
     if (endDate && new Date(date.dateString) > new Date(endDate.dateString)) {
       Toast.show({
         type: 'error',
-        text1: 'Invalid Date',
-        text2: 'Start date cannot be after end date',
+        text1: 'Start date cannot be after end date',
       });
       return;
     }
     setStartDate(date);
   } else {
-    if (startDate && new Date(date.dateString) > new Date(date.dateString)) {
+    if (startDate && new Date(date.dateString) < new Date(startDate.dateString)) {
       Toast.show({
         type: 'error',
-        text1: 'Invalid Date',
-        text2: 'End date cannot be before start date',
+        text1: 'End date cannot be before start date',
       });
       return;
     }
@@ -502,8 +493,7 @@ const handleCommodityChange = (selectedCommodityName: string) => {
       // Alert user about missing warehouse data
       Toast.show({
         type: 'error',
-        text1: 'Error',
-        text2: 'Warehouse data is missing or invalid',
+        text1: 'Warehouse data is missing or invalid',
       });
     } else if (!warehouse.Commodity || warehouse.Commodity.length === 0) {
       console.warn('Warehouse has no commodities defined');
@@ -590,7 +580,9 @@ const handleCommodityChange = (selectedCommodityName: string) => {
       endDate !== null &&
       weight !== '' && 
       weight !== '0' && 
-      weight !== '0.00';
+      weight !== '0.00' &&
+      noOfBags !== '' &&
+      noOfBags !== '0';
     
     setAllFieldsFilled(fieldsAreValid);
   }, [
@@ -600,6 +592,7 @@ const handleCommodityChange = (selectedCommodityName: string) => {
     startDate,
     endDate,
     weight,
+    noOfBags,
   ]);
 
   const handlePressOutside = () => {
@@ -820,11 +813,7 @@ const handleCommodityChange = (selectedCommodityName: string) => {
                     </View>
                     <CustomInput
                       PlaceHolder={t('No. of bags')}
-                      txt={
-                        weight && SelectedUnit && SelectedBagsize
-                          ? GetNoOfBags(SelectedBagsize, weight)
-                          : ''
-                      }
+                      txt={noOfBags}
                       onTextChange={value => {
                         setNoOfBags(value);
                         setSelectedBagsize(SelectedBagsize);
