@@ -65,6 +65,8 @@ const AppContent: React.FC = () => {
           fontSize: 14,
           color: '#555'
         }}
+        text1NumberOfLines={2}
+        text2NumberOfLines={2}
       />
     ),
     warning: (props: any) => (
@@ -84,6 +86,8 @@ const AppContent: React.FC = () => {
           fontSize: 14,
           color: '#555'
         }}
+        text1NumberOfLines={2}
+        text2NumberOfLines={2}
       />
     ),
     error: (props: any) => (
@@ -96,13 +100,15 @@ const AppContent: React.FC = () => {
         }}
         contentContainerStyle={{ paddingHorizontal: 15 }}
         text1Style={{
-          fontSize: 16,
+          fontSize: 14,
           fontWeight: 'bold'
         }}
         text2Style={{
           fontSize: 14,
           color: '#555'
         }}
+        text1NumberOfLines={2}
+        text2NumberOfLines={2}
       />
     ),
   };

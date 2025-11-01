@@ -114,12 +114,13 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
     }
   }
 
-  useEffect(() => {
-    if (SelectedBagsize && noOfBags) {
-      const calculatedWeight = GetWeight(SelectedBagsize, parseInt(noOfBags));
-      setweight(calculatedWeight);
-    }    
-  }, [noOfBags, SelectedBagsize]);
+  // Removed automatic weight calculation to allow manual input
+  // useEffect(() => {
+  //   if (SelectedBagsize && noOfBags) {
+  //     const calculatedWeight = GetWeight(SelectedBagsize, parseInt(noOfBags));
+  //     setweight(calculatedWeight);
+  //   }    
+  // }, [noOfBags, SelectedBagsize]);
   
 
   const Bookingdata = {
@@ -298,7 +299,7 @@ const WOBookWarehouse: React.FC<DetailsScreenProps> = ({ navigation, route }) =>
     if (startDate && endDate && new Date(startDate.dateString) > new Date(endDate.dateString)) {
       Toast.show({
         type: 'error',
-        text1: 'Weight should match the calculated weight!',
+        text1: 'Start date cannot be after end date',
       });
       return;
     }

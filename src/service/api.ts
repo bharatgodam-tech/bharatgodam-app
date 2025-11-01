@@ -1073,14 +1073,15 @@ const Booking = {
         console.error("Status: ", error.response?.status);
         Toast.show({
           type: 'error',
-          text1: error.response?.data?.error || 'An error occured !',
+          text1: 'Error',
+          text2: error.response?.data?.error || 'An error occured!',
         })
       } else {
         console.error("Unknown error: ", error);
         Toast.show({
           type: 'error',
-          text1: "An error occured !",
-          //text2:error.response?.data?.error
+          text1: 'Error',
+          text2: 'An error occured!',
         })
       }
       throw error;
@@ -1103,14 +1104,15 @@ const Booking = {
         console.error("Status: ", error.response?.status);
         Toast.show({
           type: 'error',
-          text1: error.response?.data?.error || 'An error occured !',
+          text1: 'Error',
+          text2: error.response?.data?.error || 'An error occured!',
         })
       } else {
         console.error("Unknown error: ", error);
         Toast.show({
           type: 'error',
-          text1: "An error occured !",
-          //text2:error.response?.data?.error
+          text1: 'Error',
+          text2: 'An error occured!',
         })
       }
       // // console.log(error, 1);
@@ -1146,7 +1148,8 @@ const Booking = {
     } catch (err) {
       Toast.show({
         type: "error",
-        text1: (err as AxiosError<ErrorResponse>).response?.data?.error || 'Oops',
+        text1: "Error",
+        text2: (err as AxiosError<ErrorResponse>).response?.data?.error || 'Oops',
       })
       throw err;
     }
@@ -1195,15 +1198,16 @@ const Weighbridge = {
         console.error("Status: ", error.response?.status);
         Toast.show({
           type: 'error',
-          text1: error.response?.data?.error || 'An error occured !',
+          text1: 'Error',
+          text2: error.response?.data?.error || 'An error occured!',
           visibilityTime: 4000,
         })
       } else {
         console.error("Unknown error: ", error);
         Toast.show({
           type: 'error',
-          text1: "An error occured !",
-          //text2:error.response?.data?.error
+          text1: 'Error',
+          text2: 'An error occured!',
         })
       }
       // console.log(error, 1);
@@ -1237,15 +1241,16 @@ const Withdrawalapi = {
         console.error("Status: ", error.response?.status);
         Toast.show({
           type: 'error',
-          text1: error.response?.data?.error || 'An error occured !',
+          text1: 'Error',
+          text2: error.response?.data?.error || 'An error occured!',
           visibilityTime: 4000,
         })
       } else {
         console.error("Unknown error: ", error);
         Toast.show({
           type: 'error',
-          text1: "An error occured !",
-          //text2:error.response?.data?.error
+          text1: 'Error',
+          text2: 'An error occured!',
         })
       }
       // console.log(error, 1);
@@ -1398,13 +1403,15 @@ const InvoiceApi = {
         console.error("Status: ", error.response?.status);
         Toast.show({
           type: 'error',
-          text1: error.response?.data?.error || 'An error occured !',
+          text1: 'Error',
+          text2: error.response?.data?.error || 'An error occured!',
         })
       } else {
         console.error("Unknown error: ", error);
         Toast.show({
           type: 'error',
-          text1: 'An error occured !',
+          text1: 'Error',
+          text2: 'An error occured!',
         })
       }
       throw error;
@@ -1444,8 +1451,8 @@ const InvoiceApi = {
     } catch (err) {
       Toast.show({
         type: "error",
-        text1: "Oops",
-        text2: (err as AxiosError<ErrorResponse>).response?.data?.error
+        text1: "Error",
+        text2: (err as AxiosError<ErrorResponse>).response?.data?.error || "Oops"
       })
       throw err;
     }
@@ -1549,8 +1556,8 @@ const applyLoan = async (body: LoanApplicationBody) => {
       // console.log(error.response?.data.error);
       Toast.show({
         type: 'error',
-        text1: 'oops!',
-        text2: error.response?.data.error
+        text1: 'Error',
+        text2: error.response?.data.error || 'oops!'
       })
       throw error.response?.data.error;
     } else {
