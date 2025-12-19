@@ -1,6 +1,16 @@
 import {NavigationProp, useNavigation} from '@react-navigation/native';
 import React, {useState} from 'react';
-import {SafeAreaView, StyleSheet, Text, View} from 'react-native';
+import {
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableWithoutFeedback,
+  View,
+} from 'react-native';
 import {RadioButton} from 'react-native-paper';
 import {useDispatch} from 'react-redux';
 import CustomButton from '../../components/CustomButton';
@@ -80,71 +90,82 @@ const FinishWithEmail = ({route}) => {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <HeaderComponent title="Finish creating account" />
-      <View style={styles.inputContainer}>
-        <CustomInputText
-          PlaceHolder="First Name"
-          onTextChange={text => setFname(text)}
-        />
-        <View style={styles.inputSeparator}></View>
-        <CustomInputText
-          PlaceHolder="Last Name"
-          onTextChange={text => setLname(text)}
-        />
-      </View>
-      <View style={styles.inputContainer}>
-        <Text style={[textStyles.bodyB4, styles.text]}>Email</Text>
-        <Text
-          style={[textStyles.headingH8, {color: '#222222', marginLeft: 10}]}>
-          {email}
-        </Text>
-      </View>
-      <View style={styles.EmailContainer}>
-        <PasswordInput onTextChange={text => setPass(text)} />
-      </View>
-      <View style={styles.professionTextContainer}>
-        <Text style={styles.professionText}>Select a profession</Text>
-      </View>
-      <View style={styles.radioButtonsContainer}>
-        <View style={styles.radioButton}>
-          <RadioButton
-            value="Farmer/FPO/Trader"
-            status={checked === 'Farmer/FPO/Trader' ? 'checked' : 'unchecked'}
-            onPress={() => setChecked('Farmer/FPO/Trader')}
-          />
-          <Text style={styles.radioButtonText}>Farmer/FPO/Trader</Text>
-        </View>
-        <View style={styles.radioButton}>
-          <RadioButton
-            value="Warehouse owner"
-            status={checked === 'Warehouse owner' ? 'checked' : 'unchecked'}
-            onPress={() => setChecked('Warehouse owner')}
-          />
-          <Text style={styles.radioButtonText}>Warehouse owner</Text>
-        </View>
-        {/* <View style={styles.radioButton}>
-                    <RadioButton
-                        value='Pledge'
-                        status={checked === 'Pledge' ? 'checked' : 'unchecked'}
-                        onPress={() => setChecked('Pledge')}
-                    />
-                    <Text style={styles.radioButtonText}>Pledge</Text>
-                </View> */}
-        <View style={styles.buttonContainer}>
-          <CustomButton
-            role="iButton"
-            text="Register"
-            txtcolor="#FFFFFF"
-            bgcolor="#0C447D"
-            borderColor="#0C447D"
-            onPress={() => handleCreateAccount()}
-            disabled={!allFieldsFilled}
-          />
-        </View>
-      </View>
-      <CustomModal isVisible={isVisible} setIsVisible={setisVisible} />
-    </SafeAreaView>
+    <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+      <SafeAreaView style={styles.container}>
+        <KeyboardAvoidingView
+          style={styles.flex}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          keyboardVerticalOffset={Platform.OS === 'ios' ? 40 : 0}>
+          <ScrollView
+            contentContainerStyle={styles.scrollContent}
+            keyboardShouldPersistTaps="handled">
+            <HeaderComponent title="Finish creating account" />
+            <View style={styles.inputContainer}>
+              <CustomInputText
+                PlaceHolder="First Name"
+                onTextChange={text => setFname(text)}
+              />
+              <View style={styles.inputSeparator}></View>
+              <CustomInputText
+                PlaceHolder="Last Name"
+                onTextChange={text => setLname(text)}
+              />
+            </View>
+            <View style={styles.inputContainer}>
+              <Text style={[textStyles.bodyB4, styles.text]}>Email</Text>
+              <Text
+                style={[textStyles.headingH8, {color: '#222222', marginLeft: 10}]}>
+                {email}
+              </Text>
+            </View>
+            <View style={styles.EmailContainer}>
+              <PasswordInput onTextChange={text => setPass(text)} />
+            </View>
+            <View style={styles.professionTextContainer}>
+              <Text style={styles.professionText}>Select a profession</Text>
+            </View>
+            <View style={styles.radioButtonsContainer}>
+              <View style={styles.radioButton}>
+                <RadioButton.Android
+                  value="Farmer/FPO/Trader"
+                  status={checked === 'Farmer/FPO/Trader' ? 'checked' : 'unchecked'}
+                  onPress={() => setChecked('Farmer/FPO/Trader')}
+                />
+                <Text style={styles.radioButtonText}>Farmer/FPO/Trader</Text>
+              </View>
+              <View style={styles.radioButton}>
+                <RadioButton.Android
+                  value="Warehouse owner"
+                  status={checked === 'Warehouse owner' ? 'checked' : 'unchecked'}
+                  onPress={() => setChecked('Warehouse owner')}
+                />
+                <Text style={styles.radioButtonText}>Warehouse owner</Text>
+              </View>
+              {/* <View style={styles.radioButton}>
+                          <RadioButton
+                              value='Pledge'
+                              status={checked === 'Pledge' ? 'checked' : 'unchecked'}
+                              onPress={() => setChecked('Pledge')}
+                          />
+                          <Text style={styles.radioButtonText}>Pledge</Text>
+                      </View> */}
+              <View style={styles.buttonContainer}>
+                <CustomButton
+                  role="iButton"
+                  text="Register"
+                  txtcolor="#FFFFFF"
+                  bgcolor="#0C447D"
+                  borderColor="#0C447D"
+                  onPress={() => handleCreateAccount()}
+                  disabled={!allFieldsFilled}
+                />
+              </View>
+            </View>
+          </ScrollView>
+        </KeyboardAvoidingView>
+        <CustomModal isVisible={isVisible} setIsVisible={setisVisible} />
+      </SafeAreaView>
+    </TouchableWithoutFeedback>
   );
 };
 
@@ -152,6 +173,13 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: 'white',
+  },
+  flex: {
+    flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
+    paddingBottom: 24,
   },
   inputContainer: {
     margin: '3%',
